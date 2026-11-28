@@ -150,10 +150,11 @@ class _LibHandle:
     def get(self) -> ctypes.CDLL:
         if self._lib is None:
             # Default to true IEEE FP32 GEMM precision for NumPy drop-in parity
-            # unless the user opts into FP16-dot2 acceleration via VKNUMPY_FAST_FP16=1
-            if "GGML_VK_DISABLE_F16" not in os.environ:
-                if os.environ.get("VKNUMPY_FAST_FP16", "0") not in ("1", "true", "TRUE"):
-                    os.environ["GGML_VK_DISABLE_F16"] = "1"
+            # unless the user opts into FP16/Tensor-Core acceleration via VKNUMPY_FAST_FP16=1
+            if os.environ.get("VKNUMPY_FAST_FP16", "0") not in ("1", "true", "TRUE"):
+                os.environ.setdefault("GGML_VK_DISABLE_F16", "1")
+                os.environ.setdefault("GGML_VK_DISABLE_COOPMAT", "1")
+                os.environ.setdefault("GGML_VK_DISABLE_COOPMAT2", "1")
             _ensure_headless_nvidia_icd()
             lib_path = _find_library()
             lib = ctypes.CDLL(str(lib_path))
