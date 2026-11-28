@@ -230,5 +230,9 @@ from .fuse import (
     is_fusing,
     realize,
 )
+from ._backend import (
+    batch,
+    flush,
+)
 
 __version__ = "0.1.0"

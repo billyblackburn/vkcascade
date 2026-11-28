@@ -43,14 +43,15 @@ class SGD(Optimizer):
         self._buf: List[vnp.ndarray] = [vnp.zeros(p.shape, dtype=_np.float32) for p in self.params]
 
     def step(self) -> None:
-        for i, p in enumerate(self.params):
-            if p.grad is None:
-                continue
-            p.data = p.data.contiguous()
-            fused_sgd_step(
-                p.data, p.grad.contiguous(), self._buf[i],
-                lr=self.lr, momentum=self.momentum, weight_decay=self.weight_decay,
-            )
+        with vnp.batch():
+            for i, p in enumerate(self.params):
+                if p.grad is None:
+                    continue
+                p.data = p.data.contiguous()
+                fused_sgd_step(
+                    p.data, p.grad.contiguous(), self._buf[i],
+                    lr=self.lr, momentum=self.momentum, weight_decay=self.weight_decay,
+                )
 
 
 class Adam(Optimizer):
@@ -79,17 +80,18 @@ class Adam(Optimizer):
         inv_bc1 = 1.0 / (1.0 - (b1 ** self.t))
         inv_sqrt_bc2 = 1.0 / math.sqrt(1.0 - (b2 ** self.t))
 
-        for i, p in enumerate(self.params):
-            if p.grad is None:
-                continue
-            p.data = p.data.contiguous()
-            fused_adam_step(
-                p.data, p.grad.contiguous(), self._m[i], self._v[i],
-                lr=self.lr, beta1=b1, beta2=b2, eps=self.eps,
-                weight_decay=self.weight_decay,
-                inv_bc1=inv_bc1, inv_sqrt_bc2=inv_sqrt_bc2,
-                decoupled=False,
-            )
+        with vnp.batch():
+            for i, p in enumerate(self.params):
+                if p.grad is None:
+                    continue
+                p.data = p.data.contiguous()
+                fused_adam_step(
+                    p.data, p.grad.contiguous(), self._m[i], self._v[i],
+                    lr=self.lr, beta1=b1, beta2=b2, eps=self.eps,
+                    weight_decay=self.weight_decay,
+                    inv_bc1=inv_bc1, inv_sqrt_bc2=inv_sqrt_bc2,
+                    decoupled=False,
+                )
 
 
 class AdamW(Adam):
@@ -101,17 +103,18 @@ class AdamW(Adam):
         inv_bc1 = 1.0 / (1.0 - (b1 ** self.t))
         inv_sqrt_bc2 = 1.0 / math.sqrt(1.0 - (b2 ** self.t))
 
-        for i, p in enumerate(self.params):
-            if p.grad is None:
-                continue
-            p.data = p.data.contiguous()
-            fused_adam_step(
-                p.data, p.grad.contiguous(), self._m[i], self._v[i],
-                lr=self.lr, beta1=b1, beta2=b2, eps=self.eps,
-                weight_decay=self.weight_decay,
-                inv_bc1=inv_bc1, inv_sqrt_bc2=inv_sqrt_bc2,
-                decoupled=True,
-            )
+        with vnp.batch():
+            for i, p in enumerate(self.params):
+                if p.grad is None:
+                    continue
+                p.data = p.data.contiguous()
+                fused_adam_step(
+                    p.data, p.grad.contiguous(), self._m[i], self._v[i],
+                    lr=self.lr, beta1=b1, beta2=b2, eps=self.eps,
+                    weight_decay=self.weight_decay,
+                    inv_bc1=inv_bc1, inv_sqrt_bc2=inv_sqrt_bc2,
+                    decoupled=True,
+                )
 
 
 def clip_grad_norm_(params: Iterable[Tensor], max_norm: float) -> float:

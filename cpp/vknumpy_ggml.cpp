@@ -66,7 +66,10 @@ ggml_context* make_graph_ctx() {
     return ggml_init(params);
 }
 
+extern "C" int vkn_internal_flush_spv_gmutex_held(void);
+
 int run_graph(ggml_context* ctx, ggml_tensor* output_node) {
+    vkn_internal_flush_spv_gmutex_held();
     ggml_cgraph* gf = ggml_new_graph(ctx);
     ggml_build_forward_expand(gf, output_node);
 
@@ -192,13 +195,28 @@ VknBuffer* vkn_buf_alloc(size_t nbytes) {
     return handle;
 }
 
-void vkn_buf_free(VknBuffer* buf) {
+int vkn_internal_defer_free_if_batching(VknBuffer* buf);
+
+void vkn_internal_free_buffer_unlocked(VknBuffer* buf) {
     if (!buf) return;
-    std::lock_guard<std::mutex> lock(g_mutex);
     if (buf->buf) {
         ggml_backend_buffer_free(buf->buf);
     }
     delete buf;
+}
+
+void vkn_internal_free_buffer_now(VknBuffer* buf) {
+    if (!buf) return;
+    std::lock_guard<std::mutex> lock(g_mutex);
+    vkn_internal_free_buffer_unlocked(buf);
+}
+
+void vkn_buf_free(VknBuffer* buf) {
+    if (!buf) return;
+    if (vkn_internal_defer_free_if_batching(buf)) {
+        return;
+    }
+    vkn_internal_free_buffer_now(buf);
 }
 
 size_t vkn_buf_size(const VknBuffer* buf) {
@@ -208,6 +226,7 @@ size_t vkn_buf_size(const VknBuffer* buf) {
 int vkn_buf_upload(VknBuffer* buf, size_t offset, const void* src, size_t nbytes) {
     if (!buf || (!src && nbytes > 0)) return -1;
     if (nbytes == 0) return 0;
+    vkn_spv_flush();
     std::lock_guard<std::mutex> lock(g_mutex);
     if (ensure_init_locked() != 0) return -1;
 
@@ -222,6 +241,7 @@ int vkn_buf_upload(VknBuffer* buf, size_t offset, const void* src, size_t nbytes
 int vkn_buf_download(const VknBuffer* buf, size_t offset, void* dst, size_t nbytes) {
     if (!buf || (!dst && nbytes > 0)) return -1;
     if (nbytes == 0) return 0;
+    vkn_spv_flush();
     std::lock_guard<std::mutex> lock(g_mutex);
     if (ensure_init_locked() != 0) return -1;
 

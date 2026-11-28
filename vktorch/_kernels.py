@@ -8,7 +8,7 @@ from typing import Dict, Optional, Tuple
 import numpy as _np
 import vknumpy as vnp
 from vknumpy.kernel import _compile_glsl_to_spirv
-from vkspatial._backend import dispatch_spv_gpu
+from vknumpy._backend import dispatch_spv_gpu
 
 _SPV_CACHE: Dict[str, bytes] = {}
 _DUMMY_F32: Optional[vnp.ndarray] = None

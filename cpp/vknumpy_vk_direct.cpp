@@ -14,12 +14,15 @@
 #include <cstdint>
 #include <cstring>
 #include <mutex>
+#include <unordered_map>
 #include <vector>
 
 ggml_backend_t vkn_internal_get_backend();
 ggml_backend_buffer_t vkn_internal_get_buffer(const VknBuffer* buf);
 
 extern "C" {
+void     vkn_internal_free_buffer_now(VknBuffer* buf);
+void     vkn_internal_free_buffer_unlocked(VknBuffer* buf);
 void*    ggml_backend_vk_get_raw_device(ggml_backend_t backend);
 uint32_t ggml_backend_vk_get_compute_queue_family(ggml_backend_t backend);
 void*    ggml_backend_vk_get_raw_buffer(ggml_backend_buffer_t buffer);
@@ -36,20 +39,39 @@ struct DirectPipeline {
     VkDescriptorSet       desc_set      = VK_NULL_HANDLE;
 };
 
+struct DynPipeline {
+    VkShaderModule        shader_module = VK_NULL_HANDLE;
+    VkDescriptorSetLayout desc_layout   = VK_NULL_HANDLE;
+    VkPipelineLayout      pipe_layout   = VK_NULL_HANDLE;
+    VkPipeline            pipeline      = VK_NULL_HANDLE;
+    uint32_t              num_bufs      = 0;
+    uint32_t              push_bytes    = 0;
+};
+
 struct DirectState {
-    bool             initialized  = false;
-    bool             ok           = false;
-    VkDevice         dev          = VK_NULL_HANDLE;
-    uint32_t         queue_family = UINT32_MAX;
-    VkCommandPool    cmd_pool     = VK_NULL_HANDLE;
-    VkCommandBuffer  cmd_buf      = VK_NULL_HANDLE;
-    VkFence          fence        = VK_NULL_HANDLE;
-    VkDescriptorPool desc_pool    = VK_NULL_HANDLE;
+    bool             initialized    = false;
+    bool             ok             = false;
+    ggml_backend_t   cached_backend = nullptr;
+    VkDevice         dev            = VK_NULL_HANDLE;
+    uint32_t         queue_family   = UINT32_MAX;
+    VkCommandPool    cmd_pool       = VK_NULL_HANDLE;
+    VkCommandBuffer  cmd_buf        = VK_NULL_HANDLE;
+    VkCommandBuffer  spv_cmd_buf    = VK_NULL_HANDLE;
+    VkFence          fence          = VK_NULL_HANDLE;
+    VkFence          spv_fence      = VK_NULL_HANDLE;
+    VkDescriptorPool desc_pool      = VK_NULL_HANDLE;
+    VkDescriptorPool batch_pool     = VK_NULL_HANDLE;
+
+    bool             batch_mode     = false;
+    int              batch_pending  = 0;
+    std::vector<VknBuffer*> deferred_frees;
 
     DirectPipeline p_bincount_i32;
     DirectPipeline p_bincount_wf32;
     DirectPipeline p_hist2d_f32;
     DirectPipeline p_hist1d_f32;
+
+    std::unordered_map<uint64_t, DynPipeline> dyn_cache;
 };
 
 std::mutex g_direct_mutex;
@@ -134,6 +156,7 @@ bool ensure_direct_locked(ggml_backend_t backend) {
     }
     g_state.initialized = true;
 
+    g_state.cached_backend = backend;
     g_state.dev = static_cast<VkDevice>(ggml_backend_vk_get_raw_device(backend));
     g_state.queue_family = ggml_backend_vk_get_compute_queue_family(backend);
     if (g_state.dev == VK_NULL_HANDLE || g_state.queue_family == UINT32_MAX) {
@@ -149,31 +172,50 @@ bool ensure_direct_locked(ggml_backend_t backend) {
         return false;
     }
 
+    VkCommandBuffer cbs[2] = { VK_NULL_HANDLE, VK_NULL_HANDLE };
     VkCommandBufferAllocateInfo cb_ai{};
     cb_ai.sType = VK_STRUCTURE_TYPE_COMMAND_BUFFER_ALLOCATE_INFO;
     cb_ai.commandPool = g_state.cmd_pool;
     cb_ai.level = VK_COMMAND_BUFFER_LEVEL_PRIMARY;
-    cb_ai.commandBufferCount = 1;
-    if (vkAllocateCommandBuffers(g_state.dev, &cb_ai, &g_state.cmd_buf) != VK_SUCCESS) {
+    cb_ai.commandBufferCount = 2;
+    if (vkAllocateCommandBuffers(g_state.dev, &cb_ai, cbs) != VK_SUCCESS) {
         return false;
     }
+    g_state.cmd_buf = cbs[0];
+    g_state.spv_cmd_buf = cbs[1];
 
     VkFenceCreateInfo f_ci{};
     f_ci.sType = VK_STRUCTURE_TYPE_FENCE_CREATE_INFO;
     if (vkCreateFence(g_state.dev, &f_ci, nullptr, &g_state.fence) != VK_SUCCESS) {
         return false;
     }
+    if (vkCreateFence(g_state.dev, &f_ci, nullptr, &g_state.spv_fence) != VK_SUCCESS) {
+        return false;
+    }
 
     VkDescriptorPoolSize pool_size{};
     pool_size.type = VK_DESCRIPTOR_TYPE_STORAGE_BUFFER;
-    pool_size.descriptorCount = 24;
+    pool_size.descriptorCount = 64;
 
     VkDescriptorPoolCreateInfo dp_ci{};
     dp_ci.sType = VK_STRUCTURE_TYPE_DESCRIPTOR_POOL_CREATE_INFO;
-    dp_ci.maxSets = 6;
+    dp_ci.maxSets = 16;
     dp_ci.poolSizeCount = 1;
     dp_ci.pPoolSizes = &pool_size;
     if (vkCreateDescriptorPool(g_state.dev, &dp_ci, nullptr, &g_state.desc_pool) != VK_SUCCESS) {
+        return false;
+    }
+
+    VkDescriptorPoolSize bpool_size{};
+    bpool_size.type = VK_DESCRIPTOR_TYPE_STORAGE_BUFFER;
+    bpool_size.descriptorCount = 4096;
+
+    VkDescriptorPoolCreateInfo bdp_ci{};
+    bdp_ci.sType = VK_STRUCTURE_TYPE_DESCRIPTOR_POOL_CREATE_INFO;
+    bdp_ci.maxSets = 512;
+    bdp_ci.poolSizeCount = 1;
+    bdp_ci.pPoolSizes = &bpool_size;
+    if (vkCreateDescriptorPool(g_state.dev, &bdp_ci, nullptr, &g_state.batch_pool) != VK_SUCCESS) {
         return false;
     }
 
@@ -314,6 +356,7 @@ int vkn_vk_submit_compute(void* cmd_buf, void* fence) {
 }
 
 void vkn_vk_synchronize(void) {
+    vkn_spv_flush();
     ggml_backend_t backend = vkn_internal_get_backend();
     if (backend) {
         ggml_backend_synchronize(backend);
@@ -519,6 +562,258 @@ int vkn_vk_histogram1d_f32(
         { vb, xb, yb, ob }, ob, out_off, static_cast<size_t>(bins) * 4,
         &pc, sizeof(pc), n
     );
+}
+
+static uint64_t fnv1a_spv_key(const uint32_t* spv_words, size_t spv_bytes, uint32_t num_bufs, uint32_t push_bytes) {
+    uint64_t h = 14695981039346656037ULL;
+    const uint8_t* p = reinterpret_cast<const uint8_t*>(spv_words);
+    for (size_t i = 0; i < spv_bytes; ++i) {
+        h ^= static_cast<uint64_t>(p[i]);
+        h *= 1099511628211ULL;
+    }
+    h ^= static_cast<uint64_t>(num_bufs) * 0x9e3779b97f4a7c15ULL;
+    h ^= static_cast<uint64_t>(push_bytes) * 0xbf58476d1ce4e5b9ULL;
+    return h;
+}
+
+static bool create_dyn_pipeline(
+    DirectState& st,
+    const uint32_t* spv_words,
+    size_t spv_bytes,
+    uint32_t num_bufs,
+    uint32_t push_bytes,
+    DynPipeline& out
+) {
+    out.num_bufs = num_bufs;
+    out.push_bytes = push_bytes;
+
+    VkShaderModuleCreateInfo sm_ci{};
+    sm_ci.sType = VK_STRUCTURE_TYPE_SHADER_MODULE_CREATE_INFO;
+    sm_ci.codeSize = spv_bytes;
+    sm_ci.pCode = spv_words;
+    if (vkCreateShaderModule(st.dev, &sm_ci, nullptr, &out.shader_module) != VK_SUCCESS) return false;
+
+    std::vector<VkDescriptorSetLayoutBinding> bindings(num_bufs);
+    for (uint32_t i = 0; i < num_bufs; ++i) {
+        bindings[i] = {};
+        bindings[i].binding = i;
+        bindings[i].descriptorType = VK_DESCRIPTOR_TYPE_STORAGE_BUFFER;
+        bindings[i].descriptorCount = 1;
+        bindings[i].stageFlags = VK_SHADER_STAGE_COMPUTE_BIT;
+    }
+    VkDescriptorSetLayoutCreateInfo dsl_ci{};
+    dsl_ci.sType = VK_STRUCTURE_TYPE_DESCRIPTOR_SET_LAYOUT_CREATE_INFO;
+    dsl_ci.bindingCount = num_bufs;
+    dsl_ci.pBindings = bindings.data();
+    if (vkCreateDescriptorSetLayout(st.dev, &dsl_ci, nullptr, &out.desc_layout) != VK_SUCCESS) return false;
+
+    VkPushConstantRange pc_range{};
+    pc_range.stageFlags = VK_SHADER_STAGE_COMPUTE_BIT;
+    pc_range.offset = 0;
+    pc_range.size = push_bytes;
+
+    VkPipelineLayoutCreateInfo pl_ci{};
+    pl_ci.sType = VK_STRUCTURE_TYPE_PIPELINE_LAYOUT_CREATE_INFO;
+    pl_ci.setLayoutCount = 1;
+    pl_ci.pSetLayouts = &out.desc_layout;
+    pl_ci.pushConstantRangeCount = (push_bytes > 0) ? 1 : 0;
+    pl_ci.pPushConstantRanges = (push_bytes > 0) ? &pc_range : nullptr;
+    if (vkCreatePipelineLayout(st.dev, &pl_ci, nullptr, &out.pipe_layout) != VK_SUCCESS) return false;
+
+    VkComputePipelineCreateInfo cp_ci{};
+    cp_ci.sType = VK_STRUCTURE_TYPE_COMPUTE_PIPELINE_CREATE_INFO;
+    cp_ci.stage.sType = VK_STRUCTURE_TYPE_PIPELINE_SHADER_STAGE_CREATE_INFO;
+    cp_ci.stage.stage = VK_SHADER_STAGE_COMPUTE_BIT;
+    cp_ci.stage.module = out.shader_module;
+    cp_ci.stage.pName = "main";
+    cp_ci.layout = out.pipe_layout;
+    if (vkCreateComputePipelines(st.dev, VK_NULL_HANDLE, 1, &cp_ci, nullptr, &out.pipeline) != VK_SUCCESS) return false;
+
+    return true;
+}
+
+static int flush_spv_locked() {
+    if (g_state.batch_pending <= 0) {
+        return 0;
+    }
+    if (vkEndCommandBuffer(g_state.spv_cmd_buf) != VK_SUCCESS) {
+        g_state.batch_pending = 0;
+        return -1;
+    }
+    if (ggml_backend_vk_submit_compute_cmd(g_state.cached_backend, g_state.spv_cmd_buf, g_state.spv_fence) != 0) {
+        g_state.batch_pending = 0;
+        return -1;
+    }
+    VkResult wrc = vkWaitForFences(g_state.dev, 1, &g_state.spv_fence, VK_TRUE, UINT64_MAX);
+    VkResult rrc = vkResetFences(g_state.dev, 1, &g_state.spv_fence);
+    vkResetDescriptorPool(g_state.dev, g_state.batch_pool, 0);
+    g_state.batch_pending = 0;
+    return (wrc == VK_SUCCESS && rrc == VK_SUCCESS) ? 0 : -1;
+}
+
+static void drain_deferred_frees(std::vector<VknBuffer*>& to_free) {
+    for (VknBuffer* b : to_free) {
+        vkn_internal_free_buffer_now(b);
+    }
+    to_free.clear();
+}
+
+int vkn_internal_defer_free_if_batching(VknBuffer* buf) {
+    std::lock_guard<std::mutex> lock(g_direct_mutex);
+    if (g_state.batch_pending > 0) {
+        g_state.deferred_frees.push_back(buf);
+        return 1;
+    }
+    return 0;
+}
+
+int vkn_spv_begin_batch(void) {
+    std::lock_guard<std::mutex> lock(g_direct_mutex);
+    g_state.batch_mode = true;
+    return 0;
+}
+
+int vkn_spv_end_batch(void) {
+    std::vector<VknBuffer*> to_free;
+    int rc = 0;
+    {
+        std::lock_guard<std::mutex> lock(g_direct_mutex);
+        g_state.batch_mode = false;
+        rc = flush_spv_locked();
+        to_free.swap(g_state.deferred_frees);
+    }
+    drain_deferred_frees(to_free);
+    return rc;
+}
+
+int vkn_spv_flush(void) {
+    std::vector<VknBuffer*> to_free;
+    int rc = 0;
+    {
+        std::lock_guard<std::mutex> lock(g_direct_mutex);
+        rc = flush_spv_locked();
+        to_free.swap(g_state.deferred_frees);
+    }
+    drain_deferred_frees(to_free);
+    return rc;
+}
+
+int vkn_internal_flush_spv_gmutex_held(void) {
+    std::vector<VknBuffer*> to_free;
+    int rc = 0;
+    {
+        std::lock_guard<std::mutex> lock(g_direct_mutex);
+        rc = flush_spv_locked();
+        to_free.swap(g_state.deferred_frees);
+    }
+    for (VknBuffer* b : to_free) {
+        vkn_internal_free_buffer_unlocked(b);
+    }
+    return rc;
+}
+
+int vkn_spv_pending(void) {
+    std::lock_guard<std::mutex> lock(g_direct_mutex);
+    return g_state.batch_pending;
+}
+
+int vkn_dispatch_spv(
+    const uint32_t* spv_words,
+    size_t spv_bytes,
+    const VknBuffer* const* bufs,
+    const size_t* offsets,
+    uint32_t num_bufs,
+    const void* push_data,
+    uint32_t push_bytes,
+    uint32_t gx,
+    uint32_t gy,
+    uint32_t gz
+) {
+    if (!spv_words || spv_bytes == 0 || (spv_bytes % 4) != 0 || gx == 0 || gy == 0 || gz == 0) {
+        return -1;
+    }
+    std::lock_guard<std::mutex> lock(g_direct_mutex);
+    ggml_backend_t backend = g_state.cached_backend ? g_state.cached_backend : vkn_internal_get_backend();
+    if (!ensure_direct_locked(backend)) return -1;
+
+    uint64_t key = fnv1a_spv_key(spv_words, spv_bytes, num_bufs, push_bytes);
+    auto it = g_state.dyn_cache.find(key);
+    if (it == g_state.dyn_cache.end()) {
+        DynPipeline dp{};
+        if (!create_dyn_pipeline(g_state, spv_words, spv_bytes, num_bufs, push_bytes, dp)) {
+            return -2;
+        }
+        it = g_state.dyn_cache.emplace(key, dp).first;
+    }
+    const DynPipeline& pipe = it->second;
+
+    // Auto-flush if approaching batch descriptor pool capacity
+    if (g_state.batch_pending >= 256) {
+        if (flush_spv_locked() != 0) return -3;
+    }
+
+    // Begin command buffer if this is the first dispatch in a batch (or non-batched)
+    if (g_state.batch_pending == 0) {
+        ggml_backend_synchronize(backend);
+        if (vkResetCommandBuffer(g_state.spv_cmd_buf, 0) != VK_SUCCESS) return -4;
+        VkCommandBufferBeginInfo bi{};
+        bi.sType = VK_STRUCTURE_TYPE_COMMAND_BUFFER_BEGIN_INFO;
+        bi.flags = VK_COMMAND_BUFFER_USAGE_ONE_TIME_SUBMIT_BIT;
+        if (vkBeginCommandBuffer(g_state.spv_cmd_buf, &bi) != VK_SUCCESS) return -4;
+    } else {
+        // Lightweight compute-to-compute memory barrier between chained dispatches
+        VkMemoryBarrier mb{};
+        mb.sType = VK_STRUCTURE_TYPE_MEMORY_BARRIER;
+        mb.srcAccessMask = VK_ACCESS_SHADER_WRITE_BIT;
+        mb.dstAccessMask = VK_ACCESS_SHADER_READ_BIT | VK_ACCESS_SHADER_WRITE_BIT;
+        vkCmdPipelineBarrier(
+            g_state.spv_cmd_buf,
+            VK_PIPELINE_STAGE_COMPUTE_SHADER_BIT,
+            VK_PIPELINE_STAGE_COMPUTE_SHADER_BIT,
+            0, 1, &mb, 0, nullptr, 0, nullptr
+        );
+    }
+
+    VkDescriptorSet dset = VK_NULL_HANDLE;
+    VkDescriptorSetAllocateInfo dsa_ci{};
+    dsa_ci.sType = VK_STRUCTURE_TYPE_DESCRIPTOR_SET_ALLOCATE_INFO;
+    dsa_ci.descriptorPool = g_state.batch_pool;
+    dsa_ci.descriptorSetCount = 1;
+    dsa_ci.pSetLayouts = &pipe.desc_layout;
+    if (vkAllocateDescriptorSets(g_state.dev, &dsa_ci, &dset) != VK_SUCCESS) {
+        return -5;
+    }
+
+    std::vector<VkDescriptorBufferInfo> infos(num_bufs);
+    std::vector<VkWriteDescriptorSet> writes(num_bufs);
+    for (uint32_t i = 0; i < num_bufs; ++i) {
+        VkBuffer vkb = get_vk_buffer(bufs[i]);
+        if (vkb == VK_NULL_HANDLE) return -6;
+        infos[i] = { vkb, offsets ? offsets[i] : 0, VK_WHOLE_SIZE };
+        writes[i] = {};
+        writes[i].sType = VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET;
+        writes[i].dstSet = dset;
+        writes[i].dstBinding = i;
+        writes[i].descriptorCount = 1;
+        writes[i].descriptorType = VK_DESCRIPTOR_TYPE_STORAGE_BUFFER;
+        writes[i].pBufferInfo = &infos[i];
+    }
+    if (num_bufs > 0) {
+        vkUpdateDescriptorSets(g_state.dev, num_bufs, writes.data(), 0, nullptr);
+    }
+
+    vkCmdBindPipeline(g_state.spv_cmd_buf, VK_PIPELINE_BIND_POINT_COMPUTE, pipe.pipeline);
+    vkCmdBindDescriptorSets(g_state.spv_cmd_buf, VK_PIPELINE_BIND_POINT_COMPUTE, pipe.pipe_layout, 0, 1, &dset, 0, nullptr);
+    if (push_data && push_bytes > 0) {
+        vkCmdPushConstants(g_state.spv_cmd_buf, pipe.pipe_layout, VK_SHADER_STAGE_COMPUTE_BIT, 0, push_bytes, push_data);
+    }
+    vkCmdDispatch(g_state.spv_cmd_buf, gx, gy, gz);
+    g_state.batch_pending++;
+
+    if (!g_state.batch_mode) {
+        return flush_spv_locked();
+    }
+    return 0;
 }
 
 } // extern "C"

@@ -424,7 +424,7 @@ class VulkanKernel:
             raise ValueError(f"Grid must be int or 2/3-tuple, got {grid!r}")
 
         def _launch(*args):
-            from vkspatial._backend import dispatch_spv_gpu
+            from ._backend import dispatch_spv_gpu
 
             expected = len(self.buf_params) + len(self.scalar_params)
             if len(args) != expected:

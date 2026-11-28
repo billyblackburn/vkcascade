@@ -556,6 +556,22 @@ class _LibHandle:
         ]
         lib.vkn_ncnn_histogram2d_f32.restype = c_int
 
+        lib.vkn_dispatch_spv.argtypes = [
+            c_void_p, c_size_t,
+            c_void_p, c_void_p, ctypes.c_uint32,
+            c_void_p, ctypes.c_uint32,
+            ctypes.c_uint32, ctypes.c_uint32, ctypes.c_uint32,
+        ]
+        lib.vkn_dispatch_spv.restype = c_int
+        lib.vkn_spv_begin_batch.argtypes = []
+        lib.vkn_spv_begin_batch.restype = c_int
+        lib.vkn_spv_end_batch.argtypes = []
+        lib.vkn_spv_end_batch.restype = c_int
+        lib.vkn_spv_flush.argtypes = []
+        lib.vkn_spv_flush.restype = c_int
+        lib.vkn_spv_pending.argtypes = []
+        lib.vkn_spv_pending.restype = c_int
+
 
 _handle = _LibHandle()
 
@@ -700,3 +716,66 @@ def i64_array(values) -> ctypes.Array:
 def i32_array(values) -> ctypes.Array:
     arr_t = ctypes.c_int * len(values)
     return arr_t(*values)
+
+
+_BATCH_DEPTH = threading.local()
+
+
+def dispatch_spv_gpu(
+    spv_bytes: bytes,
+    bufs,
+    push_data: bytes = b"",
+    grid=(1, 1, 1),
+    offsets=None,
+) -> None:
+    """Dispatch an arbitrary SPIR-V compute shader directly via libvknumpy (zero-copy + optional async batching)."""
+    n_bufs = len(bufs)
+    buf_ptrs = (ctypes.c_void_p * n_bufs)(*(b._buf.ptr for b in bufs)) if n_bufs > 0 else None
+    off_arr = (
+        (ctypes.c_size_t * n_bufs)(*(int(o) for o in offsets))
+        if (offsets is not None and n_bufs > 0)
+        else None
+    )
+    spv_buf = ctypes.create_string_buffer(spv_bytes, len(spv_bytes))
+    push_buf = ctypes.create_string_buffer(push_data, len(push_data)) if push_data else None
+    gx, gy, gz = int(grid[0]), int(grid[1]), int(grid[2])
+    rc = lib().vkn_dispatch_spv(
+        ctypes.addressof(spv_buf),
+        len(spv_bytes),
+        ctypes.addressof(buf_ptrs) if buf_ptrs is not None else 0,
+        ctypes.addressof(off_arr) if off_arr is not None else 0,
+        n_bufs,
+        ctypes.addressof(push_buf) if push_buf is not None else 0,
+        len(push_data),
+        gx, gy, gz,
+    )
+    check_rc(rc, "vkn_dispatch_spv")
+
+
+def flush() -> None:
+    """Submit and synchronize any pending batched SPIR-V GPU dispatches."""
+    rc = lib().vkn_spv_flush()
+    check_rc(rc, "vkn_spv_flush")
+
+
+class batch:
+    """Context manager for deferred async Vulkan SPIR-V command-buffer batching.
+
+    Records consecutive SPIR-V dispatches into a single ``VkCommandBuffer`` separated
+    by lightweight ``vkCmdPipelineBarrier``s and submits + waits once on exit (or
+    automatically when reading back to CPU or crossing into a ggml op).
+    """
+
+    def __enter__(self) -> "batch":
+        depth = getattr(_BATCH_DEPTH, "n", 0)
+        _BATCH_DEPTH.n = depth + 1
+        if depth == 0:
+            lib().vkn_spv_begin_batch()
+        return self
+
+    def __exit__(self, exc_type, exc_val, exc_tb) -> None:
+        depth = max(0, getattr(_BATCH_DEPTH, "n", 1) - 1)
+        _BATCH_DEPTH.n = depth
+        if depth == 0:
+            rc = lib().vkn_spv_end_batch()
+            check_rc(rc, "vkn_spv_end_batch")

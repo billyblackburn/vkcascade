@@ -638,7 +638,7 @@ def _realize_elementwise_group(targets: List[ndarray]) -> None:
     push_data = builder.pack_push_constants()
     gx = (n_elems + 255) // 256
 
-    from vkspatial._backend import dispatch_spv_gpu
+    from ._backend import dispatch_spv_gpu
     dispatch_spv_gpu(spv, buf_args, push_data, (gx, 1, 1))
 
     for t, out_a in zip(targets, out_arrs):
@@ -683,7 +683,7 @@ def _realize_reduction(target: ndarray) -> None:
     ident, comb = _reduce_identity_and_combine(op)
     is_mean = op == "reduce_mean"
 
-    from vkspatial._backend import dispatch_spv_gpu
+    from ._backend import dispatch_spv_gpu
 
     if axis is not None:
         # Last-axis row reduction: 1 workgroup of 256 threads per row

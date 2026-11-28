@@ -386,6 +386,24 @@ void*    vkn_vk_get_raw_buffer(const VknBuffer* buf);
 int      vkn_vk_submit_compute(void* cmd_buf, void* fence);
 void     vkn_vk_synchronize(void);
 
+/* Generic cached SPIR-V compute dispatcher with per-buffer byte offsets & async batching */
+int vkn_dispatch_spv(
+    const uint32_t* spv_words,
+    size_t spv_bytes,
+    const VknBuffer* const* bufs,
+    const size_t* offsets,
+    uint32_t num_bufs,
+    const void* push_data,
+    uint32_t push_bytes,
+    uint32_t gx,
+    uint32_t gy,
+    uint32_t gz
+);
+int vkn_spv_begin_batch(void);
+int vkn_spv_end_batch(void);
+int vkn_spv_flush(void);
+int vkn_spv_pending(void);
+
 /* Fast O(N) Vulkan atomicAdd bincount & 2D histogram via ncnn Vulkan pipeline */
 int vkn_ncnn_bincount_i32(
     const VknBuffer* x_i32, size_t x_off,

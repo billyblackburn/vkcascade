@@ -7,6 +7,8 @@ import math
 from typing import Any, Optional, Sequence, Tuple, Union
 import numpy as _np
 
+from .device import is_vulkan_available
+
 from ._backend import (
     NATIVE_FLOAT_DTYPES,
     NCNN_BIN_ATAN2,
@@ -527,22 +529,15 @@ true_divide = divide
 def _ncnn_unary_gpu(ncnn_op: int, np_fn: Any, x: Any) -> ndarray:
     fop = _FUSE_NCNN_UNARY_MAP.get(ncnn_op)
     if fop is not None:
-        from .fuse import record_elementwise
+        from .fuse import record_elementwise, _make_lazy, _realize_elementwise_group
         fused = record_elementwise(fop, (x,))
         if fused is not None:
             return fused
     xa = asarray(x)
-    if xa.dtype in NATIVE_FLOAT_DTYPES and xa.size > 0 and lib().vkn_ncnn_available():
+    if fop is not None and xa.dtype in NATIVE_FLOAT_DTYPES and xa.size > 0 and is_vulkan_available():
         c = xa.astype(_np.float32) if xa.dtype != _np.float32 else xa.contiguous()
-        out = ndarray._empty_uninit(c.shape, _np.float32)
-        rc = lib().vkn_ncnn_unary(
-            ncnn_op,
-            c._buf.ptr, c._offset,
-            c.size,
-            out._buf.ptr, 0,
-            NP_TO_VKN_DTYPE[_np.dtype(_np.float32)],
-        )
-        check_rc(rc, "vkn_ncnn_unary")
+        out = _make_lazy(fop, (c,), c.shape, _np.dtype(_np.float32))
+        _realize_elementwise_group([out])
         return out.astype(xa.dtype) if xa.dtype != _np.float32 else out
     return ndarray._from_numpy(_np.asarray(np_fn(xa.to_numpy())))
 
@@ -550,7 +545,7 @@ def _ncnn_unary_gpu(ncnn_op: int, np_fn: Any, x: Any) -> ndarray:
 def _ncnn_binary_gpu(ncnn_op: int, np_fn: Any, a: Any, b: Any) -> ndarray:
     fop = _FUSE_NCNN_BIN_MAP.get(ncnn_op)
     if fop is not None:
-        from .fuse import record_elementwise
+        from .fuse import record_elementwise, _make_lazy, _realize_elementwise_group
         fused = record_elementwise(fop, (a, b))
         if fused is not None:
             return fused
@@ -558,19 +553,11 @@ def _ncnn_binary_gpu(ncnn_op: int, np_fn: Any, a: Any, b: Any) -> ndarray:
     xb = asarray(b)
     dt = _common_float_dtype(xa, xb)
     out_shape = _broadcast_shapes(xa.shape, xb.shape)
-    if dt in NATIVE_FLOAT_DTYPES and len(out_shape) <= 4 and math.prod(out_shape) > 0 and lib().vkn_ncnn_available():
-        ba = broadcast_to(xa.astype(_np.float32) if xa.dtype != _np.float32 else xa, out_shape).contiguous()
-        bb = broadcast_to(xb.astype(_np.float32) if xb.dtype != _np.float32 else xb, out_shape).contiguous()
-        out = ndarray._empty_uninit(out_shape, _np.float32)
-        rc = lib().vkn_ncnn_binary(
-            ncnn_op,
-            ba._buf.ptr, ba._offset,
-            bb._buf.ptr, bb._offset,
-            out.size,
-            out._buf.ptr, 0,
-            NP_TO_VKN_DTYPE[_np.dtype(_np.float32)],
-        )
-        check_rc(rc, "vkn_ncnn_binary")
+    if fop is not None and dt in NATIVE_FLOAT_DTYPES and len(out_shape) <= 4 and math.prod(out_shape) > 0 and is_vulkan_available():
+        ca = xa.astype(_np.float32) if xa.dtype != _np.float32 else xa.contiguous()
+        cb = xb.astype(_np.float32) if xb.dtype != _np.float32 else xb.contiguous()
+        out = _make_lazy(fop, (ca, cb), out_shape, _np.dtype(_np.float32))
+        _realize_elementwise_group([out])
         return out.astype(dt) if dt != _np.float32 else out
     return ndarray._from_numpy(_np.asarray(np_fn(xa.to_numpy(), xb.to_numpy())))
 
@@ -1204,24 +1191,17 @@ def argmin(a: Any, axis: Any = None, keepdims: bool = False) -> ndarray:
 def _ncnn_reduce(ncnn_reduce_op: int, np_fn: Any, a: Any, axis: Any = None, keepdims: bool = False) -> ndarray:
     fop = _FUSE_NCNN_REDUCE_MAP.get(ncnn_reduce_op)
     if fop is not None:
-        from .fuse import record_reduction
+        from .fuse import record_reduction, _make_lazy, _realize_reduction
         fused = record_reduction(fop, a, axis=axis, keepdims=keepdims)
         if fused is not None:
             return fused
     xa = asarray(a)
-    if xa.dtype in NATIVE_FLOAT_DTYPES and xa.size > 0 and lib().vkn_ncnn_available():
+    if fop is not None and xa.dtype in NATIVE_FLOAT_DTYPES and xa.size > 0 and is_vulkan_available():
         if axis is None:
             c = xa.astype(_np.float32) if xa.dtype != _np.float32 else xa.contiguous()
             out_shape = (1,) * xa.ndim if keepdims else ()
-            out = ndarray._empty_uninit(out_shape, _np.float32)
-            rc = lib().vkn_ncnn_reduce_rows(
-                ncnn_reduce_op,
-                c._buf.ptr, c._offset,
-                1, c.size,
-                out._buf.ptr, 0,
-                NP_TO_VKN_DTYPE[_np.dtype(_np.float32)],
-            )
-            check_rc(rc, "vkn_ncnn_reduce_rows")
+            out = _make_lazy(fop, (c,), out_shape, _np.dtype(_np.float32), attrs={"axis": None, "keepdims": bool(keepdims)})
+            _realize_reduction(out)
             return out.astype(xa.dtype) if xa.dtype != _np.float32 else out
 
         if isinstance(axis, int):
@@ -1233,18 +1213,9 @@ def _ncnn_reduce(ncnn_reduce_op: int, np_fn: Any, a: Any, axis: Any = None, keep
                 perm = [i for i in range(orig_ndim) if i != ax] + [ax]
                 xa = xa.transpose(perm)
             c = xa.astype(_np.float32) if xa.dtype != _np.float32 else xa.contiguous()
-            cols = c.shape[-1]
-            rows = c.size // cols
             reduced_shape = c.shape[:-1]
-            out = ndarray._empty_uninit(reduced_shape, _np.float32)
-            rc = lib().vkn_ncnn_reduce_rows(
-                ncnn_reduce_op,
-                c._buf.ptr, c._offset,
-                rows, cols,
-                out._buf.ptr, 0,
-                NP_TO_VKN_DTYPE[_np.dtype(_np.float32)],
-            )
-            check_rc(rc, "vkn_ncnn_reduce_rows")
+            out = _make_lazy(fop, (c,), reduced_shape, _np.dtype(_np.float32), attrs={"axis": orig_ndim - 1, "keepdims": False})
+            _realize_reduction(out)
             if xa.dtype != _np.float32:
                 out = out.astype(xa.dtype)
             if keepdims:
