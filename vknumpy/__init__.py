@@ -225,5 +225,10 @@ from .kernel import (
     local_id_z,
     shared_array,
 )
+from .fuse import (
+    fuse,
+    is_fusing,
+    realize,
+)
 
 __version__ = "0.1.0"

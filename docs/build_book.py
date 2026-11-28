@@ -101,6 +101,8 @@ GLOSSARY = [
      "The compact binary bytecode that Vulkan GPUs execute. Our fused kernels compile GLSL shaders into SPIR-V once and run natively in VRAM."),
     ("GLSL", "OpenGL Shading Language", "Hardware & Vulkan",
      "A C-like language for writing GPU compute shaders that compile to SPIR-V for Vulkan."),
+    ("Kernel Fusion", "Automatic GPU Kernel Fusion (with vnp.fuse():)", "Hardware & Vulkan",
+     "Combining a chain of elementwise math ops (and even reductions like mean/sum) into a single Vulkan SPIR-V shader so intermediate arrays stay in fast GPU registers instead of round-tripping through VRAM."),
     ("LUT", "Lookup Table", "Data & ML",
      "A fast 256-entry color table (used by vkcolorcet) that maps numbers to RGB colors in one instant lookup."),
     ("R²", "Coefficient of Determination (R-Squared)", "Metrics & Losses",

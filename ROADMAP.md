@@ -54,5 +54,6 @@ This roadmap tracks what is complete and what's next for both the **interactive 
 ### `vknumpy` & Core Vulkan Backend
 - [ ] **`vknumpy.fft` (`VkFFT`):** Header-only GPU 1D/2D FFTs for signal processing and physics demos.
 - [ ] **Multi-GPU & Explicit Device Selection:** `vknumpy.list_devices()` and `vknumpy.set_device(idx)` for multi-GPU desktops/laptops (iGPU + dGPU).
-- [ ] **Lazy Graph Fusion (`with vnp.fuse():`)** and zero-copy VRAM sharing between `ggml-vulkan` and `ncnn` on discrete GPUs.
+- [x] **Lazy Graph Fusion (`with vnp.fuse():` / `@vnp.fuse`):** Automatic GLSL 450 → SPIR-V elementwise + shared-memory reduction fusion with CSE, structural push-constant caching, multi-output fusion, broadcasting/sliced views, and persistent disk SPIR-V cache (`~/.cache/vknumpy/spv/`).
+- [ ] **Async SPIR-V Command-Buffer Batching & Native Zero-Copy SPIR-V** (eliminate per-op fence stalls and replace `ncnn` CPU-bounce ops with zero-copy native Vulkan SPIR-V).
 - [ ] **Cross-Platform Wheels:** Pre-built manylinux, Windows, and macOS (MoltenVK) wheels via GitHub Actions.

@@ -338,7 +338,83 @@ def einsum(subscripts: str, *operands: Any) -> ndarray:
 # Elementwise Binary Ops & Broadcasting
 # ======================================================================
 
+_FUSE_BIN_MAP = {
+    VKN_BIN_ADD: "add",
+    VKN_BIN_SUB: "sub",
+    VKN_BIN_MUL: "mul",
+    VKN_BIN_DIV: "div",
+    VKN_BIN_MAX: "maximum",
+    VKN_BIN_MIN: "minimum",
+    VKN_BIN_GT: "gt",
+    VKN_BIN_LT: "lt",
+    VKN_BIN_GE: "ge",
+    VKN_BIN_LE: "le",
+    VKN_BIN_EQ: "eq",
+    VKN_BIN_NE: "ne",
+}
+
+_FUSE_NCNN_BIN_MAP = {
+    NCNN_BIN_POW: "pow",
+    NCNN_BIN_ATAN2: "atan2",
+    NCNN_BIN_FMOD: "fmod",
+    NCNN_BIN_FLOOR_DIVIDE: "floor_divide",
+    NCNN_BIN_LOGADDEXP: "logaddexp",
+}
+
+_FUSE_NCNN_UNARY_MAP = {
+    NCNN_UNARY_ASIN: "arcsin",
+    NCNN_UNARY_ACOS: "arccos",
+    NCNN_UNARY_ATAN: "arctan",
+    NCNN_UNARY_ASINH: "arcsinh",
+}
+
+_FUSE_UNARY_MAP = {
+    VKN_UNARY_NEG: "neg",
+    VKN_UNARY_ABS: "abs",
+    VKN_UNARY_SQR: "square",
+    VKN_UNARY_SQRT: "sqrt",
+    VKN_UNARY_EXP: "exp",
+    VKN_UNARY_LOG: "log",
+    VKN_UNARY_SIN: "sin",
+    VKN_UNARY_COS: "cos",
+    VKN_UNARY_TANH: "tanh",
+    VKN_UNARY_RELU: "relu",
+    VKN_UNARY_SIGMOID: "sigmoid",
+    VKN_UNARY_SILU: "silu",
+    VKN_UNARY_GELU: "gelu",
+    VKN_UNARY_FLOOR: "floor",
+    VKN_UNARY_CEIL: "ceil",
+    VKN_UNARY_ROUND: "round",
+    VKN_UNARY_TRUNC: "trunc",
+    VKN_UNARY_SGN: "sign",
+    VKN_UNARY_EXPM1: "expm1",
+}
+
+_FUSE_NCNN_REDUCE_MAP = {
+    NCNN_REDUCE_MAX: "reduce_max",
+    NCNN_REDUCE_MIN: "reduce_min",
+    NCNN_REDUCE_PROD: "reduce_prod",
+}
+
+
 def _scale_bias(x: ndarray, scale: float, bias: float) -> ndarray:
+    from .fuse import record_elementwise
+    if x._lazy is not None or _is_fusing_fast():
+        cur: Any = x
+        if scale != 1.0:
+            r = record_elementwise("mul", (cur, float(scale)))
+            if r is not None:
+                cur = r
+            else:
+                cur = None
+        if cur is not None and bias != 0.0:
+            r = record_elementwise("add", (cur, float(bias)))
+            if r is not None:
+                cur = r
+            else:
+                cur = None
+        if cur is not None and isinstance(cur, ndarray) and cur._lazy is not None:
+            return cur
     c = x.contiguous()
     out = ndarray._empty_uninit(c.shape, c.dtype)
     if c.size > 0:
@@ -353,7 +429,19 @@ def _scale_bias(x: ndarray, scale: float, bias: float) -> ndarray:
     return out
 
 
+def _is_fusing_fast() -> bool:
+    from .fuse import is_fusing
+    return is_fusing()
+
+
 def _binary_gpu(op_code: int, np_fn: Any, a: Any, b: Any) -> ndarray:
+    fop = _FUSE_BIN_MAP.get(op_code)
+    if fop is not None:
+        from .fuse import record_elementwise
+        fused = record_elementwise(fop, (a, b))
+        if fused is not None:
+            return fused
+
     # Scalar fast paths (single fused ggml_scale_bias kernel on GPU!)
     if isinstance(a, ndarray) and _is_scalar(b) and a.dtype in NATIVE_FLOAT_DTYPES:
         val = float(b)
@@ -437,6 +525,12 @@ true_divide = divide
 
 
 def _ncnn_unary_gpu(ncnn_op: int, np_fn: Any, x: Any) -> ndarray:
+    fop = _FUSE_NCNN_UNARY_MAP.get(ncnn_op)
+    if fop is not None:
+        from .fuse import record_elementwise
+        fused = record_elementwise(fop, (x,))
+        if fused is not None:
+            return fused
     xa = asarray(x)
     if xa.dtype in NATIVE_FLOAT_DTYPES and xa.size > 0 and lib().vkn_ncnn_available():
         c = xa.astype(_np.float32) if xa.dtype != _np.float32 else xa.contiguous()
@@ -454,6 +548,12 @@ def _ncnn_unary_gpu(ncnn_op: int, np_fn: Any, x: Any) -> ndarray:
 
 
 def _ncnn_binary_gpu(ncnn_op: int, np_fn: Any, a: Any, b: Any) -> ndarray:
+    fop = _FUSE_NCNN_BIN_MAP.get(ncnn_op)
+    if fop is not None:
+        from .fuse import record_elementwise
+        fused = record_elementwise(fop, (a, b))
+        if fused is not None:
+            return fused
     xa = asarray(a)
     xb = asarray(b)
     dt = _common_float_dtype(xa, xb)
@@ -552,6 +652,12 @@ def arctanh(x: Any) -> ndarray:
 # ======================================================================
 
 def _unary_gpu(op_code: int, np_fn: Any, x: Any) -> ndarray:
+    fop = _FUSE_UNARY_MAP.get(op_code)
+    if fop is not None:
+        from .fuse import record_elementwise
+        fused = record_elementwise(fop, (x,))
+        if fused is not None:
+            return fused
     xa = asarray(x)
     if xa.dtype not in NATIVE_FLOAT_DTYPES:
         return ndarray._from_numpy(_np.asarray(np_fn(xa.to_numpy())))
@@ -729,6 +835,12 @@ def heaviside(x1: Any, x2: Any) -> ndarray:
 
 
 def clip(a: Any, a_min: Any, a_max: Any) -> ndarray:
+    from .fuse import record_elementwise
+    lo_arg = -3.402823466e+38 if a_min is None else a_min
+    hi_arg = 3.402823466e+38 if a_max is None else a_max
+    fused = record_elementwise("clip", (a, lo_arg, hi_arg))
+    if fused is not None:
+        return fused
     xa = asarray(a)
     if xa.dtype in NATIVE_FLOAT_DTYPES and (_is_scalar(a_min) or a_min is None) and (_is_scalar(a_max) or a_max is None):
         lo = float("-inf") if a_min is None else float(a_min)
@@ -767,6 +879,12 @@ def minimum(a: Any, b: Any) -> ndarray:
 
 
 def _compare_gpu(op_code: int, np_fn: Any, a: Any, b: Any) -> ndarray:
+    fop = _FUSE_BIN_MAP.get(op_code)
+    if fop is not None:
+        from .fuse import record_elementwise
+        fused = record_elementwise(fop, (a, b), out_dtype=_np.dtype(_np.bool_))
+        if fused is not None:
+            return fused
     xa = asarray(a)
     xb = asarray(b)
     dt = _common_float_dtype(xa, xb)
@@ -805,6 +923,10 @@ def not_equal(a: Any, b: Any) -> ndarray:
 
 
 def logical_not(x: Any) -> ndarray:
+    from .fuse import record_elementwise
+    fused = record_elementwise("logical_not", (x,), out_dtype=_np.dtype(_np.bool_))
+    if fused is not None:
+        return fused
     xa = asarray(x)
     if xa.dtype == _np.dtype(_np.bool_):
         return ndarray._from_numpy(_np.logical_not(xa.to_numpy()))
@@ -812,6 +934,10 @@ def logical_not(x: Any) -> ndarray:
 
 
 def logical_and(a: Any, b: Any) -> ndarray:
+    from .fuse import record_elementwise
+    fused = record_elementwise("logical_and", (a, b), out_dtype=_np.dtype(_np.bool_))
+    if fused is not None:
+        return fused
     xa_raw = asarray(a)
     xb_raw = asarray(b)
     if xa_raw.dtype == _np.dtype(_np.bool_) and xb_raw.dtype == _np.dtype(_np.bool_):
@@ -822,6 +948,10 @@ def logical_and(a: Any, b: Any) -> ndarray:
 
 
 def logical_or(a: Any, b: Any) -> ndarray:
+    from .fuse import record_elementwise
+    fused = record_elementwise("logical_or", (a, b), out_dtype=_np.dtype(_np.bool_))
+    if fused is not None:
+        return fused
     xa_raw = asarray(a)
     xb_raw = asarray(b)
     if xa_raw.dtype == _np.dtype(_np.bool_) and xb_raw.dtype == _np.dtype(_np.bool_):
@@ -832,6 +962,10 @@ def logical_or(a: Any, b: Any) -> ndarray:
 
 
 def logical_xor(a: Any, b: Any) -> ndarray:
+    from .fuse import record_elementwise
+    fused = record_elementwise("logical_xor", (a, b), out_dtype=_np.dtype(_np.bool_))
+    if fused is not None:
+        return fused
     xa_raw = asarray(a)
     xb_raw = asarray(b)
     if xa_raw.dtype == _np.dtype(_np.bool_) and xb_raw.dtype == _np.dtype(_np.bool_):
@@ -870,6 +1004,11 @@ def where(condition: Any, x: Any = None, y: Any = None) -> Any:
     if x is None and y is None:
         cond = condition.to_numpy() if isinstance(condition, ndarray) else _np.asarray(condition)
         return tuple(ndarray._from_numpy(idx) for idx in _np.where(cond))
+
+    from .fuse import record_elementwise
+    fused = record_elementwise("where", (condition, x, y), out_dtype=_np.dtype(_np.float32))
+    if fused is not None:
+        return fused
 
     xc = asarray(condition)
     xx = asarray(x)
@@ -913,6 +1052,10 @@ def where(condition: Any, x: Any = None, y: Any = None) -> Any:
 # ======================================================================
 
 def sum(a: Any, axis: Any = None, keepdims: bool = False) -> ndarray:
+    from .fuse import record_reduction
+    fused = record_reduction("reduce_sum", a, axis=axis, keepdims=keepdims)
+    if fused is not None:
+        return fused
     xa = asarray(a)
     if xa.dtype in NATIVE_FLOAT_DTYPES and xa.size > 0:
         if axis is None:
@@ -960,6 +1103,10 @@ def sum(a: Any, axis: Any = None, keepdims: bool = False) -> ndarray:
 
 
 def mean(a: Any, axis: Any = None, keepdims: bool = False) -> ndarray:
+    from .fuse import record_reduction
+    fused = record_reduction("reduce_mean", a, axis=axis, keepdims=keepdims)
+    if fused is not None:
+        return fused
     xa = asarray(a)
     if xa.dtype in NATIVE_FLOAT_DTYPES and xa.size > 0:
         if axis is None:
@@ -1055,6 +1202,12 @@ def argmin(a: Any, axis: Any = None, keepdims: bool = False) -> ndarray:
 
 
 def _ncnn_reduce(ncnn_reduce_op: int, np_fn: Any, a: Any, axis: Any = None, keepdims: bool = False) -> ndarray:
+    fop = _FUSE_NCNN_REDUCE_MAP.get(ncnn_reduce_op)
+    if fop is not None:
+        from .fuse import record_reduction
+        fused = record_reduction(fop, a, axis=axis, keepdims=keepdims)
+        if fused is not None:
+            return fused
     xa = asarray(a)
     if xa.dtype in NATIVE_FLOAT_DTYPES and xa.size > 0 and lib().vkn_ncnn_available():
         if axis is None:

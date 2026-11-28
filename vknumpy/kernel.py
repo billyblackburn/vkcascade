@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 import ast
+import hashlib
 import inspect
+import os
 import shutil
 import struct
 import subprocess
@@ -329,8 +331,39 @@ class _GLSLTranspiler:
         raise SyntaxError(f"Unsupported expression in @vnp.kernel: {ast.dump(node)}")
 
 
+_SPV_MEM_CACHE: Dict[str, bytes] = {}
+
+
+def _spv_cache_dir() -> Optional[Path]:
+    env = os.environ.get("VKNUMPY_SPV_CACHE_DIR")
+    if env == "":
+        return None
+    base = Path(env) if env else (Path.home() / ".cache" / "vknumpy" / "spv")
+    try:
+        base.mkdir(parents=True, exist_ok=True)
+        return base
+    except OSError:
+        return None
+
+
 def _compile_glsl_to_spirv(glsl_src: str) -> bytes:
-    """Compile GLSL 450 compute shader source to SPIR-V bytes via glslangValidator."""
+    """Compile GLSL 450 compute shader source to SPIR-V bytes via glslangValidator (with mem + disk cache)."""
+    key = hashlib.sha256(glsl_src.encode("utf-8")).hexdigest()
+    cached = _SPV_MEM_CACHE.get(key)
+    if cached is not None:
+        return cached
+
+    cdir = _spv_cache_dir()
+    cpath = (cdir / f"{key}.spv") if cdir is not None else None
+    if cpath is not None and cpath.is_file():
+        try:
+            data = cpath.read_bytes()
+            if len(data) >= 20 and data[:4] in (b"\x03\x02\x23\x07", b"\x07\x23\x02\x03"):
+                _SPV_MEM_CACHE[key] = data
+                return data
+        except OSError:
+            pass
+
     compiler = shutil.which("glslangValidator") or shutil.which("glslang")
     if compiler is None:
         raise RuntimeError("glslangValidator not found on PATH (install `glslang` in pixi.toml)")
@@ -347,7 +380,17 @@ def _compile_glsl_to_spirv(glsl_src: str) -> bytes:
             raise RuntimeError(
                 f"GLSL -> SPIR-V compilation failed:\n{proc.stdout}\n{proc.stderr}\n--- Generated GLSL ---\n{glsl_src}"
             )
-        return spv_p.read_bytes()
+        data = spv_p.read_bytes()
+
+    _SPV_MEM_CACHE[key] = data
+    if cpath is not None:
+        try:
+            tmp = cpath.with_suffix(f".tmp.{os.getpid()}")
+            tmp.write_bytes(data)
+            os.replace(tmp, cpath)
+        except OSError:
+            pass
+    return data
 
 
 class VulkanKernel:

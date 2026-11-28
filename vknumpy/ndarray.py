@@ -24,21 +24,45 @@ def _prod(shape: Tuple[int, ...]) -> int:
 class ndarray:
     """N-dimensional array stored in Vulkan device memory via ggml-vulkan."""
 
-    __slots__ = ("_buf", "_shape", "_dtype", "_offset", "_transposed_last2")
+    __slots__ = ("_buf_storage", "_lazy", "_shape", "_dtype", "_offset", "_transposed_last2", "__weakref__")
 
     def __init__(
         self,
-        buf: DeviceBuffer,
+        buf: Optional[DeviceBuffer],
         shape: Tuple[int, ...],
         dtype: Union[_np.dtype, type, str],
         offset: int = 0,
         transposed_last2: bool = False,
+        lazy: Any = None,
     ) -> None:
-        self._buf = buf
+        self._buf_storage = buf
+        self._lazy = lazy
         self._shape = tuple(int(d) for d in shape)
         self._dtype = _np.dtype(dtype)
         self._offset = int(offset)
         self._transposed_last2 = bool(transposed_last2)
+
+    @property
+    def _buf(self) -> DeviceBuffer:
+        if self._lazy is not None:
+            self._realize()
+        assert self._buf_storage is not None
+        return self._buf_storage
+
+    @_buf.setter
+    def _buf(self, value: Optional[DeviceBuffer]) -> None:
+        self._buf_storage = value
+
+    def _realize(self) -> DeviceBuffer:
+        if self._lazy is not None:
+            from .fuse import realize
+            realize(self)
+        assert self._buf_storage is not None
+        return self._buf_storage
+
+    @classmethod
+    def _from_lazy(cls, node: Any) -> "ndarray":
+        return cls(None, node.shape, node.dtype, offset=0, transposed_last2=False, lazy=node)
 
     @classmethod
     def _from_numpy(cls, arr: _np.ndarray) -> "ndarray":

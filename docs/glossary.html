@@ -66,7 +66,7 @@
 <body>
   <div class="nav">
     <button onclick="if (history.length > 1) history.back(); else location.href='index.html';">&larr; Back</button>
-    <span class="title">Acronym Glossary (76 Terms)</span>
+    <span class="title">Acronym Glossary (77 Terms)</span>
     <span style="display:flex;gap:6px;flex-wrap:wrap;">
       <a href="reference.html" style="color:var(--mint);border-color:rgba(114,241,184,0.45);">&#128218; API Docs</a>
       <a href="index.html">Book Home</a>
@@ -324,6 +324,14 @@
         </div>
         <div class="term-full">BM25 Keyword + Neural Vector Search</div>
         <p class="term-desc">Running exact full-text search (BM25) and semantic GPU vector search together and fusing them with RRF — the production standard for RAG so both rare names/codes and synonyms match.</p>
+      </div>
+      <div class="term-card" id="term-kernel-fusion" data-search="kernel fusion automatic gpu kernel fusion (with vnp.fuse():) hardware &amp; vulkan combining a chain of elementwise math ops (and even reductions like mean/sum) into a single vulkan spir-v shader so intermediate arrays stay in fast gpu registers instead of round-tripping through vram.">
+        <div class="term-head">
+          <span class="term-abbr">Kernel Fusion</span>
+          <span class="term-cat">Hardware &amp; Vulkan</span>
+        </div>
+        <div class="term-full">Automatic GPU Kernel Fusion (with vnp.fuse():)</div>
+        <p class="term-desc">Combining a chain of elementwise math ops (and even reductions like mean/sum) into a single Vulkan SPIR-V shader so intermediate arrays stay in fast GPU registers instead of round-tripping through VRAM.</p>
       </div>
       <div class="term-card" id="term-kmeans" data-search="kmeans k-means clustering classical ml an unsupervised algorithm that automatically groups points into k natural clusters (like discovering 12 california housing sub-markets from lat/lon!).">
         <div class="term-head">
