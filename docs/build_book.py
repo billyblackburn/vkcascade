@@ -21,6 +21,7 @@ CHAPTERS = [
     ("examples/06_geospatial/01_earthquakes_classical_ml.ipynb",         "11_geospatial_classical_ml.html",     "Geospatial &middot; Part 1: Classical Geo-ML"),
     ("examples/06_geospatial/02_earthquakes_geo_neural_net.ipynb",       "12_geospatial_neural_net.html",       "Geospatial &middot; Part 2: Deep Geo-AI"),
     ("examples/bonus_labs/vram_profiling_and_oom.ipynb",                 "bonus_vram_profiling.html",           "Bonus &middot; Vulkan VRAM Profiling &amp; OOM"),
+    ("examples/bonus_labs/gpu_benchmarks_vs_nvidia.ipynb",               "bonus_gpu_benchmarks.html",           "Benchmarking &middot; Vulkan vs. NVIDIA (15 W)"),
 ]
 
 # (Term, Full Name, Category, Plain-English Explanation)
@@ -1252,6 +1253,18 @@ index_html = f"""<!DOCTYPE html>
         </div>
         <h3>Vulkan VRAM Profiling, Out-of-Memory (OOM) &amp; <code>vpd.scan_csv</code> Streaming Lab</h3>
         <p>Tour every <code>vknumpy</code> memory tool, watch the 4 GB BIOS UMA vs. 12 GB GTT spillover live, push past the 4 GB single-buffer limit, trigger a real Vulkan OOM, and stream 10M+ rows at 2.0M rows/sec with <code>vpd.scan_csv</code>.</p>
+      </a>
+    </div>
+
+    <h2>Benchmarking &middot; Open Vulkan vs. NVIDIA CUDA (15 W)</h2>
+    <div class="grid">
+      <a class="card dt-tabular" href="chapters/bonus_gpu_benchmarks.html">
+        <div class="card-head">
+          <span class="ch">Benchmarking &middot; Steam Deck (15 W) vs. NVIDIA Jetson Orin Nano (15 W)</span>
+          <span class="pill">614&ndash;807 GFLOPS &middot; 43 GB/s &middot; 153k samp/s</span>
+        </div>
+        <h3>Head-to-Head GPU Benchmarks: <code>vnp.Graph</code>, <code>vnp.fuse()</code>, <code>vnp.batch()</code> &amp; <code>vt.compile()</code></h3>
+        <p>Run the exact same FP32 GEMM, STREAM Triad memory bandwidth, fused MSE reduction, async SPIR-V batching, and 4-layer MLP inference benchmarks on your Vulkan GPU &mdash; and compare live charts directly against NVIDIA&rsquo;s 15 W Jetson Orin Nano running proprietary CUDA/cuBLAS.</p>
       </a>
     </div>
 
