@@ -13,11 +13,11 @@ jobs:
       - name: Checkout vkdata
         uses: actions/checkout@v4
 
-      - name: Install Vulkan loader, glslang & patchelf
+      - name: Install Vulkan loader, glslang, gcc & patchelf
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
-            libvulkan-dev glslang-tools patchelf
+            build-essential libvulkan-dev glslang-tools patchelf
 
       - name: Setup Pixi
         uses: prefix-dev/setup-pixi@v0.8.1
@@ -25,9 +25,13 @@ jobs:
           pixi-version: latest
           cache: true
 
-      - name: Setup, build, and package universal py3 manylinux wheel
+      - name: Setup, build, and package universal py3 manylinux_2_35 wheel
         run: |
           pixi run setup
+          CC=/usr/bin/gcc CXX=/usr/bin/g++ pixi run cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_C_COMPILER=/usr/bin/gcc -DCMAKE_CXX_COMPILER=/usr/bin/g++ \
+            -DVulkan_INCLUDE_DIR="$PWD/third_party/vulkan-include" \
+            -DVulkan_LIBRARY=/usr/lib/x86_64-linux-gnu/libvulkan.so
           pixi run build
           pixi run wheel
           python3 - <<'EOF'
