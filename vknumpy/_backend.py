@@ -112,6 +112,36 @@ def _find_library() -> Path:
     )
 
 
+def _ensure_headless_nvidia_icd() -> None:
+    """Auto-configure the headless NVIDIA Vulkan ICD manifest on Google Colab runtimes."""
+    if sys.platform != "linux":
+        return
+    if os.environ.get("VK_ICD_FILENAMES") or os.environ.get("VK_DRIVER_FILES"):
+        return
+    egl_lib = Path("/usr/lib64-nvidia/libEGL_nvidia.so.0")
+    etc_icd = Path("/etc/vulkan/icd.d/nvidia_icd.json")
+    if not egl_lib.exists() or etc_icd.exists():
+        return
+    import json
+    import tempfile
+
+    manifest = json.dumps({
+        "file_format_version": "1.0.0",
+        "ICD": {
+            "library_path": str(egl_lib),
+            "api_version": "1.4.312",
+        },
+    }, indent=2)
+    try:
+        etc_icd.parent.mkdir(parents=True, exist_ok=True)
+        etc_icd.write_text(manifest, encoding="utf-8")
+    except OSError:
+        tmp_icd = Path(tempfile.gettempdir()) / "vkdata_nvidia_icd.json"
+        tmp_icd.write_text(manifest, encoding="utf-8")
+        os.environ["VK_ICD_FILENAMES"] = str(tmp_icd)
+        os.environ["VK_DRIVER_FILES"] = str(tmp_icd)
+
+
 class _LibHandle:
     def __init__(self) -> None:
         self._lib: Optional[ctypes.CDLL] = None
@@ -124,6 +154,7 @@ class _LibHandle:
             if "GGML_VK_DISABLE_F16" not in os.environ:
                 if os.environ.get("VKNUMPY_FAST_FP16", "0") not in ("1", "true", "TRUE"):
                     os.environ["GGML_VK_DISABLE_F16"] = "1"
+            _ensure_headless_nvidia_icd()
             lib_path = _find_library()
             lib = ctypes.CDLL(str(lib_path))
             self._bind(lib)
