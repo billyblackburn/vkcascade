@@ -404,6 +404,25 @@ int vkn_spv_end_batch(void);
 int vkn_spv_flush(void);
 int vkn_spv_pending(void);
 
+/* Multi-op persistent ggml_cgraph builder & replay engine (llama.cpp / CUDA-Graph style) */
+typedef struct VknGraph VknGraph;
+
+VknGraph* vkn_graph_new(void);
+void      vkn_graph_free(VknGraph* g);
+int       vkn_graph_input(VknGraph* g, const VknBuffer* buf, size_t off, const int64_t* shape, int ndim, int dtype);
+int       vkn_graph_rebind(VknGraph* g, int node_id, const VknBuffer* buf, size_t off);
+int       vkn_graph_matmul(VknGraph* g, int a_id, int b_id, int b_transposed);
+int       vkn_graph_binary(VknGraph* g, int op_code, int a_id, int b_id);
+int       vkn_graph_unary(VknGraph* g, int op_code, int a_id);
+int       vkn_graph_scale_bias(VknGraph* g, int a_id, float scale, float bias);
+int       vkn_graph_rms_norm(VknGraph* g, int a_id, float eps);
+int       vkn_graph_layer_norm(VknGraph* g, int a_id, float eps);
+int       vkn_graph_softmax(VknGraph* g, int a_id);
+int       vkn_graph_bind_output(VknGraph* g, int node_id, VknBuffer* out, size_t out_off);
+int       vkn_graph_compile(VknGraph* g, const int* out_ids, int n_outs);
+int       vkn_graph_execute(VknGraph* g);
+int       vkn_graph_num_nodes(const VknGraph* g);
+
 /* Fast O(N) Vulkan atomicAdd bincount & 2D histogram via ncnn Vulkan pipeline */
 int vkn_ncnn_bincount_i32(
     const VknBuffer* x_i32, size_t x_off,

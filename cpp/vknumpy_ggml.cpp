@@ -1510,6 +1510,198 @@ int vkn_scatter_nonzero(
     return rc;
 }
 
+/* ============================================================================
+ * Multi-op persistent ggml_cgraph builder & replay engine (llama.cpp style)
+ * ============================================================================ */
+
+struct VknGraph {
+    ggml_context*              ctx      = nullptr;
+    ggml_gallocr_t             galloc   = nullptr;
+    ggml_cgraph*               gf       = nullptr;
+    std::vector<ggml_tensor*>  nodes;
+    bool                       compiled = false;
+};
+
+VknGraph* vkn_graph_new(void) {
+    std::lock_guard<std::mutex> lock(g_mutex);
+    if (ensure_init_locked() != 0) return nullptr;
+
+    ggml_init_params params = {
+        /* mem_size   */ 64 * 1024 * 1024,
+        /* mem_buffer */ nullptr,
+        /* no_alloc   */ true,
+    };
+    ggml_context* ctx = ggml_init(params);
+    if (!ctx) return nullptr;
+    ggml_gallocr_t ga = ggml_gallocr_new(g_buft);
+    if (!ga) {
+        ggml_free(ctx);
+        return nullptr;
+    }
+    auto* g = new VknGraph();
+    g->ctx = ctx;
+    g->galloc = ga;
+    return g;
+}
+
+void vkn_graph_free(VknGraph* g) {
+    if (!g) return;
+    std::lock_guard<std::mutex> lock(g_mutex);
+    if (g->galloc) ggml_gallocr_free(g->galloc);
+    if (g->ctx) ggml_free(g->ctx);
+    delete g;
+}
+
+int vkn_graph_input(VknGraph* g, const VknBuffer* buf, size_t off, const int64_t* shape, int ndim, int dtype) {
+    if (!g || !buf || !shape || ndim < 1 || ndim > 4) return -1;
+    int64_t ne[4];
+    np_shape_to_ggml_ne(shape, ndim, ne);
+    ggml_tensor* t = ggml_new_tensor_4d(g->ctx, to_ggml_type(dtype), ne[0], ne[1], ne[2], ne[3]);
+    bind_tensor(t, buf, off);
+    int id = static_cast<int>(g->nodes.size());
+    g->nodes.push_back(t);
+    return id;
+}
+
+int vkn_graph_rebind(VknGraph* g, int node_id, const VknBuffer* buf, size_t off) {
+    if (!g || !buf || node_id < 0 || node_id >= static_cast<int>(g->nodes.size())) return -1;
+    bind_tensor(g->nodes[node_id], buf, off);
+    return 0;
+}
+
+int vkn_graph_matmul(VknGraph* g, int a_id, int b_id, int b_transposed) {
+    if (!g || a_id < 0 || b_id < 0 ||
+        a_id >= static_cast<int>(g->nodes.size()) || b_id >= static_cast<int>(g->nodes.size())) return -1;
+    ggml_tensor* ta = g->nodes[a_id];
+    ggml_tensor* tb = g->nodes[b_id];
+    ggml_tensor* src0 = b_transposed ? tb : ggml_cont(g->ctx, ggml_transpose(g->ctx, tb));
+    ggml_tensor* mm = ggml_mul_mat(g->ctx, src0, ta);
+    if (ta->type == GGML_TYPE_F32 && tb->type == GGML_TYPE_F32) {
+        ggml_prec_set_acc(mm, GGML_PREC_F32);
+        ggml_prec_set_src(mm, GGML_PREC_F32, 0);
+        ggml_prec_set_src(mm, GGML_PREC_F32, 1);
+    }
+    int id = static_cast<int>(g->nodes.size());
+    g->nodes.push_back(mm);
+    return id;
+}
+
+int vkn_graph_binary(VknGraph* g, int op_code, int a_id, int b_id) {
+    if (!g || a_id < 0 || b_id < 0 ||
+        a_id >= static_cast<int>(g->nodes.size()) || b_id >= static_cast<int>(g->nodes.size())) return -1;
+    ggml_tensor* a = g->nodes[a_id];
+    ggml_tensor* b = g->nodes[b_id];
+    ggml_tensor* res = nullptr;
+    switch (op_code) {
+        case VKN_BIN_ADD: res = ggml_add(g->ctx, a, b); break;
+        case VKN_BIN_SUB: res = ggml_sub(g->ctx, a, b); break;
+        case VKN_BIN_MUL: res = ggml_mul(g->ctx, a, b); break;
+        case VKN_BIN_DIV: res = ggml_div(g->ctx, a, b); break;
+        default: return -1;
+    }
+    int id = static_cast<int>(g->nodes.size());
+    g->nodes.push_back(res);
+    return id;
+}
+
+int vkn_graph_unary(VknGraph* g, int op_code, int a_id) {
+    if (!g || a_id < 0 || a_id >= static_cast<int>(g->nodes.size())) return -1;
+    ggml_tensor* a = g->nodes[a_id];
+    ggml_tensor* res = nullptr;
+    switch (op_code) {
+        case VKN_UNARY_NEG:     res = ggml_neg(g->ctx, a); break;
+        case VKN_UNARY_ABS:     res = ggml_abs(g->ctx, a); break;
+        case VKN_UNARY_SQR:     res = ggml_sqr(g->ctx, a); break;
+        case VKN_UNARY_SQRT:    res = ggml_sqrt(g->ctx, a); break;
+        case VKN_UNARY_EXP:     res = ggml_exp(g->ctx, a); break;
+        case VKN_UNARY_LOG:     res = ggml_log(g->ctx, a); break;
+        case VKN_UNARY_SIN:     res = ggml_sin(g->ctx, a); break;
+        case VKN_UNARY_COS:     res = ggml_cos(g->ctx, a); break;
+        case VKN_UNARY_TANH:    res = ggml_tanh(g->ctx, a); break;
+        case VKN_UNARY_RELU:    res = ggml_relu(g->ctx, a); break;
+        case VKN_UNARY_SIGMOID: res = ggml_sigmoid(g->ctx, a); break;
+        case VKN_UNARY_SILU:    res = ggml_silu(g->ctx, a); break;
+        case VKN_UNARY_GELU:    res = ggml_gelu(g->ctx, a); break;
+        default: return -1;
+    }
+    int id = static_cast<int>(g->nodes.size());
+    g->nodes.push_back(res);
+    return id;
+}
+
+int vkn_graph_scale_bias(VknGraph* g, int a_id, float scale, float bias) {
+    if (!g || a_id < 0 || a_id >= static_cast<int>(g->nodes.size())) return -1;
+    ggml_tensor* res = ggml_scale_bias(g->ctx, g->nodes[a_id], scale, bias);
+    int id = static_cast<int>(g->nodes.size());
+    g->nodes.push_back(res);
+    return id;
+}
+
+int vkn_graph_rms_norm(VknGraph* g, int a_id, float eps) {
+    if (!g || a_id < 0 || a_id >= static_cast<int>(g->nodes.size())) return -1;
+    ggml_tensor* res = ggml_rms_norm(g->ctx, g->nodes[a_id], eps);
+    int id = static_cast<int>(g->nodes.size());
+    g->nodes.push_back(res);
+    return id;
+}
+
+int vkn_graph_layer_norm(VknGraph* g, int a_id, float eps) {
+    if (!g || a_id < 0 || a_id >= static_cast<int>(g->nodes.size())) return -1;
+    ggml_tensor* res = ggml_norm(g->ctx, g->nodes[a_id], eps);
+    int id = static_cast<int>(g->nodes.size());
+    g->nodes.push_back(res);
+    return id;
+}
+
+int vkn_graph_softmax(VknGraph* g, int a_id) {
+    if (!g || a_id < 0 || a_id >= static_cast<int>(g->nodes.size())) return -1;
+    ggml_tensor* res = ggml_soft_max(g->ctx, g->nodes[a_id]);
+    int id = static_cast<int>(g->nodes.size());
+    g->nodes.push_back(res);
+    return id;
+}
+
+int vkn_graph_bind_output(VknGraph* g, int node_id, VknBuffer* out, size_t out_off) {
+    if (!g || !out || node_id < 0 || node_id >= static_cast<int>(g->nodes.size())) return -1;
+    bind_tensor(g->nodes[node_id], out, out_off);
+    return 0;
+}
+
+int vkn_graph_compile(VknGraph* g, const int* out_ids, int n_outs) {
+    if (!g || !out_ids || n_outs <= 0) return -1;
+    std::lock_guard<std::mutex> lock(g_mutex);
+    if (ensure_init_locked() != 0) return -1;
+
+    g->gf = ggml_new_graph_custom(g->ctx, 4096, false);
+    for (int i = 0; i < n_outs; ++i) {
+        int id = out_ids[i];
+        if (id < 0 || id >= static_cast<int>(g->nodes.size())) return -1;
+        ggml_build_forward_expand(g->gf, g->nodes[id]);
+    }
+    if (!ggml_gallocr_alloc_graph(g->galloc, g->gf)) {
+        set_error("vkn_graph_compile: ggml_gallocr_alloc_graph failed");
+        return -2;
+    }
+    g->compiled = true;
+    return 0;
+}
+
+int vkn_graph_execute(VknGraph* g) {
+    if (!g || !g->compiled || !g->gf) return -1;
+    std::lock_guard<std::mutex> lock(g_mutex);
+    vkn_internal_flush_spv_gmutex_held();
+    ggml_status status = ggml_backend_graph_compute(g_backend, g->gf);
+    if (status != GGML_STATUS_SUCCESS) {
+        set_error("vkn_graph_execute: ggml_backend_graph_compute failed");
+        return -2;
+    }
+    return 0;
+}
+
+int vkn_graph_num_nodes(const VknGraph* g) {
+    return (g && g->gf) ? ggml_graph_n_nodes(g->gf) : 0;
+}
+
 } // extern "C"
 
 /* Internal C++ accessors for zero-copy ggml-vulkan direct shaders */

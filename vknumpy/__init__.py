@@ -234,5 +234,9 @@ from ._backend import (
     batch,
     flush,
 )
+from .graph import (
+    Graph,
+    GraphNode,
+)
 
 __version__ = "0.1.0"

@@ -572,6 +572,37 @@ class _LibHandle:
         lib.vkn_spv_pending.argtypes = []
         lib.vkn_spv_pending.restype = c_int
 
+        lib.vkn_graph_new.argtypes = []
+        lib.vkn_graph_new.restype = c_void_p
+        lib.vkn_graph_free.argtypes = [c_void_p]
+        lib.vkn_graph_free.restype = None
+        lib.vkn_graph_input.argtypes = [c_void_p, c_void_p, c_size_t, c_void_p, c_int, c_int]
+        lib.vkn_graph_input.restype = c_int
+        lib.vkn_graph_rebind.argtypes = [c_void_p, c_int, c_void_p, c_size_t]
+        lib.vkn_graph_rebind.restype = c_int
+        lib.vkn_graph_matmul.argtypes = [c_void_p, c_int, c_int, c_int]
+        lib.vkn_graph_matmul.restype = c_int
+        lib.vkn_graph_binary.argtypes = [c_void_p, c_int, c_int, c_int]
+        lib.vkn_graph_binary.restype = c_int
+        lib.vkn_graph_unary.argtypes = [c_void_p, c_int, c_int]
+        lib.vkn_graph_unary.restype = c_int
+        lib.vkn_graph_scale_bias.argtypes = [c_void_p, c_int, c_float, c_float]
+        lib.vkn_graph_scale_bias.restype = c_int
+        lib.vkn_graph_rms_norm.argtypes = [c_void_p, c_int, c_float]
+        lib.vkn_graph_rms_norm.restype = c_int
+        lib.vkn_graph_layer_norm.argtypes = [c_void_p, c_int, c_float]
+        lib.vkn_graph_layer_norm.restype = c_int
+        lib.vkn_graph_softmax.argtypes = [c_void_p, c_int]
+        lib.vkn_graph_softmax.restype = c_int
+        lib.vkn_graph_bind_output.argtypes = [c_void_p, c_int, c_void_p, c_size_t]
+        lib.vkn_graph_bind_output.restype = c_int
+        lib.vkn_graph_compile.argtypes = [c_void_p, c_void_p, c_int]
+        lib.vkn_graph_compile.restype = c_int
+        lib.vkn_graph_execute.argtypes = [c_void_p]
+        lib.vkn_graph_execute.restype = c_int
+        lib.vkn_graph_num_nodes.argtypes = [c_void_p]
+        lib.vkn_graph_num_nodes.restype = c_int
+
 
 _handle = _LibHandle()
 
