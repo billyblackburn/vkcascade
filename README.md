@@ -12,6 +12,18 @@ You don't need to memorize a library manual first. Just open JupyterLab, start a
 
 ## How to Follow Along
 
+### Option 1 · Instant Install on Linux or Google Colab T4 (~5 seconds, no compiling!)
+
+```bash
+# Ubuntu / Debian / Google Colab (libvulkan1 + glslangValidator for @vnp.kernel)
+sudo apt-get -qq install -y libvulkan1 glslang-tools
+
+# Install the universal prebuilt Linux x86_64 Vulkan wheel (Python 3.10–3.13)
+pip install "vkdata[all] @ https://github.com/billyblackburn/vkdata/releases/download/v0.1.0a1/vkdata-0.1.0a1-py3-none-manylinux_2_35_x86_64.whl"
+```
+
+### Option 2 · Build from Source with Pixi
+
 ```bash
 # 1. Clone third_party (llama.cpp + ncnn) and apply the Vulkan C accessor patch
 pixi run setup
