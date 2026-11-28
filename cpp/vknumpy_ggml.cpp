@@ -103,13 +103,12 @@ int ensure_init_locked() {
     }
 
     if (g_backend == nullptr) {
-        g_backend = ggml_backend_cpu_init();
-        if (g_backend == nullptr) {
-            set_error("Failed to initialize both Vulkan and CPU ggml backends");
-            return -1;
-        }
-        g_is_vulkan = false;
-        g_device_name = "CPU (ggml fallback)";
+        set_error(
+            "No Vulkan GPU available on this machine. "
+            "vkdata is built for Vulkan 1.3+ GPUs (AMD, Intel, NVIDIA, Apple MoltenVK) "
+            "and is not meant to run on CPU."
+        );
+        return -1;
     }
 
     g_buft = ggml_backend_get_default_buffer_type(g_backend);

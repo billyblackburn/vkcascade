@@ -180,6 +180,18 @@ GLOSSARY = [
      "Combines a Knowledge Graph with RAG: after finding a relevant node, traverses 1-hop or 2-hop graph edges to pull connected context before answering."),
     ("Label Propagation", "Graph Semi-Supervised Diffusion", "Graph & Network",
      "Spreads known labels from a few labeled nodes across graph edges until every unlabeled node inherits the dominant label of its neighborhood."),
+    ("Perplexity", "Language Model Uncertainty (PPL = exp(loss))", "Sequence & Language",
+     "The standard score for language models: the average number of equally likely next tokens the model is torn between. Random guessing over V tokens has perplexity V; lower is better."),
+    ("N-Gram", "Contiguous Sequence of N Tokens", "Sequence & Language",
+     "A classical sequence model that predicts the next token by counting how often exact (n-1)-token histories were followed by each token in training (Unigram=1, Bigram=2, Trigram=3)."),
+    ("Markov Chain", "Finite-Memory Sequence Process", "Sequence & Language",
+     "A probabilistic sequence model where the next state depends only on the last few states (ignoring everything earlier in the document)."),
+    ("Self-Attention", "Scaled Dot-Product Attention (Q, K, V)", "Sequence & Language",
+     "The core Transformer operation: every token compares its Query (Q) against earlier Keys (K) via softmax((Q @ K^T) / sqrt(d_k)) to pull a weighted blend of their Values (V)."),
+    ("Causal Mask", "Lower-Triangular Autoregressive Attention Mask", "Sequence & Language",
+     "Sets future attention scores to -infinity before softmax so token t can only attend to tokens 0..t and can never cheat by peeking at the next word during training."),
+    ("Autoregressive", "Token-by-Token Sequential Generation", "Sequence & Language",
+     "Generating a sequence one token at a time by predicting the next token, appending it to the prompt, and feeding it back in (accelerated in VRAM with a KV-Cache)."),
 ]
 
 def _slug(term: str) -> str:

@@ -5,6 +5,7 @@ from __future__ import annotations
 import atexit
 import ctypes
 import os
+import sys
 import threading
 from pathlib import Path
 from typing import Optional
@@ -129,7 +130,8 @@ class _LibHandle:
             rc = lib.vkn_init()
             if rc != 0:
                 err = lib.vkn_last_error().decode("utf-8", errors="replace")
-                raise RuntimeError(f"vkn_init() failed ({rc}): {err}")
+                print(err, file=sys.stderr)
+                raise RuntimeError(err)
             self._lib = lib
             self._initialized = True
             atexit.register(self._shutdown)
