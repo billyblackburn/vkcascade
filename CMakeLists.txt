@@ -50,28 +50,7 @@ set(VKNUMPY_LIBS
     ggml-vulkan
 )
 
-if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/third_party/ncnn/CMakeLists.txt")
-    set(NCNN_VULKAN ON CACHE BOOL "" FORCE)
-    set(NCNN_SYSTEM_GLSLANG ON CACHE BOOL "" FORCE)
-    set(NCNN_OPENMP OFF CACHE BOOL "" FORCE)
-    set(NCNN_SHARED_LIB OFF CACHE BOOL "" FORCE)
-    set(NCNN_BUILD_BENCHMARK OFF CACHE BOOL "" FORCE)
-    set(NCNN_BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
-    set(NCNN_BUILD_TOOLS OFF CACHE BOOL "" FORCE)
-    set(NCNN_BUILD_TESTS OFF CACHE BOOL "" FORCE)
-    set(NCNN_SIMPLEOCV ON CACHE BOOL "" FORCE)
-    set(NCNN_SIMPLEOMP ON CACHE BOOL "" FORCE)
-    set(NCNN_INSTALL_SDK OFF CACHE BOOL "" FORCE)
-    add_subdirectory(third_party/ncnn)
-    list(APPEND VKNUMPY_LIBS ncnn)
-    set(VKNUMPY_HAS_NCNN ON)
-endif()
-
 add_library(vknumpy SHARED ${VKNUMPY_SOURCES})
-
-if(VKNUMPY_HAS_NCNN)
-    target_compile_definitions(vknumpy PRIVATE VKNUMPY_USE_NCNN=1)
-endif()
 
 target_include_directories(vknumpy PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/cpp

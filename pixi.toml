@@ -29,8 +29,8 @@ auditwheel = ">=6.8.2,<7"
 patchelf = ">=0.19.3,<0.20"
 
 [tasks]
-setup = "bash -c 'test -d third_party/llama.cpp || git clone --depth 1 https://github.com/ggml-org/llama.cpp.git third_party/llama.cpp; test -d third_party/ncnn || git clone --depth 1 https://github.com/Tencent/ncnn.git third_party/ncnn; python scripts/patch_ggml_vulkan.py'"
-update-deps = "bash -c 'git -C third_party/llama.cpp checkout -- ggml/src/ggml-vulkan/ggml-vulkan.cpp && git -C third_party/llama.cpp pull --ff-only && git -C third_party/ncnn pull --ff-only && python scripts/patch_ggml_vulkan.py && rm -rf build && pixi run build && pixi run test'"
+setup = "bash -c 'test -d third_party/llama.cpp || git clone --depth 1 https://github.com/ggml-org/llama.cpp.git third_party/llama.cpp; python scripts/patch_ggml_vulkan.py'"
+update-deps = "bash -c 'git -C third_party/llama.cpp checkout -- ggml/src/ggml-vulkan/ggml-vulkan.cpp && git -C third_party/llama.cpp pull --ff-only && python scripts/patch_ggml_vulkan.py && rm -rf build && pixi run build && pixi run test'"
 build = "bash -c 'VK_INC=\"\"; [ -d third_party/vulkan-include ] && VK_INC=\"-DVulkan_INCLUDE_DIR=third_party/vulkan-include\"; [ -f build/build.ninja ] || cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release $VK_INC; cmake --build build --parallel'"
 test = "PYTHONPATH=. pytest -v tests"
 wheel = "bash -c 'rm -rf dist wheelhouse && python -m build --wheel --no-isolation -C build-dir=build && LD_LIBRARY_PATH=\"$PWD/.pixi/envs/default/lib:${LD_LIBRARY_PATH:-}\" auditwheel repair --exclude libvulkan.so.1 -w wheelhouse dist/*.whl'"

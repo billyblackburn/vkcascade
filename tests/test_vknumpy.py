@@ -394,10 +394,7 @@ def test_phase2_comparisons_where_and_logicals():
 
 
 def test_phase2_ncnn_math_and_reductions():
-    from vknumpy._backend import lib
-    assert lib().vkn_ncnn_available() == 1
-
-    # Inverse trig & hyperbolic (ncnn Vulkan UnaryOp)
+    # Inverse trig & hyperbolic (zero-copy native Vulkan SPIR-V, inspired by ncnn UnaryOp)
     x_np = np.array([-0.8, -0.3, 0.0, 0.4, 0.9], dtype=np.float32)
     x = vnp.array(x_np)
     np.testing.assert_allclose(vnp.arcsin(x).to_numpy(), np.arcsin(x_np), rtol=1e-4, atol=1e-4)

@@ -140,3 +140,9 @@ Every chapter in this book runs on the bundled `vkdata` toolkit — powered by `
 
 ## Appendix B · Bonus Labs & 3D Showcases (`examples/bonus_labs/`)
 See [`examples/README.md`](examples/README.md) for the complete book-matching index of all chapters, Vulkan GPU puzzles, and bonus labs.
+
+---
+
+## Acknowledgments
+- **[`llama.cpp` / `ggml-vulkan`](https://github.com/ggml-org/llama.cpp)** — powers `vknumpy`'s core Vulkan GEMM/BLAS kernels and unified device allocator.
+- **[Tencent `ncnn`](https://github.com/Tencent/ncnn)** — `vknumpy`'s early Vulkan compute architecture, elementwise math/reduction coverage (`power`, `atan2`, `fmod`, `logaddexp`, inverse trig, `max`/`min`/`prod`), and atomic histogram/bincount shader patterns were directly inspired by and borrowed from `ncnn`'s Vulkan design before evolving into our zero-copy native SPIR-V fusion engine.
