@@ -27,6 +27,7 @@ python-build = ">=1.6.1,<2"
 twine = ">=7.0.0,<8"
 auditwheel = ">=6.8.2,<7"
 patchelf = ">=0.19.3,<0.20"
+shaderc = ">=2026.4,<2027"
 
 [tasks]
 setup = "bash -c 'test -d third_party/llama.cpp || git clone --depth 1 https://github.com/ggml-org/llama.cpp.git third_party/llama.cpp; if [ ! -d third_party/vulkan-include ]; then git clone --depth 1 https://github.com/KhronosGroup/Vulkan-Headers.git /tmp/vk-headers && cp -r /tmp/vk-headers/include third_party/vulkan-include && rm -rf /tmp/vk-headers; fi; python scripts/patch_ggml_vulkan.py'"
