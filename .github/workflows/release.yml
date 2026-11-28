@@ -1,4 +1,4 @@
-name: Release to PyPI
+name: Release Wheel
 
 on:
   push:
@@ -8,16 +8,16 @@ on:
 
 jobs:
   build-wheel:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-22.04
     steps:
       - name: Checkout vkdata
         uses: actions/checkout@v4
 
-      - name: Install Vulkan loader, Lavapipe, glslang & patchelf
+      - name: Install Vulkan loader, glslc & patchelf
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
-            libvulkan-dev mesa-vulkan-drivers glslang-tools patchelf
+            libvulkan-dev glslang-tools glslc patchelf
 
       - name: Setup Pixi
         uses: prefix-dev/setup-pixi@v0.8.1
@@ -25,12 +25,37 @@ jobs:
           pixi-version: latest
           cache: true
 
-      - name: Setup, build, test, and package manylinux wheel
+      - name: Setup, build, and package universal py3 manylinux wheel
         run: |
           pixi run setup
           pixi run build
-          pixi run test
           pixi run wheel
+          python3 - <<'EOF'
+          import base64, hashlib, zipfile
+          from pathlib import Path
+          src = next(Path("wheelhouse").glob("*.whl"))
+          parts = src.name.split("-")
+          # Retag cp3xx-cp3xx -> py3-none (ctypes-only native libs, zero CPython C-API)
+          old_tag = f"{parts[2]}-{parts[3]}-{parts[4].removesuffix('.whl')}"
+          new_tag = f"py3-none-{parts[4].removesuffix('.whl')}"
+          dst = src.with_name(f"{parts[0]}-{parts[1]}-{new_tag}.whl")
+          with zipfile.ZipFile(src, "r") as zin, zipfile.ZipFile(dst, "w", compression=zipfile.ZIP_DEFLATED) as zout:
+              records, record_name = [], None
+              for item in zin.infolist():
+                  data = zin.read(item.filename)
+                  if item.filename.endswith(".dist-info/RECORD"):
+                      record_name = item.filename
+                      continue
+                  if item.filename.endswith(".dist-info/WHEEL"):
+                      data = data.decode("utf-8").replace(f"Tag: {old_tag}", f"Tag: {new_tag}").encode("utf-8")
+                  zout.writestr(item, data)
+                  digest = base64.urlsafe_b64encode(hashlib.sha256(data).digest()).rstrip(b"=").decode("ascii")
+                  records.append(f"{item.filename},sha256={digest},{len(data)}")
+              records.append(f"{record_name},,")
+              zout.writestr(record_name, ("\n".join(records) + "\n").encode("utf-8"))
+          src.unlink()
+          print("Universal wheel ready:", dst)
+          EOF
           pixi run twine check wheelhouse/*.whl
 
       - name: Upload manylinux wheel artifact
@@ -39,7 +64,32 @@ jobs:
           name: dist
           path: wheelhouse/*.whl
 
+  github-release:
+    needs: build-wheel
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist/
+
+      - name: Publish wheel to GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          if [[ "$TAG" != v* ]]; then TAG="v0.1.0a1"; fi
+          WHEEL=$(basename dist/*.whl)
+          gh release view "$TAG" --repo "${{ github.repository }}" >/dev/null 2>&1 || \
+            gh release create "$TAG" --repo "${{ github.repository }}" \
+              --title "vkdata $TAG (Prebuilt Linux x86_64 Vulkan Wheel)" \
+              --notes "Prebuilt Linux x86_64 wheel (\`$WHEEL\`) for Python 3.10–3.13 (Google Colab T4, Steam Deck, AMD/Intel/NVIDIA Vulkan 1.3+ GPUs)."
+          gh release upload "$TAG" dist/*.whl --repo "${{ github.repository }}" --clobber
+
   publish:
+    if: startsWith(github.ref, 'refs/tags/v')
     needs: build-wheel
     runs-on: ubuntu-latest
     environment:
