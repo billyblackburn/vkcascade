@@ -1565,6 +1565,7 @@ int vkn_graph_input(VknGraph* g, const VknBuffer* buf, size_t off, const int64_t
 
 int vkn_graph_rebind(VknGraph* g, int node_id, const VknBuffer* buf, size_t off) {
     if (!g || !buf || node_id < 0 || node_id >= static_cast<int>(g->nodes.size())) return -1;
+    std::lock_guard<std::mutex> lock(g_mutex);
     bind_tensor(g->nodes[node_id], buf, off);
     return 0;
 }
