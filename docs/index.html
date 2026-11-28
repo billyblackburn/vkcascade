@@ -147,7 +147,15 @@
     .dt-chev {
       color: var(--muted); font-size: 14px; transition: transform 0.18s; margin-left: 6px;
     }
-    details.dt-box[open] .dt-chev { transform: rotate(180deg); color: var(--accent); }
+    details.dt-box[open] > summary .dt-chev { transform: rotate(180deg); color: var(--accent); }
+    /* Outer "track" card that groups several data-type cards */
+    details.dt-box.dt-track { --accent: #72f1b8; --accent-bg: rgba(114, 241, 184, 0.10); }
+    details.dt-box.dt-track > summary .dt-sum-title { font-size: 19px; }
+    .dt-track-inner {
+      display: grid; grid-template-columns: 1fr; gap: 12px;
+      padding: 12px 14px 14px; border-top: 1px solid #22272f;
+    }
+    .dt-track-inner details.dt-box { background: #111419; }
     .dt-parts {
       display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
       gap: 10px; padding: 0 16px 16px; border-top: 1px solid #22272f; padding-top: 12px;
@@ -181,7 +189,7 @@
     </p>
 
     <h2>Table of Contents &middot; Tap Any Section to Open</h2>
-    <p style="color:var(--muted);font-size:14px;margin:-6px 0 14px;">Click any data type below to open its <strong>Classical ML</strong> and <strong>Deep Learning (<code>vktorch</code>)</strong> chapters.</p>
+    <p style="color:var(--muted);font-size:14px;margin:-6px 0 14px;">Start with <strong>AI Foundations</strong>, then open a track &mdash; inside <strong>Learn by Data Type</strong>, click any data type to open its <strong>Classical ML</strong> and <strong>Deep Learning (<code>vktorch</code>)</strong> chapters.</p>
 
     <div class="grid">
       <details class="dt-box dt-foundations">
@@ -211,6 +219,20 @@
         </div>
       </details>
 
+      <details class="dt-box dt-track">
+        <summary>
+          <div class="dt-sum-top">
+            <div class="dt-sum-left">
+              <span class="dt-sum-title">Track &middot; Learn by Data Type</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:6px;">
+              <span class="pill">6 Data Types &middot; 12 Chapters</span>
+              <span class="dt-chev">&#9662;</span>
+            </div>
+          </div>
+          <p class="dt-sum-sub">Tabular, Image, Vector &amp; Text, Time-Series, Graph, and Geospatial &mdash; each with a Classical ML chapter followed by a Deep Learning (<code>vktorch</code>) chapter.</p>
+        </summary>
+        <div class="dt-track-inner">
       <details class="dt-box dt-tabular">
         <summary>
           <div class="dt-sum-top">
@@ -370,6 +392,8 @@
             <h4>Fourier Spatial Encodings &amp; <code>GeoSeismicNet</code></h4>
             <p>Wrap 3D unit-sphere coordinates in multi-scale <code>sin/cos</code> Fourier waves (like Google SatCLIP &amp; Space2Vec) to beat every classical Geo-ML model.</p>
           </a>
+        </div>
+      </details>
         </div>
       </details>
     </div>
