@@ -19,38 +19,67 @@ def _to_f32(a: Any) -> vnp.ndarray:
 
 
 def expit(x: Any) -> vnp.ndarray:
-    """Logistic sigmoid 1 / (1 + exp(-x)) on Vulkan GPU."""
+    """Logistic sigmoid 1 / (1 + exp(-x)) on Vulkan GPU (fused SPIR-V)."""
     xg = _to_f32(x)
-    return 1.0 / (1.0 + vnp.exp(-vnp.clip(xg, -40.0, 40.0)))
+    with vnp.fuse():
+        res = 1.0 / (1.0 + vnp.exp(-vnp.clip(xg, -40.0, 40.0)))
+    return res
 
 
 def logit(p: Any) -> vnp.ndarray:
-    """Log-odds log(p / (1 - p)) on Vulkan GPU."""
-    pg = vnp.clip(_to_f32(p), 1e-7, 1.0 - 1e-7)
-    return vnp.log(pg / (1.0 - pg))
+    """Log-odds log(p / (1 - p)) on Vulkan GPU (fused SPIR-V)."""
+    raw = _to_f32(p)
+    with vnp.fuse():
+        pg = vnp.clip(raw, 1e-7, 1.0 - 1e-7)
+        res = vnp.log(pg / (1.0 - pg))
+    return res
 
 
 def erf(x: Any) -> vnp.ndarray:
-    """Error function erf(x) on Vulkan GPU (Abramowitz & Stegun 7.1.26, max error < 1.5e-7)."""
+    """Error function erf(x) on Vulkan GPU (Abramowitz & Stegun 7.1.26, fused single-pass SPIR-V)."""
     xg = _to_f32(x)
-    ax = vnp.abs(xg)
-    t = 1.0 / (1.0 + 0.3275911 * ax)
-    poly = t * (
-        0.254829592
-        + t * (-0.284496736 + t * (1.421413741 + t * (-1.453152027 + t * 1.061405429)))
-    )
-    y = 1.0 - poly * vnp.exp(-(ax * ax))
-    return vnp.where(xg >= 0.0, y, -y)
+    with vnp.fuse():
+        ax = vnp.abs(xg)
+        t = 1.0 / (1.0 + 0.3275911 * ax)
+        poly = t * (
+            0.254829592
+            + t * (-0.284496736 + t * (1.421413741 + t * (-1.453152027 + t * 1.061405429)))
+        )
+        y = 1.0 - poly * vnp.exp(-(ax * ax))
+        res = vnp.where(xg >= 0.0, y, -y)
+    return res
 
 
 def erfc(x: Any) -> vnp.ndarray:
-    """Complementary error function 1 - erf(x) on Vulkan GPU."""
-    return 1.0 - erf(x)
+    """Complementary error function 1 - erf(x) on Vulkan GPU (fused SPIR-V)."""
+    xg = _to_f32(x)
+    with vnp.fuse():
+        ax = vnp.abs(xg)
+        t = 1.0 / (1.0 + 0.3275911 * ax)
+        poly = t * (
+            0.254829592
+            + t * (-0.284496736 + t * (1.421413741 + t * (-1.453152027 + t * 1.061405429)))
+        )
+        y = 1.0 - poly * vnp.exp(-(ax * ax))
+        res = 1.0 - vnp.where(xg >= 0.0, y, -y)
+    return res
 
 
 def ndtr(x: Any) -> vnp.ndarray:
-    """Standard normal cumulative distribution function Phi(x) on Vulkan GPU."""
-    return 0.5 * (1.0 + erf(_to_f32(x) * float(1.0 / math.sqrt(2.0))))
+    """Standard normal cumulative distribution function Phi(x) on Vulkan GPU (fused SPIR-V)."""
+    xg = _to_f32(x)
+    inv_sqrt2 = float(1.0 / math.sqrt(2.0))
+    with vnp.fuse():
+        xs = xg * inv_sqrt2
+        ax = vnp.abs(xs)
+        t = 1.0 / (1.0 + 0.3275911 * ax)
+        poly = t * (
+            0.254829592
+            + t * (-0.284496736 + t * (1.421413741 + t * (-1.453152027 + t * 1.061405429)))
+        )
+        y = 1.0 - poly * vnp.exp(-(ax * ax))
+        res = 0.5 * (1.0 + vnp.where(xs >= 0.0, y, -y))
+    return res
 
 
 def logsumexp(x: Any, axis: Optional[int] = None, keepdims: bool = False) -> vnp.ndarray:

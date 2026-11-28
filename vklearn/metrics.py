@@ -12,8 +12,10 @@ from ._utils import to_gpu_1d
 def mean_squared_error(y_true: Any, y_pred: Any) -> float:
     yt = to_gpu_1d(y_true, np.float32)
     yp = to_gpu_1d(y_pred, np.float32)
-    diff = yt - yp
-    return float(vnp.mean(diff * diff).item())
+    with vnp.fuse():
+        diff = yt - yp
+        mse = vnp.mean(diff * diff)
+    return float(mse.item())
 
 
 def root_mean_squared_error(y_true: Any, y_pred: Any) -> float:
@@ -23,17 +25,22 @@ def root_mean_squared_error(y_true: Any, y_pred: Any) -> float:
 def mean_absolute_error(y_true: Any, y_pred: Any) -> float:
     yt = to_gpu_1d(y_true, np.float32)
     yp = to_gpu_1d(y_pred, np.float32)
-    return float(vnp.mean(vnp.abs(yt - yp)).item())
+    with vnp.fuse():
+        mae = vnp.mean(vnp.abs(yt - yp))
+    return float(mae.item())
 
 
 def r2_score(y_true: Any, y_pred: Any) -> float:
     yt = to_gpu_1d(y_true, np.float32)
     yp = to_gpu_1d(y_pred, np.float32)
-    diff = yt - yp
-    ss_res = float(vnp.sum(diff * diff).item())
-    y_mean = vnp.mean(yt)
-    centered = yt - y_mean
-    ss_tot = float(vnp.sum(centered * centered).item())
+    y_mean = float(vnp.mean(yt).item())
+    with vnp.fuse():
+        diff = yt - yp
+        ss_res_arr = vnp.sum(diff * diff)
+        centered = yt - y_mean
+        ss_tot_arr = vnp.sum(centered * centered)
+    ss_res = float(ss_res_arr.item())
+    ss_tot = float(ss_tot_arr.item())
     return 1.0 - (ss_res / ss_tot) if ss_tot > 0.0 else 0.0
 
 

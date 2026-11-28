@@ -20,46 +20,51 @@ def _to_f32(a: Any) -> vnp.ndarray:
 
 
 def lonlat_to_mercator(lon: Any, lat: Any) -> Tuple[vnp.ndarray, vnp.ndarray]:
-    """Project WGS84 (lon, lat) degrees -> EPSG:3857 Web Mercator (x, y) meters on GPU."""
+    """Project WGS84 (lon, lat) degrees -> EPSG:3857 Web Mercator (x, y) meters on GPU (fused SPIR-V)."""
     lon_g = _to_f32(lon)
-    lat_g = vnp.clip(_to_f32(lat), -85.05112878, 85.05112878)
+    lat_raw = _to_f32(lat)
     deg2rad = float(math.pi / 180.0)
-    x = lon_g * (deg2rad * EARTH_RADIUS_M)
-    y = vnp.log(vnp.tan(float(math.pi / 4.0) + lat_g * (deg2rad * 0.5))) * EARTH_RADIUS_M
+    with vnp.fuse():
+        lat_g = vnp.clip(lat_raw, -85.05112878, 85.05112878)
+        x = lon_g * (deg2rad * EARTH_RADIUS_M)
+        y = vnp.log(vnp.tan(float(math.pi / 4.0) + lat_g * (deg2rad * 0.5))) * EARTH_RADIUS_M
     return x, y
 
 
 def mercator_to_lonlat(x: Any, y: Any) -> Tuple[vnp.ndarray, vnp.ndarray]:
-    """Project EPSG:3857 Web Mercator (x, y) meters -> WGS84 (lon, lat) degrees on GPU."""
+    """Project EPSG:3857 Web Mercator (x, y) meters -> WGS84 (lon, lat) degrees on GPU (fused SPIR-V)."""
     xg = _to_f32(x)
     yg = _to_f32(y)
     rad2deg = float(180.0 / math.pi)
-    lon = (xg / EARTH_RADIUS_M) * rad2deg
-    lat = (2.0 * vnp.arctan(vnp.exp(yg / EARTH_RADIUS_M)) - float(math.pi / 2.0)) * rad2deg
+    with vnp.fuse():
+        lon = (xg / EARTH_RADIUS_M) * rad2deg
+        lat = (2.0 * vnp.arctan(vnp.exp(yg / EARTH_RADIUS_M)) - float(math.pi / 2.0)) * rad2deg
     return lon, lat
 
 
 def haversine_distance(lon1: Any, lat1: Any, lon2: Any, lat2: Any, unit: str = "km") -> vnp.ndarray:
-    """Great-circle Haversine distance on Vulkan GPU ('km', 'mi', or 'm')."""
-    deg2rad = float(math.pi / 180.0)
-    p1 = _to_f32(lat1) * deg2rad
-    p2 = _to_f32(lat2) * deg2rad
-    dp = p2 - p1
-    dl = (_to_f32(lon2) - _to_f32(lon1)) * deg2rad
-
-    s_dp = vnp.sin(dp * 0.5)
-    s_dl = vnp.sin(dl * 0.5)
-    a = s_dp * s_dp + vnp.cos(p1) * vnp.cos(p2) * (s_dl * s_dl)
-    a = vnp.clip(a, 0.0, 1.0)
-    c = 2.0 * vnp.arcsin(vnp.sqrt(a))
-
+    """Great-circle Haversine distance on Vulkan GPU ('km', 'mi', or 'm', fused single-pass SPIR-V)."""
     if unit == "km":
-        return c * EARTH_RADIUS_KM
-    if unit == "mi":
-        return c * (EARTH_RADIUS_KM * 0.62137119)
-    if unit == "m":
-        return c * (EARTH_RADIUS_KM * 1000.0)
-    raise ValueError(f"Unsupported unit={unit!r}; expected 'km', 'mi', or 'm'")
+        radius = EARTH_RADIUS_KM
+    elif unit == "mi":
+        radius = EARTH_RADIUS_KM * 0.62137119
+    elif unit == "m":
+        radius = EARTH_RADIUS_KM * 1000.0
+    else:
+        raise ValueError(f"Unsupported unit={unit!r}; expected 'km', 'mi', or 'm'")
+
+    deg2rad = float(math.pi / 180.0)
+    la1, la2, lo1, lo2 = _to_f32(lat1), _to_f32(lat2), _to_f32(lon1), _to_f32(lon2)
+    with vnp.fuse():
+        p1 = la1 * deg2rad
+        p2 = la2 * deg2rad
+        dp = p2 - p1
+        dl = (lo2 - lo1) * deg2rad
+        s_dp = vnp.sin(dp * 0.5)
+        s_dl = vnp.sin(dl * 0.5)
+        a = vnp.clip(s_dp * s_dp + vnp.cos(p1) * vnp.cos(p2) * (s_dl * s_dl), 0.0, 1.0)
+        res = (2.0 * radius) * vnp.arcsin(vnp.sqrt(a))
+    return res
 
 
 def morton_encode(

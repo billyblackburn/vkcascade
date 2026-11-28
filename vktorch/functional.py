@@ -150,25 +150,46 @@ def embedding(indices, weight: Tensor) -> Tensor:
 
 def mse_loss(pred: Tensor, target) -> Tensor:
     t = target if isinstance(target, Tensor) else Tensor(target, requires_grad=False)
-    diff = pred - t
-    return (diff * diff).mean()
+    x, y = pred.data, t.data
+    with vnp.fuse():
+        diff = x - y
+        loss_val = vnp.mean(diff * diff)
+    req = is_grad_enabled() and (pred.requires_grad or t.requires_grad)
+
+    def _bw(g: vnp.ndarray) -> None:
+        scale = 2.0 / float(x.size)
+        if pred.requires_grad:
+            with vnp.fuse():
+                gx = (x - y) * scale * g
+            pred._accum_grad(gx)
+        if t.requires_grad:
+            with vnp.fuse():
+                gy = (y - x) * scale * g
+            t._accum_grad(gy)
+
+    parents = tuple(p for p in (pred, t) if p.requires_grad) if req else ()
+    return Tensor(loss_val, requires_grad=req, dtype=None, _parents=parents, _backward=_bw if req else None)
 
 
 def binary_cross_entropy_with_logits(logits: Tensor, target) -> Tensor:
-    """Numerically stable BCE-with-logits loss on Vulkan GPU."""
+    """Numerically stable BCE-with-logits loss on Vulkan GPU (fused single-pass SPIR-V)."""
     t = target if isinstance(target, Tensor) else Tensor(target, requires_grad=False)
     # max(x, 0) - x * y + log(1 + exp(-|x|))
     x = logits.data
     y = t.data
-    pos = vnp.maximum(x, 0.0)
-    abs_x = vnp.maximum(x, -x)
-    loss_el = pos - x * y + vnp.log(1.0 + vnp.exp(-abs_x))
-    loss_val = vnp.mean(loss_el)
+    with vnp.fuse():
+        pos = vnp.maximum(x, 0.0)
+        abs_x = vnp.abs(x)
+        loss_el = pos - x * y + vnp.log(1.0 + vnp.exp(-abs_x))
+        loss_val = vnp.mean(loss_el)
     req = is_grad_enabled() and logits.requires_grad
 
     def _bw(g: vnp.ndarray) -> None:
-        sig = 1.0 / (1.0 + vnp.exp(-vnp.clip(x, -30.0, 30.0)))
-        logits._accum_grad(((sig - y) * (1.0 / float(x.size))) * g)
+        inv_n = 1.0 / float(x.size)
+        with vnp.fuse():
+            sig = 1.0 / (1.0 + vnp.exp(-vnp.clip(x, -30.0, 30.0)))
+            grad_x = ((sig - y) * inv_n) * g
+        logits._accum_grad(grad_x)
 
     return Tensor(loss_val, requires_grad=req, dtype=None, _parents=(logits,) if req else (), _backward=_bw if req else None)
 

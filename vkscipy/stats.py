@@ -16,15 +16,21 @@ class _NormDist:
 
     @staticmethod
     def pdf(x: Any, loc: float = 0.0, scale: float = 1.0) -> vnp.ndarray:
-        z = (_to_f32(x) - float(loc)) / float(scale)
+        xg = _to_f32(x)
         inv_s = float(1.0 / (math.sqrt(2.0 * math.pi) * scale))
-        return vnp.exp(-0.5 * (z * z)) * inv_s
+        with vnp.fuse():
+            z = (xg - float(loc)) / float(scale)
+            res = vnp.exp(-0.5 * (z * z)) * inv_s
+        return res
 
     @staticmethod
     def logpdf(x: Any, loc: float = 0.0, scale: float = 1.0) -> vnp.ndarray:
-        z = (_to_f32(x) - float(loc)) / float(scale)
-        c = -0.5 * math.log(2.0 * math.pi) - math.log(float(scale))
-        return -0.5 * (z * z) + float(c)
+        xg = _to_f32(x)
+        c = float(-0.5 * math.log(2.0 * math.pi) - math.log(float(scale)))
+        with vnp.fuse():
+            z = (xg - float(loc)) / float(scale)
+            res = -0.5 * (z * z) + c
+        return res
 
     @staticmethod
     def cdf(x: Any, loc: float = 0.0, scale: float = 1.0) -> vnp.ndarray:

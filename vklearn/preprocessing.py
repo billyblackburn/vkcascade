@@ -35,8 +35,10 @@ class StandardScaler:
         if self.mean_ is None or self.scale_ is None:
             raise RuntimeError("StandardScaler must be fitted before calling transform()")
         Xg = to_gpu_2d(X)
-        out = Xg - self.mean_ if self.with_mean else Xg
-        return out / self.scale_ if self.with_std else out
+        with vnp.fuse():
+            out = Xg - self.mean_ if self.with_mean else Xg
+            res = out / self.scale_ if self.with_std else out
+        return res
 
     def fit_transform(self, X: Any, y: Any = None) -> vnp.ndarray:
         return self.fit(X, y).transform(X)
@@ -45,8 +47,10 @@ class StandardScaler:
         if self.mean_ is None or self.scale_ is None:
             raise RuntimeError("StandardScaler must be fitted before calling inverse_transform()")
         Xg = to_gpu_2d(X)
-        out = Xg * self.scale_ if self.with_std else Xg
-        return out + self.mean_ if self.with_mean else out
+        with vnp.fuse():
+            out = Xg * self.scale_ if self.with_std else Xg
+            res = out + self.mean_ if self.with_mean else out
+        return res
 
 
 class MinMaxScaler:
@@ -71,8 +75,10 @@ class MinMaxScaler:
             raise RuntimeError("MinMaxScaler must be fitted before calling transform()")
         Xg = to_gpu_2d(X)
         lo, hi = self.feature_range
-        std = (Xg - self.data_min_) / self.data_range_
-        return std * (hi - lo) + lo
+        with vnp.fuse():
+            std = (Xg - self.data_min_) / self.data_range_
+            res = std * (hi - lo) + lo
+        return res
 
     def fit_transform(self, X: Any, y: Any = None) -> vnp.ndarray:
         return self.fit(X, y).transform(X)
