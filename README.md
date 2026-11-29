@@ -130,7 +130,7 @@ Every chapter in this book runs on the bundled `vkdata` toolkit — powered by `
 
 | Package | Familiar Equivalent | What It Does in This Book |
 |---|---|---|
-| **`vknumpy`** | `NumPy` / `CuPy` | GPU `ndarray`, `@vnp.kernel` Python-to-SPIR-V compiler, **`with vnp.fuse():` / `@vnp.fuse` lazy kernel fusion**, **`with vnp.batch():` async SPIR-V batching**, **`vnp.Graph` persistent multi-op `ggml_cgraph`**, zero-copy native SPIR-V ufuncs & reductions, VRAM profiling, GEMM/BLAS, `einsum`, `linalg`, `argsort`, `top_k`, SPIR-V `bincount` / `histogram2d` |
+| **`vknumpy`** | `NumPy` / `CuPy` | GPU `ndarray`, `@vnp.kernel` Python-to-SPIR-V compiler, **`with vnp.fuse():` / `@vnp.fuse` lazy kernel fusion**, **`with vnp.batch():` async SPIR-V batching**, **`vnp.Graph` persistent multi-op `ggml_cgraph`**, **`cuSOLVER`-style GPU `linalg`** (blocked `cholesky`, `qr`, `lu_factor`, `solve`, `inv`, `det`, `eigh`, `svd_lowrank`), zero-copy native SPIR-V ufuncs & reductions, VRAM profiling, GEMM/BLAS, `einsum`, `argsort`, `top_k`, SPIR-V `bincount` / `histogram2d` |
 | **`vkpandas`** | `pandas` / `cuDF` | GPU `DataFrame` / `Series`, `read_parquet` / `read_csv`, filtering, `groupby`, `merge`, `sort_values`, `rolling`, dictionary-encoded strings |
 | **`vkscipy`** | `SciPy` | GPU `spatial.distance` (`cdist`/`pdist`), `stats` (`corrcoef`, `pearsonr`, `zscore`), `special`, `ndimage`, `signal`, `optimize` |
 | **`vkshader`** | `Datashader` *(2D + 3D)* | Zero-copy SPIR-V 2D/3D point/line/sphere rasterizer, **0.91 ms SPIR-V 3-mip HDR Bloom + ACES**, Esri basemaps, & `anywidget` viewers |

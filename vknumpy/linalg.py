@@ -7,8 +7,9 @@ import numpy as _np
 
 from ._backend import NATIVE_FLOAT_DTYPES, NP_TO_VKN_DTYPE, check_rc, i64_array, lib
 from .creation import asarray, eye
+from .device import is_vulkan_available
 from .ndarray import ndarray
-from .ops import abs as vk_abs, matmul, sqrt, square, sum as vk_sum
+from .ops import abs as vk_abs, exp as vk_exp, matmul, sqrt, square, sum as vk_sum
 
 
 def norm(x: Any, ord: Any = None, axis: Any = None, keepdims: bool = False) -> ndarray:
@@ -113,6 +114,12 @@ def solve_triangular(
             xb = xb.astype(dt)
         ca = xa.contiguous()
         cb = xb.contiguous()
+        if ca.ndim == 2 and left and dt == _np.dtype(_np.float32) and is_vulkan_available():
+            from ._cusolver import blocked_solve_triangular_gpu
+            out = blocked_solve_triangular_gpu(
+                ca, cb, lower=lower, unit_diagonal=unit_diagonal, nb=64
+            )
+            return out.reshape(out.shape[:-1]) if squeeze_1d else out
         out = ndarray._empty_uninit(cb.shape, dt)
         rc = lib().vkn_solve_tri(
             ca._buf.ptr, ca._offset, i64_array(ca.shape),
@@ -139,38 +146,145 @@ def solve_triangular(
     return ndarray._from_numpy(_np.asarray(res))
 
 
+def lu_factor(a: Any) -> Tuple[ndarray, ndarray]:
+    """Blocked GPU LU factorization with partial pivoting: ``P @ A = L @ U`` (returns ``(LU, piv)``)."""
+    xa = asarray(a)
+    if (
+        is_vulkan_available()
+        and xa.ndim == 2
+        and xa.shape[0] == xa.shape[1]
+        and xa.dtype == _np.dtype(_np.float32)
+        and xa.shape[0] > 0
+    ):
+        from ._cusolver import lu_factor_gpu
+        lu, piv, _, _ = lu_factor_gpu(xa, solve_triangular)
+        return lu, piv
+    raise RuntimeError("lu_factor requires a 2D square float32 GPU matrix with Vulkan available")
+
+
+def cholesky_solve(L: Any, b: Any) -> ndarray:
+    """Solve SPD system ``(L @ L.T) @ X = B`` on Vulkan GPU via two ``solve_triangular`` passes."""
+    xL = asarray(L)
+    xb = asarray(b)
+    y = solve_triangular(xL, xb, lower=True)
+    return solve_triangular(xL.T.contiguous(), y, lower=False)
+
+
 def solve(a: Any, b: Any) -> ndarray:
+    """Solve linear system ``A @ X = B`` on Vulkan GPU via blocked LU with partial pivoting."""
     xa = asarray(a)
     xb = asarray(b)
+    if (
+        is_vulkan_available()
+        and xa.ndim == 2
+        and xa.shape[0] == xa.shape[1]
+        and xa.shape[0] > 0
+        and xb.ndim in (1, 2)
+        and xb.shape[0] == xa.shape[0]
+        and xa.dtype == _np.dtype(_np.float32)
+        and xb.dtype == _np.dtype(_np.float32)
+    ):
+        from ._cusolver import solve_gpu
+        return solve_gpu(xa, xb, solve_triangular)
     return ndarray._from_numpy(_np.asarray(_np.linalg.solve(xa.to_numpy(), xb.to_numpy())))
 
 
 def inv(a: Any) -> ndarray:
-    return ndarray._from_numpy(_np.asarray(_np.linalg.inv(asarray(a).to_numpy())))
+    """Matrix inverse ``A^-1`` on Vulkan GPU via blocked LU factorization."""
+    xa = asarray(a)
+    if (
+        is_vulkan_available()
+        and xa.ndim == 2
+        and xa.shape[0] == xa.shape[1]
+        and xa.shape[0] > 0
+        and xa.dtype == _np.dtype(_np.float32)
+    ):
+        from ._cusolver import solve_gpu
+        return solve_gpu(xa, eye(xa.shape[0], dtype=_np.float32), solve_triangular)
+    return ndarray._from_numpy(_np.asarray(_np.linalg.inv(xa.to_numpy())))
 
 
 def pinv(a: Any, rcond: float = 1e-15) -> ndarray:
     return ndarray._from_numpy(_np.asarray(_np.linalg.pinv(asarray(a).to_numpy(), rcond=rcond)))
 
 
-def det(a: Any) -> ndarray:
-    return ndarray._from_numpy(_np.asarray(_np.linalg.det(asarray(a).to_numpy())))
-
-
 def slogdet(a: Any) -> Tuple[ndarray, ndarray]:
-    sign, logdet = _np.linalg.slogdet(asarray(a).to_numpy())
+    """Sign and natural log of ``|det(A)|`` on Vulkan GPU via blocked LU."""
+    xa = asarray(a)
+    if (
+        is_vulkan_available()
+        and xa.ndim == 2
+        and xa.shape[0] == xa.shape[1]
+        and xa.shape[0] > 0
+        and xa.dtype == _np.dtype(_np.float32)
+    ):
+        from ._cusolver import slogdet_gpu
+        return slogdet_gpu(xa, solve_triangular)
+    sign, logdet = _np.linalg.slogdet(xa.to_numpy())
     return ndarray._from_numpy(_np.asarray(sign)), ndarray._from_numpy(_np.asarray(logdet))
 
 
+def det(a: Any) -> ndarray:
+    """Matrix determinant on Vulkan GPU via blocked LU."""
+    xa = asarray(a)
+    if (
+        is_vulkan_available()
+        and xa.ndim == 2
+        and xa.shape[0] == xa.shape[1]
+        and xa.shape[0] > 0
+        and xa.dtype == _np.dtype(_np.float32)
+    ):
+        s, ld = slogdet(xa)
+        return (s * vk_exp(ld)).reshape(())
+    return ndarray._from_numpy(_np.asarray(_np.linalg.det(xa.to_numpy())))
+
+
 def cholesky(a: Any) -> ndarray:
-    return ndarray._from_numpy(_np.asarray(_np.linalg.cholesky(asarray(a).to_numpy())))
+    """Blocked right-looking GPU Cholesky decomposition ``A = L @ L.T`` (100% in VRAM)."""
+    xa = asarray(a)
+    if (
+        is_vulkan_available()
+        and xa.ndim == 2
+        and xa.shape[0] == xa.shape[1]
+        and xa.shape[0] > 0
+        and xa.dtype == _np.dtype(_np.float32)
+    ):
+        from ._cusolver import cholesky_gpu
+        return cholesky_gpu(xa, solve_triangular)
+    return ndarray._from_numpy(_np.asarray(_np.linalg.cholesky(xa.to_numpy())))
 
 
 def qr(a: Any, mode: str = "reduced") -> Any:
-    res = _np.linalg.qr(asarray(a).to_numpy(), mode=mode)
+    """Blocked Level-3 BLAS GPU QR decomposition ``A = Q @ R`` (100% in VRAM)."""
+    xa = asarray(a)
+    if (
+        is_vulkan_available()
+        and mode in ("reduced", "r")
+        and xa.ndim == 2
+        and xa.shape[0] >= xa.shape[1]
+        and xa.shape[1] > 0
+        and xa.dtype == _np.dtype(_np.float32)
+    ):
+        from ._cusolver import qr_gpu
+        q, r = qr_gpu(xa)
+        return r if mode == "r" else (q, r)
+    res = _np.linalg.qr(xa.to_numpy(), mode=mode)
     if isinstance(res, tuple):
         return tuple(ndarray._from_numpy(_np.asarray(r)) for r in res)
     return ndarray._from_numpy(_np.asarray(res))
+
+
+def svd_lowrank(a: Any, q: int = 6, niter: int = 2, seed: int = 42) -> Tuple[ndarray, ndarray, ndarray]:
+    """Halko-Martinsson-Tropp GPU Randomized SVD ``A ≈ U @ diag(S) @ Vt`` (100% in VRAM)."""
+    xa = asarray(a)
+    if xa.dtype != _np.dtype(_np.float32):
+        xa = xa.astype(_np.float32)
+    if is_vulkan_available() and xa.ndim == 2 and xa.size > 0:
+        from ._cusolver import svd_lowrank_gpu
+        return svd_lowrank_gpu(xa, q=q, niter=niter, seed=seed)
+    u, s, vt = _np.linalg.svd(xa.to_numpy(), full_matrices=False)
+    k = min(int(q), len(s))
+    return ndarray._from_numpy(u[:, :k]), ndarray._from_numpy(s[:k]), ndarray._from_numpy(vt[:k, :])
 
 
 def svd(a: Any, full_matrices: bool = True, compute_uv: bool = True) -> Any:
@@ -186,7 +300,18 @@ def eig(a: Any) -> Tuple[ndarray, ndarray]:
 
 
 def eigh(a: Any, UPLO: str = "L") -> Tuple[ndarray, ndarray]:
-    w, v = _np.linalg.eigh(asarray(a).to_numpy(), UPLO=UPLO)
+    """Symmetric eigendecomposition on Vulkan GPU via SPIR-V Cyclic Jacobi (for ``N <= 128``)."""
+    xa = asarray(a)
+    if (
+        is_vulkan_available()
+        and xa.ndim == 2
+        and xa.shape[0] == xa.shape[1]
+        and 0 < xa.shape[0] <= 128
+        and xa.dtype == _np.dtype(_np.float32)
+    ):
+        from ._cusolver import eigh_gpu
+        return eigh_gpu(xa, UPLO=UPLO)
+    w, v = _np.linalg.eigh(xa.to_numpy(), UPLO=UPLO)
     return ndarray._from_numpy(_np.asarray(w)), ndarray._from_numpy(_np.asarray(v))
 
 
@@ -195,4 +320,16 @@ def matrix_rank(A: Any, tol: Any = None) -> int:
 
 
 def trace(a: Any, offset: int = 0) -> ndarray:
-    return ndarray._from_numpy(_np.asarray(_np.trace(asarray(a).to_numpy(), offset=offset)))
+    """Matrix trace on Vulkan GPU (zero-copy SPIR-V diagonal extract + GPU sum when ``offset == 0``)."""
+    xa = asarray(a)
+    if (
+        is_vulkan_available()
+        and offset == 0
+        and xa.ndim == 2
+        and xa.shape[0] == xa.shape[1]
+        and xa.shape[0] > 0
+        and xa.dtype == _np.dtype(_np.float32)
+    ):
+        from ._cusolver import _extract_diag
+        return vk_sum(_extract_diag(xa)).reshape(())
+    return ndarray._from_numpy(_np.asarray(_np.trace(xa.to_numpy(), offset=offset)))
