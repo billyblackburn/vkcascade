@@ -19,6 +19,12 @@ sudo apt-get -qq install -y libvulkan1 glslang-tools
 pip install "vkdata[all] @ https://github.com/billyblackburn/vkdata/releases/download/v0.1.0a1/vkdata-0.1.0a1-py3-none-manylinux_2_35_x86_64.whl"
 ```
 
+### Windows and macOS wheels
+
+Tagged releases also attach `win_amd64` and Apple Silicon `macosx` wheels, retagged `py3-none` the same way as Linux. They are not on the `v0.1.0a1` release yet — they show up on the next tag after the cross-platform workflow lands.
+
+Windows needs a Vulkan-capable GPU driver (`vulkan-1.dll`). macOS needs a Vulkan loader on the dynamic linker path (`brew install vulkan-loader molten-vk`, or the LunarG macOS SDK). `glslangValidator` is only required at build time, not for the prebuilt wheel.
+
 ### Option 2 · Build from Source with Pixi
 
 ```bash

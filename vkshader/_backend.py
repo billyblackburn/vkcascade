@@ -23,10 +23,14 @@ def _load_lib() -> ctypes.CDLL:
     global _lib
     if _lib is not None:
         return _lib
-    so_path = Path(__file__).resolve().parent / "_lib" / "libvkshader.so"
-    if not so_path.is_file():
+    pkg = Path(__file__).resolve().parent / "_lib"
+    so_path = next(
+        (pkg / name for name in ("libvkshader.so", "libvkshader.dylib", "vkshader.dll", "libvkshader.dll") if (pkg / name).is_file()),
+        None,
+    )
+    if so_path is None:
         raise RuntimeError(
-            f"libvkshader.so not found at {so_path}. Build it with:\n"
+            f"libvkshader shared library not found in {pkg}. Build it with:\n"
             f"  cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release && cmake --build build --parallel"
         )
     lib = ctypes.CDLL(str(so_path))

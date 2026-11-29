@@ -19,9 +19,13 @@ def _load_lib() -> ctypes.CDLL:
     global _lib
     if _lib is not None:
         return _lib
-    so_path = Path(__file__).resolve().parent / "_lib" / "libvkspatial.so"
-    if not so_path.is_file():
-        raise RuntimeError(f"libvkspatial.so not found at {so_path}. Run `pixi run build`.")
+    pkg = Path(__file__).resolve().parent / "_lib"
+    so_path = next(
+        (pkg / name for name in ("libvkspatial.so", "libvkspatial.dylib", "vkspatial.dll", "libvkspatial.dll") if (pkg / name).is_file()),
+        None,
+    )
+    if so_path is None:
+        raise RuntimeError(f"libvkspatial shared library not found in {pkg}. Run `pixi run build`.")
     lib = ctypes.CDLL(str(so_path))
 
     lib.vksp_init.argtypes = [c_void_p, c_uint32, c_void_p, c_void_p]
