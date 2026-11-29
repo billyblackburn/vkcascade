@@ -22,6 +22,8 @@ CHAPTERS = [
     ("examples/06_geospatial/02_earthquakes_geo_neural_net.ipynb",       "12_geospatial_neural_net.html",       "Geospatial &middot; Part 2: Deep Geo-AI"),
     ("examples/07_sequences_and_language/01_bbc_ngrams_classical_ml.ipynb", "13_sequence_ngrams_classical_ml.html", "Sequence &amp; Language &middot; Part 1: N-Grams &amp; Perplexity"),
     ("examples/07_sequences_and_language/02_bbc_transformer_deep_learning.ipynb", "14_sequence_transformer_deep_learning.html", "Sequence &amp; Language &middot; Part 2: Mini-Llama Transformer"),
+    ("examples/08_genomics_and_bioinformatics/01_dna_kmer_alignment_classical_ml.ipynb", "15_genomics_kmer_alignment_classical_ml.html", "Genomics &amp; Bioinformatics &middot; Part 1: k-mers &amp; Smith-Waterman"),
+    ("examples/08_genomics_and_bioinformatics/02_dna_motif_cnn_deep_learning.ipynb", "16_genomics_motif_cnn_deep_learning.html", "Genomics &amp; Bioinformatics &middot; Part 2: DeepBind 1D-CNN"),
     ("examples/bonus_labs/vram_profiling_and_oom.ipynb",                 "bonus_vram_profiling.html",           "Bonus &middot; Vulkan VRAM Profiling &amp; OOM"),
     ("examples/bonus_labs/gpu_benchmarks_vs_nvidia.ipynb",               "bonus_gpu_benchmarks.html",           "Benchmarking &middot; Vulkan vs. NVIDIA (15 W)"),
 ]
@@ -116,6 +118,14 @@ GLOSSARY = [
      "Multiplying a sparse matrix by a dense vector (y = A @ x) using cooperating GPU lanes per row. The core building block of iterative PDE & graph solvers like Conjugate Gradient (CG) and BiCGSTAB."),
     ("Radix Sort", "Non-Comparison O(N) GPU Sorting (vknumpy.cub.radix_sort)", "Hardware & Vulkan",
      "Sorts millions of integers or floats in 8 fixed 4-bit passes using histograms and prefix scans — avoiding O(N log N) comparisons and running 16× faster than CPU argsort on Vulkan."),
+    ("k-mer", "DNA Substring of Length k (vkbio.kmer_counts)", "Science & Genomics",
+     "Every overlapping k-letter window of a DNA sequence (e.g. 6-mers like CAGGTA). Packing 2 bits per base lets Vulkan GPUs count millions of k-mers via radix sort + run-length encoding."),
+    ("Smith-Waterman", "Local DNA Sequence Alignment (vkbio.smith_waterman)", "Science & Genomics",
+     "Dynamic programming algorithm that finds the highest-scoring matching region between two DNA sequences while allowing substitutions and gaps — the core kernel of NVIDIA Clara Parabricks."),
+    ("Splice Junction", "Exon-Intron Gene Boundary (EI / IE)", "Science & Genomics",
+     "The exact DNA boundary where a cell cuts out non-coding introns (marked by canonical GT donor and AG acceptor motifs) before translating a gene into protein."),
+    ("Conv1d", "1D Convolutional Layer (vktorch.nn.Conv1d)", "Deep Learning",
+     "Slides learned 1D motif filters across a sequence (DNA, audio, or time-series). On one-hot DNA, each Conv1d filter acts as a learned Position Weight Matrix (PWM) motif scanner."),
     ("LUT", "Lookup Table", "Data & ML",
      "A fast 256-entry color table (used by vkcolorcet) that maps numbers to RGB colors in one instant lookup."),
     ("R²", "Coefficient of Determination (R-Squared)", "Metrics & Losses",
@@ -1300,6 +1310,33 @@ index_html = f"""<!DOCTYPE html>
           </a>
         </div>
       </details>
+
+      <details class="dt-group" data-accent="mint">
+        <summary>
+          <div class="dt-sum-top">
+            <div class="dt-sum-left">
+              <span class="dt-sum-title">Genomics &amp; Bioinformatics &middot; Primate Splice-Junction DNA</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:6px;">
+              <span class="pill">Clara Parabricks &middot; DeepBind 1D-CNN</span>
+              <span class="dt-chev">&#9662;</span>
+            </div>
+          </div>
+          <p class="dt-sum-sub">From classical GPU bioinformatics (<em>k</em>-mer radix counting &amp; batched Smith-Waterman alignment in <code>vkbio</code>) to end-to-end DeepBind 1D-CNN motif discovery in <code>vktorch</code>.</p>
+        </summary>
+        <div class="dt-parts">
+          <a class="dt-part" href="chapters/15_genomics_kmer_alignment_classical_ml.html">
+            <div class="dt-part-tag"><span>Part 1 &middot; Classical Bioinformatics</span><span>vkbio &middot; vknumpy.cub</span></div>
+            <h4>GPU k-mer Spectra, Smith-Waterman &amp; Classical ML</h4>
+            <p>Count 175k+ DNA 6-mers via CUB radix sort + RLE, align 3,190 primate sequences with zero-copy SPIR-V Smith-Waterman, and train GPU <code>XGBClassifier</code>.</p>
+          </a>
+          <a class="dt-part" href="chapters/16_genomics_motif_cnn_deep_learning.html">
+            <div class="dt-part-tag"><span>Part 2 &middot; Deep Learning</span><span>Conv1d &middot; vktorch</span></div>
+            <h4>DeepBind 1D-CNN &amp; Autonomous DNA Motif Discovery</h4>
+            <p>Feed raw one-hot <code>ACGT</code> tensors into <code>vktorch.nn.Conv1d</code> to beat classical <em>k</em>-mers and autonomously rediscover biological <code>GT</code>/<code>AG</code> splice motifs.</p>
+          </a>
+        </div>
+      </details>
     </div>
 
     <h2>Real-World AI Data Types at a Glance</h2>
@@ -1316,6 +1353,7 @@ index_html = f"""<!DOCTYPE html>
           <tr><td class="rw-type" style="color:#7dcfff;">Graph / Network</td><td>PageRank, BFS, Label Propagation, GraphRAG, GCN / GraphSAGE / GAT</td><td>Google Search, LinkedIn, Pinterest PinSage, PayPal, Uber Eats</td></tr>
           <tr><td class="rw-type" style="color:#f7768e;">Geospatial</td><td>Haversine, Morton Z-Order / H3, DBSCAN, GBDT, Fourier Geo-Nets (SatCLIP)</td><td>Uber, Google Maps, DoorDash, USGS, NOAA</td></tr>
           <tr><td class="rw-type" style="color:#c099ff;">Sequence / Language</td><td>N-Grams, Perplexity, Causal Self-Attention, RoPE, SwiGLU, Llama / GPT Transformers</td><td>Google Gemini, Anthropic Claude, OpenAI, Meta Llama</td></tr>
+          <tr><td class="rw-type" style="color:#72f1b8;">Genomics / DNA</td><td>k-mer Spectra, Smith-Waterman Alignment, DeepBind 1D-CNNs, AlphaGenome / Evo</td><td>Illumina, Broad Institute, Google DeepMind, NVIDIA Parabricks</td></tr>
         </tbody>
       </table>
     </div>

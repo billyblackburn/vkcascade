@@ -356,6 +356,56 @@ def conv2d(
     return Tensor(out_4d, requires_grad=req, dtype=None, _parents=tuple(parents) if req else (), _backward=_bw if req else None)
 
 
+def conv1d(
+    x: Tensor,
+    weight: Tensor,
+    bias: Optional[Tensor] = None,
+    *,
+    stride: int = 1,
+    padding: int = 0,
+) -> Tensor:
+    """1D Convolution ``(N, C_in, L) -> (N, C_out, L_out)`` in 100% Vulkan VRAM via SPIR-V im2col + GEMM."""
+    from ._kernels import fused_col2im, fused_im2col
+
+    n, c_in, length = x.shape
+    c_out, c_in_w, k = weight.shape
+    assert c_in == c_in_w, f"Expected {c_in_w} input channels, got {c_in}"
+
+    pad = int(padding)
+    st = int(stride)
+    x_data = vnp.pad(x.data, ((0, 0), (0, 0), (pad, pad))) if pad > 0 else x.data
+    l_pad = length + 2 * pad
+    x_4d = x_data.contiguous().reshape(n, c_in, 1, l_pad)
+
+    cols_gpu, oh, ow = fused_im2col(x_4d, 1, k, st, 0)  # oh == 1, ow == L_out
+    w_mat = weight.data.contiguous().reshape(c_out, c_in * k)
+
+    out_2d = cols_gpu @ w_mat.T.contiguous()
+    if bias is not None:
+        out_2d = out_2d + bias.data.reshape(1, c_out)
+
+    out_3d = out_2d.reshape(n, ow, c_out).transpose((0, 2, 1)).contiguous()
+    req = is_grad_enabled() and (x.requires_grad or weight.requires_grad or (bias is not None and bias.requires_grad))
+    parents = [x, weight] + ([bias] if bias is not None else [])
+
+    def _bw(g: vnp.ndarray) -> None:
+        g2d = g.transpose((0, 2, 1)).contiguous().reshape(n * ow, c_out)
+        if bias is not None and bias.requires_grad:
+            bias._accum_grad(vnp.sum(g2d, axis=0))
+        if weight.requires_grad:
+            dw = (g2d.T.contiguous() @ cols_gpu).reshape(c_out, c_in, k)
+            weight._accum_grad(dw)
+        if x.requires_grad:
+            dcols_gpu = g2d @ w_mat
+            dx_4d = fused_col2im(dcols_gpu, (n, c_in, 1, l_pad), 1, k, st, 0, oh, ow)
+            dx_3d = dx_4d.reshape(n, c_in, l_pad)
+            if pad > 0:
+                dx_3d = dx_3d[:, :, pad : pad + length].contiguous()
+            x._accum_grad(dx_3d)
+
+    return Tensor(out_3d, requires_grad=req, dtype=None, _parents=tuple(parents) if req else (), _backward=_bw if req else None)
+
+
 def max_pool2d(x: Tensor, kernel_size: int = 2, stride: Optional[int] = None) -> Tensor:
     """2D Max Pooling via 100% VRAM SPIR-V forward + gather-based exact argmax backward."""
     from ._kernels import fused_max_pool2d_bwd, fused_max_pool2d_fwd

@@ -222,6 +222,37 @@ class KVCache:
         return Tensor(self.k, requires_grad=False), Tensor(self.v, requires_grad=False)
 
 
+class Conv1d(Module):
+    """1D Convolution layer ``(N, C_in, L) -> (N, C_out, L_out)`` via SPIR-V ``im2col`` + Vulkan GEMM."""
+
+    def __init__(
+        self,
+        in_channels: int,
+        out_channels: int,
+        kernel_size: int = 3,
+        stride: int = 1,
+        padding: int = 0,
+        bias: bool = True,
+        seed: Optional[int] = None,
+    ) -> None:
+        super().__init__()
+        self.in_channels = int(in_channels)
+        self.out_channels = int(out_channels)
+        self.kernel_size = int(kernel_size)
+        self.stride = int(stride)
+        self.padding = int(padding)
+
+        rng = _np.random.default_rng(seed) if seed is not None else _np.random.default_rng()
+        fan_in = in_channels * self.kernel_size
+        bound = 1.0 / math.sqrt(float(fan_in))
+        w = rng.uniform(-bound, bound, size=(out_channels, in_channels, self.kernel_size)).astype(_np.float32)
+        self.weight = Parameter(w)
+        self.bias: Optional[Parameter] = Parameter(rng.uniform(-bound, bound, size=(out_channels,)).astype(_np.float32)) if bias else None
+
+    def forward(self, x: Tensor) -> Tensor:
+        return F.conv1d(x, self.weight, self.bias, stride=self.stride, padding=self.padding)
+
+
 class Conv2d(Module):
     """2D Convolution layer via ``im2col`` + Vulkan GPU GEMM."""
 

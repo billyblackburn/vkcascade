@@ -66,7 +66,7 @@
 <body>
   <div class="nav">
     <button onclick="if (history.length > 1) history.back(); else location.href='index.html';">&larr; Back</button>
-    <span class="title">Acronym Glossary (88 Terms)</span>
+    <span class="title">Acronym Glossary (92 Terms)</span>
     <span style="display:flex;gap:6px;flex-wrap:wrap;">
       <a href="reference.html" style="color:var(--mint);border-color:rgba(114,241,184,0.45);">&#128218; API Docs</a>
       <a href="index.html">Book Home</a>
@@ -180,6 +180,14 @@
         </div>
         <div class="term-full">Convolutional Neural Network</div>
         <p class="term-desc">A neural network designed for images that slides small learned 2D filters (like 3x3 patches) across pixels to detect edges, shapes, and textures.</p>
+      </div>
+      <div class="term-card" id="term-conv1d" data-search="conv1d 1d convolutional layer (vktorch.nn.conv1d) deep learning slides learned 1d motif filters across a sequence (dna, audio, or time-series). on one-hot dna, each conv1d filter acts as a learned position weight matrix (pwm) motif scanner.">
+        <div class="term-head">
+          <span class="term-abbr">Conv1d</span>
+          <span class="term-cat">Deep Learning</span>
+        </div>
+        <div class="term-full">1D Convolutional Layer (vktorch.nn.Conv1d)</div>
+        <p class="term-desc">Slides learned 1D motif filters across a sequence (DNA, audio, or time-series). On one-hot DNA, each Conv1d filter acts as a learned Position Weight Matrix (PWM) motif scanner.</p>
       </div>
       <div class="term-card" id="term-conv2d" data-search="conv2d 2d convolution layer deep learning slides small learned 2d filters (like 3x3 patches) across an image to detect edges, shapes, and textures anywhere in the picture.">
         <div class="term-head">
@@ -364,6 +372,14 @@
         </div>
         <div class="term-full">BM25 Keyword + Neural Vector Search</div>
         <p class="term-desc">Running exact full-text search (BM25) and semantic GPU vector search together and fusing them with RRF — the production standard for RAG so both rare names/codes and synonyms match.</p>
+      </div>
+      <div class="term-card" id="term-k-mer" data-search="k-mer dna substring of length k (vkbio.kmer_counts) science &amp; genomics every overlapping k-letter window of a dna sequence (e.g. 6-mers like caggta). packing 2 bits per base lets vulkan gpus count millions of k-mers via radix sort + run-length encoding.">
+        <div class="term-head">
+          <span class="term-abbr">k-mer</span>
+          <span class="term-cat">Science &amp; Genomics</span>
+        </div>
+        <div class="term-full">DNA Substring of Length k (vkbio.kmer_counts)</div>
+        <p class="term-desc">Every overlapping k-letter window of a DNA sequence (e.g. 6-mers like CAGGTA). Packing 2 bits per base lets Vulkan GPUs count millions of k-mers via radix sort + run-length encoding.</p>
       </div>
       <div class="term-card" id="term-kernel-fusion" data-search="kernel fusion automatic gpu kernel fusion (with vnp.fuse():) hardware &amp; vulkan combining a chain of elementwise math ops (and even reductions like mean/sum) into a single vulkan spir-v shader so intermediate arrays stay in fast gpu registers instead of round-tripping through vram.">
         <div class="term-head">
@@ -701,6 +717,14 @@
         <div class="term-full">Sigmoid Linear Unit (Swish)</div>
         <p class="term-desc">A smooth activation function defined as x * sigmoid(x), widely used inside modern Llama/Gemma SwiGLU blocks.</p>
       </div>
+      <div class="term-card" id="term-smith-waterman" data-search="smith-waterman local dna sequence alignment (vkbio.smith_waterman) science &amp; genomics dynamic programming algorithm that finds the highest-scoring matching region between two dna sequences while allowing substitutions and gaps — the core kernel of nvidia clara parabricks.">
+        <div class="term-head">
+          <span class="term-abbr">Smith-Waterman</span>
+          <span class="term-cat">Science &amp; Genomics</span>
+        </div>
+        <div class="term-full">Local DNA Sequence Alignment (vkbio.smith_waterman)</div>
+        <p class="term-desc">Dynamic programming algorithm that finds the highest-scoring matching region between two DNA sequences while allowing substitutions and gaps — the core kernel of NVIDIA Clara Parabricks.</p>
+      </div>
       <div class="term-card" id="term-softmax" data-search="softmax softmax function activations turns a list of raw class scores (logits) into positive probabilities that add up to 1.0 (100%).">
         <div class="term-head">
           <span class="term-abbr">Softmax</span>
@@ -716,6 +740,14 @@
         </div>
         <div class="term-full">Standard Portable Intermediate Representation</div>
         <p class="term-desc">The compact binary bytecode that Vulkan GPUs execute. Our fused kernels compile GLSL shaders into SPIR-V once and run natively in VRAM.</p>
+      </div>
+      <div class="term-card" id="term-splice-junction" data-search="splice junction exon-intron gene boundary (ei / ie) science &amp; genomics the exact dna boundary where a cell cuts out non-coding introns (marked by canonical gt donor and ag acceptor motifs) before translating a gene into protein.">
+        <div class="term-head">
+          <span class="term-abbr">Splice Junction</span>
+          <span class="term-cat">Science &amp; Genomics</span>
+        </div>
+        <div class="term-full">Exon-Intron Gene Boundary (EI / IE)</div>
+        <p class="term-desc">The exact DNA boundary where a cell cuts out non-coding introns (marked by canonical GT donor and AG acceptor motifs) before translating a gene into protein.</p>
       </div>
       <div class="term-card" id="term-spmv" data-search="spmv sparse matrix-vector multiplication hardware &amp; vulkan multiplying a sparse matrix by a dense vector (y = a @ x) using cooperating gpu lanes per row. the core building block of iterative pde &amp; graph solvers like conjugate gradient (cg) and bicgstab.">
         <div class="term-head">

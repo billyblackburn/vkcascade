@@ -180,7 +180,7 @@
   <div class="wrap">
     <div class="top-bar">
       <span class="badge">Interactive Follow-Along Book &middot; Pure Vulkan GPU</span>
-      <a class="gloss-pill" href="glossary.html">&#128214; Acronym Glossary (88 Terms)</a>
+      <a class="gloss-pill" href="glossary.html">&#128214; Acronym Glossary (92 Terms)</a>
       <a class="gloss-pill" href="reference.html" style="color:var(--mint);border-color:rgba(114,241,184,0.55);background:rgba(114,241,184,0.10);">&#128218; vkdata API Reference (17 Packages)</a>
     </div>
     <h1>Hands-On AI, Machine Learning &amp; GPU Computing &mdash; Without CUDA or ROCm</h1>
@@ -423,6 +423,33 @@
           </a>
         </div>
       </details>
+
+      <details class="dt-group" data-accent="mint">
+        <summary>
+          <div class="dt-sum-top">
+            <div class="dt-sum-left">
+              <span class="dt-sum-title">Genomics &amp; Bioinformatics &middot; Primate Splice-Junction DNA</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:6px;">
+              <span class="pill">Clara Parabricks &middot; DeepBind 1D-CNN</span>
+              <span class="dt-chev">&#9662;</span>
+            </div>
+          </div>
+          <p class="dt-sum-sub">From classical GPU bioinformatics (<em>k</em>-mer radix counting &amp; batched Smith-Waterman alignment in <code>vkbio</code>) to end-to-end DeepBind 1D-CNN motif discovery in <code>vktorch</code>.</p>
+        </summary>
+        <div class="dt-parts">
+          <a class="dt-part" href="chapters/15_genomics_kmer_alignment_classical_ml.html">
+            <div class="dt-part-tag"><span>Part 1 &middot; Classical Bioinformatics</span><span>vkbio &middot; vknumpy.cub</span></div>
+            <h4>GPU k-mer Spectra, Smith-Waterman &amp; Classical ML</h4>
+            <p>Count 175k+ DNA 6-mers via CUB radix sort + RLE, align 3,190 primate sequences with zero-copy SPIR-V Smith-Waterman, and train GPU <code>XGBClassifier</code>.</p>
+          </a>
+          <a class="dt-part" href="chapters/16_genomics_motif_cnn_deep_learning.html">
+            <div class="dt-part-tag"><span>Part 2 &middot; Deep Learning</span><span>Conv1d &middot; vktorch</span></div>
+            <h4>DeepBind 1D-CNN &amp; Autonomous DNA Motif Discovery</h4>
+            <p>Feed raw one-hot <code>ACGT</code> tensors into <code>vktorch.nn.Conv1d</code> to beat classical <em>k</em>-mers and autonomously rediscover biological <code>GT</code>/<code>AG</code> splice motifs.</p>
+          </a>
+        </div>
+      </details>
     </div>
 
     <h2>Real-World AI Data Types at a Glance</h2>
@@ -439,6 +466,7 @@
           <tr><td class="rw-type" style="color:#7dcfff;">Graph / Network</td><td>PageRank, BFS, Label Propagation, GraphRAG, GCN / GraphSAGE / GAT</td><td>Google Search, LinkedIn, Pinterest PinSage, PayPal, Uber Eats</td></tr>
           <tr><td class="rw-type" style="color:#f7768e;">Geospatial</td><td>Haversine, Morton Z-Order / H3, DBSCAN, GBDT, Fourier Geo-Nets (SatCLIP)</td><td>Uber, Google Maps, DoorDash, USGS, NOAA</td></tr>
           <tr><td class="rw-type" style="color:#c099ff;">Sequence / Language</td><td>N-Grams, Perplexity, Causal Self-Attention, RoPE, SwiGLU, Llama / GPT Transformers</td><td>Google Gemini, Anthropic Claude, OpenAI, Meta Llama</td></tr>
+          <tr><td class="rw-type" style="color:#72f1b8;">Genomics / DNA</td><td>k-mer Spectra, Smith-Waterman Alignment, DeepBind 1D-CNNs, AlphaGenome / Evo</td><td>Illumina, Broad Institute, Google DeepMind, NVIDIA Parabricks</td></tr>
         </tbody>
       </table>
     </div>
@@ -480,7 +508,7 @@
 
       <a class="card dt-foundations" href="glossary.html">
         <div class="card-head">
-          <span class="ch">Glossary &middot; 88 Plain-English Terms</span>
+          <span class="ch">Glossary &middot; 92 Plain-English Terms</span>
           <span class="pill">Tap-to-Explain in Every Chapter</span>
         </div>
         <h3>Plain-English AI, ML &amp; Vulkan Acronym Glossary</h3>

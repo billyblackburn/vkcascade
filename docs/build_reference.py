@@ -165,12 +165,21 @@ PACKAGES: List[Tuple[str, str, str, str, str, str, List[str]]] = [
     ),
     (
         "vkastro",
-        "Geospatial & Astronomy",
+        "Geospatial & Science",
         "#fede5d",
         "Astropy",
         "GPU astronomy toolkit: SkyCoord equatorial/galactic transforms, angular separations, Aitoff sky projections, photometry magnitudes, FlatLambdaCDM cosmology, and FITS reader.",
         "import vkastro as vas\ncoords = vas.SkyCoord(ra=ra_deg, dec=dec_deg)\nx, y = vas.aitoff_projection(ra_deg, dec_deg)",
         [],
+    ),
+    (
+        "vkbio",
+        "Geospatial & Science",
+        "#fede5d",
+        "Clara Parabricks / BioPython-GPU",
+        "Pure-Vulkan GPU Genomics & Bioinformatics: zero-copy SPIR-V DNA encoding, reverse_complement, gc_content, Conv1d-ready one_hot_dna, exact CUB radix-sort k-mer counting & frequency matrices, and batched Smith-Waterman / Needleman-Wunsch alignment.",
+        "import vkbio\nseqs = vkbio.encode_dna(['CAGGTAAGT', 'TTTTCCAG'])\nscores = vkbio.smith_waterman(seqs, 'CAGGTAAGT')",
+        ["vkbio.seq", "vkbio.kmer", "vkbio.align", "vkbio.datasets"],
     ),
 ]
 
