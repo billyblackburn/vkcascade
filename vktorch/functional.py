@@ -130,20 +130,33 @@ def layer_norm(
 
 
 def embedding(indices, weight: Tensor) -> Tensor:
-    """Differentiable embedding lookup ``weight[indices]`` on Vulkan GPU."""
-    idx_np = _np.asarray(indices.to_numpy() if isinstance(indices, (Tensor, vnp.ndarray)) else indices, dtype=_np.int32)
-    flat_idx = idx_np.ravel()
-    idx_gpu = vnp.array(flat_idx, dtype=_np.int32)
-    out_shape = idx_np.shape + (weight.shape[1],)
+    """Differentiable embedding lookup ``weight[indices]`` on Vulkan GPU (100% zero-copy SPIR-V backward)."""
+    if isinstance(indices, vnp.ndarray) and indices.dtype == _np.int32:
+        idx_shape = indices.shape
+        idx_gpu = indices.ravel().contiguous()
+    elif isinstance(indices, Tensor) and indices.data.dtype == _np.int32:
+        idx_shape = indices.shape
+        idx_gpu = indices.data.ravel().contiguous()
+    else:
+        idx_np = _np.asarray(indices.to_numpy() if isinstance(indices, (Tensor, vnp.ndarray)) else indices, dtype=_np.int32)
+        idx_shape = idx_np.shape
+        idx_gpu = vnp.array(idx_np.ravel(), dtype=_np.int32)
+
+    out_shape = idx_shape + (weight.shape[1],)
     out_data = vnp.take(weight.data, idx_gpu, axis=0).reshape(out_shape)
 
     req = is_grad_enabled() and weight.requires_grad
 
     def _bw(g: vnp.ndarray) -> None:
-        g_np = g.to_numpy().reshape(-1, weight.shape[1])
-        dw = _np.zeros(weight.shape, dtype=_np.float32)
-        _np.add.at(dw, flat_idx, g_np)
-        weight._accum_grad(vnp.array(dw, dtype=_np.float32))
+        if vnp.is_vulkan_available():
+            from ._kernels import fused_embedding_backward
+            dw = fused_embedding_backward(g, idx_gpu, weight.shape[0], weight.shape[1])
+            weight._accum_grad(dw)
+        else:
+            g_np = g.to_numpy().reshape(-1, weight.shape[1])
+            dw = _np.zeros(weight.shape, dtype=_np.float32)
+            _np.add.at(dw, idx_gpu.to_numpy(), g_np)
+            weight._accum_grad(vnp.array(dw, dtype=_np.float32))
 
     return Tensor(out_data, requires_grad=req, dtype=None, _parents=(weight,) if req else (), _backward=_bw if req else None)
 

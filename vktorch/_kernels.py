@@ -1325,3 +1325,54 @@ def fused_rope(
         pc = struct.pack("<iiiifi", bh, t_len, d, int(start_pos), float(theta), 1 if inverse else 0)
         dispatch_spv_gpu(spv, [xc, out], pc, ((total_pairs + 255) // 256, 1, 1))
     return out
+
+
+_GLSL_EMBEDDING_BW = """#version 450
+layout(local_size_x = 256) in;
+layout(set = 0, binding = 0) readonly buffer InGrad { float g_out[]; };
+layout(set = 0, binding = 1) readonly buffer InIdx  { int   idx[];   };
+layout(set = 0, binding = 2) buffer OutDW           { uint  dw_u[];  };
+layout(push_constant) uniform PC {
+    int n_tokens;
+    int dim;
+    int vocab_size;
+} pc;
+void main() {
+    int tid = int(gl_GlobalInvocationID.x);
+    int total = pc.n_tokens * pc.dim;
+    if (tid >= total) return;
+    int row = tid / pc.dim;
+    int col = tid - row * pc.dim;
+    int tok = idx[row];
+    if (tok < 0 || tok >= pc.vocab_size) return;
+    float add_v = g_out[tid];
+    if (add_v == 0.0) return;
+    int dst = tok * pc.dim + col;
+    uint old_u = dw_u[dst];
+    for (;;) {
+        uint new_u = floatBitsToUint(uintBitsToFloat(old_u) + add_v);
+        uint prev = atomicCompSwap(dw_u[dst], old_u, new_u);
+        if (prev == old_u) break;
+        old_u = prev;
+    }
+}
+"""
+
+
+def fused_embedding_backward(
+    grad_out: vnp.ndarray,
+    idx_i32: vnp.ndarray,
+    vocab_size: int,
+    dim: int,
+) -> vnp.ndarray:
+    """Zero-copy Vulkan SPIR-V scatter-add backward pass for ``nn.Embedding`` (portable float32 CAS)."""
+    gc = grad_out.contiguous()
+    ic = idx_i32.contiguous()
+    dw = vnp.zeros((vocab_size, dim), dtype=_np.float32)
+    n_tokens = int(ic.size)
+    total = n_tokens * dim
+    if total > 0:
+        spv = _get_spv("embedding_bw", _GLSL_EMBEDDING_BW)
+        pc = struct.pack("<iii", n_tokens, int(dim), int(vocab_size))
+        dispatch_spv_gpu(spv, [gc, ic, dw], pc, ((total + 255) // 256, 1, 1))
+    return dw
