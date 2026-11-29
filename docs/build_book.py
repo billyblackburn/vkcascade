@@ -1241,7 +1241,7 @@ index_html = f"""<!DOCTYPE html>
               <span class="dt-chev">&#9662;</span>
             </div>
           </div>
-          <p class="dt-sum-sub">Nodes, edges, and message passing: GPU <code>PageRank</code>, <code>GraphRAG</code>, and Label Propagation vs. a 2-Layer Graph Convolutional Network.</p>
+          <p class="dt-sum-sub">Zachary&rsquo;s Karate Club social graph &amp; the <strong>Cora Citation Network</strong> (2,708 AI research papers linked by 5,429 citations): GPU <code>PageRank</code>, <code>GraphRAG</code>, and Label Propagation vs. a 2-Layer Graph Convolutional Network.</p>
         </summary>
         <div class="dt-parts">
           <a class="dt-part" href="chapters/09_graph_classical_ml.html">
