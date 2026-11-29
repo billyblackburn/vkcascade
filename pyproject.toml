@@ -16,6 +16,8 @@ classifiers = [
     "Intended Audience :: Developers",
     "Intended Audience :: Science/Research",
     "Operating System :: POSIX :: Linux",
+    "Operating System :: Microsoft :: Windows",
+    "Operating System :: MacOS",
     "Programming Language :: Python :: 3",
     "Programming Language :: C++",
     "Topic :: Scientific/Engineering",
@@ -40,7 +42,7 @@ ninja.make-fallback = false
 install.components = ["vkdata"]
 wheel.packages = ["vknumpy", "vkpandas", "vkshader", "vkholoviews", "vkgeoviews", "vkplot", "vklearn", "vkspatial", "vkpanel", "vkastro", "vkcolorcet", "vkscipy", "vkvis", "vktorch", "vkvec", "vktime", "vkgraph", "vkbio"]
 wheel.exclude = ["**/__pycache__/**", "**/*.pyc"]
-sdist.exclude = ["build/**", ".pixi/**", "third_party/**", "dist/**", "**/*.so"]
+sdist.exclude = ["build/**", ".pixi/**", "third_party/**", "dist/**", "**/*.so", "**/*.dll", "**/*.dylib"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

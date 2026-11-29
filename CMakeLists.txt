@@ -5,6 +5,36 @@ set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_POSITION_INDEPENDENT_CODE ON)
 
+# Honor VULKAN_SDK when the caller did not pass -DVulkan_INCLUDE_DIR / -DVulkan_LIBRARY.
+if(NOT Vulkan_INCLUDE_DIR AND DEFINED ENV{VULKAN_SDK})
+    set(Vulkan_INCLUDE_DIR "$ENV{VULKAN_SDK}/include" CACHE PATH "Vulkan headers" FORCE)
+endif()
+if(NOT Vulkan_LIBRARY AND DEFINED ENV{VULKAN_SDK})
+    if(WIN32)
+        set(_vkdata_vk_lib "$ENV{VULKAN_SDK}/Lib/vulkan-1.lib")
+    elseif(APPLE)
+        set(_vkdata_vk_lib "$ENV{VULKAN_SDK}/lib/libvulkan.dylib")
+    else()
+        set(_vkdata_vk_lib "$ENV{VULKAN_SDK}/lib/libvulkan.so")
+    endif()
+    if(EXISTS "${_vkdata_vk_lib}")
+        set(Vulkan_LIBRARY "${_vkdata_vk_lib}" CACHE FILEPATH "Vulkan loader" FORCE)
+    endif()
+endif()
+
+function(vkdata_relink_vulkan target)
+    if(NOT APPLE)
+        return()
+    endif()
+    find_program(VKDATA_PYTHON NAMES python3 python REQUIRED)
+    add_custom_command(
+        TARGET ${target} POST_BUILD
+        COMMAND "${VKDATA_PYTHON}" "${CMAKE_SOURCE_DIR}/scripts/fix_macos_vulkan_link.py" "$<TARGET_FILE:${target}>"
+        VERBATIM
+    )
+endfunction()
+
+
 # Build ggml (with Vulkan backend) statically and embed into libvknumpy.so
 set(BUILD_SHARED_LIBS OFF CACHE BOOL "" FORCE)
 set(GGML_VULKAN ON CACHE BOOL "" FORCE)
@@ -68,6 +98,7 @@ set_target_properties(vknumpy PROPERTIES
     LIBRARY_OUTPUT_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/vknumpy/_lib"
     RUNTIME_OUTPUT_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/vknumpy/_lib"
 )
+vkdata_relink_vulkan(vknumpy)
 
 # Build libvkshader.so (zero-copy GPU shading & basemap compositing on vknumpy's VkDevice)
 find_package(Vulkan REQUIRED)
@@ -110,6 +141,7 @@ set_target_properties(vkshader PROPERTIES
     LIBRARY_OUTPUT_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/vkshader/_lib"
     RUNTIME_OUTPUT_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/vkshader/_lib"
 )
+vkdata_relink_vulkan(vkshader)
 
 # Build libvkspatial.so (zero-copy GPU 2D Morton Z-order & point-in-polygon on vknumpy's VkDevice)
 set(VKSP_SPV_HEADERS
@@ -145,6 +177,7 @@ set_target_properties(vkspatial PROPERTIES
     LIBRARY_OUTPUT_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/vkspatial/_lib"
     RUNTIME_OUTPUT_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/vkspatial/_lib"
 )
+vkdata_relink_vulkan(vkspatial)
 
 # Install rules for scikit-build-core wheel packaging (only our shared libs, not static ggml/ncnn archives)
 install(TARGETS vknumpy
