@@ -13,11 +13,11 @@ jobs:
       - name: Checkout vkdata
         uses: actions/checkout@v4
 
-      - name: Install Vulkan loader, Lavapipe software GPU, glslang & patchelf
+      - name: Install Vulkan loader, glslang & patchelf
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
-            libvulkan-dev vulkan-tools mesa-vulkan-drivers glslang-tools patchelf
+            libvulkan-dev glslang-tools patchelf
 
       - name: Setup Pixi
         uses: prefix-dev/setup-pixi@v0.8.1
@@ -31,7 +31,7 @@ jobs:
       - name: Build libvknumpy.so & libvkshader.so
         run: pixi run build
 
-      - name: Run full vkdata test suite (Lavapipe Vulkan)
+      - name: Run full vkdata test suite (GPU tests skip when no Vulkan device)
         run: pixi run test
 
       - name: Build & repair manylinux wheel (scikit-build-core + auditwheel)
