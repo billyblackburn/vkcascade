@@ -200,6 +200,8 @@ GLOSSARY = [
      "The classic GNN layer: H' = GELU(A_hat @ H @ W) — averages each node with its neighbors via the normalized adjacency matrix A_hat before a Linear + activation layer."),
     ("GraphRAG", "Graph-Augmented Retrieval", "Graph & Network",
      "Combines a Knowledge Graph with RAG: after finding a relevant node, traverses 1-hop or 2-hop graph edges to pull connected context before answering."),
+    ("Cora", "Cora Citation Network Benchmark", "Graph & Network",
+     "The 'MNIST of Graph ML' (McCallum et al., 2000): 2,708 real AI research papers linked by 5,429 citation edges, grouped into 7 subfields (Neural Networks, Reinforcement Learning, Genetic Algorithms, etc.), each described by 1,433 bag-of-words features."),
     ("Label Propagation", "Graph Semi-Supervised Diffusion", "Graph & Network",
      "Spreads known labels from a few labeled nodes across graph edges until every unlabeled node inherits the dominant label of its neighborhood."),
     ("Perplexity", "Language Model Uncertainty (PPL = exp(loss))", "Sequence & Language",
