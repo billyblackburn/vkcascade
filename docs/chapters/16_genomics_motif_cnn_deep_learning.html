@@ -8428,7 +8428,23 @@ Finished 18 epochs in 18.42 s | Final Test Accuracy = 92.95%
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h2 id="Step-3:-Biological-Interpretability-%E2%80%94-What-DNA-Motifs-Did-the-1D-CNN-Discover?">Step 3: Biological Interpretability — What DNA Motifs Did the 1D-CNN Discover?<a class="anchor-link" href="#Step-3:-Biological-Interpretability-%E2%80%94-What-DNA-Motifs-Did-the-1D-CNN-Discover?">¶</a></h2><p>Because layer 1 (<code>motif_scan</code>) has weight tensor <code>[24, 4, 9]</code> directly over <code>[A, C, G, T]</code>, we can inspect the <strong>argmax nucleotide at every position</strong> of the strongest learned filters and see which biological sequences activate them most strongly!</p>
+<h2 id="Step-3:-Biological-Interpretability-%E2%80%94-What-DNA-Motifs-Did-the-1D-CNN-Discover?">Step 3: Biological Interpretability — What DNA Motifs Did the 1D-CNN Discover?<a class="anchor-link" href="#Step-3:-Biological-Interpretability-%E2%80%94-What-DNA-Motifs-Did-the-1D-CNN-Discover?">¶</a></h2><p>Layer 1 (<code>motif_scan</code>) learns a 3D grid of weights with <strong>shape <code>(24, 4, 9)</code></strong> (<code>24 × 4 × 9 = 864</code> total numbers):</p>
+<ul>
+<li><strong><code>24</code></strong> = <strong>24 separate motif filters</strong> (24 different pattern detectors)</li>
+<li><strong><code>4</code></strong> = the <strong>4 DNA letters</strong> (<code>[A, C, G, T]</code>) — this dimension maps 1-to-1 to the 4 letters</li>
+<li><strong><code>9</code></strong> = the <strong>9 letter positions</strong> wide that each filter scans (<code>pos 0</code> through <code>pos 8</code>)</li>
+</ul>
+<p>If you pull out <strong>just one filter</strong>, it is a <strong><code>4 × 9</code> table</strong> — 4 rows for <code>A, C, G, T</code> and 9 columns for the 9 positions in the window:</p>
+<div class="highlight"><pre><span></span>         pos0  pos1  pos2  pos3  pos4  pos5  pos6  pos7  pos8
+  A   [  +0.8  -0.2  -0.4  -0.3  -0.5  -0.2  +0.9  -0.3  -0.2 ]
+  C   [  -0.1  +0.7  -0.2  -0.3  -0.4  -0.1  -0.4  -0.2  -0.3 ]
+  G   [  -0.3  -0.2  +0.9  +0.8  -0.2  +0.9  -0.2  +0.8  +0.7 ]
+  T   [  -0.4  -0.3  -0.3  -0.2  +1.1  -0.6  -0.3  -0.3  -0.2 ]
+          ↓     ↓     ↓     ↓     ↓     ↓     ↓     ↓     ↓
+          A     C     G     G     T     G     A     G     G   ← winning letter in each column
+</pre></div>
+<p><strong>How it scans DNA:</strong> <code>vkbio.one_hot_dna</code> turns a 60-letter DNA string into a <strong><code>4 × 60</code> table</strong> of <code>0</code>s and <code>1</code>s (each column has a single <code>1</code> in the row of its letter). Each <strong><code>4 × 9</code></strong> filter slides across that <strong><code>4 × 60</code></strong> DNA table, multiplying overlapping cells and adding them up — so the score spikes wherever the DNA matches the filter's largest positive weights!</p>
+<p>To decode each filter's learned 9-letter <strong>consensus motif</strong>, we simply look down each of the 9 columns of that <code>4 × 9</code> table and pick whichever of the 4 rows (<code>A</code>, <code>C</code>, <code>G</code>, or <code>T</code>) has the biggest weight.</p>
 </div>
 </div>
 </div>
