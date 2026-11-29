@@ -95,8 +95,15 @@ def _render_bars(elem: Bars) -> Image.Image:
     ymax = max(1e-6, float(np.nanmax(ys)) * 1.1) if n > 0 else 1.0
 
     y_ticks = [(i / 4.0, _fmt_num(ymax * i / 4.0)) for i in range(5)]
-    step = max(1, n // 6)
-    x_ticks = [((i + 0.5) / max(1, n), str(xs[i])) for i in range(0, n, step)]
+    labels = [str(x) for x in xs]
+    if elem.get_opt("show_all_labels", False) or n <= 1:
+        step = 1
+    else:
+        plot_w_est = max(120, w - 80)
+        max_lbl_px = max((len(lbl) * 6.5 + 8.0 for lbl in labels), default=40.0)
+        max_fit = max(2, int(plot_w_est // max_lbl_px))
+        step = 1 if n <= max_fit else (n + max_fit - 1) // max_fit
+    x_ticks = [((i + 0.5) / max(1, n), labels[i]) for i in range(0, n, step)]
 
     img, draw, (x0, y0, x1, y1) = _draw_frame(w, h, title, elem.kdims[0], elem.vdims[0], x_ticks, y_ticks)
     if n == 0:
