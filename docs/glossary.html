@@ -66,7 +66,7 @@
 <body>
   <div class="nav">
     <button onclick="if (history.length > 1) history.back(); else location.href='index.html';">&larr; Back</button>
-    <span class="title">Acronym Glossary (77 Terms)</span>
+    <span class="title">Acronym Glossary (88 Terms)</span>
     <span style="display:flex;gap:6px;flex-wrap:wrap;">
       <a href="reference.html" style="color:var(--mint);border-color:rgba(114,241,184,0.45);">&#128218; API Docs</a>
       <a href="index.html">Book Home</a>
@@ -117,6 +117,14 @@
         <div class="term-full">Automatic Differentiation</div>
         <p class="term-desc">The engine inside vktorch/PyTorch that remembers every math operation in the forward pass and automatically computes exact gradients on .backward().</p>
       </div>
+      <div class="term-card" id="term-autoregressive" data-search="autoregressive token-by-token sequential generation sequence &amp; language generating a sequence one token at a time by predicting the next token, appending it to the prompt, and feeding it back in (accelerated in vram with a kv-cache).">
+        <div class="term-head">
+          <span class="term-abbr">Autoregressive</span>
+          <span class="term-cat">Sequence &amp; Language</span>
+        </div>
+        <div class="term-full">Token-by-Token Sequential Generation</div>
+        <p class="term-desc">Generating a sequence one token at a time by predicting the next token, appending it to the prompt, and feeding it back in (accelerated in VRAM with a KV-Cache).</p>
+      </div>
       <div class="term-card" id="term-backpropagation" data-search="backpropagation backward propagation of errors deep learning using the chain rule of calculus in reverse from the loss back to every weight so the optimizer knows which way to nudge each knob.">
         <div class="term-head">
           <span class="term-abbr">Backpropagation</span>
@@ -157,6 +165,14 @@
         <div class="term-full">Bag-of-Words</div>
         <p class="term-desc">The simplest text-to-vector method: count how many times each vocabulary word appears in a document, ignoring grammar and word order.</p>
       </div>
+      <div class="term-card" id="term-causal-mask" data-search="causal mask lower-triangular autoregressive attention mask sequence &amp; language sets future attention scores to -infinity before softmax so token t can only attend to tokens 0..t and can never cheat by peeking at the next word during training.">
+        <div class="term-head">
+          <span class="term-abbr">Causal Mask</span>
+          <span class="term-cat">Sequence &amp; Language</span>
+        </div>
+        <div class="term-full">Lower-Triangular Autoregressive Attention Mask</div>
+        <p class="term-desc">Sets future attention scores to -infinity before softmax so token t can only attend to tokens 0..t and can never cheat by peeking at the next word during training.</p>
+      </div>
       <div class="term-card" id="term-cnn" data-search="cnn convolutional neural network deep learning a neural network designed for images that slides small learned 2d filters (like 3x3 patches) across pixels to detect edges, shapes, and textures.">
         <div class="term-head">
           <span class="term-abbr">CNN</span>
@@ -181,6 +197,14 @@
         <div class="term-full">Angle-Based Vector Similarity</div>
         <p class="term-desc">Measures how closely two vectors point in the same direction (1.0 = identical direction, 0.0 = unrelated). For unit-length vectors, it&#x27;s just one dot product!</p>
       </div>
+      <div class="term-card" id="term-csr" data-search="csr compressed sparse row matrix (vkscipy.sparse.csr_matrix) data &amp; ml a memory-efficient sparse matrix format storing only non-zero values (data), their column indices (indices), and row boundaries (indptr) — enabling million-row matrices in a few megabytes of vram.">
+        <div class="term-head">
+          <span class="term-abbr">CSR</span>
+          <span class="term-cat">Data &amp; ML</span>
+        </div>
+        <div class="term-full">Compressed Sparse Row Matrix (vkscipy.sparse.csr_matrix)</div>
+        <p class="term-desc">A memory-efficient sparse matrix format storing only non-zero values (data), their column indices (indices), and row boundaries (indptr) — enabling million-row matrices in a few megabytes of VRAM.</p>
+      </div>
       <div class="term-card" id="term-csv" data-search="csv comma-separated values data &amp; ml a plain-text table format where each line is a row and columns are separated by commas.">
         <div class="term-head">
           <span class="term-abbr">CSV</span>
@@ -189,6 +213,14 @@
         <div class="term-full">Comma-Separated Values</div>
         <p class="term-desc">A plain-text table format where each line is a row and columns are separated by commas.</p>
       </div>
+      <div class="term-card" id="term-cub-thrust" data-search="cub / thrust gpu parallel primitives (vknumpy.cub) hardware &amp; vulkan nvidia&#x27;s foundational gpu building blocks: prefix scan, lsd radix sort, stream compaction, run-length encoding, and reduce-by-key. in vkdata, vknumpy.cub implements them in portable glsl 450 spir-v.">
+        <div class="term-head">
+          <span class="term-abbr">CUB / Thrust</span>
+          <span class="term-cat">Hardware &amp; Vulkan</span>
+        </div>
+        <div class="term-full">GPU Parallel Primitives (vknumpy.cub)</div>
+        <p class="term-desc">NVIDIA&#x27;s foundational GPU building blocks: prefix scan, LSD radix sort, stream compaction, run-length encoding, and reduce-by-key. In vkdata, vknumpy.cub implements them in portable GLSL 450 SPIR-V.</p>
+      </div>
       <div class="term-card" id="term-cuda" data-search="cuda compute unified device architecture hardware &amp; vulkan nvidia&#x27;s proprietary gpu programming platform. most ai libraries require it — vkdata uses open vulkan instead so you don&#x27;t need an nvidia card!">
         <div class="term-head">
           <span class="term-abbr">CUDA</span>
@@ -196,6 +228,14 @@
         </div>
         <div class="term-full">Compute Unified Device Architecture</div>
         <p class="term-desc">NVIDIA&#x27;s proprietary GPU programming platform. Most AI libraries require it — vkdata uses open Vulkan instead so you don&#x27;t need an NVIDIA card!</p>
+      </div>
+      <div class="term-card" id="term-cusolver" data-search="cusolver gpu dense linear algebra solvers (vknumpy.linalg) hardware &amp; vulkan nvidia&#x27;s dense matrix factorization library (cholesky, qr, lu, eigensolvers, svd). in vkdata, vknumpy.linalg implements the same blocked level-3 blas + spir-v panel algorithms in pure vulkan vram.">
+        <div class="term-head">
+          <span class="term-abbr">cuSOLVER</span>
+          <span class="term-cat">Hardware &amp; Vulkan</span>
+        </div>
+        <div class="term-full">GPU Dense Linear Algebra Solvers (vknumpy.linalg)</div>
+        <p class="term-desc">NVIDIA&#x27;s dense matrix factorization library (Cholesky, QR, LU, eigensolvers, SVD). In vkdata, vknumpy.linalg implements the same blocked Level-3 BLAS + SPIR-V panel algorithms in pure Vulkan VRAM.</p>
       </div>
       <div class="term-card" id="term-cv" data-search="cv computer vision general teaching computers to understand images and video — from hand-crafted edge detectors (classical cv) to learned 2d cnns.">
         <div class="term-head">
@@ -413,6 +453,14 @@
         <div class="term-full">Mean Absolute Error</div>
         <p class="term-desc">Average of |prediction - actual|. Your average mistake in real-world units, less sensitive to extreme outliers than RMSE.</p>
       </div>
+      <div class="term-card" id="term-markov-chain" data-search="markov chain finite-memory sequence process sequence &amp; language a probabilistic sequence model where the next state depends only on the last few states (ignoring everything earlier in the document).">
+        <div class="term-head">
+          <span class="term-abbr">Markov Chain</span>
+          <span class="term-cat">Sequence &amp; Language</span>
+        </div>
+        <div class="term-full">Finite-Memory Sequence Process</div>
+        <p class="term-desc">A probabilistic sequence model where the next state depends only on the last few states (ignoring everything earlier in the document).</p>
+      </div>
       <div class="term-card" id="term-maxpool2d" data-search="maxpool2d 2d max pooling layer deep learning shrinks a 2d feature map by taking the strongest value in each small patch (e.g. 2x2), making a cnn less sensitive to tiny pixel shifts.">
         <div class="term-head">
           <span class="term-abbr">MaxPool2d</span>
@@ -444,6 +492,14 @@
         </div>
         <div class="term-full">Mean Squared Error</div>
         <p class="term-desc">Average of (prediction - actual)^2. Penalizes big mistakes heavily; the standard training loss for regression.</p>
+      </div>
+      <div class="term-card" id="term-n-gram" data-search="n-gram contiguous sequence of n tokens sequence &amp; language a classical sequence model that predicts the next token by counting how often exact (n-1)-token histories were followed by each token in training (unigram=1, bigram=2, trigram=3).">
+        <div class="term-head">
+          <span class="term-abbr">N-Gram</span>
+          <span class="term-cat">Sequence &amp; Language</span>
+        </div>
+        <div class="term-full">Contiguous Sequence of N Tokens</div>
+        <p class="term-desc">A classical sequence model that predicts the next token by counting how often exact (n-1)-token histories were followed by each token in training (Unigram=1, Bigram=2, Trigram=3).</p>
       </div>
       <div class="term-card" id="term-nand" data-search="nand not-and logic gates outputs 0 only when both inputs are 1 (and 1 otherwise). every digital computer chip can be built purely from nand gates!">
         <div class="term-head">
@@ -516,6 +572,22 @@
         </div>
         <div class="term-full">Power Spectral Density Plot</div>
         <p class="term-desc">A plot of signal power vs. frequency computed via FFT — the tallest spike tells you the dominant repeating period (e.g. 11.11 years for solar sunspots).</p>
+      </div>
+      <div class="term-card" id="term-perplexity" data-search="perplexity language model uncertainty (ppl = exp(loss)) sequence &amp; language the standard score for language models: the average number of equally likely next tokens the model is torn between. random guessing over v tokens has perplexity v; lower is better.">
+        <div class="term-head">
+          <span class="term-abbr">Perplexity</span>
+          <span class="term-cat">Sequence &amp; Language</span>
+        </div>
+        <div class="term-full">Language Model Uncertainty (PPL = exp(loss))</div>
+        <p class="term-desc">The standard score for language models: the average number of equally likely next tokens the model is torn between. Random guessing over V tokens has perplexity V; lower is better.</p>
+      </div>
+      <div class="term-card" id="term-radix-sort" data-search="radix sort non-comparison o(n) gpu sorting (vknumpy.cub.radix_sort) hardware &amp; vulkan sorts millions of integers or floats in 8 fixed 4-bit passes using histograms and prefix scans — avoiding o(n log n) comparisons and running 16× faster than cpu argsort on vulkan.">
+        <div class="term-head">
+          <span class="term-abbr">Radix Sort</span>
+          <span class="term-cat">Hardware &amp; Vulkan</span>
+        </div>
+        <div class="term-full">Non-Comparison O(N) GPU Sorting (vknumpy.cub.radix_sort)</div>
+        <p class="term-desc">Sorts millions of integers or floats in 8 fixed 4-bit passes using histograms and prefix scans — avoiding O(N log N) comparisons and running 16× faster than CPU argsort on Vulkan.</p>
       </div>
       <div class="term-card" id="term-rag" data-search="rag retrieval-augmented generation vector &amp; text searching a vector database for the most relevant documents first, then feeding those retrieved snippets into an llm so it answers with grounded facts.">
         <div class="term-head">
@@ -597,6 +669,14 @@
         <div class="term-full">Coefficient of Determination (R-Squared)</div>
         <p class="term-desc">Measures what fraction of the variation in the target your model explains. 1.00 = perfect predictions, 0.00 = no better than guessing the average.</p>
       </div>
+      <div class="term-card" id="term-self-attention" data-search="self-attention scaled dot-product attention (q, k, v) sequence &amp; language the core transformer operation: every token compares its query (q) against earlier keys (k) via softmax((q @ k^t) / sqrt(d_k)) to pull a weighted blend of their values (v).">
+        <div class="term-head">
+          <span class="term-abbr">Self-Attention</span>
+          <span class="term-cat">Sequence &amp; Language</span>
+        </div>
+        <div class="term-full">Scaled Dot-Product Attention (Q, K, V)</div>
+        <p class="term-desc">The core Transformer operation: every token compares its Query (Q) against earlier Keys (K) via softmax((Q @ K^T) / sqrt(d_k)) to pull a weighted blend of their Values (V).</p>
+      </div>
       <div class="term-card" id="term-sgd" data-search="sgd stochastic gradient descent training the classic training algorithm that nudges model weights downhill (against the gradient) on small random batches of data.">
         <div class="term-head">
           <span class="term-abbr">SGD</span>
@@ -636,6 +716,14 @@
         </div>
         <div class="term-full">Standard Portable Intermediate Representation</div>
         <p class="term-desc">The compact binary bytecode that Vulkan GPUs execute. Our fused kernels compile GLSL shaders into SPIR-V once and run natively in VRAM.</p>
+      </div>
+      <div class="term-card" id="term-spmv" data-search="spmv sparse matrix-vector multiplication hardware &amp; vulkan multiplying a sparse matrix by a dense vector (y = a @ x) using cooperating gpu lanes per row. the core building block of iterative pde &amp; graph solvers like conjugate gradient (cg) and bicgstab.">
+        <div class="term-head">
+          <span class="term-abbr">SpMV</span>
+          <span class="term-cat">Hardware &amp; Vulkan</span>
+        </div>
+        <div class="term-full">Sparse Matrix-Vector Multiplication</div>
+        <p class="term-desc">Multiplying a sparse matrix by a dense vector (y = A @ x) using cooperating GPU lanes per row. The core building block of iterative PDE &amp; graph solvers like Conjugate Gradient (CG) and BiCGSTAB.</p>
       </div>
       <div class="term-card" id="term-swiglu" data-search="swiglu swish-gated linear unit deep learning a modern gated mlp block (silu(gate) * up) used in llama and gemma transformers that outperforms standard relu/gelu ffns.">
         <div class="term-head">
