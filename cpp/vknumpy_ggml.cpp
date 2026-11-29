@@ -8,6 +8,7 @@
 
 #include <cstdio>
 #include <cstring>
+#include <exception>
 #include <mutex>
 #include <string>
 #include <vector>
@@ -24,8 +25,14 @@ ggml_backend_t g_backend = nullptr;
 ggml_backend_buffer_type_t g_buft = nullptr;
 ggml_gallocr_t g_galloc = nullptr;
 bool g_is_vulkan = false;
+bool g_init_failed = false;
 std::string g_device_name = "uninitialized";
 std::string g_last_error;
+
+const char* const k_no_gpu_error =
+    "No Vulkan GPU available on this machine. "
+    "vkdata is built for Vulkan 1.3+ GPUs (AMD, Intel, NVIDIA, Apple MoltenVK) "
+    "and is not meant to run on CPU.";
 
 void set_error(const std::string& msg) {
     g_last_error = msg;
@@ -90,10 +97,30 @@ int ensure_init_locked() {
     if (g_backend != nullptr) {
         return 0;
     }
+    if (g_init_failed) {
+        return -1;
+    }
 
-    int vk_count = ggml_backend_vk_get_device_count();
+    // ggml-vulkan's device enumeration goes through Vulkan-Hpp, which throws
+    // (e.g. vk::IncompatibleDriverError when the loader has no ICD at all).
+    // Never let that escape into C/Python callers: report it as a normal init
+    // failure so callers get the documented RuntimeError instead of a
+    // std::terminate/abort.
+    int vk_count = 0;
+    try {
+        vk_count = ggml_backend_vk_get_device_count();
+    } catch (const std::exception& e) {
+        g_init_failed = true;
+        set_error(std::string(k_no_gpu_error) + " (Vulkan loader: " + e.what() + ")");
+        return -1;
+    }
+
     if (vk_count > 0) {
-        g_backend = ggml_backend_vk_init(0);
+        try {
+            g_backend = ggml_backend_vk_init(0);
+        } catch (const std::exception&) {
+            g_backend = nullptr;
+        }
         if (g_backend != nullptr) {
             g_is_vulkan = true;
             char desc[256] = {0};
@@ -103,11 +130,8 @@ int ensure_init_locked() {
     }
 
     if (g_backend == nullptr) {
-        set_error(
-            "No Vulkan GPU available on this machine. "
-            "vkdata is built for Vulkan 1.3+ GPUs (AMD, Intel, NVIDIA, Apple MoltenVK) "
-            "and is not meant to run on CPU."
-        );
+        g_init_failed = true;
+        set_error(k_no_gpu_error);
         return -1;
     }
 
