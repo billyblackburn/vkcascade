@@ -228,11 +228,11 @@
               <span class="dt-sum-title">Track &middot; Learn by Data Type</span>
             </div>
             <div style="display:flex;align-items:center;gap:6px;">
-              <span class="pill">6 Data Types &middot; 12 Chapters</span>
+              <span class="pill">7 Data Types &middot; 2 Chapters Each</span>
               <span class="dt-chev">&#9662;</span>
             </div>
           </div>
-          <p class="dt-sum-sub">Tabular, Image, Vector &amp; Text, Time-Series, Graph, and Geospatial &mdash; each with a Classical ML chapter followed by a Deep Learning (<code>vktorch</code>) chapter.</p>
+          <p class="dt-sum-sub">Pick any data type &mdash; Tabular, Image, Vector &amp; Text, Time-Series, Graph, Geospatial, or Sequence &amp; Language. Every single one is a bite-sized 2-chapter pair (Classical ML &rarr; Deep Learning).</p>
         </summary>
         <div class="dt-track-inner">
       <details class="dt-box dt-tabular">
@@ -423,31 +423,49 @@
           </a>
         </div>
       </details>
+        </div>
+      </details>
 
-      <details class="dt-group" data-accent="mint">
+      <details class="dt-box dt-track">
+        <summary>
+          <div class="dt-sum-top">
+            <div class="dt-sum-left">
+              <span class="dt-sum-title">Track &middot; Scientific Computing &amp; AI for Science</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:6px;">
+              <span class="pill">2 Chapters per Science Domain</span>
+              <span class="dt-chev">&#9662;</span>
+            </div>
+          </div>
+          <p class="dt-sum-sub">Open Vulkan counterparts to NVIDIA CUDA-X Science (Clara Parabricks, cuQuantum, OpenMM, cuFFT/cuDSS) &mdash; each domain is a self-contained 2-chapter pair (Classical GPU Science &rarr; AI for Science).</p>
+        </summary>
+        <div class="dt-track-inner">
+      <details class="dt-box dt-vector">
         <summary>
           <div class="dt-sum-top">
             <div class="dt-sum-left">
               <span class="dt-sum-title">Genomics &amp; Bioinformatics &middot; Primate Splice-Junction DNA</span>
             </div>
             <div style="display:flex;align-items:center;gap:6px;">
-              <span class="pill">Clara Parabricks &middot; DeepBind 1D-CNN</span>
+              <span class="pill">79.9% &rarr; 95.3% Acc &middot; DeepBind 1D-CNN</span>
               <span class="dt-chev">&#9662;</span>
             </div>
           </div>
-          <p class="dt-sum-sub">From classical GPU bioinformatics (<em>k</em>-mer radix counting &amp; batched Smith-Waterman alignment in <code>vkbio</code>) to end-to-end DeepBind 1D-CNN motif discovery in <code>vktorch</code>.</p>
+          <p class="dt-sum-sub">From Clara Parabricks-style GPU bioinformatics (<em>k</em>-mer radix counting &amp; batched Smith-Waterman in <code>vkbio</code>) to end-to-end DeepBind 1D-CNN motif discovery in <code>vktorch</code>.</p>
         </summary>
         <div class="dt-parts">
           <a class="dt-part" href="chapters/15_genomics_kmer_alignment_classical_ml.html">
-            <div class="dt-part-tag"><span>Part 1 &middot; Classical Bioinformatics</span><span>vkbio &middot; vknumpy.cub</span></div>
+            <div class="dt-part-tag"><span>Part 1 &middot; Classical Bioinformatics</span><span>3.08 ms SW &middot; 79.9% XGB</span></div>
             <h4>GPU k-mer Spectra, Smith-Waterman &amp; Classical ML</h4>
             <p>Count 175k+ DNA 6-mers via CUB radix sort + RLE, align 3,190 primate sequences with zero-copy SPIR-V Smith-Waterman, and train GPU <code>XGBClassifier</code>.</p>
           </a>
           <a class="dt-part" href="chapters/16_genomics_motif_cnn_deep_learning.html">
-            <div class="dt-part-tag"><span>Part 2 &middot; Deep Learning</span><span>Conv1d &middot; vktorch</span></div>
+            <div class="dt-part-tag"><span>Part 2 &middot; AI for Science</span><span>95.30% &middot; Conv1d</span></div>
             <h4>DeepBind 1D-CNN &amp; Autonomous DNA Motif Discovery</h4>
             <p>Feed raw one-hot <code>ACGT</code> tensors into <code>vktorch.nn.Conv1d</code> to beat classical <em>k</em>-mers and autonomously rediscover biological <code>GT</code>/<code>AG</code> splice motifs.</p>
           </a>
+        </div>
+      </details>
         </div>
       </details>
     </div>
