@@ -89,6 +89,7 @@
     .card.dt-timeseries  { --accent: #f2a679; --accent-bg: rgba(242, 166, 121, 0.10); }
     .card.dt-graph       { --accent: #7dcfff; --accent-bg: rgba(125, 207, 255, 0.10); }
     .card.dt-geo         { --accent: #f7768e; --accent-bg: rgba(247, 118, 142, 0.10); }
+    .card.dt-seq         { --accent: #c099ff; --accent-bg: rgba(192, 153, 255, 0.10); }
     .card:hover {
       border-color: #3b4351; border-left-color: var(--accent);
       background: #191d24; transform: translateY(-1px);
@@ -131,6 +132,7 @@
     details.dt-box.dt-timeseries  { --accent: #f2a679; --accent-bg: rgba(242, 166, 121, 0.10); }
     details.dt-box.dt-graph       { --accent: #7dcfff; --accent-bg: rgba(125, 207, 255, 0.10); }
     details.dt-box.dt-geo         { --accent: #f7768e; --accent-bg: rgba(247, 118, 142, 0.10); }
+    details.dt-box.dt-seq         { --accent: #c099ff; --accent-bg: rgba(192, 153, 255, 0.10); }
     details.dt-box:hover { border-color: #3b4351; border-left-color: var(--accent); }
     details.dt-box[open] { border-color: #3b4351; border-left-color: var(--accent); background: #161a21; }
     details.dt-box > summary {
@@ -178,7 +180,7 @@
   <div class="wrap">
     <div class="top-bar">
       <span class="badge">Interactive Follow-Along Book &middot; Pure Vulkan GPU</span>
-      <a class="gloss-pill" href="glossary.html">&#128214; Acronym Glossary (77 Terms)</a>
+      <a class="gloss-pill" href="glossary.html">&#128214; Acronym Glossary (83 Terms)</a>
       <a class="gloss-pill" href="reference.html" style="color:var(--mint);border-color:rgba(114,241,184,0.55);background:rgba(114,241,184,0.10);">&#128218; vkdata API Reference (17 Packages)</a>
     </div>
     <h1>Hands-On AI, Machine Learning &amp; GPU Computing &mdash; Without CUDA or ROCm</h1>
@@ -394,6 +396,31 @@
           </a>
         </div>
       </details>
+
+      <details class="dt-box dt-seq">
+        <summary>
+          <div class="dt-sum-top">
+            <div class="dt-sum-left">
+              <span class="dt-sum-title">Sequence &amp; Language Data &middot; BBC News &amp; Mini-Llama</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:6px;">
+              <span class="pill">N-Gram Perplexity &middot; Causal Transformer</span>
+              <span class="dt-chev">&#9662;</span>
+            </div>
+          </div>
+          <p class="dt-sum-sub">Why word order matters: break Bag-of-Words, build classical N-Gram language models, then train a real Mini-Llama Transformer (<code>RoPE</code>, <code>SwiGLU</code>, <code>KVCache</code>) on Vulkan GPU.</p>
+        </summary>
+        <div class="dt-parts">
+          <a class="dt-part" href="chapters/13_sequence_ngrams_classical_ml.html">
+            <div class="dt-part-tag"><span>Part 1 &middot; Classical Sequence ML</span><span>N-Grams &amp; Perplexity</span></div>
+            <h4>Word Order, N-Gram Language Models &amp; Perplexity</h4>
+            <p>See Bag-of-Words fail on opposite headlines, build Unigram/Bigram/Trigram models with Laplace smoothing, and hit the N-Gram sparsity wall.</p>
+          </a>
+          <a class="dt-part" href="chapters/14_sequence_transformer_deep_learning.html">
+            <div class="dt-part-tag"><span>Part 2 &middot; Deep Learning</span><span>Mini-Llama &middot; vktorch</span></div>
+            <h4>Causal Self-Attention &amp; Mini-Llama Transformer</h4>
+            <p>Train a decoder-only Mini-Llama (<code>RMSNorm</code>, <code>RoPE</code>, <code>SwiGLU</code>, causal attention, and <code>KVCache</code> generation) from scratch on BBC News in pure Vulkan.</p>
+          </a>
         </div>
       </details>
     </div>
@@ -411,6 +438,7 @@
           <tr><td class="rw-type" style="color:#f2a679;">Time-Series</td><td>FFT / Periodogram, ARIMA, Lag-Ridge, 1D Temporal Nets, PatchTST</td><td>NASA, NOAA, Uber, Apple Watch, Electric Grids</td></tr>
           <tr><td class="rw-type" style="color:#7dcfff;">Graph / Network</td><td>PageRank, BFS, Label Propagation, GraphRAG, GCN / GraphSAGE / GAT</td><td>Google Search, LinkedIn, Pinterest PinSage, PayPal, Uber Eats</td></tr>
           <tr><td class="rw-type" style="color:#f7768e;">Geospatial</td><td>Haversine, Morton Z-Order / H3, DBSCAN, GBDT, Fourier Geo-Nets (SatCLIP)</td><td>Uber, Google Maps, DoorDash, USGS, NOAA</td></tr>
+          <tr><td class="rw-type" style="color:#c099ff;">Sequence / Language</td><td>N-Grams, Perplexity, Causal Self-Attention, RoPE, SwiGLU, Llama / GPT Transformers</td><td>Google Gemini, Anthropic Claude, OpenAI, Meta Llama</td></tr>
         </tbody>
       </table>
     </div>
@@ -452,7 +480,7 @@
 
       <a class="card dt-foundations" href="glossary.html">
         <div class="card-head">
-          <span class="ch">Glossary &middot; 77 Plain-English Terms</span>
+          <span class="ch">Glossary &middot; 83 Plain-English Terms</span>
           <span class="pill">Tap-to-Explain in Every Chapter</span>
         </div>
         <h3>Plain-English AI, ML &amp; Vulkan Acronym Glossary</h3>

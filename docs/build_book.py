@@ -20,6 +20,8 @@ CHAPTERS = [
     ("examples/05_graphs/10_graph_neural_network_gcn.ipynb",             "10_graph_neural_network_gcn.html",    "Graphs &middot; Part 2: Graph Neural Net (GCN)"),
     ("examples/06_geospatial/01_earthquakes_classical_ml.ipynb",         "11_geospatial_classical_ml.html",     "Geospatial &middot; Part 1: Classical Geo-ML"),
     ("examples/06_geospatial/02_earthquakes_geo_neural_net.ipynb",       "12_geospatial_neural_net.html",       "Geospatial &middot; Part 2: Deep Geo-AI"),
+    ("examples/07_sequences_and_language/01_bbc_ngrams_classical_ml.ipynb", "13_sequence_ngrams_classical_ml.html", "Sequence &amp; Language &middot; Part 1: N-Grams &amp; Perplexity"),
+    ("examples/07_sequences_and_language/02_bbc_transformer_deep_learning.ipynb", "14_sequence_transformer_deep_learning.html", "Sequence &amp; Language &middot; Part 2: Mini-Llama Transformer"),
     ("examples/bonus_labs/vram_profiling_and_oom.ipynb",                 "bonus_vram_profiling.html",           "Bonus &middot; Vulkan VRAM Profiling &amp; OOM"),
     ("examples/bonus_labs/gpu_benchmarks_vs_nvidia.ipynb",               "bonus_gpu_benchmarks.html",           "Benchmarking &middot; Vulkan vs. NVIDIA (15 W)"),
 ]
@@ -954,6 +956,7 @@ index_html = f"""<!DOCTYPE html>
     .card.dt-timeseries  {{ --accent: #f2a679; --accent-bg: rgba(242, 166, 121, 0.10); }}
     .card.dt-graph       {{ --accent: #7dcfff; --accent-bg: rgba(125, 207, 255, 0.10); }}
     .card.dt-geo         {{ --accent: #f7768e; --accent-bg: rgba(247, 118, 142, 0.10); }}
+    .card.dt-seq         {{ --accent: #c099ff; --accent-bg: rgba(192, 153, 255, 0.10); }}
     .card:hover {{
       border-color: #3b4351; border-left-color: var(--accent);
       background: #191d24; transform: translateY(-1px);
@@ -996,6 +999,7 @@ index_html = f"""<!DOCTYPE html>
     details.dt-box.dt-timeseries  {{ --accent: #f2a679; --accent-bg: rgba(242, 166, 121, 0.10); }}
     details.dt-box.dt-graph       {{ --accent: #7dcfff; --accent-bg: rgba(125, 207, 255, 0.10); }}
     details.dt-box.dt-geo         {{ --accent: #f7768e; --accent-bg: rgba(247, 118, 142, 0.10); }}
+    details.dt-box.dt-seq         {{ --accent: #c099ff; --accent-bg: rgba(192, 153, 255, 0.10); }}
     details.dt-box:hover {{ border-color: #3b4351; border-left-color: var(--accent); }}
     details.dt-box[open] {{ border-color: #3b4351; border-left-color: var(--accent); background: #161a21; }}
     details.dt-box > summary {{
@@ -1259,6 +1263,31 @@ index_html = f"""<!DOCTYPE html>
           </a>
         </div>
       </details>
+
+      <details class="dt-box dt-seq">
+        <summary>
+          <div class="dt-sum-top">
+            <div class="dt-sum-left">
+              <span class="dt-sum-title">Sequence &amp; Language Data &middot; BBC News &amp; Mini-Llama</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:6px;">
+              <span class="pill">N-Gram Perplexity &middot; Causal Transformer</span>
+              <span class="dt-chev">&#9662;</span>
+            </div>
+          </div>
+          <p class="dt-sum-sub">Why word order matters: break Bag-of-Words, build classical N-Gram language models, then train a real Mini-Llama Transformer (<code>RoPE</code>, <code>SwiGLU</code>, <code>KVCache</code>) on Vulkan GPU.</p>
+        </summary>
+        <div class="dt-parts">
+          <a class="dt-part" href="chapters/13_sequence_ngrams_classical_ml.html">
+            <div class="dt-part-tag"><span>Part 1 &middot; Classical Sequence ML</span><span>N-Grams &amp; Perplexity</span></div>
+            <h4>Word Order, N-Gram Language Models &amp; Perplexity</h4>
+            <p>See Bag-of-Words fail on opposite headlines, build Unigram/Bigram/Trigram models with Laplace smoothing, and hit the N-Gram sparsity wall.</p>
+          </a>
+          <a class="dt-part" href="chapters/14_sequence_transformer_deep_learning.html">
+            <div class="dt-part-tag"><span>Part 2 &middot; Deep Learning</span><span>Mini-Llama &middot; vktorch</span></div>
+            <h4>Causal Self-Attention &amp; Mini-Llama Transformer</h4>
+            <p>Train a decoder-only Mini-Llama (<code>RMSNorm</code>, <code>RoPE</code>, <code>SwiGLU</code>, causal attention, and <code>KVCache</code> generation) from scratch on BBC News in pure Vulkan.</p>
+          </a>
         </div>
       </details>
     </div>
@@ -1276,6 +1305,7 @@ index_html = f"""<!DOCTYPE html>
           <tr><td class="rw-type" style="color:#f2a679;">Time-Series</td><td>FFT / Periodogram, ARIMA, Lag-Ridge, 1D Temporal Nets, PatchTST</td><td>NASA, NOAA, Uber, Apple Watch, Electric Grids</td></tr>
           <tr><td class="rw-type" style="color:#7dcfff;">Graph / Network</td><td>PageRank, BFS, Label Propagation, GraphRAG, GCN / GraphSAGE / GAT</td><td>Google Search, LinkedIn, Pinterest PinSage, PayPal, Uber Eats</td></tr>
           <tr><td class="rw-type" style="color:#f7768e;">Geospatial</td><td>Haversine, Morton Z-Order / H3, DBSCAN, GBDT, Fourier Geo-Nets (SatCLIP)</td><td>Uber, Google Maps, DoorDash, USGS, NOAA</td></tr>
+          <tr><td class="rw-type" style="color:#c099ff;">Sequence / Language</td><td>N-Grams, Perplexity, Causal Self-Attention, RoPE, SwiGLU, Llama / GPT Transformers</td><td>Google Gemini, Anthropic Claude, OpenAI, Meta Llama</td></tr>
         </tbody>
       </table>
     </div>
