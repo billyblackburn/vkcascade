@@ -296,8 +296,8 @@ SYNTHWAVE84_CSS = """
     --jp-ui-font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
     --jp-content-font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
     --jp-code-font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace !important;
-    --jp-content-font-size1: calc(18.5px * var(--vk-font-scale, 1)) !important;
-    --jp-code-font-size: calc(15px * var(--vk-font-scale, 1)) !important;
+    --jp-content-font-size1: calc(clamp(15.5px, 0.35vw + 14.5px, 16.8px) * var(--vk-font-scale, 1)) !important;
+    --jp-code-font-size: calc(14px * var(--vk-font-scale, 1)) !important;
     --jp-layout-color0: #0d0f12 !important;
     --jp-layout-color1: #14171c !important;
     --jp-layout-color2: #1c2028 !important;
@@ -348,18 +348,18 @@ SYNTHWAVE84_CSS = """
   .jp-RenderedMarkdown {
     color: #e2e8f0 !important;
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
-    font-size: calc(18.5px * var(--vk-font-scale, 1)) !important;
-    line-height: 1.78 !important;
+    font-size: calc(clamp(15.5px, 0.35vw + 14.5px, 16.8px) * var(--vk-font-scale, 1)) !important;
+    line-height: 1.72 !important;
   }
   .jp-RenderedMarkdown p {
-    font-size: calc(18.5px * var(--vk-font-scale, 1)) !important;
-    line-height: 1.78 !important;
-    margin-bottom: 0.9em !important;
+    font-size: calc(clamp(15.5px, 0.35vw + 14.5px, 16.8px) * var(--vk-font-scale, 1)) !important;
+    line-height: 1.72 !important;
+    margin-bottom: 0.85em !important;
   }
   .jp-RenderedMarkdown li {
-    font-size: calc(18.5px * var(--vk-font-scale, 1)) !important;
-    line-height: 1.74 !important;
-    margin-bottom: 0.45em !important;
+    font-size: calc(clamp(15.5px, 0.35vw + 14.5px, 16.8px) * var(--vk-font-scale, 1)) !important;
+    line-height: 1.68 !important;
+    margin-bottom: 0.4em !important;
   }
   .jp-RenderedMarkdown li::marker {
     color: #8ab4f8 !important;
@@ -368,7 +368,7 @@ SYNTHWAVE84_CSS = """
     color: #f8fafc !important;
     text-shadow: none !important;
     border-color: #262b33 !important;
-    font-size: calc(32px * var(--vk-font-scale, 1)) !important;
+    font-size: calc(clamp(24px, 1.4vw + 19px, 28px) * var(--vk-font-scale, 1)) !important;
     font-weight: 700 !important;
     letter-spacing: -0.022em;
     line-height: 1.24 !important;
@@ -380,7 +380,7 @@ SYNTHWAVE84_CSS = """
     border-bottom: 1px solid #262b33 !important;
     padding-bottom: 0.3em !important;
     margin-top: 1.5em !important;
-    font-size: calc(24px * var(--vk-font-scale, 1)) !important;
+    font-size: calc(clamp(19px, 0.8vw + 16px, 22px) * var(--vk-font-scale, 1)) !important;
     font-weight: 700 !important;
     letter-spacing: -0.016em;
     line-height: 1.32 !important;
@@ -388,7 +388,7 @@ SYNTHWAVE84_CSS = """
   .jp-RenderedMarkdown h3 {
     color: #8ab4f8 !important;
     text-shadow: none !important;
-    font-size: calc(20px * var(--vk-font-scale, 1)) !important;
+    font-size: calc(clamp(16.5px, 0.5vw + 15px, 18.5px) * var(--vk-font-scale, 1)) !important;
     font-weight: 600 !important;
     letter-spacing: -0.01em;
     margin-top: 1.2em !important;
@@ -906,30 +906,30 @@ index_html = f"""<!DOCTYPE html>
     body {{
       margin: 0; background-color: var(--bg); color: var(--text);
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      font-size: 16.5px; line-height: 1.65; min-height: 100vh;
+      font-size: clamp(15.5px, 0.35vw + 14.5px, 17px); line-height: 1.65; min-height: 100vh;
       -webkit-font-smoothing: antialiased;
       -moz-osx-font-smoothing: grayscale;
     }}
-    .wrap {{ max-width: 860px; margin: 0 auto; padding: 28px 18px 60px; }}
+    .wrap {{ max-width: 900px; margin: 0 auto; padding: 28px 18px 60px; }}
     .top-bar {{ display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 14px; }}
     .badge {{
-      display: inline-block; font-size: 12px; font-weight: 600;
+      display: inline-block; font-size: 13px; font-weight: 600;
       color: #93b4f8; border: 1px solid #2e3541;
-      background: #1a1f28; padding: 4px 12px; border-radius: 999px;
+      background: #1a1f28; padding: 5px 13px; border-radius: 999px;
     }}
     .gloss-pill {{
-      display: inline-block; font-size: 12px; font-weight: 600; text-decoration: none;
+      display: inline-block; font-size: 13px; font-weight: 600; text-decoration: none;
       color: #e6ebf2; border: 1px solid #2e3541;
-      background: #14171c; padding: 4px 12px; border-radius: 999px;
+      background: #14171c; padding: 5px 13px; border-radius: 999px;
     }}
     .gloss-pill:hover {{ background: #1e232b; border-color: #8ab4f8; }}
     h1 {{
-      font-size: clamp(26px, 5vw, 38px); line-height: 1.18; margin: 0 0 12px;
+      font-size: clamp(26px, 4.5vw, 38px); line-height: 1.18; margin: 0 0 12px;
       color: #ffffff;
     }}
-    .sub {{ color: var(--muted); font-size: 15.5px; margin: 0 0 26px; }}
+    .sub {{ color: var(--muted); font-size: clamp(15.5px, 0.3vw + 14.5px, 16.5px); margin: 0 0 26px; }}
     h2 {{
-      font-size: 19px; margin: 32px 0 14px; color: #ffffff;
+      font-size: clamp(20px, 0.7vw + 17px, 22px); margin: 32px 0 14px; color: #ffffff;
       border-bottom: 1px solid var(--border); padding-bottom: 8px;
     }}
     .grid {{ display: grid; grid-template-columns: 1fr; gap: 12px; }}
@@ -950,14 +950,14 @@ index_html = f"""<!DOCTYPE html>
       background: #14171c; border: 1px solid var(--border); border-radius: 10px;
     }}
     .rw-table {{
-      width: 100%; border-collapse: collapse; font-size: 13px;
+      width: 100%; border-collapse: collapse; font-size: 14.5px;
     }}
     .rw-table th {{
-      text-align: left; padding: 9px 12px; color: #9aa4b2;
-      border-bottom: 1px solid var(--border); font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.04em;
+      text-align: left; padding: 10px 13px; color: #9aa4b2;
+      border-bottom: 1px solid var(--border); font-size: 12.5px; text-transform: uppercase; letter-spacing: 0.04em;
     }}
     .rw-table td {{
-      padding: 8px 12px; border-bottom: 1px solid #1e232b; color: #cfd7e3; vertical-align: top;
+      padding: 9px 13px; border-bottom: 1px solid #1e232b; color: #cfd7e3; vertical-align: top;
     }}
     .rw-table tr:last-child td {{ border-bottom: none; }}
     .rw-type {{ font-weight: 700; white-space: nowrap; }}
@@ -985,23 +985,23 @@ index_html = f"""<!DOCTYPE html>
     }}
     .card-head {{ display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap; }}
     .ch {{
-      color: var(--accent); font-weight: 600; font-size: 12.5px;
+      color: var(--accent); font-weight: 600; font-size: 13px;
       text-transform: uppercase; letter-spacing: 0.04em;
     }}
     .pill {{
-      font-size: 12px; font-weight: 600; color: var(--accent);
+      font-size: 13px; font-weight: 600; color: var(--accent);
       background: var(--accent-bg); border: 1px solid rgba(255, 255, 255, 0.08);
-      padding: 2px 9px; border-radius: 6px;
+      padding: 3px 10px; border-radius: 6px;
     }}
-    .card h3 {{ margin: 6px 0 6px; font-size: 17.5px; color: #ffffff; font-weight: 600; }}
-    .card p {{ margin: 0; color: var(--muted); font-size: 14px; }}
+    .card h3 {{ margin: 6px 0 6px; font-size: 18.5px; color: #ffffff; font-weight: 600; }}
+    .card p {{ margin: 0; color: var(--muted); font-size: 15px; }}
     .note {{
       margin-top: 30px; background: #14171c; border: 1px solid var(--border);
-      border-radius: 10px; padding: 15px 18px; font-size: 14px; color: var(--muted);
+      border-radius: 10px; padding: 16px 19px; font-size: 15px; color: var(--muted);
     }}
     .note strong {{ color: #ffffff; }}
     .note a {{ color: #8ab4f8; text-decoration: none; font-weight: 600; }}
-    code {{ background: #1e232b; padding: 2px 6px; border-radius: 5px; font-size: 13px; color: #93b4f8; }}
+    code {{ background: #1e232b; padding: 2px 6px; border-radius: 5px; font-size: 14px; color: #93b4f8; }}
 
     /* Collapsible 1-box-per-data-type Table of Contents */
     details.dt-box {{
@@ -1033,15 +1033,15 @@ index_html = f"""<!DOCTYPE html>
       display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
     }}
     .dt-sum-left {{ display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }}
-    .dt-sum-title {{ font-size: 17.5px; font-weight: 600; color: #ffffff; }}
-    .dt-sum-sub {{ font-size: 13.5px; color: var(--muted); margin: 2px 0 0; }}
+    .dt-sum-title {{ font-size: 18.5px; font-weight: 600; color: #ffffff; }}
+    .dt-sum-sub {{ font-size: 15px; color: var(--muted); margin: 3px 0 0; }}
     .dt-chev {{
-      color: var(--muted); font-size: 14px; transition: transform 0.18s; margin-left: 6px;
+      color: var(--muted); font-size: 15px; transition: transform 0.18s; margin-left: 6px;
     }}
     details.dt-box[open] > summary .dt-chev {{ transform: rotate(180deg); color: var(--accent); }}
     /* Outer "track" card that groups several data-type cards */
     details.dt-box.dt-track {{ --accent: #72f1b8; --accent-bg: rgba(114, 241, 184, 0.10); }}
-    details.dt-box.dt-track > summary .dt-sum-title {{ font-size: 19px; }}
+    details.dt-box.dt-track > summary .dt-sum-title {{ font-size: 20px; }}
     .dt-track-inner {{
       display: grid; grid-template-columns: 1fr; gap: 12px;
       padding: 12px 14px 14px; border-top: 1px solid #22272f;
@@ -1054,15 +1054,15 @@ index_html = f"""<!DOCTYPE html>
     .dt-part {{
       display: block; text-decoration: none; color: inherit;
       background: #0f1217; border: 1px solid #262b33; border-radius: 8px;
-      padding: 12px 14px; transition: border-color 0.15s, background 0.15s, transform 0.12s;
+      padding: 13px 15px; transition: border-color 0.15s, background 0.15s, transform 0.12s;
     }}
     .dt-part:hover {{ border-color: var(--accent); background: #1b2029; transform: translateY(-1px); }}
     .dt-part-tag {{
-      font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em;
-      color: var(--accent); display: flex; justify-content: space-between; gap: 8px; margin-bottom: 4px;
+      font-size: 12.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em;
+      color: var(--accent); display: flex; justify-content: space-between; gap: 8px; margin-bottom: 5px;
     }}
-    .dt-part h4 {{ margin: 0 0 4px; font-size: 15px; color: #ffffff; font-weight: 600; }}
-    .dt-part p {{ margin: 0; font-size: 13px; color: var(--muted); line-height: 1.45; }}
+    .dt-part h4 {{ margin: 0 0 5px; font-size: 16.5px; color: #ffffff; font-weight: 600; }}
+    .dt-part p {{ margin: 0; font-size: 14.8px; color: var(--muted); line-height: 1.5; }}
   </style>
 </head>
 <body>
@@ -1070,7 +1070,7 @@ index_html = f"""<!DOCTYPE html>
     <div class="top-bar">
       <span class="badge">Interactive Follow-Along Book &middot; Pure Vulkan GPU</span>
       <a class="gloss-pill" href="glossary.html">&#128214; Acronym Glossary ({len(GLOSSARY)} Terms)</a>
-      <a class="gloss-pill" href="reference.html" style="color:var(--mint);border-color:rgba(114,241,184,0.55);background:rgba(114,241,184,0.10);">&#128218; vkdata API Reference (17 Packages)</a>
+      <a class="gloss-pill" href="reference.html" style="color:var(--mint);border-color:rgba(114,241,184,0.55);background:rgba(114,241,184,0.10);">&#128218; vkdata API Reference (18 Packages)</a>
     </div>
     <h1>Hands-On AI, Machine Learning &amp; GPU Computing &mdash; Without CUDA or ROCm</h1>
     <p class="sub">

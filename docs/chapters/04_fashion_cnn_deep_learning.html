@@ -7804,8 +7804,8 @@ a.anchor-link {
     --jp-ui-font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
     --jp-content-font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
     --jp-code-font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace !important;
-    --jp-content-font-size1: calc(18.5px * var(--vk-font-scale, 1)) !important;
-    --jp-code-font-size: calc(15px * var(--vk-font-scale, 1)) !important;
+    --jp-content-font-size1: calc(clamp(15.5px, 0.35vw + 14.5px, 16.8px) * var(--vk-font-scale, 1)) !important;
+    --jp-code-font-size: calc(14px * var(--vk-font-scale, 1)) !important;
     --jp-layout-color0: #0d0f12 !important;
     --jp-layout-color1: #14171c !important;
     --jp-layout-color2: #1c2028 !important;
@@ -7856,18 +7856,18 @@ a.anchor-link {
   .jp-RenderedMarkdown {
     color: #e2e8f0 !important;
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
-    font-size: calc(18.5px * var(--vk-font-scale, 1)) !important;
-    line-height: 1.78 !important;
+    font-size: calc(clamp(15.5px, 0.35vw + 14.5px, 16.8px) * var(--vk-font-scale, 1)) !important;
+    line-height: 1.72 !important;
   }
   .jp-RenderedMarkdown p {
-    font-size: calc(18.5px * var(--vk-font-scale, 1)) !important;
-    line-height: 1.78 !important;
-    margin-bottom: 0.9em !important;
+    font-size: calc(clamp(15.5px, 0.35vw + 14.5px, 16.8px) * var(--vk-font-scale, 1)) !important;
+    line-height: 1.72 !important;
+    margin-bottom: 0.85em !important;
   }
   .jp-RenderedMarkdown li {
-    font-size: calc(18.5px * var(--vk-font-scale, 1)) !important;
-    line-height: 1.74 !important;
-    margin-bottom: 0.45em !important;
+    font-size: calc(clamp(15.5px, 0.35vw + 14.5px, 16.8px) * var(--vk-font-scale, 1)) !important;
+    line-height: 1.68 !important;
+    margin-bottom: 0.4em !important;
   }
   .jp-RenderedMarkdown li::marker {
     color: #8ab4f8 !important;
@@ -7876,7 +7876,7 @@ a.anchor-link {
     color: #f8fafc !important;
     text-shadow: none !important;
     border-color: #262b33 !important;
-    font-size: calc(32px * var(--vk-font-scale, 1)) !important;
+    font-size: calc(clamp(24px, 1.4vw + 19px, 28px) * var(--vk-font-scale, 1)) !important;
     font-weight: 700 !important;
     letter-spacing: -0.022em;
     line-height: 1.24 !important;
@@ -7888,7 +7888,7 @@ a.anchor-link {
     border-bottom: 1px solid #262b33 !important;
     padding-bottom: 0.3em !important;
     margin-top: 1.5em !important;
-    font-size: calc(24px * var(--vk-font-scale, 1)) !important;
+    font-size: calc(clamp(19px, 0.8vw + 16px, 22px) * var(--vk-font-scale, 1)) !important;
     font-weight: 700 !important;
     letter-spacing: -0.016em;
     line-height: 1.32 !important;
@@ -7896,7 +7896,7 @@ a.anchor-link {
   .jp-RenderedMarkdown h3 {
     color: #8ab4f8 !important;
     text-shadow: none !important;
-    font-size: calc(20px * var(--vk-font-scale, 1)) !important;
+    font-size: calc(clamp(16.5px, 0.5vw + 15px, 18.5px) * var(--vk-font-scale, 1)) !important;
     font-weight: 600 !important;
     letter-spacing: -0.01em;
     margin-top: 1.2em !important;

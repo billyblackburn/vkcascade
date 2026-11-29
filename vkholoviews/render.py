@@ -15,13 +15,13 @@ from .core import Layout, Overlay, Viewable
 from .elements import Bars, Curve, Histogram, Path, Points, Tiles, _col_to_vk
 from .operation import DatashadedPaths, DatashadedPoints
 
-_BG_DARK = (18, 20, 26, 255)
-_PLOT_BG = (24, 27, 36, 255)
-_GRID_COLOR = (46, 52, 66, 255)
-_AXIS_COLOR = (130, 140, 160, 255)
-_TEXT_COLOR = (225, 230, 240, 255)
-_ACCENT = (255, 145, 40, 255)
-_ACCENT_LINE = (80, 195, 255, 255)
+_BG_DARK = (15, 17, 21, 255)
+_PLOT_BG = (22, 26, 34, 255)
+_GRID_COLOR = (37, 44, 56, 255)
+_AXIS_COLOR = (139, 149, 167, 255)
+_TEXT_COLOR = (230, 237, 243, 255)
+_ACCENT = (122, 168, 248, 255)
+_ACCENT_LINE = (114, 241, 184, 255)
 
 
 def _col_to_np(source: Any, col: str) -> np.ndarray:
@@ -54,25 +54,27 @@ def _draw_frame(
     img = Image.new("RGBA", (width, height), _BG_DARK)
     draw = ImageDraw.Draw(img)
 
-    pad_l, pad_r = 62, 18
-    pad_t = 32 if title else 16
-    pad_b = 42
+    pad_l, pad_r = 66, 18
+    pad_t = 44 if (title and ylabel) else (32 if (title or ylabel) else 16)
+    pad_b = 44
     x0, y0, x1, y1 = pad_l, pad_t, width - pad_r, height - pad_b
 
     draw.rectangle([x0, y0, x1, y1], fill=_PLOT_BG, outline=_AXIS_COLOR, width=1)
 
     if title:
-        draw.text((x0, 10), title, fill=_TEXT_COLOR)
+        draw.text((x0, 8), title, fill=_TEXT_COLOR)
     if xlabel:
         draw.text(((x0 + x1) // 2 - len(xlabel) * 3, height - 16), xlabel, fill=_AXIS_COLOR)
     if ylabel:
-        draw.text((8, 10), ylabel, fill=_AXIS_COLOR)
+        y_lbl_y = 25 if title else 10
+        draw.text((8, y_lbl_y), ylabel, fill=_AXIS_COLOR)
 
     for frac, lbl in y_ticks:
         py = int(round(y1 - frac * (y1 - y0)))
         if y0 < py < y1:
             draw.line([(x0 + 1, py), (x1 - 1, py)], fill=_GRID_COLOR, width=1)
-        draw.text((8, py - 5), lbl, fill=_AXIS_COLOR)
+        lx = max(4, x0 - 8 - len(lbl) * 6)
+        draw.text((lx, py - 5), lbl, fill=_AXIS_COLOR)
 
     for frac, lbl in x_ticks:
         px = int(round(x0 + frac * (x1 - x0)))
