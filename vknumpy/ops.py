@@ -1086,6 +1086,28 @@ def sum(a: Any, axis: Any = None, keepdims: bool = False) -> ndarray:
                 return out.reshape(tuple(kshape))
             return out
 
+        if isinstance(axis, (tuple, list)):
+            axes = sorted(set(ax + xa.ndim if ax < 0 else ax for ax in axis))
+            if builtins.any(ax < 0 or ax >= xa.ndim for ax in axes):
+                raise ValueError(f"axis {axis} out of bounds")
+            if len(axes) == 0:
+                return xa.copy()
+            if len(axes) == xa.ndim:
+                return sum(xa, axis=None, keepdims=keepdims)
+            # Fast path: leading contiguous axes (0, 1, ..., k-1) — e.g. vktorch _unbroadcast!
+            if axes == list(range(len(axes))):
+                lead = math.prod(xa.shape[:len(axes)])
+                tail_shape = xa.shape[len(axes):]
+                tail = math.prod(tail_shape)
+                flat = xa.contiguous().reshape((lead, tail))
+                res = sum(flat, axis=0, keepdims=False)
+                out_shape = ((1,) * len(axes) + tail_shape) if keepdims else tail_shape
+                return res.reshape(out_shape)
+            cur = xa
+            for ax in reversed(axes):
+                cur = sum(cur, axis=ax, keepdims=keepdims)
+            return cur
+
     return ndarray._from_numpy(_np.asarray(_np.sum(xa.to_numpy(), axis=axis, keepdims=keepdims)))
 
 
@@ -1123,6 +1145,16 @@ def mean(a: Any, axis: Any = None, keepdims: bool = False) -> ndarray:
                 kshape.insert(ax, 1)
                 return out.reshape(tuple(kshape))
             return out
+
+        if isinstance(axis, (tuple, list)):
+            axes = sorted(set(ax + xa.ndim if ax < 0 else ax for ax in axis))
+            if builtins.any(ax < 0 or ax >= xa.ndim for ax in axes):
+                raise ValueError(f"axis {axis} out of bounds")
+            if len(axes) == 0:
+                return xa.copy()
+            count = math.prod(xa.shape[ax] for ax in axes)
+            s = sum(xa, axis=tuple(axes), keepdims=keepdims)
+            return _scale_bias(s, 1.0 / float(count), 0.0)
 
     return ndarray._from_numpy(_np.asarray(_np.mean(xa.to_numpy(), axis=axis, keepdims=keepdims)))
 

@@ -249,6 +249,9 @@ def apply_rotary_pos_emb(x: Tensor, *, start_pos: int = 0, theta: float = 10000.
     return Tensor(out_data, requires_grad=req, dtype=None, _parents=(x,) if req else (), _backward=_bw if req else None)
 
 
+_CAUSAL_MASK_CACHE: dict = {}
+
+
 def scaled_dot_product_attention(
     q: Tensor,
     k: Tensor,
@@ -265,8 +268,13 @@ def scaled_dot_product_attention(
         t_k = scores.shape[-1]
         if t_q > 1:
             # Diagonal offset (t_k - t_q + 1) supports both full prefill (t_q == t_k) and chunked KV-cache!
-            mask_np = _np.triu(_np.full((t_q, t_k), -1e9, dtype=_np.float32), k=(t_k - t_q + 1))
-            scores = scores + Tensor(mask_np, requires_grad=False)
+            m_key = (int(t_q), int(t_k))
+            mask_gpu = _CAUSAL_MASK_CACHE.get(m_key)
+            if mask_gpu is None:
+                mask_np = _np.triu(_np.full((t_q, t_k), -1e9, dtype=_np.float32), k=(t_k - t_q + 1))
+                mask_gpu = vnp.array(mask_np, dtype=_np.float32)
+                _CAUSAL_MASK_CACHE[m_key] = mask_gpu
+            scores = scores + Tensor(mask_gpu, requires_grad=False)
     attn = scores.softmax(axis=-1)
     return attn @ v
 
