@@ -1198,7 +1198,7 @@ def fused_im2col(
     if total > 0:
         spv = _get_spv("im2col", _GLSL_IM2COL)
         pc = struct.pack("<10i", n, c, h, w, kh, kw, stride, padding, oh, ow)
-        dispatch_spv_gpu(spv, [xc, cols], pc, ((total + 255) // 256, 1, 1))
+        dispatch_spv_gpu(spv, [xc, cols], pc, ((total + 255) // 256, 1, 1), offsets=[xc._offset, 0])
     return cols, oh, ow
 
 
