@@ -25,6 +25,7 @@ newaxis = None
 # Core ndarray & submodules
 from .ndarray import ndarray
 from . import linalg
+from . import cub
 from .device import (
     device_info,
     device_name,

@@ -1656,6 +1656,11 @@ def flatnonzero(a: Any) -> ndarray:
     if xa.size == 0:
         return ndarray._empty_uninit((0,), _np.int32)
 
+    if xa.dtype in (_np.dtype(_np.float32), _np.dtype(_np.int32)):
+        # Exact int32 stream compaction (cub::DeviceSelect::Flagged)
+        from . import cub as _cub
+        return _cub.flagged_indices(xa.ravel())
+
     # Convert to float32 {0, 1} mask on GPU
     if xa.dtype in NATIVE_FLOAT_DTYPES:
         mask_f = _binary_gpu(VKN_BIN_NE, _np.not_equal, xa.ravel(), 0.0)
@@ -2490,6 +2495,9 @@ def cumsum(a: Any, axis: Optional[int] = None) -> ndarray:
     """Cumulative sum on Vulkan GPU via ggml_cumsum (F32/F16/I32)."""
     xa = asarray(a)
     if xa.dtype == _np.dtype(_np.int32) and xa.size > 0:
+        if axis is None or xa.ndim == 1:
+            from . import cub as _cub  # exact int32 device-wide scan
+            return _cub.inclusive_scan(xa.ravel())
         return cumsum(xa.astype(_np.float32), axis=axis).astype(_np.int32)
     if xa.dtype in NATIVE_FLOAT_DTYPES and xa.size > 0:
         if axis is None:
@@ -2533,6 +2541,10 @@ def cumsum(a: Any, axis: Optional[int] = None) -> ndarray:
 def argsort(a: Any, axis: int = -1, descending: bool = False) -> ndarray:
     """Return the indices that would sort an array on Vulkan GPU via ggml_argsort (F32/F16/I32)."""
     xa = asarray(a)
+    if xa.size > 0 and xa.dtype in (_np.dtype(_np.int32), _np.dtype(_np.float32)) and (axis is None or xa.ndim == 1):
+        # Exact, stable SPIR-V LSD radix sort (cub::DeviceRadixSort)
+        from . import cub as _cub
+        return _cub.argsort(xa.ravel(), descending=descending)
     if xa.dtype == _np.dtype(_np.int32) and xa.size > 0:
         return argsort(xa.astype(_np.float32), axis=axis, descending=descending)
     if xa.dtype in NATIVE_FLOAT_DTYPES and xa.size > 0:
@@ -2580,6 +2592,9 @@ def argsort(a: Any, axis: int = -1, descending: bool = False) -> ndarray:
 def sort(a: Any, axis: int = -1, descending: bool = False) -> ndarray:
     """Return a sorted copy of an array (uses GPU argsort + gather for 1D/last-axis)."""
     xa = asarray(a)
+    if xa.size > 0 and xa.dtype in (_np.dtype(_np.int32), _np.dtype(_np.float32)) and (xa.ndim == 1 or axis is None):
+        from . import cub as _cub
+        return _cub.radix_sort(xa.ravel(), descending=descending)
     if xa.dtype in NATIVE_FLOAT_DTYPES and xa.size > 0 and (xa.ndim == 1 or axis is None):
         flat = xa.ravel()
         idx = argsort(flat, axis=0, descending=descending)
