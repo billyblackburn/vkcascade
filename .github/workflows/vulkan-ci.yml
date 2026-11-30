@@ -1,0 +1,65 @@
+name: Vulkan CI & Wheel Release
+
+on:
+  push:
+    branches: [ main ]
+    tags: [ "v*" ]
+  pull_request:
+    branches: [ main ]
+
+permissions:
+  contents: write
+
+jobs:
+  build-test-release:
+    runs-on: ubuntu-24.04
+
+    env:
+      VK_DRIVER_FILES: /usr/share/vulkan/icd.d/lvp_icd.x86_64.json
+      VK_INSTANCE_LAYERS: VK_LAYER_KHRONOS_validation
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install system Vulkan loader, Lavapipe, and validation layers
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            libvulkan1 \
+            libvulkan-dev \
+            mesa-vulkan-drivers \
+            vulkan-tools \
+            vulkan-validationlayers
+
+      - name: Verify Lavapipe device discovery
+        run: vulkaninfo --summary
+
+      - name: Set up Pixi
+        uses: prefix-dev/setup-pixi@v0.8.1
+        with:
+          pixi-version: latest
+          cache: true
+
+      - name: Clone & patch third_party/llama.cpp and Vulkan headers
+        run: pixi run setup
+
+      - name: Build native Vulkan libraries
+        run: pixi run build
+
+      - name: Run full test suite on Lavapipe
+        run: pixi run test
+
+      - name: Build & repair manylinux wheel
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: |
+          pixi run wheel
+          ls -lh wheelhouse/
+
+      - name: Publish wheel to GitHub Releases
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: wheelhouse/*.whl
+          generate_release_notes: true
+          prerelease: ${{ contains(github.ref_name, 'a') || contains(github.ref_name, 'b') || contains(github.ref_name, 'rc') }}
