@@ -1,5 +1,7 @@
 # `vkdata` — Hands-On AI, Machine Learning & Scientific Computing on Open Vulkan
 
+[![CI](https://github.com/billyblackburn/vkdata/actions/workflows/ci.yml/badge.svg)](https://github.com/billyblackburn/vkdata/actions/workflows/ci.yml)
+
 > **Read the Interactive Online Book:** **[https://billyblackburn.github.io/vkdata/](https://billyblackburn.github.io/vkdata/)**  
 > **[API Reference (18 Packages)](https://billyblackburn.github.io/vkdata/reference.html)** &nbsp;|&nbsp; **[Interactive Glossary](https://billyblackburn.github.io/vkdata/glossary.html)** &nbsp;|&nbsp; **[GPU Benchmarks vs. NVIDIA](https://billyblackburn.github.io/vkdata/chapters/bonus_gpu_benchmarks.html)** &nbsp;|&nbsp; **[Roadmap](ROADMAP.md)**
 
