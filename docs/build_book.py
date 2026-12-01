@@ -131,6 +131,8 @@ GLOSSARY = [
      "Slides learned 1D motif filters across a sequence (DNA, audio, or time-series). On one-hot DNA, each Conv1d filter acts as a learned Position Weight Matrix (PWM) motif scanner."),
     ("Qubit", "Quantum Bit (vkquantum)", "Science & Quantum",
      "Unlike a classical bit (strictly 0 or 1), a qubit exists in a superposition of both states at once and produces percentage probabilities P(0) + P(1) = 100% when measured."),
+    ("Ket", "Dirac State Label Box (|0⟩, |1⟩)", "Science & Quantum",
+     "A label box around a quantum state (like |0⟩ or |1⟩) so you can write blends like 0.707|0⟩ + 0.707|1⟩ without ordinary algebra multiplying by the number 0."),
     ("Superposition", "Quantum Wave Combination", "Science & Quantum",
      "A qubit carrying complex amplitudes for both |0> and |1> simultaneously (e.g., H|0> gives 50% No / 50% Yes). Amplitudes can interfere constructively or cancel out!"),
     ("Entanglement", "Linked Multi-Qubit Correlation (Bell / GHZ)", "Science & Quantum",

@@ -8153,6 +8153,15 @@ a.anchor-link {
 <li>Before you measure it, a qubit does <strong>not</strong> have to choose <code>0</code> or <code>1</code> — it lives in a <strong>superposition</strong> of both at once!</li>
 <li>When you measure a qubit, you don't get a guaranteed Yes or No — you get a <strong>percentage chance</strong> of seeing <code>0</code> and a <strong>percentage chance</strong> of seeing <code>1</code> (and those two percentages always add up to <strong>100%</strong>).</li>
 </ul>
+<blockquote>
+<p><strong>Quick Notation Note — What do <code>|0⟩</code> and <code>|1⟩</code> mean?</strong><br/>
+<code>|0⟩</code> and <code>|1⟩</code> are called <strong>kets</strong> (Dirac notation). Think of <code>| ... ⟩</code> as just a <strong>label box</strong> around <code>0</code> or <code>1</code> to remind you it is a <strong>quantum state</strong>, not an ordinary number:</p>
+<ul>
+<li><strong><code>|0⟩</code></strong> = <em>"the qubit is in the <strong>0 (No / Off)</strong> state"</em> — in <a class="vk-term" href="../glossary.html#term-gpu" title="Graphics Processing Unit: A chip with thousands of tiny parallel cores originally built for 3D graphics, now ideal for doing millions of AI math operations at once." data-term="GPU" data-full="Graphics Processing Unit" data-desc="A chip with thousands of tiny parallel cores originally built for 3D graphics, now ideal for doing millions of AI math operations at once.">GPU</a> memory, literally <code>[1.0, 0.0]</code>.</li>
+<li><strong><code>|1⟩</code></strong> = <em>"the qubit is in the <strong>1 (Yes / On)</strong> state"</em> — in <a class="vk-term" href="../glossary.html#term-gpu" title="Graphics Processing Unit: A chip with thousands of tiny parallel cores originally built for 3D graphics, now ideal for doing millions of AI math operations at once." data-term="GPU" data-full="Graphics Processing Unit" data-desc="A chip with thousands of tiny parallel cores originally built for 3D graphics, now ideal for doing millions of AI math operations at once.">GPU</a> memory, literally <code>[0.0, 1.0]</code>.</li>
+<li>Why not just write <code>0</code> and <code>1</code>? Because in quantum math we write blends like <code>0.707|0⟩ + 0.707|1⟩</code> — without the <code>| ... ⟩</code> box, regular algebra would collapse <code>0.707 × 0</code> to <code>0</code>!</li>
+</ul>
+</blockquote>
 <p>Let's run real quantum gates on your Vulkan <a class="vk-term" href="../glossary.html#term-gpu" title="Graphics Processing Unit: A chip with thousands of tiny parallel cores originally built for 3D graphics, now ideal for doing millions of AI math operations at once." data-term="GPU" data-full="Graphics Processing Unit" data-desc="A chip with thousands of tiny parallel cores originally built for 3D graphics, now ideal for doing millions of AI math operations at once.">GPU</a> with <strong><code>vkquantum</code></strong> and see how qubits turn rigid Yes/No logic into smooth percentages!</p>
 </div>
 </div>
@@ -8302,13 +8311,36 @@ ight)$$</p>
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h2 id="Step-2:-Why-a-Qubit-Is-Not-Just-a-Random-Coin-%E2%80%94-Quantum-Interference!">Step 2: Why a Qubit Is <em>Not</em> Just a Random Coin — Quantum Interference!<a class="anchor-link" href="#Step-2:-Why-a-Qubit-Is-Not-Just-a-Random-Coin-%E2%80%94-Quantum-Interference!">¶</a></h2><p>Look back at that last row in Step 0:</p>
+<h2 id="Step-2:-Why-a-Qubit-Is-Not-Just-a-Random-Coin-%E2%80%94-Negative-Amplitudes-&amp;-Interference!">Step 2: Why a Qubit Is <em>Not</em> Just a Random Coin — Negative Amplitudes &amp; Interference!<a class="anchor-link" href="#Step-2:-Why-a-Qubit-Is-Not-Just-a-Random-Coin-%E2%80%94-Negative-Amplitudes-&amp;-Interference!">¶</a></h2><p>Look back at that last row in Step 0:</p>
 <ul>
 <li>Applying <strong><code>H</code></strong> once gave <strong>50% No / 50% Yes</strong>.</li>
 <li>If a qubit were just a random coin flip, flipping a fair coin a <em>second</em> time would still give <strong>50% / 50%</strong>.</li>
-<li>Instead, <strong><code>H</code> followed by <code>H</code></strong> snapped right back to <strong>100.0% No (<code>|0⟩</code>)</strong>!</li>
+<li>Instead, <strong><code>H</code> followed by <code>H</code></strong> snapped right back to <strong>100.0% No (<code>|0⟩</code>)</strong> and <strong>0.0% Yes (<code>|1⟩</code>)</strong>!</li>
 </ul>
-<p>Why? Because qubits carry <strong>amplitudes</strong> that can be <strong>positive or negative</strong> (just like sound waves or ocean waves). When two paths to <code>|1⟩</code> arrive with opposite signs (<code>+0.5</code> and <code>-0.5</code>), they <strong>cancel each other out</strong> (destructive interference), while the paths to <code>|0⟩</code> add up (<code>+0.5 + 0.5 = 1.0</code>, constructive interference). That wave cancellation is the entire secret behind quantum speedups!</p>
+<h3 id="How-does-a-50/50-split-snap-back-to-100%25-and-0%25?">How does a 50/50 split snap back to 100% and 0%?<a class="anchor-link" href="#How-does-a-50/50-split-snap-back-to-100%25-and-0%25?">¶</a></h3><p>It all comes down to one key rule: <strong>ordinary probabilities can never be negative</strong>, so a normal coin can never cancel itself out. A qubit does <strong>not</strong> store probabilities (<code>0.5</code> and <code>0.5</code>) — it stores <strong>amplitudes</strong> that <strong>can be positive or negative</strong>, and you square them at the end (<code>amplitude² = probability</code>):</p>
+<ul>
+<li><code>(+0.707)² = 0.50</code> (<strong>50%</strong>) and <code>(-0.707)² = 0.50</code> (<strong>also 50%!</strong>)</li>
+</ul>
+<p>Here is what the <strong><code>H</code></strong> gate actually does:</p>
+<ul>
+<li>Give <code>H</code> a <strong><code>|0⟩</code></strong> → it outputs <strong><code>+0.707 |0⟩  +  0.707 |1⟩</code></strong> <em>(both positive)</em></li>
+<li>Give <code>H</code> a <strong><code>|1⟩</code></strong> → it outputs <strong><code>+0.707 |0⟩  −  0.707 |1⟩</code></strong> <em>(notice the <strong>minus sign</strong> on <code>|1⟩</code>!)</em></li>
+</ul>
+<p>Now trace <strong><code>H</code> twice</strong> starting from <code>|0⟩</code> <em>(using <code>0.707 × 0.707 = 0.5</code>)</em>:</p>
+<ol>
+<li><strong>After 1st <code>H</code>:</strong> <code>+0.707 |0⟩  +  0.707 |1⟩</code> <em>(measuring now gives <code>50% |0⟩</code>, <code>50% |1⟩</code>)</em></li>
+<li><strong>Apply 2nd <code>H</code> to <em>both</em> pieces:</strong><ul>
+<li>The <code>|0⟩</code> piece splits into: <code>+0.5 |0⟩  +  0.5 |1⟩</code></li>
+<li>The <code>|1⟩</code> piece splits into: <code>+0.5 |0⟩  −  0.5 |1⟩</code>  ← <em>that minus sign!</em></li>
+</ul>
+</li>
+<li><strong>Add the two rows together:</strong><ul>
+<li><strong><code>|0⟩</code> total:</strong> <code>+0.5 + 0.5 = 1.0</code> → <code>1.0²</code> = <strong><code>100%</code></strong></li>
+<li><strong><code>|1⟩</code> total:</strong> <code>+0.5 − 0.5 = 0.0</code> → <code>0.0²</code> = <strong><code>0%</code></strong></li>
+</ul>
+</li>
+</ol>
+<p>Because amplitudes can be negative, the wrong paths cancel out (<code>+0.5 − 0.5 = 0</code>) and the right path reinforces (<code>+0.5 + 0.5 = 1</code>). That wave cancellation is the entire secret behind quantum speedups!</p>
 <hr/>
 <h2 id="Step-3:-Two-Qubits-Working-Together-%E2%80%94-CNOT-&amp;-Entanglement">Step 3: Two Qubits Working Together — <code>CNOT</code> &amp; Entanglement<a class="anchor-link" href="#Step-3:-Two-Qubits-Working-Together-%E2%80%94-CNOT-&amp;-Entanglement">¶</a></h2><p>In Part A, classical 2-input gates like <code>AND</code> and <a class="vk-term vk-code-term" href="../glossary.html#term-xor" title="Exclusive OR: A logic rule that outputs 1 when the two inputs are DIFFERENT ((0,1) or (1,0)) and 0 when they are the same. Famous because 1 straight line cannot solve it!" data-term="XOR" data-full="Exclusive OR" data-desc="A logic rule that outputs 1 when the two inputs are DIFFERENT ((0,1) or (1,0)) and 0 when they are the same. Famous because 1 straight line cannot solve it!"><code>XOR</code></a> produced a single <code>0</code> or <code>1</code>.
 In quantum computing, the <strong><code>CNOT</code> (<code>cx</code>)</strong> gate flips <a class="vk-term" href="../glossary.html#term-qubit" title="Quantum Bit (vkquantum): Unlike a classical bit (strictly 0 or 1), a qubit exists in a superposition of both states at once and produces percentage probabilities P(0) + P(1) = 100% when measured." data-term="Qubit" data-full="Quantum Bit (vkquantum)" data-desc="Unlike a classical bit (strictly 0 or 1), a qubit exists in a superposition of both states at once and produces percentage probabilities P(0) + P(1) = 100% when measured.">Qubit</a> 1 <strong>if and only if</strong> <a class="vk-term" href="../glossary.html#term-qubit" title="Quantum Bit (vkquantum): Unlike a classical bit (strictly 0 or 1), a qubit exists in a superposition of both states at once and produces percentage probabilities P(0) + P(1) = 100% when measured." data-term="Qubit" data-full="Quantum Bit (vkquantum)" data-desc="Unlike a classical bit (strictly 0 or 1), a qubit exists in a superposition of both states at once and produces percentage probabilities P(0) + P(1) = 100% when measured.">Qubit</a> 0 is <code>1</code>.</p>
