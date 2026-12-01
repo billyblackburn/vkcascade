@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import ctypes
+import os
+import sys
 from ctypes import c_float, c_int, c_int64, c_size_t, c_uint32, c_void_p
 from pathlib import Path
 from typing import Optional
@@ -19,9 +21,20 @@ def _load_lib() -> ctypes.CDLL:
     global _lib
     if _lib is not None:
         return _lib
-    so_path = Path(__file__).resolve().parent / "_lib" / "libvkspatial.so"
-    if not so_path.is_file():
-        raise RuntimeError(f"libvkspatial.so not found at {so_path}. Run `pixi run build`.")
+    lib_dir = Path(__file__).resolve().parent / "_lib"
+    so_path = next(
+        (p for p in (
+            lib_dir / "libvkspatial.so",
+            lib_dir / "vkspatial.dll",
+            lib_dir / "libvkspatial.dll",
+            lib_dir / "libvkspatial.dylib",
+        ) if p.is_file()),
+        None,
+    )
+    if so_path is None:
+        raise RuntimeError(f"vkspatial shared library not found in {lib_dir}. Run `pixi run build`.")
+    if sys.platform == "win32" and hasattr(os, "add_dll_directory"):
+        os.add_dll_directory(str(so_path.parent))
     lib = ctypes.CDLL(str(so_path))
 
     lib.vksp_init.argtypes = [c_void_p, c_uint32, c_void_p, c_void_p]

@@ -65,36 +65,97 @@ jobs:
       - name: Upload manylinux wheel artifact
         uses: actions/upload-artifact@v4
         with:
-          name: dist
+          name: dist-linux
           path: wheelhouse/*.whl
 
+  build-windows-wheel:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout vkdata
+        uses: actions/checkout@v4
+
+      - name: Setup Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Setup MSVC x64 Developer Environment
+        uses: ilammy/msvc-dev-cmd@v1
+
+      - name: Install LunarG Vulkan SDK
+        uses: humbletim/install-vulkan-sdk@v1.1.1
+        with:
+          version: latest
+          cache: true
+
+      - name: Setup, build, and package universal py3 win_amd64 wheel
+        shell: bash
+        run: |
+          python -m pip install --upgrade pip build ninja cmake scikit-build-core twine numpy
+          test -d third_party/llama.cpp || git clone --depth 1 https://github.com/ggml-org/llama.cpp.git third_party/llama.cpp
+          python scripts/patch_ggml_vulkan.py
+          python -m build --wheel --no-isolation -C build-dir=build
+          python - <<'EOF'
+          import base64, hashlib, zipfile
+          from pathlib import Path
+          src = next(Path("dist").glob("*.whl"))
+          parts = src.name.split("-")
+          old_tag = f"{parts[2]}-{parts[3]}-{parts[4].removesuffix('.whl')}"
+          new_tag = f"py3-none-{parts[4].removesuffix('.whl')}"
+          dst = src.with_name(f"{parts[0]}-{parts[1]}-{new_tag}.whl")
+          with zipfile.ZipFile(src, "r") as zin, zipfile.ZipFile(dst, "w", compression=zipfile.ZIP_DEFLATED) as zout:
+              records, record_name = [], None
+              for item in zin.infolist():
+                  data = zin.read(item.filename)
+                  if item.filename.endswith(".dist-info/RECORD"):
+                      record_name = item.filename
+                      continue
+                  if item.filename.endswith(".dist-info/WHEEL"):
+                      data = data.decode("utf-8").replace(f"Tag: {old_tag}", f"Tag: {new_tag}").encode("utf-8")
+                  zout.writestr(item, data)
+                  digest = base64.urlsafe_b64encode(hashlib.sha256(data).digest()).rstrip(b"=").decode("ascii")
+                  records.append(f"{item.filename},sha256={digest},{len(data)}")
+              records.append(f"{record_name},,")
+              zout.writestr(record_name, ("\n".join(records) + "\n").encode("utf-8"))
+          src.unlink()
+          print("Universal Windows wheel ready:", dst)
+          EOF
+          python -m twine check dist/*.whl
+
+      - name: Upload Windows wheel artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: dist-windows
+          path: dist/*.whl
+
   github-release:
-    needs: build-wheel
+    needs: [build-wheel, build-windows-wheel]
     runs-on: ubuntu-latest
     permissions:
       contents: write
     steps:
       - uses: actions/download-artifact@v4
         with:
-          name: dist
+          pattern: dist-*
+          merge-multiple: true
           path: dist/
 
-      - name: Publish wheel to GitHub Release
+      - name: Publish wheels to GitHub Release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           TAG="${GITHUB_REF_NAME}"
           if [[ "$TAG" != v* ]]; then TAG="v0.1.0a1"; fi
-          WHEEL=$(basename dist/*.whl)
+          WHEELS=$(ls dist/*.whl | xargs -n1 basename | tr '\n' ' ')
           gh release view "$TAG" --repo "${{ github.repository }}" >/dev/null 2>&1 || \
             gh release create "$TAG" --repo "${{ github.repository }}" \
-              --title "vkdata $TAG (Prebuilt Linux x86_64 Vulkan Wheel)" \
-              --notes "Prebuilt Linux x86_64 wheel (\`$WHEEL\`) for Python 3.10–3.13 (Google Colab T4, Steam Deck, AMD/Intel/NVIDIA Vulkan 1.3+ GPUs)."
+              --title "vkdata $TAG (Prebuilt Linux & Windows Vulkan Wheels)" \
+              --notes "Prebuilt universal Python 3.10–3.13 Vulkan wheels ($WHEELS) for Steam Deck, Google Colab T4, Linux, and native Windows (no CUDA or WSL2 required)."
           gh release upload "$TAG" dist/*.whl --repo "${{ github.repository }}" --clobber
 
   publish:
     if: startsWith(github.ref, 'refs/tags/v')
-    needs: build-wheel
+    needs: [build-wheel, build-windows-wheel]
     runs-on: ubuntu-latest
     environment:
       name: pypi
@@ -104,7 +165,8 @@ jobs:
     steps:
       - uses: actions/download-artifact@v4
         with:
-          name: dist
+          pattern: dist-*
+          merge-multiple: true
           path: dist/
 
       - name: Publish to PyPI (Trusted Publisher)

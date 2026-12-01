@@ -99,9 +99,12 @@ def _find_library() -> Path:
     pkg_dir = Path(__file__).resolve().parent
     candidates = [
         pkg_dir / "_lib" / "libvknumpy.so",
-        pkg_dir.parent / "build" / "libvknumpy.so",
-        pkg_dir / "_lib" / "libvknumpy.dylib",
         pkg_dir / "_lib" / "vknumpy.dll",
+        pkg_dir / "_lib" / "libvknumpy.dll",
+        pkg_dir / "_lib" / "libvknumpy.dylib",
+        pkg_dir.parent / "build" / "libvknumpy.so",
+        pkg_dir.parent / "build" / "vknumpy.dll",
+        pkg_dir.parent / "build" / "Release" / "vknumpy.dll",
     ]
     for path in candidates:
         if path.exists():
@@ -157,6 +160,8 @@ class _LibHandle:
                 os.environ.setdefault("GGML_VK_DISABLE_COOPMAT2", "1")
             _ensure_headless_nvidia_icd()
             lib_path = _find_library()
+            if sys.platform == "win32" and hasattr(os, "add_dll_directory"):
+                os.add_dll_directory(str(lib_path.parent))
             lib = ctypes.CDLL(str(lib_path))
             self._bind(lib)
             rc = lib.vkn_init()

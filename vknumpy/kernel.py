@@ -366,9 +366,22 @@ def _compile_glsl_to_spirv(glsl_src: str) -> bytes:
 
     compiler = shutil.which("glslangValidator") or shutil.which("glslang")
     if compiler is None:
+        vk_sdk = os.environ.get("VULKAN_SDK")
+        if vk_sdk:
+            for rel in (
+                ("Bin", "glslangValidator.exe"),
+                ("bin", "glslangValidator.exe"),
+                ("bin", "glslangValidator"),
+            ):
+                cand = Path(vk_sdk).joinpath(*rel)
+                if cand.is_file():
+                    compiler = str(cand)
+                    break
+    if compiler is None:
         raise RuntimeError(
             "glslangValidator not found on PATH — install it with "
-            "`sudo apt-get install glslang-tools` (Ubuntu/Debian/Colab) or via `pixi install`."
+            "`sudo apt-get install glslang-tools` (Ubuntu/Debian/Colab), "
+            "`winget install KhronosGroup.VulkanSDK` (Windows), or via `pixi install`."
         )
     with tempfile.TemporaryDirectory() as td:
         src_p = Path(td) / "kernel.comp"
