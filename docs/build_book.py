@@ -8,6 +8,7 @@ from pathlib import Path
 CHAPTERS = [
     ("examples/00_foundations/00a_the_perceptron.ipynb",                 "00_the_perceptron.html",            "Foundations &middot; Part A: The Perceptron"),
     ("examples/00_foundations/00b_multi_layer_perceptron.ipynb",         "00b_multi_layer_perceptron.html",   "Foundations &middot; Part B: Multi-Layer Perceptrons"),
+    ("examples/00_foundations/00c_qubits_and_quantum_gates.ipynb",       "00c_qubits_and_quantum_gates.html", "Foundations &middot; Part C: Qubits &amp; Quantum Gates"),
     ("examples/01_tabular/01_housing_classical_ml.ipynb",                "01_housing_classical_ml.html",      "Tabular &middot; Part 1: Classical ML"),
     ("examples/01_tabular/02_housing_neural_network.ipynb",              "02_housing_neural_network.html",    "Tabular &middot; Part 2: Deep Learning"),
     ("examples/02_images/03_fashion_classical_ml.ipynb",                 "03_fashion_classical_ml.html",      "Images &middot; Part 1: Classical CV"),
@@ -24,6 +25,8 @@ CHAPTERS = [
     ("examples/07_sequences_and_language/02_bbc_transformer_deep_learning.ipynb", "14_sequence_transformer_deep_learning.html", "Sequence &amp; Language &middot; Part 2: Mini-Llama Transformer"),
     ("examples/08_genomics_and_bioinformatics/01_dna_kmer_alignment_classical_ml.ipynb", "15_genomics_kmer_alignment_classical_ml.html", "Genomics &amp; Bioinformatics &middot; Part 1: k-mers &amp; Smith-Waterman"),
     ("examples/08_genomics_and_bioinformatics/02_dna_motif_cnn_deep_learning.ipynb", "16_genomics_motif_cnn_deep_learning.html", "Genomics &amp; Bioinformatics &middot; Part 2: DeepBind 1D-CNN"),
+    ("examples/09_quantum_computing/01_quantum_circuits_and_grover.ipynb", "17_quantum_circuits_and_grover.html", "Quantum Computing &middot; Part 1: Statevectors, QFT &amp; Grover"),
+    ("examples/09_quantum_computing/02_vqe_quantum_chemistry.ipynb",     "18_quantum_vqe_chemistry.html",     "Quantum Computing &middot; Part 2: VQE &amp; H2 Chemistry"),
     ("examples/bonus_labs/vram_profiling_and_oom.ipynb",                 "bonus_vram_profiling.html",           "Bonus &middot; Vulkan VRAM Profiling &amp; OOM"),
     ("examples/bonus_labs/gpu_benchmarks_vs_nvidia.ipynb",               "bonus_gpu_benchmarks.html",           "Benchmarking &middot; Vulkan vs. NVIDIA (15 W)"),
 ]
@@ -126,6 +129,16 @@ GLOSSARY = [
      "The exact DNA boundary where a cell cuts out non-coding introns (marked by canonical GT donor and AG acceptor motifs) before translating a gene into protein."),
     ("Conv1d", "1D Convolutional Layer (vktorch.nn.Conv1d)", "Deep Learning",
      "Slides learned 1D motif filters across a sequence (DNA, audio, or time-series). On one-hot DNA, each Conv1d filter acts as a learned Position Weight Matrix (PWM) motif scanner."),
+    ("Qubit", "Quantum Bit (vkquantum)", "Science & Quantum",
+     "Unlike a classical bit (strictly 0 or 1), a qubit exists in a superposition of both states at once and produces percentage probabilities P(0) + P(1) = 100% when measured."),
+    ("Superposition", "Quantum Wave Combination", "Science & Quantum",
+     "A qubit carrying complex amplitudes for both |0> and |1> simultaneously (e.g., H|0> gives 50% No / 50% Yes). Amplitudes can interfere constructively or cancel out!"),
+    ("Entanglement", "Linked Multi-Qubit Correlation (Bell / GHZ)", "Science & Quantum",
+     "When two or more qubits (via H + CNOT) share a joint quantum state so measuring one immediately determines the others — e.g., 50% |00> and 50% |11> with 0% mismatch."),
+    ("QFT", "Quantum Fourier Transform", "Science & Quantum",
+     "The quantum analog of the Fast Fourier Transform, transforming 2^n quantum amplitudes using O(n^2) gates — the core building block of Shor's factoring and phase estimation."),
+    ("VQE", "Variational Quantum Eigensolver", "Science & Quantum",
+     "A hybrid quantum-classical algorithm that tunes rotation angles in a shallow quantum circuit using parameter-shift gradients to find a molecule's lowest (ground-state) energy."),
     ("LUT", "Lookup Table", "Data & ML",
      "A fast 256-entry color table (used by vkcolorcet) that maps numbers to RGB colors in one instant lookup."),
     ("R²", "Coefficient of Determination (R-Squared)", "Metrics & Losses",
@@ -1070,7 +1083,7 @@ index_html = f"""<!DOCTYPE html>
     <div class="top-bar">
       <span class="badge">Interactive Follow-Along Book &middot; Pure Vulkan GPU</span>
       <a class="gloss-pill" href="glossary.html">&#128214; Acronym Glossary ({len(GLOSSARY)} Terms)</a>
-      <a class="gloss-pill" href="reference.html" style="color:var(--mint);border-color:rgba(114,241,184,0.55);background:rgba(114,241,184,0.10);">&#128218; vkdata API Reference (18 Packages)</a>
+      <a class="gloss-pill" href="reference.html" style="color:var(--mint);border-color:rgba(114,241,184,0.55);background:rgba(114,241,184,0.10);">&#128218; vkdata API Reference (19 Packages)</a>
     </div>
     <h1>Hands-On AI, Machine Learning &amp; GPU Computing &mdash; Without CUDA or ROCm</h1>
     <p class="sub">
@@ -1087,14 +1100,14 @@ index_html = f"""<!DOCTYPE html>
         <summary>
           <div class="dt-sum-top">
             <div class="dt-sum-left">
-              <span class="dt-sum-title">AI Foundations &middot; Neurons, MLPs &amp; LLMs</span>
+              <span class="dt-sum-title">AI Foundations &middot; Neurons, MLPs &amp; Qubits</span>
             </div>
             <div style="display:flex;align-items:center;gap:6px;">
-              <span class="pill">5 Gates &rarr; XOR 100% &rarr; 8B Llama</span>
+              <span class="pill">Yes/No Gates &rarr; MLPs &rarr; Percentage Qubits</span>
               <span class="dt-chev">&#9662;</span>
             </div>
           </div>
-          <p class="dt-sum-sub">Start from zero: how a single artificial neuron works, why activations bend space, and what &ldquo;billions of parameters&rdquo; really means.</p>
+          <p class="dt-sum-sub">Start from zero: how a single Yes/No artificial neuron works, how hidden layers bend space, and how a quantum qubit replaces Yes/No with smooth percentages.</p>
         </summary>
         <div class="dt-parts">
           <a class="dt-part" href="chapters/00_the_perceptron.html">
@@ -1106,6 +1119,11 @@ index_html = f"""<!DOCTYPE html>
             <div class="dt-part-tag"><span>Part B &middot; Hidden Layers</span><span>XOR 100% &rarr; 8B</span></div>
             <h4>Multi-Layer Perceptrons (MLPs)</h4>
             <p>Solve XOR by hand, see why <code>GELU</code> prevents linear collapse, watch MLPs sculpt concentric circles, and trace the parameter ladder up to 8B LLMs.</p>
+          </a>
+          <a class="dt-part" href="chapters/00c_qubits_and_quantum_gates.html">
+            <div class="dt-part-tag"><span>Part C &middot; Quantum Bits</span><span>0%&ndash;100% &middot; vkquantum</span></div>
+            <h4>Qubits &amp; Quantum Gates (Percentages vs. Yes/No)</h4>
+            <p>Swap binary <code>0/1</code> gates for percentage qubits: 50/50 Hadamard superpositions, dialing exact probabilities with <code>RY(&theta;)</code>, interference, and <code>CNOT</code> entanglement.</p>
           </a>
         </div>
       </details>
@@ -1352,6 +1370,33 @@ index_html = f"""<!DOCTYPE html>
             <div class="dt-part-tag"><span>Part 2 &middot; AI for Science</span><span>95.30% &middot; Conv1d</span></div>
             <h4>DeepBind 1D-CNN &amp; Autonomous DNA Motif Discovery</h4>
             <p>Feed raw one-hot <code>ACGT</code> tensors into <code>vktorch.nn.Conv1d</code> to beat classical <em>k</em>-mers and autonomously rediscover biological <code>GT</code>/<code>AG</code> splice motifs.</p>
+          </a>
+        </div>
+      </details>
+
+      <details class="dt-box dt-seq">
+        <summary>
+          <div class="dt-sum-top">
+            <div class="dt-sum-left">
+              <span class="dt-sum-title">Quantum Computing &middot; Statevectors, Grover &amp; H&#8322; VQE</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:6px;">
+              <span class="pill">20 Qubits (1M States) &middot; -1.1373 Ha VQE</span>
+              <span class="dt-chev">&#9662;</span>
+            </div>
+          </div>
+          <p class="dt-sum-sub">NVIDIA <code>cuQuantum</code>-style pure-Vulkan statevectors in <code>vkquantum</code>: 1,048,576 simultaneous states with <code>0.00 MB</code> copies, QFT, Grover&rsquo;s Search, and Variational Quantum Eigensolver (VQE) chemistry.</p>
+        </summary>
+        <div class="dt-parts">
+          <a class="dt-part" href="chapters/17_quantum_circuits_and_grover.html">
+            <div class="dt-part-tag"><span>Part 1 &middot; Quantum Circuits</span><span>20 Qubits &middot; 99.99% Grover</span></div>
+            <h4>GPU Statevectors, QFT &amp; Grover&rsquo;s Quantum Search</h4>
+            <p>Simulate 1,048,576 quantum states in Vulkan VRAM with zero host copies, run GPU QFT, and find 1 item in 16,384 in just 100 Grover steps.</p>
+          </a>
+          <a class="dt-part" href="chapters/18_quantum_vqe_chemistry.html">
+            <div class="dt-part-tag"><span>Part 2 &middot; Quantum AI</span><span>&lt;1.6 mHa Chemical Accuracy</span></div>
+            <h4>Solving the H&#8322; Molecule with VQE &amp; Parameter-Shift Adam</h4>
+            <p>Optimize a 4-angle quantum circuit on Vulkan GPU to match exact <code>vknumpy.linalg.eigh</code> quantum chemistry across the entire H&#8322; dissociation curve.</p>
           </a>
         </div>
       </details>

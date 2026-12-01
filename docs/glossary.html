@@ -66,7 +66,7 @@
 <body>
   <div class="nav">
     <button onclick="if (history.length > 1) history.back(); else location.href='index.html';">&larr; Back</button>
-    <span class="title">Acronym Glossary (93 Terms)</span>
+    <span class="title">Acronym Glossary (98 Terms)</span>
     <span style="display:flex;gap:6px;flex-wrap:wrap;">
       <a href="reference.html" style="color:var(--mint);border-color:rgba(114,241,184,0.45);">&#128218; API Docs</a>
       <a href="index.html">Book Home</a>
@@ -292,6 +292,14 @@
         </div>
         <div class="term-full">Dense Meaning Vector</div>
         <p class="term-desc">A learned list of numbers (e.g. 64 or 4,096 floats) representing a word, sentence, or image so that similar meanings live close together in vector space.</p>
+      </div>
+      <div class="term-card" id="term-entanglement" data-search="entanglement linked multi-qubit correlation (bell / ghz) science &amp; quantum when two or more qubits (via h + cnot) share a joint quantum state so measuring one immediately determines the others — e.g., 50% |00&gt; and 50% |11&gt; with 0% mismatch.">
+        <div class="term-head">
+          <span class="term-abbr">Entanglement</span>
+          <span class="term-cat">Science &amp; Quantum</span>
+        </div>
+        <div class="term-full">Linked Multi-Qubit Correlation (Bell / GHZ)</div>
+        <p class="term-desc">When two or more qubits (via H + CNOT) share a joint quantum state so measuring one immediately determines the others — e.g., 50% |00&gt; and 50% |11&gt; with 0% mismatch.</p>
       </div>
       <div class="term-card" id="term-epoch" data-search="epoch training epoch training one full pass through the entire training dataset during model training.">
         <div class="term-head">
@@ -605,6 +613,22 @@
         <div class="term-full">Language Model Uncertainty (PPL = exp(loss))</div>
         <p class="term-desc">The standard score for language models: the average number of equally likely next tokens the model is torn between. Random guessing over V tokens has perplexity V; lower is better.</p>
       </div>
+      <div class="term-card" id="term-qft" data-search="qft quantum fourier transform science &amp; quantum the quantum analog of the fast fourier transform, transforming 2^n quantum amplitudes using o(n^2) gates — the core building block of shor&#x27;s factoring and phase estimation.">
+        <div class="term-head">
+          <span class="term-abbr">QFT</span>
+          <span class="term-cat">Science &amp; Quantum</span>
+        </div>
+        <div class="term-full">Quantum Fourier Transform</div>
+        <p class="term-desc">The quantum analog of the Fast Fourier Transform, transforming 2^n quantum amplitudes using O(n^2) gates — the core building block of Shor&#x27;s factoring and phase estimation.</p>
+      </div>
+      <div class="term-card" id="term-qubit" data-search="qubit quantum bit (vkquantum) science &amp; quantum unlike a classical bit (strictly 0 or 1), a qubit exists in a superposition of both states at once and produces percentage probabilities p(0) + p(1) = 100% when measured.">
+        <div class="term-head">
+          <span class="term-abbr">Qubit</span>
+          <span class="term-cat">Science &amp; Quantum</span>
+        </div>
+        <div class="term-full">Quantum Bit (vkquantum)</div>
+        <p class="term-desc">Unlike a classical bit (strictly 0 or 1), a qubit exists in a superposition of both states at once and produces percentage probabilities P(0) + P(1) = 100% when measured.</p>
+      </div>
       <div class="term-card" id="term-radix-sort" data-search="radix sort non-comparison o(n) gpu sorting (vknumpy.cub.radix_sort) hardware &amp; vulkan sorts millions of integers or floats in 8 fixed 4-bit passes using histograms and prefix scans — avoiding o(n log n) comparisons and running 16× faster than cpu argsort on vulkan.">
         <div class="term-head">
           <span class="term-abbr">Radix Sort</span>
@@ -765,6 +789,14 @@
         <div class="term-full">Sparse Matrix-Vector Multiplication</div>
         <p class="term-desc">Multiplying a sparse matrix by a dense vector (y = A @ x) using cooperating GPU lanes per row. The core building block of iterative PDE &amp; graph solvers like Conjugate Gradient (CG) and BiCGSTAB.</p>
       </div>
+      <div class="term-card" id="term-superposition" data-search="superposition quantum wave combination science &amp; quantum a qubit carrying complex amplitudes for both |0&gt; and |1&gt; simultaneously (e.g., h|0&gt; gives 50% no / 50% yes). amplitudes can interfere constructively or cancel out!">
+        <div class="term-head">
+          <span class="term-abbr">Superposition</span>
+          <span class="term-cat">Science &amp; Quantum</span>
+        </div>
+        <div class="term-full">Quantum Wave Combination</div>
+        <p class="term-desc">A qubit carrying complex amplitudes for both |0&gt; and |1&gt; simultaneously (e.g., H|0&gt; gives 50% No / 50% Yes). Amplitudes can interfere constructively or cancel out!</p>
+      </div>
       <div class="term-card" id="term-swiglu" data-search="swiglu swish-gated linear unit deep learning a modern gated mlp block (silu(gate) * up) used in llama and gemma transformers that outperforms standard relu/gelu ffns.">
         <div class="term-head">
           <span class="term-abbr">SwiGLU</span>
@@ -804,6 +836,14 @@
         </div>
         <div class="term-full">Uniform Manifold Approximation and Projection</div>
         <p class="term-desc">A fast dimensionality-reduction algorithm that projects high-dimensional vectors (like 64-D or 2,000-D embeddings) into 2D/3D maps while keeping clusters intact.</p>
+      </div>
+      <div class="term-card" id="term-vqe" data-search="vqe variational quantum eigensolver science &amp; quantum a hybrid quantum-classical algorithm that tunes rotation angles in a shallow quantum circuit using parameter-shift gradients to find a molecule&#x27;s lowest (ground-state) energy.">
+        <div class="term-head">
+          <span class="term-abbr">VQE</span>
+          <span class="term-cat">Science &amp; Quantum</span>
+        </div>
+        <div class="term-full">Variational Quantum Eigensolver</div>
+        <p class="term-desc">A hybrid quantum-classical algorithm that tunes rotation angles in a shallow quantum circuit using parameter-shift gradients to find a molecule&#x27;s lowest (ground-state) energy.</p>
       </div>
       <div class="term-card" id="term-vram" data-search="vram video ram (gpu memory) hardware &amp; vulkan the high-speed memory attached to your gpu where tensors, model weights, and shaders live while training.">
         <div class="term-head">

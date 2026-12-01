@@ -1,64 +1,59 @@
 # `vkdata` Book & Vulkan GPU Toolkit Roadmap
 
-This roadmap tracks what is complete and what's next for both the **interactive follow-along book** ([billyblackburn.github.io/vkdata](https://billyblackburn.github.io/vkdata/)) and the bundled **pure-Vulkan GPU toolkit** (`vkdata`).
+This roadmap tracks what is complete and where to pick up next for both the **interactive follow-along book** ([billyblackburn.github.io/vkdata](https://billyblackburn.github.io/vkdata/)) and the bundled **pure-Vulkan GPU toolkit** (**19 packages · 144/144 tests passing · zero CUDA / zero ROCm / zero `ncnn`**).
+
+---
+
+## Pick Up Here Next · Scientific Computing & AI for Science Track
+
+Each Science domain is a self-contained **2-chapter pair** (*Part 1: Classical GPU Science → Part 2: AI for Science*), mirroring NVIDIA's **CUDA-X Science** stack in pure Vulkan SPIR-V:
+
+- [x] **Science 1 · Genomics & Bioinformatics (`vkbio` · Clara Parabricks / `cuAlign`):** GPU *k*-mer spectra (`cub.radix_sort` + `run_length_encode`), zero-copy batched Smith-Waterman alignment (`3.08 ms` for 6,380 pairs, `0.00 MB` H2D/D2H), and DeepBind 1D-CNN motif discovery (`vktorch.nn.Conv1d`, **`95.30%`** peak accuracy on real UCI primate splice-junction DNA). *(Chapters 15–16 live!)*
+- [x] **Science 2 · Quantum Computing (`vkquantum` · `cuQuantum` / `cuStateVec`):** Complex64 SPIR-V statevector simulator (up to 22+ qubits in VRAM, `0.00 MB` host transfers during circuits), QFT, 14-qubit Grover's Search (`99.99%` in 100 steps), and **VQE** solving the $H_2$ molecular dissociation curve to chemical accuracy (`< 1.6 mHa`) + **Foundations Part C** (Qubits & Percentage Gates). *(Foundations C + Chapters 17–18 live!)*
+- [ ] **Science 3 · Molecular Dynamics & Chemistry (`vkmol` · OpenMM / `cuChem` / BioNeMo):** SPIR-V spatial-hash neighbor list (`vknumpy.cub.radix_sort`), Lennard-Jones + Coulomb forces, Velocity Verlet integrator, & radial distribution $g(r)$ → *Part 1:* Argon fluid phase transition + 3D `vkshader` render → *Part 2:* Neural Interatomic Potential (force-field GNN in `vktorch`).
+- [ ] **Science 4 · Spectral PDEs & Fluid Dynamics (`vknumpy.fft` · `cuFFT` + `cuDSS` + PhysicsNeMo):** Pure SPIR-V 1D/2D Radix-2 FFT/IFFT paired with `vkscipy.sparse` → *Part 1:* 100k-cell 2D Poisson (`vkscipy.sparse.linalg.cg`) + 2D spectral fluid vorticity → *Part 2:* Fourier Neural Operator (**FNO**) / **PINN** in `vktorch`.
+- [ ] **Science 5 · Medical Imaging & CT Reconstruction (`cuCIM` / MONAI):** GPU Radon / Filtered Back-Projection via `vknumpy.fft` + SPIR-V sinogram backprojection → `vktorch` U-Net segmentation.
+- [ ] **Science 6 · Weather & Climate (`Earth-2` / FourCastNet):** Shallow-water atmospheric PDEs (`vknumpy.fft` + `vkscipy.sparse` + `vkgeoviews`) → neural weather forecaster.
+- [ ] **Science 7 · Signal Processing, Audio & Radar (`cuSignal`):** GPU STFT spectrograms, matched filters, & Doppler beamforming → spectrogram CNN/Transformer.
+- [ ] **Science 8 · Astrophysics & Cosmology (`vkastro` + `BarnesHut3D`):** Galaxy collision $N$-body sim (`vkshader` 3D HDR bloom) → exoplanet / galaxy-morphology ML.
+- [ ] **Science 9 · Operations Research (`cuOpt`):** SPIR-V parallel Simulated Annealing / 2-opt Vehicle Routing (`vkspatial` Haversine) → Graph Neural / RL routing.
+- [ ] **Science 10 · Quantitative Finance (`cuRAND` / QuantLib-GPU):** SPIR-V Philox RNG + `vknumpy.linalg.cholesky` million-path Monte Carlo option pricing & VaR → neural option hedging.
 
 ---
 
 ## Completed Milestones
 
-### Interactive Book & Learning Platform
-- **Online SynthWave '84 Book (`docs/`):** Mobile-friendly HTML chapters with Python syntax highlighting, sticky Prev/Next navigation, **66-term searchable Glossary** ([`docs/glossary.html`](docs/glossary.html)), and **in-chapter tap-to-explain acronym popovers** (`250+` links across prose & inline code).
-- **Part 0 · AI Foundations (`examples/00_ai_foundations/`):**
-  - *The Perceptron:* All 5 basic single-neuron logic gates (`AND`, `OR`, `NOT`, `NAND`, `NOR`), `vklearn.Perceptron`, Vulkan GPU smooth neuron, & the `XOR` wall.
-  - *Multi-Layer Perceptrons (MLPs):* Solving `XOR`, why `GELU`/`ReLU` activations prevent linear collapse, 1 Neuron vs. Tiny MLP vs. Deep MLP on concentric circles, & the 3-to-8B LLM parameter ladder.
-- **Part I · End-to-End Projects (`examples/tldr_end2end/`):**
-  - *Ch. 1–2 · Tabular Data (California Housing):* Classical ML (`$69.6k` → `$52.7k` GPU KNN) vs. `vktorch` Residual MLP (**`$48.2k` RMSE**, `R² = 0.828`).
-  - *Ch. 3–4 · Image Data (Fashion-MNIST):* Classical CV (`81.50%` → `86.45%` PCA + Edge/HOG) vs. `vktorch` 2D CNN (**`87.70%`**, `Shirt` `+10.0 pts`, **24.5s** on Steam Deck APU).
-  - *Ch. 5–6 · Vector / Text Data & NLP (Full-Length BBC News):* `vkvec` TF-IDF + RAG chunking + GPU Vector DB (`97.30%`) vs. `vktorch` 64-D Neural Embeddings (**`97.53%`**, Synonym Wall broken `0.000 → +0.999`, plus **Hybrid BM25 + Neural RRF Search**).
-  - *Ch. 7–8 · Time-Series & Astronomy (SILSO Solar Sunspots, 1749–2026):* `vktime` 11.1-yr spectral discovery + Classical Ridge (`35.39` RMSE) vs. `vktorch` `SolarForecasterNet` (**`34.56` RMSE**, `R² = 0.752`, `14.1s` on Steam Deck GPU).
-  - *Ch. 9–10 · Graph & Network Data (Karate Club + Cora AI Citations):* `vkgraph` GPU `PageRank`, `BFS`, `GraphRAG`, & Label Propagation (`85.50%`) vs. `vktorch` 2-Layer `GCN` (**`87.35%`** in `1.6s` on Steam Deck GPU, `+13.5 pts` over plain MLP).
-- **Parts II–VI Notebooks (`examples/`):** Vulkan GPU Puzzles (`@vnp.kernel`), GPU Foundations, Visual EDA on 11.84M rows, Feature Selection & 7-algorithm UMAP/Manifold Learning, Classical ML at scale, Backprop Lab, Autoencoders, & Mini-Llama (`RMSNorm` + `SwiGLU`).
-- **Hardware Inspector:** [`scripts/gpu_specs.py`](scripts/gpu_specs.py) (`pixi run gpu-specs`) for instant Vulkan device limits + 1-second FP32 GEMM & SPIR-V bandwidth check.
+### Interactive Online Book ([`docs/`](docs/))
+- **Antigravity Dark Web Book:** Responsive Inter + JetBrains Mono typography (phone & PC harmonized), persistent `A-`/`A+` controls, Reader Mode collapsible code cells, **98-term interactive Glossary** ([`docs/glossary.html`](docs/glossary.html)), **searchable API Docs** ([`docs/reference.html`](docs/reference.html) — **19 packages**), and Antigravity Dark charts (`vkholoviews`).
+- **Foundations (`examples/00_foundations/`):** *Part A · The Perceptron* (5 Yes/No logic gates + `XOR` wall), *Part B · Multi-Layer Perceptrons* (solving `XOR`, `GELU`, 3-to-8B LLM parameter ladder), and *Part C · Qubits & Quantum Gates* (percentage probabilities `0%–100%`, `RY(θ)`, interference, & `CNOT` entanglement).
+- **Track · Learn by Data Type (7 Data Types · 2 Chapters Each, all with Part 1 vs. Part 2 wrap-up tables):**
+  - *Ch. 1–2 · Tabular (California Housing):* `$69.6k` Linear → `$52.7k` GPU KNN → **`$46.9k` `XGBRegressor`** (`R² = 0.837`) vs. **`$47.9k` `HousingResNet`** (`R² = 0.830`).
+  - *Ch. 3–4 · Images (Fashion-MNIST):* `81.50%` → `86.45%` PCA + Sobel/HOG vs. **`87.45%` `FashionCNN`** (100% VRAM SPIR-V `im2col`/`col2im`).
+  - *Ch. 5–6 · Vector & Text (BBC News):* `97.30%` TF-IDF + RAG vs. **`97.53%` 64-D Neural Embeddings** + **Hybrid BM25/RRF** + **Voronoi `IVFIndex`**.
+  - *Ch. 7–8 · Time-Series (277-Yr Solar Sunspots):* `35.39` Classical Ridge vs. **`34.56` `SolarForecasterNet`** (`R² = 0.752`).
+  - *Ch. 9–10 · Graph & Network (Karate Club & Cora Citations):* `100%` Karate Club, `85.50%` Cora Label Prop vs. **`87.35%` 2-Layer `GCN`** (`1.6s` on GPU).
+  - *Ch. 11–12 · Geospatial (Real USGS Earthquakes):* `77.90%` → `83.29%` Spherical + GPU `DBSCAN` + GBDT vs. **`84.42%` Fourier `GeoSeismicNet`**.
+  - *Ch. 13–14 · Sequence & Language (BBC News & Mini-Llama):* `7.67` Trigram Perplexity vs. **`5.14` `BBCMiniLlama`** (`RoPE`, `SwiGLU`, `KVCache`, **`0.00 MB/step`** H2D/D2H!).
+- **Track · Scientific Computing & AI for Science:** *Ch. 15–16 · Genomics & Bioinformatics* (`vkbio` + `Conv1d`) and *Ch. 17–18 · Quantum Computing* (`vkquantum` + `VQE`).
+- **Bonus Labs & Benchmarks:** Vulkan VRAM Profiling & OOM (`vpd.scan_csv` streaming at `2M rows/s`), **Open Vulkan vs. NVIDIA CUDA (15 W) Benchmarks** (`614–807 GFLOPS`, `43 GB/s`, `153k samp/s`), and Vulkan GPU Puzzles (`@vnp.kernel`).
 
-### Bundled Pure-Vulkan Toolkit (16 Packages · 82/82 Tests Passing)
-- **Core Compute, Data & Search:** `vknumpy` (`ggml-vulkan` + `ncnn` + `@vnp.kernel` Python-to-SPIR-V compiler), `vkpandas` (full GPU DataFrame, filtering, `groupby`, `merge`, Parquet/CSV), `vkscipy`, `vkspatial` (Morton 2D `GeoDataFrame`, `sjoin`, 6-level 3D Barnes-Hut Octree), **`vkvec`** (GPU `VectorIndex`, `BM25Index`, `HybridIndex` with Reciprocal Rank Fusion, `TfidfVectorizer`, `chunk_text`), **`vktime`** (GPU `TimeSeries`, rolling windows, lag matrices, `temporal_split`, `autocorrelation`, `periodogram`, `detect_anomalies`, `phase_fold`), `vkastro`.
-- **Visualization & Dashboards:** `vkshader` (2D/3D SPIR-V rasterizer + 0.91 ms HDR Bloom), `vkcolorcet`, `vkholoviews` (multi-layer `Points * Curve` overlays & layouts), `vkgeoviews`, `vkplot`, `vkpanel`, `vkvis` (UMAP/t-SNE/PaCMAP/TriMap/CNE).
-- **Machine Learning & Deep Learning:** `vklearn` (`LinearRegression`, `Ridge`, `LogisticRegression`, `Perceptron`, `PCA`, `KMeans`, `NearestNeighbors`, `KNeighborsClassifier`, `Pipeline`) and `vktorch` (reverse-mode autograd, `Conv2d`, `TransformerBlock`, `LlamaBlock`, `.npz` checkpointing, and **fused single-pass SPIR-V kernels** for `AdamW`, `SGD`, `GELU`, `SiLU`, `SwiGLU`, `RMSNorm`, `LayerNorm`, `Softmax`, and `CrossEntropy`).
-
----
-
-## Upcoming Book Roadmap
-
-- [ ] **Part 0 · Foundations #3 — Backpropagation & Gradient Descent (Step-by-Step):** Visual, plain-English walkthrough of the chain rule and how `loss.backward()` computes gradients for every weight.
-- [ ] **Part 0 · Foundations #4 — Self-Attention & Transformers in Plain English:** Demystify Queries, Keys, Values (`Q, K, V`), attention heatmaps, and how Mini-Llama predicts the next token.
-- [ ] **Part I · End-to-End #5 & #6 — Imbalanced Classification (Telco Churn / Fraud):** Precision, Recall, F1, threshold tuning, Classical ML vs. `vktorch` MLP with class weighting.
-- [ ] **Part II · Vulkan GPU Puzzles 03–06:** 2D Maps, Matrix Multiplication (tiling in shared memory), Parallel Prefix Sum, and Reductions via `@vnp.kernel`.
-- [ ] **Publish Parts II–VI to the Online Book (`docs/`):** Export the GPU Puzzles, Feature Selection, UMAP, and Mini-Llama notebooks into the SynthWave '84 GitHub Pages site with full glossary popovers.
+### Pure-Vulkan GPU Toolkit (19 Packages · 144/144 Tests Passing)
+- [x] **Lazy Kernel Fusion (`with vnp.fuse():` / `@vnp.fuse`):** Automatic GLSL 450 → SPIR-V elementwise + shared-memory reduction fusion with CSE, push-constant caching, multi-output fusion, broadcasting/sliced views, and persistent disk SPIR-V cache (`~/.cache/vknumpy/spv/`).
+- [x] **Async SPIR-V Command-Buffer Batching & Zero-Copy Native SPIR-V:** Self-contained `vkn_dispatch_spv` with per-buffer offsets, `with vnp.batch():` / `vnp.flush()` deferred recording (`vktorch.optim`, sparse solvers, & `vkquantum` circuits), and 100% zero-copy native SPIR-V (removed `third_party/ncnn`, shrinking `libvknumpy.so` by `32%`).
+- [x] **Persistent Multi-Op `ggml_cgraph` (`vnp.Graph` & `vktorch.compile`):** Single-submit Vulkan graph execution (`4.8×` faster 4-layer MLP inference, `622 GFLOPS` on `1024×1024` GEMM on Steam Deck).
+- [x] **Full NVIDIA Math & Parallel Algorithms Stack in Pure Vulkan:**
+  - **`cuSOLVER` (`vknumpy.linalg`):** Blocked Level-3 BLAS + SPIR-V panel shaders for `cholesky`, `cholesky_solve`, `qr`, `lu_factor`, `solve`, `inv`, `det`, `slogdet`, arbitrary-`N` `solve_triangular`, Cyclic Jacobi `eigh`, `trace`, and randomized `svd_lowrank`.
+  - **`CUB` / `Thrust` (`vknumpy.cub`):** Exact `int32`/`float32` `inclusive_scan`/`exclusive_scan`, stable 4-bit LSD `radix_sort`/`sort_pairs`/`argsort` (`16.5×` faster than NumPy CPU on 4M floats), `select_flagged`, `run_length_encode`, `reduce_by_key`, adaptive `segmented_reduce`, and `histogram_even`.
+  - **`cuSPARSE` / `cuDSS` (`vkscipy.sparse` & `vkscipy.sparse.linalg`):** GPU `csr_matrix` (COO→CSR radix sort + duplicate merge), adaptive CSR-vector SpMV (`33.6 GB/s` on 1M-row Poisson), SpMM, ESC SpGEMM, and batched zero-host-sync `cg` / Jacobi `pcg` / `bicgstab` / `spsolve`.
+- [x] **Deep Learning & Classical ML (`vktorch` & `vklearn`):** Fused SPIR-V `Conv1d`, `Conv2d`, `MaxPool2d`, `LayerNorm`, `RMSNorm`, `SwiGLU`, `RoPE`, `Softmax`, `CrossEntropy`, `embedding_backward`, `KVCache`, `LoRALinear`, plus `XGBRegressor` / `XGBClassifier` (`vklearn/xgb.py`).
+- [x] **Databases & Science Toolkits:** `vkpandas`, `vkvec`, `vkgraph`, `vktime`, `vkspatial` (`BarnesHut3D`), `vkvis`, `vkastro`, `vkbio`, `vkquantum`, `vkshader`, `vkcolorcet`, `vkholoviews`, `vkgeoviews`, `vkplot`, `vkpanel`.
 
 ---
 
-## Upcoming Vulkan Toolkit Roadmap
+## Remaining Core Infrastructure & Book Polish
 
-### Databases & Data Engines (`vkvec`, `vkgraph`, `vktime`, `vksql`)
-- [x] **Full-Text Search (BM25) + Hybrid Search (`vkvec`):** Okapi `BM25Index` inverted index + `reciprocal_rank_fusion` (RRF) + `HybridIndex` combining exact keyword/code matching with Vulkan GPU dense vector search.
-- [x] **Graph Database & GPU Graph Analytics (`vkgraph`):** In-VRAM `Graph` (edge lists + `vkpandas` DataFrames), GPU `pagerank`, `BFS` `shortest_path`, `GraphRAG` `k_hop_neighbors`, GPU `label_propagation`, `normalized_adjacency` for `vktorch` GCNs, `render_graph`, and Ch. 9–10!
-- [x] **Time-Series Database & Signal Engine (`vktime`):** GPU `TimeSeries` (resampling, linear/rolling detrending, persistence), rolling windows, `make_lag_matrix`, `sliding_windows`, leak-free `temporal_split`, GPU `autocorrelation`, `periodogram`, `seasonal_decompose`, robust `detect_anomalies`, & `phase_fold` *(ready for Ch. 7 & 8!)*.
-- [ ] **SQL Query Layer (`vksql` on `vkpandas`):** DuckDB-style `SELECT ... WHERE ... JOIN ... GROUP BY` SQL execution directly on GPU DataFrames.
-- [ ] **Document / Key-Value (NoSQL) Guide:** Plain-English book sidebar comparing Relational, Columnar, Vector, Graph, Time-Series, and Document/KV stores so learners know which database fits each AI workload.
-
-### `vktorch` Deep Learning
-- [x] **Modern LLM Building Blocks:** Single-pass SPIR-V Rotary Positional Embeddings (**RoPE**), VRAM **KV-Cache** (`nn.KVCache` + `LlamaBlock(use_rope=True)`), and **LoRA** low-rank fine-tuning adapters (`nn.LoRALinear` + `.merge_weights()`).
-- [x] **Fused SPIR-V `Conv2d` (`im2col` / `col2im`) & `MaxPool2d`:** 100% VRAM shaders (`12.8×` faster `im2col`/`col2im`, cutting 15-epoch Fashion-MNIST CNN training from `46.4s` → `24.5s`).
-- [ ] **Mixed-Precision (`FP16`) Training & Gradient Accumulation** helpers for larger models on modest GPUs.
-
-### `vknumpy` & Core Vulkan Backend
-- [ ] **`vknumpy.fft` (`VkFFT`):** Header-only GPU 1D/2D FFTs for signal processing and physics demos.
-- [ ] **Multi-GPU & Explicit Device Selection:** `vknumpy.list_devices()` and `vknumpy.set_device(idx)` for multi-GPU desktops/laptops (iGPU + dGPU).
-- [x] **Lazy Graph Fusion (`with vnp.fuse():` / `@vnp.fuse`):** Automatic GLSL 450 → SPIR-V elementwise + shared-memory reduction fusion with CSE, structural push-constant caching, multi-output fusion, broadcasting/sliced views, and persistent disk SPIR-V cache (`~/.cache/vknumpy/spv/`).
-- [x] **Async SPIR-V Command-Buffer Batching & Native Zero-Copy SPIR-V:** Self-contained `vkn_dispatch_spv` with per-buffer byte offsets, `with vnp.batch():` / `vnp.flush()` deferred command-buffer recording with deferred buffer frees & automatic safety flushes (used automatically in `vktorch.optim`), and 100% zero-copy native Vulkan SPIR-V replacing all `ncnn` CPU-bounce ops (`power`, `arctan2`, `fmod`, `floor_divide`, `logaddexp`, `arcsin`/`arccos`/`arctan`/`arcsinh`, `max`/`min`/`prod`).
-- [x] **Persistent Multi-Op `ggml_cgraph` Recording (`vnp.Graph` & `vktorch.compile`):** Build entire multi-layer MLPs into one `ggml_context` + one `ggml_cgraph` with O(1) buffer rebinding and single-submit Vulkan execution (**4.8× faster** 4-layer MLP inference and **`622 GFLOPS`** on `1024×1024` GEMM on Steam Deck!).
-- [x] **`cuSOLVER`-Style Pure-VRAM GPU Dense Linear Algebra (`vknumpy.linalg`):** Blocked Level-3 BLAS + Vulkan SPIR-V panel shaders for `cholesky` (`potrf`), `cholesky_solve`, `qr` (`geqrf`), `lu_factor` (`getrf`), `solve`, `inv`, `det`, `slogdet`, `solve_triangular` (`trsm`, arbitrary `N`), SPIR-V Cyclic Jacobi `eigh`, `trace`, and GPU randomized `svd_lowrank`.
-- [x] **`CUB` / `Thrust`-Style Pure-VRAM Parallel Primitives (`vknumpy.cub`):** Portable GLSL 450 SPIR-V device-wide `inclusive_scan` / `exclusive_scan` (`add`/`max`/`min`, exact `int32` & `float32`), stable 4-bit LSD `radix_sort` / `sort_pairs` / `sort_by_key` / `argsort` (wired into 1D `vnp.sort`/`vnp.argsort`), `select_flagged` / `flagged_indices` (wired into `vnp.flatnonzero`), `run_length_encode`, `unique_consecutive`, `reduce_by_key`, adaptive CSR-vector `segmented_reduce`, and privatized `histogram_even`.
-- [x] **`cuSPARSE` / `cuDSS`-Style Sparse Matrices & Solvers (`vkscipy.sparse` & `vkscipy.sparse.linalg`):** Pure-VRAM `csr_matrix` (GPU COO→CSR radix sort & duplicate merge, transpose, adaptive CSR-vector SpMV, SpMM, Expand-Sort-Compress SpGEMM) and batched single-submit GPU solvers (`cg`, Jacobi-preconditioned `pcg`, `bicgstab`, direct/iterative `spsolve`) with float32 residual replacement.
-- [x] **Science Track 1 — Genomics & Bioinformatics (`vkbio` + `vktorch.nn.Conv1d` + Chapters 15–16):** Clara Parabricks-style pure-Vulkan DNA encoding, `reverse_complement`, `gc_content`, `one_hot_dna`, `CUB` radix-sort `kmer_counts` & `kmer_frequency_matrix`, zero-copy batched `smith_waterman` / `needleman_wunsch` (`3.08 ms` for 6,380 alignments, `0.00 MB` H2D/D2H), and DeepBind 1D-CNN splice-junction motif discovery (**`95.30%`** peak test accuracy on real UCI primate DNA).
+- [ ] **SQL Query Layer (`vksql` on `vkpandas`):** DuckDB-style `SELECT ... WHERE ... JOIN ... GROUP BY` directly on GPU DataFrames.
+- [ ] **Mixed-Precision (`FP16`) Training & Gradient Accumulation** in `vktorch`.
+- [ ] **Multi-GPU & Explicit Device Selection:** `vknumpy.list_devices()` and `vknumpy.set_device(idx)`.
 - [ ] **Cross-Platform Wheels:** Pre-built manylinux, Windows, and macOS (MoltenVK) wheels via GitHub Actions.
+- [ ] **Part 0 Foundations #D & #E:** Step-by-step Backpropagation & Self-Attention chapters + publishing Vulkan GPU Puzzles 01–06 to `docs/`.

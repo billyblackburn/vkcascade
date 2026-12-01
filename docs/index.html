@@ -180,8 +180,8 @@
   <div class="wrap">
     <div class="top-bar">
       <span class="badge">Interactive Follow-Along Book &middot; Pure Vulkan GPU</span>
-      <a class="gloss-pill" href="glossary.html">&#128214; Acronym Glossary (93 Terms)</a>
-      <a class="gloss-pill" href="reference.html" style="color:var(--mint);border-color:rgba(114,241,184,0.55);background:rgba(114,241,184,0.10);">&#128218; vkdata API Reference (18 Packages)</a>
+      <a class="gloss-pill" href="glossary.html">&#128214; Acronym Glossary (98 Terms)</a>
+      <a class="gloss-pill" href="reference.html" style="color:var(--mint);border-color:rgba(114,241,184,0.55);background:rgba(114,241,184,0.10);">&#128218; vkdata API Reference (19 Packages)</a>
     </div>
     <h1>Hands-On AI, Machine Learning &amp; GPU Computing &mdash; Without CUDA or ROCm</h1>
     <p class="sub">
@@ -198,14 +198,14 @@
         <summary>
           <div class="dt-sum-top">
             <div class="dt-sum-left">
-              <span class="dt-sum-title">AI Foundations &middot; Neurons, MLPs &amp; LLMs</span>
+              <span class="dt-sum-title">AI Foundations &middot; Neurons, MLPs &amp; Qubits</span>
             </div>
             <div style="display:flex;align-items:center;gap:6px;">
-              <span class="pill">5 Gates &rarr; XOR 100% &rarr; 8B Llama</span>
+              <span class="pill">Yes/No Gates &rarr; MLPs &rarr; Percentage Qubits</span>
               <span class="dt-chev">&#9662;</span>
             </div>
           </div>
-          <p class="dt-sum-sub">Start from zero: how a single artificial neuron works, why activations bend space, and what &ldquo;billions of parameters&rdquo; really means.</p>
+          <p class="dt-sum-sub">Start from zero: how a single Yes/No artificial neuron works, how hidden layers bend space, and how a quantum qubit replaces Yes/No with smooth percentages.</p>
         </summary>
         <div class="dt-parts">
           <a class="dt-part" href="chapters/00_the_perceptron.html">
@@ -217,6 +217,11 @@
             <div class="dt-part-tag"><span>Part B &middot; Hidden Layers</span><span>XOR 100% &rarr; 8B</span></div>
             <h4>Multi-Layer Perceptrons (MLPs)</h4>
             <p>Solve XOR by hand, see why <code>GELU</code> prevents linear collapse, watch MLPs sculpt concentric circles, and trace the parameter ladder up to 8B LLMs.</p>
+          </a>
+          <a class="dt-part" href="chapters/00c_qubits_and_quantum_gates.html">
+            <div class="dt-part-tag"><span>Part C &middot; Quantum Bits</span><span>0%&ndash;100% &middot; vkquantum</span></div>
+            <h4>Qubits &amp; Quantum Gates (Percentages vs. Yes/No)</h4>
+            <p>Swap binary <code>0/1</code> gates for percentage qubits: 50/50 Hadamard superpositions, dialing exact probabilities with <code>RY(&theta;)</code>, interference, and <code>CNOT</code> entanglement.</p>
           </a>
         </div>
       </details>
@@ -466,6 +471,33 @@
           </a>
         </div>
       </details>
+
+      <details class="dt-box dt-seq">
+        <summary>
+          <div class="dt-sum-top">
+            <div class="dt-sum-left">
+              <span class="dt-sum-title">Quantum Computing &middot; Statevectors, Grover &amp; H&#8322; VQE</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:6px;">
+              <span class="pill">20 Qubits (1M States) &middot; -1.1373 Ha VQE</span>
+              <span class="dt-chev">&#9662;</span>
+            </div>
+          </div>
+          <p class="dt-sum-sub">NVIDIA <code>cuQuantum</code>-style pure-Vulkan statevectors in <code>vkquantum</code>: 1,048,576 simultaneous states with <code>0.00 MB</code> copies, QFT, Grover&rsquo;s Search, and Variational Quantum Eigensolver (VQE) chemistry.</p>
+        </summary>
+        <div class="dt-parts">
+          <a class="dt-part" href="chapters/17_quantum_circuits_and_grover.html">
+            <div class="dt-part-tag"><span>Part 1 &middot; Quantum Circuits</span><span>20 Qubits &middot; 99.99% Grover</span></div>
+            <h4>GPU Statevectors, QFT &amp; Grover&rsquo;s Quantum Search</h4>
+            <p>Simulate 1,048,576 quantum states in Vulkan VRAM with zero host copies, run GPU QFT, and find 1 item in 16,384 in just 100 Grover steps.</p>
+          </a>
+          <a class="dt-part" href="chapters/18_quantum_vqe_chemistry.html">
+            <div class="dt-part-tag"><span>Part 2 &middot; Quantum AI</span><span>&lt;1.6 mHa Chemical Accuracy</span></div>
+            <h4>Solving the H&#8322; Molecule with VQE &amp; Parameter-Shift Adam</h4>
+            <p>Optimize a 4-angle quantum circuit on Vulkan GPU to match exact <code>vknumpy.linalg.eigh</code> quantum chemistry across the entire H&#8322; dissociation curve.</p>
+          </a>
+        </div>
+      </details>
         </div>
       </details>
     </div>
@@ -526,7 +558,7 @@
 
       <a class="card dt-foundations" href="glossary.html">
         <div class="card-head">
-          <span class="ch">Glossary &middot; 93 Plain-English Terms</span>
+          <span class="ch">Glossary &middot; 98 Plain-English Terms</span>
           <span class="pill">Tap-to-Explain in Every Chapter</span>
         </div>
         <h3>Plain-English AI, ML &amp; Vulkan Acronym Glossary</h3>
