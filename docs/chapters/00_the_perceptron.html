@@ -8558,6 +8558,351 @@ Smooth GPU Neuron on XOR  -&gt; probs:       [0.5, 0.5, 0.5, 0.5]  (stuck at 50%
 </div>
 </div>
 </div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=18b66ec5">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h3 id="Interactive-Lab:-Drag-the-Decision-Boundary-Yourself">Interactive Lab: Drag the Decision Boundary Yourself<a class="anchor-link" href="#Interactive-Lab:-Drag-the-Decision-Boundary-Yourself">¶</a></h3><p>Use the sliders below to move the perceptron's weights <code>w1</code>, <code>w2</code>, and bias <code>b</code> by hand — or click <strong>Auto-Train</strong> on <strong>AND</strong>, <strong>OR</strong>, <strong><a class="vk-term" href="../glossary.html#term-nand" title="Not-AND: Outputs 0 ONLY when both inputs are 1 (and 1 otherwise). Every digital computer chip can be built purely from NAND gates!" data-term="NAND" data-full="Not-AND" data-desc="Outputs 0 ONLY when both inputs are 1 (and 1 otherwise). Every digital computer chip can be built purely from NAND gates!">NAND</a></strong>, and <strong><a class="vk-term" href="../glossary.html#term-xor" title="Exclusive OR: A logic rule that outputs 1 when the two inputs are DIFFERENT ((0,1) or (1,0)) and 0 when they are the same. Famous because 1 straight line cannot solve it!" data-term="XOR" data-full="Exclusive OR" data-desc="A logic rule that outputs 1 when the two inputs are DIFFERENT ((0,1) or (1,0)) and 0 when they are the same. Famous because 1 straight line cannot solve it!">XOR</a></strong> to see directly why a single straight line can never beat 75% on <a class="vk-term" href="../glossary.html#term-xor" title="Exclusive OR: A logic rule that outputs 1 when the two inputs are DIFFERENT ((0,1) or (1,0)) and 0 when they are the same. Famous because 1 straight line cannot solve it!" data-term="XOR" data-full="Exclusive OR" data-desc="A logic rule that outputs 1 when the two inputs are DIFFERENT ((0,1) or (1,0)) and 0 when they are the same. Famous because 1 straight line cannot solve it!">XOR</a>.</p>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=1cda84cb">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [ ]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">vkpanel</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">vkp</span>
+<span class="n">vkp</span><span class="o">.</span><span class="n">interact_perceptron</span><span class="p">(</span><span class="n">dataset</span><span class="o">=</span><span class="s2">"AND"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child jp-OutputArea-executeResult">
+<div class="jp-OutputPrompt jp-OutputArea-prompt">Out[ ]:</div>
+<div class="jp-RenderedHTMLCommon jp-RenderedHTML jp-OutputArea-output jp-OutputArea-executeResult" data-mime-type="text/html" tabindex="0">
+<div id="vkp_perc_31792758" style="background:#14171c;border:1px solid #262b33;border-left:3px solid #8ab4f8;border-radius:10px;padding:14px 16px;max-width:656px;font-family:'Inter',-apple-system,sans-serif;color:#e6edf3;user-select:none;">
+<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+<span style="font-weight:700;font-size:15.5px;color:#ffffff;">Interactive Perceptron Decision-Boundary Playground</span>
+<span style="font-size:12px;color:#8b95a7;">Slide w₁, w₂, b or click Auto-Train · Try XOR!</span>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;align-items:center;">
+<span style="font-size:12.5px;color:#8b95a7;font-weight:600;margin-right:2px;">Gate:</span>
+<button data-ds="AND" style="background:#1a1f28;color:#8ab4f8;border:1px solid #2e3541;border-radius:6px;padding:4px 10px;font-size:12.5px;font-weight:700;cursor:pointer;" type="button">AND</button>
+<button data-ds="OR" style="background:#1a1f28;color:#72f1b8;border:1px solid #2e3541;border-radius:6px;padding:4px 10px;font-size:12.5px;font-weight:700;cursor:pointer;" type="button">OR</button>
+<button data-ds="NAND" style="background:#1a1f28;color:#c099ff;border:1px solid #2e3541;border-radius:6px;padding:4px 10px;font-size:12.5px;font-weight:700;cursor:pointer;" type="button">NAND</button>
+<button data-ds="XOR" style="background:#1a1f28;color:#f2a679;border:1px solid #2e3541;border-radius:6px;padding:4px 10px;font-size:12.5px;font-weight:700;cursor:pointer;" type="button">XOR (Impossible!)</button>
+<span style="flex:1;"></span>
+<button data-act="train" style="background:#1f3a60;color:#ffffff;border:1px solid #4c7bd9;border-radius:6px;padding:4px 12px;font-size:12.5px;font-weight:700;cursor:pointer;" type="button">▶ Auto-Train</button>
+<button data-act="reset" style="background:#1a1f28;color:#b0bac9;border:1px solid #2e3541;border-radius:6px;padding:4px 10px;font-size:12.5px;font-weight:600;cursor:pointer;" type="button">Reset</button>
+</div>
+<canvas height="330" id="vkp_perc_31792758_cvs" style="width:100%;max-width:620px;height:auto;background:#0f1115;border:1px solid #222730;border-radius:8px;display:block;" width="620"></canvas>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-top:10px;">
+<label style="font-size:12.5px;color:#b0bac9;display:flex;flex-direction:column;gap:3px;">
+<span>Weight <code>w₁</code>: <strong id="vkp_perc_31792758_w1v" style="color:#8ab4f8;">1.00</strong></span>
+<input id="vkp_perc_31792758_w1" max="5" min="-5" step="0.05" style="accent-color:#8ab4f8;cursor:pointer;" type="range" value="1.0"/>
+</label>
+<label style="font-size:12.5px;color:#b0bac9;display:flex;flex-direction:column;gap:3px;">
+<span>Weight <code>w₂</code>: <strong id="vkp_perc_31792758_w2v" style="color:#72f1b8;">1.00</strong></span>
+<input id="vkp_perc_31792758_w2" max="5" min="-5" step="0.05" style="accent-color:#72f1b8;cursor:pointer;" type="range" value="1.0"/>
+</label>
+<label style="font-size:12.5px;color:#b0bac9;display:flex;flex-direction:column;gap:3px;">
+<span>Bias <code>b</code>: <strong id="vkp_perc_31792758_bv" style="color:#fede5d;">-1.50</strong></span>
+<input id="vkp_perc_31792758_b" max="5" min="-5" step="0.05" style="accent-color:#fede5d;cursor:pointer;" type="range" value="-1.5"/>
+</label>
+</div>
+<div style="margin-top:10px;background:#0f1115;border:1px solid #222730;border-radius:8px;padding:8px 12px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;font-size:12.5px;">
+<span id="vkp_perc_31792758_eq" style="font-family:'JetBrains Mono',monospace;color:#c9d1d9;">z = 1.00·x₁ + 1.00·x₂ - 1.50</span>
+<span id="vkp_perc_31792758_acc" style="font-weight:700;color:#72f1b8;">Accuracy: 4/4 (100%)</span>
+</div>
+<div id="vkp_perc_31792758_note" style="margin-top:6px;font-size:12px;color:#8b95a7;min-height:16px;"></div>
+</div>
+<script>
+(function() {
+  const root = document.getElementById("vkp_perc_31792758");
+  if (!root) return;
+  const cvs = document.getElementById("vkp_perc_31792758_cvs");
+  const ctx = cvs.getContext("2d");
+  const w1In = document.getElementById("vkp_perc_31792758_w1");
+  const w2In = document.getElementById("vkp_perc_31792758_w2");
+  const bIn = document.getElementById("vkp_perc_31792758_b");
+  const w1V = document.getElementById("vkp_perc_31792758_w1v");
+  const w2V = document.getElementById("vkp_perc_31792758_w2v");
+  const bV = document.getElementById("vkp_perc_31792758_bv");
+  const eqEl = document.getElementById("vkp_perc_31792758_eq");
+  const accEl = document.getElementById("vkp_perc_31792758_acc");
+  const noteEl = document.getElementById("vkp_perc_31792758_note");
+
+  const DATASETS = {
+    AND:  [[0,0,0],[0,1,0],[1,0,0],[1,1,1]],
+    OR:   [[0,0,0],[0,1,1],[1,0,1],[1,1,1]],
+    NAND: [[0,0,1],[0,1,1],[1,0,1],[1,1,0]],
+    XOR:  [[0,0,0],[0,1,1],[1,0,1],[1,1,0]]
+  };
+  let dsName = "AND";
+  let w1 = 2.0, w2 = 2.0, b = -3.0;
+  let animId = null;
+
+  function sigmoid(z) { return 1 / (1 + Math.exp(-Math.max(-20, Math.min(20, z)))); }
+
+  function highlightDsBtn() {
+    root.querySelectorAll("button[data-ds]").forEach(btn => {
+      const active = btn.getAttribute("data-ds") === dsName;
+      btn.style.borderColor = active ? "#8ab4f8" : "#2e3541";
+      btn.style.background = active ? "#222d40" : "#1a1f28";
+    });
+  }
+
+  function syncInputs() {
+    w1In.value = w1.toFixed(2);
+    w2In.value = w2.toFixed(2);
+    bIn.value = b.toFixed(2);
+    w1V.textContent = (w1 >= 0 ? "+" : "") + w1.toFixed(2);
+    w2V.textContent = (w2 >= 0 ? "+" : "") + w2.toFixed(2);
+    bV.textContent = (b >= 0 ? "+" : "") + b.toFixed(2);
+    const s2 = w2 >= 0 ? "+ " + w2.toFixed(2) : "- " + Math.abs(w2).toFixed(2);
+    const sb = b >= 0 ? "+ " + b.toFixed(2) : "- " + Math.abs(b).toFixed(2);
+    eqEl.textContent = "z = " + w1.toFixed(2) + "*x1 " + s2 + "*x2 " + sb;
+  }
+
+  function draw() {
+    const W = cvs.width, H = cvs.height;
+    const padL = 56, padR = 210, padT = 24, padB = 40;
+    const plotW = W - padL - padR, plotH = H - padT - padB;
+    const xMin = -0.35, xMax = 1.35, yMin = -0.35, yMax = 1.35;
+    const toPx = (x, y) => [
+      padL + ((x - xMin) / (xMax - xMin)) * plotW,
+      padT + (1 - (y - yMin) / (yMax - yMin)) * plotH
+    ];
+
+    ctx.fillStyle = "#0f1115";
+    ctx.fillRect(0, 0, W, H);
+
+    // 2D probability heatmap inside plot area
+    const step = 4;
+    for (let py = 0; py < plotH; py += step) {
+      const y = yMax - (py / plotH) * (yMax - yMin);
+      for (let px = 0; px < plotW; px += step) {
+        const x = xMin + (px / plotW) * (xMax - xMin);
+        const p = sigmoid(w1 * x + w2 * y + b);
+        const r = Math.round(28 * (1 - p) + 22 * p);
+        const g = Math.round(45 * (1 - p) + 112 * p);
+        const bl = Math.round(88 * (1 - p) + 84 * p);
+        ctx.fillStyle = "rgb(" + r + "," + g + "," + bl + ")";
+        ctx.fillRect(padL + px, padT + py, step, step);
+      }
+    }
+
+    // Grid lines at 0 and 1
+    ctx.strokeStyle = "rgba(255,255,255,0.12)";
+    ctx.lineWidth = 1;
+    [0, 1].forEach(v => {
+      const [gx0, gy0] = toPx(v, yMin), [gx1, gy1] = toPx(v, yMax);
+      ctx.beginPath(); ctx.moveTo(gx0, gy0); ctx.lineTo(gx1, gy1); ctx.stroke();
+      const [hx0, hy0] = toPx(xMin, v), [hx1, hy1] = toPx(xMax, v);
+      ctx.beginPath(); ctx.moveTo(hx0, hy0); ctx.lineTo(hx1, hy1); ctx.stroke();
+    });
+
+    // Plot border
+    ctx.strokeStyle = "#2e3541";
+    ctx.strokeRect(padL, padT, plotW, plotH);
+
+    // Decision boundary line w1*x + w2*y + b = 0
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(padL, padT, plotW, plotH);
+    ctx.clip();
+    if (Math.hypot(w1, w2) > 1e-4) {
+      let pA, pB;
+      if (Math.abs(w2) >= Math.abs(w1)) {
+        pA = toPx(xMin, -(w1 * xMin + b) / w2);
+        pB = toPx(xMax, -(w1 * xMax + b) / w2);
+      } else {
+        pA = toPx(-(w2 * yMin + b) / w1, yMin);
+        pB = toPx(-(w2 * yMax + b) / w1, yMax);
+      }
+      ctx.strokeStyle = "#fede5d";
+      ctx.lineWidth = 2.5;
+      ctx.setLineDash([7, 5]);
+      ctx.beginPath();
+      ctx.moveTo(pA[0], pA[1]);
+      ctx.lineTo(pB[0], pB[1]);
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+    ctx.restore();
+
+    // Axis ticks & labels
+    ctx.fillStyle = "#8b95a7";
+    ctx.font = "11.5px 'JetBrains Mono', monospace";
+    ctx.textAlign = "center";
+    [0, 1].forEach(v => {
+      const [px] = toPx(v, yMin);
+      ctx.fillText(String(v), px, padT + plotH + 16);
+      const [, py] = toPx(xMin, v);
+      ctx.textAlign = "right";
+      ctx.fillText(String(v), padL - 10, py + 4);
+      ctx.textAlign = "center";
+    });
+    ctx.fillStyle = "#b0bac9";
+    ctx.font = "600 12px 'Inter', sans-serif";
+    ctx.fillText("Input x1", padL + plotW / 2, H - 8);
+    ctx.save();
+    ctx.translate(16, padT + plotH / 2);
+    ctx.rotate(-Math.PI / 2);
+    ctx.fillText("Input x2", 0, 0);
+    ctx.restore();
+
+    // Draw 4 truth-table points + right-side live table
+    const pts = DATASETS[dsName];
+    let correct = 0;
+    const rx = padL + plotW + 18;
+    ctx.textAlign = "left";
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "700 13px 'Inter', sans-serif";
+    ctx.fillText(dsName + " Truth Table", rx, padT + 14);
+    ctx.fillStyle = "#8b95a7";
+    ctx.font = "11px 'JetBrains Mono', monospace";
+    ctx.fillText("(x1,x2)  y   P(1)  OK", rx, padT + 34);
+
+    pts.forEach((pt, idx) => {
+      const [x1, x2, y] = pt;
+      const p = sigmoid(w1 * x1 + w2 * x2 + b);
+      const pred = p >= 0.5 ? 1 : 0;
+      const ok = pred === y;
+      if (ok) correct++;
+      const [px, py] = toPx(x1, x2);
+
+      // Outer ring for target class
+      ctx.beginPath();
+      ctx.arc(px, py, 12, 0, Math.PI * 2);
+      ctx.fillStyle = y === 1 ? "#72f1b8" : "#6ea8fe";
+      ctx.fill();
+      ctx.lineWidth = 2.5;
+      ctx.strokeStyle = ok ? "#ffffff" : "#ff6b6b";
+      ctx.stroke();
+
+      ctx.fillStyle = "#0f1115";
+      ctx.font = "700 12px 'JetBrains Mono', monospace";
+      ctx.textAlign = "center";
+      ctx.fillText(String(y), px, py + 4);
+
+      // Table row
+      const ry = padT + 58 + idx * 28;
+      ctx.textAlign = "left";
+      ctx.fillStyle = "#e6edf3";
+      ctx.font = "12px 'JetBrains Mono', monospace";
+      ctx.fillText("(" + x1 + "," + x2 + ")   " + y + "  " + p.toFixed(2), rx, ry);
+      ctx.fillStyle = ok ? "#72f1b8" : "#ff6b6b";
+      ctx.font = "700 12px 'Inter', sans-serif";
+      ctx.fillText(ok ? "✓" : "✗", rx + 142, ry);
+    });
+
+    // Legend
+    const ly = padT + 188;
+    ctx.textAlign = "left";
+    ctx.fillStyle = "#6ea8fe";
+    ctx.beginPath(); ctx.arc(rx + 6, ly, 5, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#b0bac9"; ctx.font = "11.5px 'Inter', sans-serif";
+    ctx.fillText("Class 0 (No)", rx + 18, ly + 4);
+
+    ctx.fillStyle = "#72f1b8";
+    ctx.beginPath(); ctx.arc(rx + 6, ly + 22, 5, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#b0bac9";
+    ctx.fillText("Class 1 (Yes)", rx + 18, ly + 26);
+
+    ctx.strokeStyle = "#fede5d"; ctx.lineWidth = 2; ctx.setLineDash([5, 3]);
+    ctx.beginPath(); ctx.moveTo(rx, ly + 44); ctx.lineTo(rx + 16, ly + 44); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = "#fede5d";
+    ctx.fillText("Decision Line (z=0)", rx + 22, ly + 48);
+
+    const pct = Math.round((correct / pts.length) * 100);
+    accEl.textContent = "Accuracy: " + correct + "/" + pts.length + " (" + pct + "%)";
+    accEl.style.color = pct === 100 ? "#72f1b8" : "#f2a679";
+    if (dsName === "XOR") {
+      noteEl.textContent = "Notice: No single straight yellow line can put (0,1) & (1,0) on one side and (0,0) & (1,1) on the other — max accuracy is 75%!";
+      noteEl.style.color = "#f2a679";
+    } else if (pct === 100) {
+      noteEl.textContent = "Linearly separable! One straight decision line cleanly separates Class 0 and Class 1.";
+      noteEl.style.color = "#72f1b8";
+    } else {
+      noteEl.textContent = "Drag the sliders or click Auto-Train to find weights that separate all 4 corners.";
+      noteEl.style.color = "#8b95a7";
+    }
+  }
+
+  function autoTrain() {
+    if (animId) cancelAnimationFrame(animId);
+    let step = 0;
+    const pts = DATASETS[dsName];
+    function tick() {
+      const lr = 0.35;
+      for (let k = 0; k < 4; k++) {
+        let gw1 = 0, gw2 = 0, gb = 0;
+        for (const [x1, x2, y] of pts) {
+          const p = sigmoid(w1 * x1 + w2 * x2 + b);
+          const err = p - y;
+          gw1 += err * x1; gw2 += err * x2; gb += err;
+        }
+        w1 = Math.max(-5, Math.min(5, w1 - lr * gw1));
+        w2 = Math.max(-5, Math.min(5, w2 - lr * gw2));
+        b  = Math.max(-5, Math.min(5, b  - lr * gb));
+      }
+      syncInputs();
+      draw();
+      step++;
+      if (step < 45) animId = requestAnimationFrame(tick);
+      else animId = null;
+    }
+    tick();
+  }
+
+  root.querySelectorAll("button[data-ds]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      if (animId) { cancelAnimationFrame(animId); animId = null; }
+      dsName = btn.getAttribute("data-ds");
+      w1 = 0.4; w2 = -0.3; b = 0.0;
+      highlightDsBtn();
+      syncInputs();
+      draw();
+    });
+  });
+  root.querySelector("button[data-act='train']").addEventListener("click", autoTrain);
+  root.querySelector("button[data-act='reset']").addEventListener("click", () => {
+    if (animId) { cancelAnimationFrame(animId); animId = null; }
+    w1 = 0.2; w2 = 0.2; b = -0.1;
+    syncInputs();
+    draw();
+  });
+  [w1In, w2In, bIn].forEach(el => el.addEventListener("input", () => {
+    if (animId) { cancelAnimationFrame(animId); animId = null; }
+    w1 = parseFloat(w1In.value);
+    w2 = parseFloat(w2In.value);
+    b = parseFloat(bIn.value);
+    syncInputs();
+    draw();
+  }));
+
+  highlightDsBtn();
+  syncInputs();
+  draw();
+})();
+</script>
+</div>
+</div>
+</div>
+</div>
+</div>
 <div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=perc-c08">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">

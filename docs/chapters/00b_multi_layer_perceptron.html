@@ -8414,6 +8414,351 @@ Let's compare <strong>3 models</strong> on our Vulkan <a class="vk-term" href=".
 </div>
 </div>
 </div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=3ed5d5ff">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h3 id="Interactive-Lab:-Watch-Backpropagation-Bend-Space">Interactive Lab: Watch Backpropagation Bend Space<a class="anchor-link" href="#Interactive-Lab:-Watch-Backpropagation-Bend-Space">¶</a></h3><p>Switch between <strong><a class="vk-term" href="../glossary.html#term-xor" title="Exclusive OR: A logic rule that outputs 1 when the two inputs are DIFFERENT ((0,1) or (1,0)) and 0 when they are the same. Famous because 1 straight line cannot solve it!" data-term="XOR" data-full="Exclusive OR" data-desc="A logic rule that outputs 1 when the two inputs are DIFFERENT ((0,1) or (1,0)) and 0 when they are the same. Famous because 1 straight line cannot solve it!">XOR</a> Clusters</strong>, <strong>Concentric Circle</strong>, and <strong>2-Arm Spiral</strong>, adjust the hidden neuron count or activation (<code>Tanh</code>, <a class="vk-term vk-code-term" href="../glossary.html#term-relu" title="Rectified Linear Unit: The simplest popular activation function: max(0, x). Keeps positive numbers unchanged and turns negative numbers into 0." data-term="ReLU" data-full="Rectified Linear Unit" data-desc="The simplest popular activation function: max(0, x). Keeps positive numbers unchanged and turns negative numbers into 0."><code>ReLU</code></a>, <a class="vk-term vk-code-term" href="../glossary.html#term-sigmoid" title="Sigmoid Activation Function: Squashes any number from -infinity..+infinity into a smooth probability between 0.0 and 1.0 (an S-shaped curve)." data-term="Sigmoid" data-full="Sigmoid Activation Function" data-desc="Squashes any number from -infinity..+infinity into a smooth probability between 0.0 and 1.0 (an S-shaped curve)."><code>Sigmoid</code></a>), and click <strong>Train</strong> to watch a live 2-layer <a class="vk-term" href="../glossary.html#term-mlp" title="Multi-Layer Perceptron: The classic neural network: stacked layers of neurons with non-linear activation functions (like GELU or ReLU) in between so it can learn curved boundaries." data-term="MLP" data-full="Multi-Layer Perceptron" data-desc="The classic neural network: stacked layers of neurons with non-linear activation functions (like GELU or ReLU) in between so it can learn curved boundaries.">MLP</a> warp the decision boundary in real time.</p>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=a4e84bf1">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [ ]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">vkpanel</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">vkp</span>
+<span class="n">vkp</span><span class="o">.</span><span class="n">interact_mlp</span><span class="p">(</span><span class="n">dataset</span><span class="o">=</span><span class="s2">"XOR"</span><span class="p">,</span> <span class="n">hidden</span><span class="o">=</span><span class="mi">6</span><span class="p">,</span> <span class="n">activation</span><span class="o">=</span><span class="s2">"tanh"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child jp-OutputArea-executeResult">
+<div class="jp-OutputPrompt jp-OutputArea-prompt">Out[ ]:</div>
+<div class="jp-RenderedHTMLCommon jp-RenderedHTML jp-OutputArea-output jp-OutputArea-executeResult" data-mime-type="text/html" tabindex="0">
+<div id="vkp_mlp_6aeda9df" style="background:#14171c;border:1px solid #262b33;border-left:3px solid #72f1b8;border-radius:10px;padding:14px 16px;max-width:656px;font-family:'Inter',-apple-system,sans-serif;color:#e6edf3;user-select:none;">
+<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+<span style="font-weight:700;font-size:15.5px;color:#ffffff;">Interactive MLP Playground: Watch Backprop Bend Space</span>
+<span style="font-size:12px;color:#8b95a7;">Live 2 → H → 1 neural net trained in your browser</span>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;align-items:center;">
+<button data-act="toggle" style="background:#134d3d;color:#72f1b8;border:1px solid #2ea07c;border-radius:6px;padding:5px 12px;font-size:12.5px;font-weight:700;cursor:pointer;" type="button">▶ Train</button>
+<button data-act="step" style="background:#1a1f28;color:#8ab4f8;border:1px solid #2e3541;border-radius:6px;padding:5px 10px;font-size:12.5px;font-weight:600;cursor:pointer;" type="button">+25 Epochs</button>
+<button data-act="reset" style="background:#1a1f28;color:#b0bac9;border:1px solid #2e3541;border-radius:6px;padding:5px 10px;font-size:12.5px;font-weight:600;cursor:pointer;" type="button">Reset</button>
+<span style="width:6px;"></span>
+<label style="font-size:12px;color:#b0bac9;">Dataset:
+      <select id="vkp_mlp_6aeda9df_ds" style="background:#1a1f28;color:#e6edf3;border:1px solid #2e3541;border-radius:6px;padding:3px 6px;font-size:12px;">
+<option value="XOR">XOR Clusters</option>
+<option value="Circle">Concentric Circle</option>
+<option value="Spiral">2-Arm Spiral</option>
+</select>
+</label>
+<label style="font-size:12px;color:#b0bac9;">Hidden:
+      <select id="vkp_mlp_6aeda9df_hid" style="background:#1a1f28;color:#e6edf3;border:1px solid #2e3541;border-radius:6px;padding:3px 6px;font-size:12px;">
+<option value="2">2 neurons</option>
+<option value="4">4 neurons</option>
+<option value="6">6 neurons</option>
+<option value="12">12 neurons</option>
+</select>
+</label>
+<label style="font-size:12px;color:#b0bac9;">Activation:
+      <select id="vkp_mlp_6aeda9df_act" style="background:#1a1f28;color:#e6edf3;border:1px solid #2e3541;border-radius:6px;padding:3px 6px;font-size:12px;">
+<option value="tanh">Tanh</option>
+<option value="relu">ReLU</option>
+<option value="sigmoid">Sigmoid</option>
+</select>
+</label>
+</div>
+<canvas height="340" id="vkp_mlp_6aeda9df_cvs" style="width:100%;max-width:620px;height:auto;background:#0f1115;border:1px solid #222730;border-radius:8px;display:block;" width="620"></canvas>
+<div style="margin-top:10px;background:#0f1115;border:1px solid #222730;border-radius:8px;padding:8px 12px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;font-size:12.5px;font-family:'JetBrains Mono',monospace;">
+<span style="color:#8ab4f8;">Epoch: <strong id="vkp_mlp_6aeda9df_ep">0</strong></span>
+<span style="color:#fede5d;">BCE Loss: <strong id="vkp_mlp_6aeda9df_loss">0.693</strong></span>
+<span style="color:#72f1b8;">Accuracy: <strong id="vkp_mlp_6aeda9df_acc">50.0%</strong></span>
+</div>
+</div>
+<script>
+(function() {
+  const root = document.getElementById("vkp_mlp_6aeda9df");
+  if (!root) return;
+  const cvs = document.getElementById("vkp_mlp_6aeda9df_cvs");
+  const ctx = cvs.getContext("2d");
+  const dsSel = document.getElementById("vkp_mlp_6aeda9df_ds");
+  const hidSel = document.getElementById("vkp_mlp_6aeda9df_hid");
+  const actSel = document.getElementById("vkp_mlp_6aeda9df_act");
+  const toggleBtn = root.querySelector("button[data-act='toggle']");
+  const epEl = document.getElementById("vkp_mlp_6aeda9df_ep");
+  const lossEl = document.getElementById("vkp_mlp_6aeda9df_loss");
+  const accEl = document.getElementById("vkp_mlp_6aeda9df_acc");
+
+  dsSel.value = "XOR";
+  hidSel.value = String(6);
+  actSel.value = "tanh";
+
+  let seed = 42;
+  function rand() {
+    seed = (seed * 1664525 + 1013904223) >>> 0;
+    return seed / 4294967296;
+  }
+  function randn() {
+    return Math.sqrt(-2 * Math.log(Math.max(1e-7, rand()))) * Math.cos(2 * Math.PI * rand());
+  }
+
+  let pts = [];
+  let H = parseInt(hidSel.value, 10);
+  let actName = actSel.value;
+  let W1, b1, W2, b2, epoch = 0, running = false, rafId = null;
+
+  function makeData(name) {
+    seed = 1337;
+    pts = [];
+    if (name === "XOR") {
+      const centers = [[-0.55,-0.55,0],[0.55,0.55,0],[-0.55,0.55,1],[0.55,-0.55,1]];
+      for (const [cx, cy, y] of centers) {
+        for (let i = 0; i < 18; i++) {
+          pts.push([cx + randn() * 0.16, cy + randn() * 0.16, y]);
+        }
+      }
+    } else if (name === "Circle") {
+      for (let i = 0; i < 40; i++) {
+        const a = rand() * Math.PI * 2, r = rand() * 0.36;
+        pts.push([r * Math.cos(a), r * Math.sin(a), 1]);
+      }
+      for (let i = 0; i < 48; i++) {
+        const a = rand() * Math.PI * 2, r = 0.64 + rand() * 0.26;
+        pts.push([r * Math.cos(a), r * Math.sin(a), 0]);
+      }
+    } else {
+      for (let i = 0; i < 44; i++) {
+        const t = (i / 44) * 2.5 * Math.PI;
+        const r = 0.12 + 0.78 * (i / 44);
+        pts.push([r * Math.cos(t) + randn() * 0.04, r * Math.sin(t) + randn() * 0.04, 1]);
+        pts.push([-r * Math.cos(t) + randn() * 0.04, -r * Math.sin(t) + randn() * 0.04, 0]);
+      }
+    }
+  }
+
+  function initNet() {
+    seed = 77 + H * 13;
+    H = parseInt(hidSel.value, 10);
+    actName = actSel.value;
+    const scale = Math.sqrt(2 / (2 + H));
+    W1 = Array.from({length: H}, () => [randn() * scale * 1.6, randn() * scale * 1.6]);
+    b1 = Array.from({length: H}, () => randn() * 0.15);
+    W2 = Array.from({length: H}, () => randn() * scale * 1.4);
+    b2 = 0.0;
+    epoch = 0;
+  }
+
+  function act(z) {
+    if (actName === "relu") return z > 0 ? z : 0.05 * z;
+    if (actName === "sigmoid") return 1 / (1 + Math.exp(-Math.max(-15, Math.min(15, z))));
+    return Math.tanh(z);
+  }
+  function dact(z, a) {
+    if (actName === "relu") return z > 0 ? 1 : 0.05;
+    if (actName === "sigmoid") return a * (1 - a);
+    return 1 - a * a;
+  }
+  function sig(z) { return 1 / (1 + Math.exp(-Math.max(-18, Math.min(18, z)))); }
+
+  function forward(x1, x2) {
+    let z2 = b2;
+    for (let j = 0; j < H; j++) {
+      z2 += W2[j] * act(W1[j][0] * x1 + W1[j][1] * x2 + b1[j]);
+    }
+    return sig(z2);
+  }
+
+  function trainEpochs(n) {
+    const lr = actName === "sigmoid" ? 0.6 : 0.22;
+    const N = pts.length;
+    for (let e = 0; e < n; e++) {
+      const gW1 = Array.from({length: H}, () => [0, 0]);
+      const gb1 = new Array(H).fill(0);
+      const gW2 = new Array(H).fill(0);
+      let gb2 = 0;
+      for (let i = 0; i < N; i++) {
+        const [x1, x2, y] = pts[i];
+        const z1 = new Array(H), a1 = new Array(H);
+        let z2 = b2;
+        for (let j = 0; j < H; j++) {
+          z1[j] = W1[j][0] * x1 + W1[j][1] * x2 + b1[j];
+          a1[j] = act(z1[j]);
+          z2 += W2[j] * a1[j];
+        }
+        const dz2 = sig(z2) - y;
+        gb2 += dz2;
+        for (let j = 0; j < H; j++) {
+          gW2[j] += dz2 * a1[j];
+          const dz1 = dz2 * W2[j] * dact(z1[j], a1[j]);
+          gW1[j][0] += dz1 * x1;
+          gW1[j][1] += dz1 * x2;
+          gb1[j] += dz1;
+        }
+      }
+      for (let j = 0; j < H; j++) {
+        W1[j][0] -= lr * (gW1[j][0] / N + 0.001 * W1[j][0]);
+        W1[j][1] -= lr * (gW1[j][1] / N + 0.001 * W1[j][1]);
+        b1[j]    -= lr * (gb1[j] / N);
+        W2[j]    -= lr * (gW2[j] / N + 0.001 * W2[j]);
+      }
+      b2 -= lr * (gb2 / N);
+      epoch++;
+    }
+  }
+
+  function draw() {
+    const W = cvs.width, Hc = cvs.height;
+    const pad = 18;
+    const plotS = Math.min(Hc - 2 * pad, 304);
+    const ox = pad, oy = (Hc - plotS) / 2;
+
+    ctx.fillStyle = "#0f1115";
+    ctx.fillRect(0, 0, W, Hc);
+
+    // Decision heatmap
+    const step = 4;
+    for (let py = 0; py < plotS; py += step) {
+      const y = 1.15 - (py / plotS) * 2.3;
+      for (let px = 0; px < plotS; px += step) {
+        const x = -1.15 + (px / plotS) * 2.3;
+        const p = forward(x, y);
+        const r = Math.round(24 * (1 - p) + 22 * p);
+        const g = Math.round(44 * (1 - p) + 126 * p);
+        const bl = Math.round(92 * (1 - p) + 88 * p);
+        ctx.fillStyle = "rgb(" + r + "," + g + "," + bl + ")";
+        ctx.fillRect(ox + px, oy + py, step, step);
+      }
+    }
+    ctx.strokeStyle = "#2e3541";
+    ctx.strokeRect(ox, oy, plotS, plotS);
+
+    // Points + metrics
+    let loss = 0, correct = 0;
+    for (const [x, y, label] of pts) {
+      const p = forward(x, y);
+      const pc = Math.max(1e-6, Math.min(1 - 1e-6, p));
+      loss += -(label * Math.log(pc) + (1 - label) * Math.log(1 - pc));
+      if ((p >= 0.5 ? 1 : 0) === label) correct++;
+      const px = ox + ((x + 1.15) / 2.3) * plotS;
+      const py = oy + ((1.15 - y) / 2.3) * plotS;
+      ctx.beginPath();
+      ctx.arc(px, py, 4.8, 0, Math.PI * 2);
+      ctx.fillStyle = label === 1 ? "#72f1b8" : "#6ea8fe";
+      ctx.fill();
+      ctx.lineWidth = 1.4;
+      ctx.strokeStyle = "#0f1115";
+      ctx.stroke();
+    }
+    loss /= pts.length;
+    const acc = (correct / pts.length) * 100;
+    epEl.textContent = String(epoch);
+    lossEl.textContent = loss.toFixed(3);
+    accEl.textContent = acc.toFixed(1) + "%";
+
+    // Mini network architecture diagram on the right
+    const nx = ox + plotS + 26;
+    const nw = W - nx - 18;
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "700 13px 'Inter', sans-serif";
+    ctx.textAlign = "left";
+    ctx.fillText("Live Network Weights", nx, oy + 16);
+    ctx.fillStyle = "#8b95a7";
+    ctx.font = "11.5px 'JetBrains Mono', monospace";
+    ctx.fillText("2 -> " + H + " (" + actName + ") -> 1", nx, oy + 34);
+
+    const colX = [nx + 24, nx + nw * 0.52, nx + nw - 22];
+    const inY = [oy + plotS * 0.38, oy + plotS * 0.68];
+    const hidY = Array.from({length: H}, (_, j) => oy + 56 + ((plotS - 84) * (j + 0.5)) / H);
+    const outY = oy + plotS * 0.53;
+
+    for (let j = 0; j < H; j++) {
+      for (let i = 0; i < 2; i++) {
+        const w = W1[j][i];
+        ctx.strokeStyle = w >= 0 ? "rgba(114,241,184," + Math.min(0.95, 0.15 + Math.abs(w) * 0.25) + ")" : "rgba(242,166,121," + Math.min(0.95, 0.15 + Math.abs(w) * 0.25) + ")";
+        ctx.lineWidth = Math.min(3.5, 0.6 + Math.abs(w) * 0.7);
+        ctx.beginPath(); ctx.moveTo(colX[0], inY[i]); ctx.lineTo(colX[1], hidY[j]); ctx.stroke();
+      }
+      const wo = W2[j];
+      ctx.strokeStyle = wo >= 0 ? "rgba(114,241,184," + Math.min(0.95, 0.15 + Math.abs(wo) * 0.25) + ")" : "rgba(242,166,121," + Math.min(0.95, 0.15 + Math.abs(wo) * 0.25) + ")";
+      ctx.lineWidth = Math.min(3.5, 0.6 + Math.abs(wo) * 0.7);
+      ctx.beginPath(); ctx.moveTo(colX[1], hidY[j]); ctx.lineTo(colX[2], outY); ctx.stroke();
+    }
+
+    const drawNode = (x, y, col, lbl) => {
+      ctx.beginPath(); ctx.arc(x, y, 10, 0, Math.PI * 2);
+      ctx.fillStyle = "#161a22"; ctx.fill();
+      ctx.lineWidth = 2; ctx.strokeStyle = col; ctx.stroke();
+      if (lbl) {
+        ctx.fillStyle = "#e6edf3"; ctx.font = "700 10px 'JetBrains Mono', monospace";
+        ctx.textAlign = "center"; ctx.fillText(lbl, x, y + 3.5);
+      }
+    };
+    drawNode(colX[0], inY[0], "#8ab4f8", "x1");
+    drawNode(colX[0], inY[1], "#8ab4f8", "x2");
+    hidY.forEach((y, j) => drawNode(colX[1], y, "#c099ff", "h" + (j + 1)));
+    drawNode(colX[2], outY, "#72f1b8", "y");
+
+    ctx.textAlign = "left";
+    ctx.fillStyle = "#72f1b8"; ctx.font = "11px 'Inter', sans-serif";
+    ctx.fillText("Green = +weight", nx, oy + plotS - 18);
+    ctx.fillStyle = "#f2a679";
+    ctx.fillText("Orange = -weight", nx, oy + plotS - 3);
+  }
+
+  function stop() {
+    running = false;
+    if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+    toggleBtn.innerHTML = "&#9654; Train";
+  }
+
+  function loop() {
+    if (!running) return;
+    trainEpochs(4);
+    draw();
+    if (epoch >= 800) { stop(); return; }
+    rafId = requestAnimationFrame(loop);
+  }
+
+  toggleBtn.addEventListener("click", () => {
+    if (running) { stop(); }
+    else {
+      running = true;
+      toggleBtn.innerHTML = "&#9208; Pause";
+      loop();
+    }
+  });
+  root.querySelector("button[data-act='step']").addEventListener("click", () => {
+    stop(); trainEpochs(25); draw();
+  });
+  root.querySelector("button[data-act='reset']").addEventListener("click", () => {
+    stop(); initNet(); draw();
+  });
+  [dsSel, hidSel, actSel].forEach(el => el.addEventListener("change", () => {
+    stop(); makeData(dsSel.value); initNet(); draw();
+  }));
+
+  makeData(dsSel.value);
+  initNet();
+  trainEpochs(60);
+  draw();
+})();
+</script>
+</div>
+</div>
+</div>
+</div>
+</div>
 <div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=mlp-c06">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">

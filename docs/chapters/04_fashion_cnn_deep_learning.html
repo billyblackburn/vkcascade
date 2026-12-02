@@ -8648,6 +8648,294 @@ Under the hood, it rearranges every <code>3 × 3</code> image patch into a flat 
 </div>
 </div>
 </div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=a6c3f65f">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h3 id="Interactive-Lab:-Slide-a-3x3-Filter-Across-a-Fashion-Item">Interactive Lab: Slide a 3x3 Filter Across a Fashion Item<a class="anchor-link" href="#Interactive-Lab:-Slide-a-3x3-Filter-Across-a-Fashion-Item">¶</a></h3><p>Hover or tap across the 12x12 input image (or click <strong>Scan</strong>) to watch a 3x3 convolution kernel compute the dot product at every position and build the 10x10 feature map — try toggling <strong>Apply <a class="vk-term" href="../glossary.html#term-relu" title="Rectified Linear Unit: The simplest popular activation function: max(0, x). Keeps positive numbers unchanged and turns negative numbers into 0." data-term="ReLU" data-full="Rectified Linear Unit" data-desc="The simplest popular activation function: max(0, x). Keeps positive numbers unchanged and turns negative numbers into 0.">ReLU</a></strong> and switching between edge, sharpen, and blur filters.</p>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=c37d75ff">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [ ]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">vkpanel</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">vkp</span>
+<span class="n">vkp</span><span class="o">.</span><span class="n">interact_conv2d</span><span class="p">(</span><span class="n">preset</span><span class="o">=</span><span class="s2">"boot"</span><span class="p">,</span> <span class="n">kernel</span><span class="o">=</span><span class="s2">"edge"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child jp-OutputArea-executeResult">
+<div class="jp-OutputPrompt jp-OutputArea-prompt">Out[ ]:</div>
+<div class="jp-RenderedHTMLCommon jp-RenderedHTML jp-OutputArea-output jp-OutputArea-executeResult" data-mime-type="text/html" tabindex="0">
+<div id="vkp_conv_c43de1b9" style="background:#14171c;border:1px solid #262b33;border-left:3px solid #fede5d;border-radius:10px;padding:14px 16px;max-width:676px;font-family:'Inter',-apple-system,sans-serif;color:#e6edf3;user-select:none;">
+<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+<span style="font-weight:700;font-size:15.5px;color:#ffffff;">Interactive 2D Convolution: Sliding 3x3 Filter Explorer</span>
+<span style="font-size:12px;color:#8b95a7;">Hover or tap the input grid to slide the 3×3 filter</span>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;align-items:center;">
+<label style="font-size:12px;color:#b0bac9;">Image:
+      <select id="vkp_conv_c43de1b9_img" style="background:#1a1f28;color:#e6edf3;border:1px solid #2e3541;border-radius:6px;padding:3px 6px;font-size:12px;">
+<option value="boot">Ankle Boot</option>
+<option value="shirt">T-Shirt</option>
+<option value="bag">Handbag</option>
+</select>
+</label>
+<label style="font-size:12px;color:#b0bac9;">3×3 Filter:
+      <select id="vkp_conv_c43de1b9_ker" style="background:#1a1f28;color:#e6edf3;border:1px solid #2e3541;border-radius:6px;padding:3px 6px;font-size:12px;">
+<option value="edge">Edge Detect (Laplacian)</option>
+<option value="vert">Vertical Edges (Sobel X)</option>
+<option value="horiz">Horizontal Edges (Sobel Y)</option>
+<option value="sharpen">Sharpen</option>
+<option value="blur">Box Blur</option>
+</select>
+</label>
+<label style="font-size:12px;color:#72f1b8;display:inline-flex;align-items:center;gap:4px;cursor:pointer;margin-left:4px;">
+<input checked="" id="vkp_conv_c43de1b9_relu" style="accent-color:#72f1b8;" type="checkbox"/> Apply ReLU
+    </label>
+<span style="flex:1;"></span>
+<button data-act="scan" style="background:#1a1f28;color:#fede5d;border:1px solid #2e3541;border-radius:6px;padding:4px 10px;font-size:12px;font-weight:700;cursor:pointer;" type="button">▶ Scan</button>
+</div>
+<canvas height="300" id="vkp_conv_c43de1b9_cvs" style="width:100%;max-width:640px;height:auto;background:#0f1115;border:1px solid #222730;border-radius:8px;cursor:crosshair;touch-action:none;display:block;" width="640"></canvas>
+<div id="vkp_conv_c43de1b9_math" style="margin-top:10px;background:#0f1115;border:1px solid #222730;border-radius:8px;padding:8px 12px;font-size:12px;font-family:'JetBrains Mono',monospace;color:#c9d1d9;overflow-x:auto;white-space:nowrap;"></div>
+</div>
+<script>
+(function() {
+  const root = document.getElementById("vkp_conv_c43de1b9");
+  if (!root) return;
+  const cvs = document.getElementById("vkp_conv_c43de1b9_cvs");
+  const ctx = cvs.getContext("2d");
+  const imgSel = document.getElementById("vkp_conv_c43de1b9_img");
+  const kerSel = document.getElementById("vkp_conv_c43de1b9_ker");
+  const reluChk = document.getElementById("vkp_conv_c43de1b9_relu");
+  const scanBtn = root.querySelector("button[data-act='scan']");
+  const mathEl = document.getElementById("vkp_conv_c43de1b9_math");
+
+  imgSel.value = "boot";
+  kerSel.value = "edge";
+
+  const IMAGES = {
+    boot: [
+      "............",
+      ".....####...",
+      ".....####...",
+      ".....####...",
+      ".....####...",
+      "....#####...",
+      "...######...",
+      "..#######...",
+      ".########...",
+      ".#########..",
+      ".#########..",
+      "............"
+    ],
+    shirt: [
+      "............",
+      "..###..###..",
+      ".##########.",
+      ".##########.",
+      ".##.####.##.",
+      "....####....",
+      "....####....",
+      "....####....",
+      "....####....",
+      "....####....",
+      "....####....",
+      "............"
+    ],
+    bag: [
+      "............",
+      "....####....",
+      "...#....#...",
+      "...#....#...",
+      ".##########.",
+      ".##########.",
+      ".###.##.###.",
+      ".##########.",
+      ".##########.",
+      ".##########.",
+      "............",
+      "............"
+    ]
+  };
+
+  const KERNELS = {
+    edge:    [[-1,-1,-1],[-1,8,-1],[-1,-1,-1]],
+    vert:    [[-1,0,1],[-2,0,2],[-1,0,1]],
+    horiz:   [[-1,-2,-1],[0,0,0],[1,2,1]],
+    sharpen: [[0,-1,0],[-1,5,-1],[0,-1,0]],
+    blur:    [[0.11,0.11,0.11],[0.11,0.11,0.11],[0.11,0.11,0.11]]
+  };
+
+  let curR = 4, curC = 3, scanning = false, timer = null;
+  const N = 12, M = 10;
+  const cell = 18;
+  const inX = 24, inY = 44;
+  const kerX = 266, kerY = 92;
+  const outX = 432, outY = 62;
+
+  function getGrid() {
+    return IMAGES[imgSel.value].map(row => Array.from(row).map(ch => ch === "#" ? 1.0 : 0.0));
+  }
+
+  function convAt(grid, K, r, c) {
+    let s = 0;
+    for (let dr = 0; dr < 3; dr++)
+      for (let dc = 0; dc < 3; dc++)
+        s += grid[r + dr][c + dc] * K[dr][dc];
+    return s;
+  }
+
+  function draw() {
+    const W = cvs.width, H = cvs.height;
+    const grid = getGrid();
+    const K = KERNELS[kerSel.value];
+    const useRelu = reluChk.checked;
+
+    ctx.fillStyle = "#0f1115";
+    ctx.fillRect(0, 0, W, H);
+
+    // Titles
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "700 13px 'Inter', sans-serif";
+    ctx.textAlign = "left";
+    ctx.fillText("Input Image (12x12)", inX, 28);
+    ctx.fillText("3x3 Filter", kerX, 76);
+    ctx.fillText("Feature Map (10x10)", outX, 46);
+
+    // Input grid
+    for (let r = 0; r < N; r++) {
+      for (let c = 0; c < N; c++) {
+        const v = grid[r][c];
+        ctx.fillStyle = v > 0.5 ? "#8ab4f8" : "#181d26";
+        ctx.fillRect(inX + c * cell, inY + r * cell, cell - 1, cell - 1);
+      }
+    }
+    // Receptive field 3x3 box
+    ctx.strokeStyle = "#fede5d";
+    ctx.lineWidth = 2.5;
+    ctx.strokeRect(inX + curC * cell - 1, inY + curR * cell - 1, 3 * cell + 1, 3 * cell + 1);
+
+    // 3x3 Kernel box
+    const kc = 36;
+    for (let dr = 0; dr < 3; dr++) {
+      for (let dc = 0; dc < 3; dc++) {
+        const w = K[dr][dc];
+        ctx.fillStyle = w > 0 ? "rgba(114,241,184,0.22)" : w < 0 ? "rgba(242,166,121,0.22)" : "#181d26";
+        ctx.fillRect(kerX + dc * kc, kerY + dr * kc, kc - 2, kc - 2);
+        ctx.strokeStyle = "#2e3541";
+        ctx.lineWidth = 1;
+        ctx.strokeRect(kerX + dc * kc, kerY + dr * kc, kc - 2, kc - 2);
+        ctx.fillStyle = w > 0 ? "#72f1b8" : w < 0 ? "#f2a679" : "#8b95a7";
+        ctx.font = "700 11.5px 'JetBrains Mono', monospace";
+        ctx.textAlign = "center";
+        ctx.fillText(Number.isInteger(w) ? String(w) : w.toFixed(2), kerX + dc * kc + (kc - 2) / 2, kerY + dr * kc + 22);
+      }
+    }
+
+    // Arrows
+    ctx.fillStyle = "#8b95a7";
+    ctx.font = "700 18px 'Inter', sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText("*", kerX - 14, kerY + 60);
+    ctx.fillText("=", outX - 24, kerY + 60);
+
+    // Output feature map
+    let maxAbs = 1e-4;
+    const raw = [];
+    for (let r = 0; r < M; r++) {
+      const row = [];
+      for (let c = 0; c < M; c++) {
+        let v = convAt(grid, K, r, c);
+        if (useRelu) v = Math.max(0, v);
+        maxAbs = Math.max(maxAbs, Math.abs(v));
+        row.push(v);
+      }
+      raw.push(row);
+    }
+
+    for (let r = 0; r < M; r++) {
+      for (let c = 0; c < M; c++) {
+        const v = raw[r][c] / maxAbs;
+        if (v >= 0) {
+          const g = Math.round(28 + 210 * v);
+          const b = Math.round(38 + 145 * v);
+          ctx.fillStyle = "rgb(22," + g + "," + b + ")";
+        } else {
+          const a = Math.abs(v);
+          ctx.fillStyle = "rgb(" + Math.round(45 + 195 * a) + "," + Math.round(30 + 70 * a) + ",48)";
+        }
+        ctx.fillRect(outX + c * cell, outY + r * cell, cell - 1, cell - 1);
+      }
+    }
+    ctx.strokeStyle = "#fede5d";
+    ctx.lineWidth = 2.5;
+    ctx.strokeRect(outX + curC * cell - 1, outY + curR * cell - 1, cell + 1, cell + 1);
+
+    // Dot-product readout
+    const z = convAt(grid, K, curR, curC);
+    const outVal = useRelu ? Math.max(0, z) : z;
+    mathEl.innerHTML =
+      "<span style='color:#fede5d;'>Patch[" + curR + ":" + (curR + 3) + ", " + curC + ":" + (curC + 3) + "]</span>" +
+      " &middot; Filter = <strong style='color:#8ab4f8;'>" + z.toFixed(2) + "</strong>" +
+      (useRelu ? " &rarr; ReLU = <strong style='color:#72f1b8;'>" + outVal.toFixed(2) + "</strong>" : "") +
+      " &nbsp; <span style='color:#8b95a7;'>(Output pixel [" + curR + ", " + curC + "])</span>";
+  }
+
+  function pickAt(clientX, clientY) {
+    const rect = cvs.getBoundingClientRect();
+    const x = (clientX - rect.left) * (cvs.width / rect.width);
+    const y = (clientY - rect.top) * (cvs.height / rect.height);
+    if (x >= inX && x < inX + N * cell && y >= inY && y < inY + N * cell) {
+      curC = Math.max(0, Math.min(M - 1, Math.floor((x - inX) / cell) - 1));
+      curR = Math.max(0, Math.min(M - 1, Math.floor((y - inY) / cell) - 1));
+      draw();
+    } else if (x >= outX && x < outX + M * cell && y >= outY && y < outY + M * cell) {
+      curC = Math.max(0, Math.min(M - 1, Math.floor((x - outX) / cell)));
+      curR = Math.max(0, Math.min(M - 1, Math.floor((y - outY) / cell)));
+      draw();
+    }
+  }
+
+  function stopScan() {
+    scanning = false;
+    if (timer) { clearInterval(timer); timer = null; }
+    scanBtn.innerHTML = "&#9654; Scan";
+  }
+
+  cvs.addEventListener("pointermove", e => { if (!scanning) pickAt(e.clientX, e.clientY); });
+  cvs.addEventListener("pointerdown", e => { stopScan(); pickAt(e.clientX, e.clientY); });
+  scanBtn.addEventListener("click", () => {
+    if (scanning) { stopScan(); return; }
+    scanning = true;
+    scanBtn.innerHTML = "&#9208; Stop";
+    timer = setInterval(() => {
+      curC++;
+      if (curC >= M) { curC = 0; curR = (curR + 1) % M; }
+      draw();
+    }, 90);
+  });
+  [imgSel, kerSel, reluChk].forEach(el => el.addEventListener("change", draw));
+  draw();
+})();
+</script>
+</div>
+</div>
+</div>
+</div>
 </div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=fash-cnn-spirv-code">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">

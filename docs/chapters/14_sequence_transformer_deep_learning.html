@@ -8577,6 +8577,293 @@ BBC News Sequence Leaderboard (Held-Out Test Stream · V=39)  | Test Loss | Perp
 </div>
 </div>
 </div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=472a3169">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h3 id="Interactive-Lab:-Explore-Causal-Self-Attention-Weights">Interactive Lab: Explore Causal Self-Attention Weights<a class="anchor-link" href="#Interactive-Lab:-Explore-Causal-Self-Attention-Weights">¶</a></h3><p>Click any token along the top row (or any row in the attention matrix) to inspect how <strong>Scaled Dot-Product Attention</strong> connects queries to keys. Toggle <strong><a class="vk-term" href="../glossary.html#term-causal-mask" title="Lower-Triangular Autoregressive Attention Mask: Sets future attention scores to -infinity before softmax so token t can only attend to tokens 0..t and can never cheat by peeking at the next word during training." data-term="Causal Mask" data-full="Lower-Triangular Autoregressive Attention Mask" data-desc="Sets future attention scores to -infinity before softmax so token t can only attend to tokens 0..t and can never cheat by peeking at the next word during training.">Causal Mask</a> (Llama)</strong> on and off to see how autoregressive models prevent peeking at future tokens, and slide the temperature <code>tau</code> to sharpen or soften the softmax.</p>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=5b664505">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [ ]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">vkpanel</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">vkp</span>
+<span class="n">vkp</span><span class="o">.</span><span class="n">interact_attention</span><span class="p">(</span><span class="n">preset</span><span class="o">=</span><span class="s2">"bank"</span><span class="p">,</span> <span class="n">causal</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child jp-OutputArea-executeResult">
+<div class="jp-OutputPrompt jp-OutputArea-prompt">Out[ ]:</div>
+<div class="jp-RenderedHTMLCommon jp-RenderedHTML jp-OutputArea-output jp-OutputArea-executeResult" data-mime-type="text/html" tabindex="0">
+<div id="vkp_attn_2984ff22" style="background:#14171c;border:1px solid #262b33;border-left:3px solid #c099ff;border-radius:10px;padding:14px 16px;max-width:676px;font-family:'Inter',-apple-system,sans-serif;color:#e6edf3;user-select:none;">
+<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+<span style="font-weight:700;font-size:15.5px;color:#ffffff;">Interactive Transformer Self-Attention Explorer</span>
+<span style="font-size:12px;color:#8b95a7;">Click any token to inspect its attention weights</span>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px;align-items:center;">
+<label style="font-size:12px;color:#b0bac9;">Sentence:
+      <select id="vkp_attn_2984ff22_sent" style="background:#1a1f28;color:#e6edf3;border:1px solid #2e3541;border-radius:6px;padding:3px 6px;font-size:12px;">
+<option value="bank">The bank approved the loan because it grew</option>
+<option value="england">The Bank of England raised rates today</option>
+<option value="goal">The striker scored and the crowd cheered</option>
+</select>
+</label>
+<label style="font-size:12px;color:#b0bac9;">Head:
+      <select id="vkp_attn_2984ff22_head" style="background:#1a1f28;color:#e6edf3;border:1px solid #2e3541;border-radius:6px;padding:3px 6px;font-size:12px;">
+<option value="entity">Head 1: Entity &amp; Pronoun</option>
+<option value="local">Head 2: Local Syntax</option>
+</select>
+</label>
+<label style="font-size:12px;color:#c099ff;display:inline-flex;align-items:center;gap:4px;cursor:pointer;">
+<input checked="" id="vkp_attn_2984ff22_causal" style="accent-color:#c099ff;" type="checkbox"/> Causal Mask (Llama)
+    </label>
+<label style="font-size:12px;color:#b0bac9;display:inline-flex;align-items:center;gap:5px;">
+      Temp τ=<strong id="vkp_attn_2984ff22_tv" style="color:#fede5d;">0.7</strong>
+<input id="vkp_attn_2984ff22_temp" max="2.0" min="0.2" step="0.1" style="width:76px;accent-color:#fede5d;cursor:pointer;" type="range" value="0.7"/>
+</label>
+</div>
+<canvas height="330" id="vkp_attn_2984ff22_cvs" style="width:100%;max-width:640px;height:auto;background:#0f1115;border:1px solid #222730;border-radius:8px;cursor:pointer;display:block;" width="640"></canvas>
+<div id="vkp_attn_2984ff22_info" style="margin-top:10px;background:#0f1115;border:1px solid #222730;border-radius:8px;padding:8px 12px;font-size:12px;font-family:'JetBrains Mono',monospace;color:#c9d1d9;"></div>
+</div>
+<script>
+(function() {
+  const root = document.getElementById("vkp_attn_2984ff22");
+  if (!root) return;
+  const cvs = document.getElementById("vkp_attn_2984ff22_cvs");
+  const ctx = cvs.getContext("2d");
+  const sentSel = document.getElementById("vkp_attn_2984ff22_sent");
+  const headSel = document.getElementById("vkp_attn_2984ff22_head");
+  const causalChk = document.getElementById("vkp_attn_2984ff22_causal");
+  const tempIn = document.getElementById("vkp_attn_2984ff22_temp");
+  const tvEl = document.getElementById("vkp_attn_2984ff22_tv");
+  const infoEl = document.getElementById("vkp_attn_2984ff22_info");
+
+  sentSel.value = "bank";
+
+  // Compact hand-crafted 4D semantic Q/K vectors so attention patterns reflect real Transformer heads
+  const SENTENCES = {
+    bank: {
+      tokens: ["The", "bank", "approved", "the", "loan", "because", "it", "grew"],
+      defaultQ: 6,
+      // [finance_entity, action_verb, pronoun_ref, determiner]
+      entity: [
+        [0.1,0.0,0.0,1.0],[1.6,0.2,1.5,0.1],[0.5,1.4,0.3,0.0],[0.1,0.0,0.0,1.0],
+        [1.2,0.5,0.9,0.1],[0.2,0.4,0.3,0.1],[1.6,0.1,1.6,0.0],[0.9,1.2,0.8,0.0]
+      ]
+    },
+    england: {
+      tokens: ["The", "Bank", "of", "England", "raised", "rates", "today"],
+      defaultQ: 5,
+      entity: [
+        [0.1,0.0,0.0,1.0],[1.5,0.3,1.4,0.1],[0.3,0.1,0.5,0.4],[1.5,0.2,1.4,0.1],
+        [0.7,1.4,0.5,0.0],[1.3,1.1,1.0,0.0],[0.2,0.8,0.2,0.1]
+      ]
+    },
+    goal: {
+      tokens: ["The", "striker", "scored", "and", "the", "crowd", "cheered"],
+      defaultQ: 6,
+      entity: [
+        [0.1,0.0,0.0,1.0],[1.5,0.4,1.2,0.1],[1.1,1.5,0.9,0.0],[0.2,0.2,0.2,0.4],
+        [0.1,0.0,0.0,1.0],[1.2,0.6,1.4,0.1],[1.0,1.4,1.4,0.0]
+      ]
+    }
+  };
+
+  let selectedQ = SENTENCES[sentSel.value].defaultQ;
+  let tokenBoxes = [];
+
+  function computeWeights() {
+    const s = SENTENCES[sentSel.value];
+    const T = s.tokens.length;
+    const head = headSel.value;
+    const causal = causalChk.checked;
+    const temp = parseFloat(tempIn.value);
+    const mat = [];
+    for (let i = 0; i < T; i++) {
+      const logits = [];
+      for (let j = 0; j < T; j++) {
+        if (causal && j > i) { logits.push(-1e9); continue; }
+        let score = 0;
+        if (head === "local") {
+          const dist = Math.abs(i - j);
+          score = dist === 1 ? 2.2 : dist === 0 ? 1.0 : Math.max(-1.0, 1.4 - 0.55 * dist);
+        } else {
+          const vi = s.entity[i], vj = s.entity[j];
+          for (let d = 0; d < 4; d++) score += vi[d] * vj[d];
+          score = score / 2.0 - 0.08 * Math.abs(i - j);
+        }
+        logits.push(score / temp);
+      }
+      const mx = Math.max(...logits);
+      const exps = logits.map(v => v < -1e8 ? 0 : Math.exp(v - mx));
+      const sum = exps.reduce((a, b) => a + b, 0) || 1;
+      mat.push(exps.map(e => e / sum));
+    }
+    return mat;
+  }
+
+  function draw() {
+    const W = cvs.width, H = cvs.height;
+    const s = SENTENCES[sentSel.value];
+    const toks = s.tokens;
+    const T = toks.length;
+    if (selectedQ >= T) selectedQ = T - 1;
+    const mat = computeWeights();
+    const row = mat[selectedQ];
+
+    ctx.fillStyle = "#0f1115";
+    ctx.fillRect(0, 0, W, H);
+
+    // Left: Arc visualizer
+    const leftW = 370;
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "700 13px 'Inter', sans-serif";
+    ctx.textAlign = "left";
+    ctx.fillText("Query Token -> Attended Keys", 16, 24);
+
+    const qY = 66, kY = 266;
+    const margin = 16;
+    const slotW = (leftW - 2 * margin) / T;
+    tokenBoxes = [];
+
+    // Draw attention arcs from selectedQ (top) to all keys (bottom)
+    const qx = margin + (selectedQ + 0.5) * slotW;
+    for (let j = 0; j < T; j++) {
+      const w = row[j];
+      if (w < 0.005) continue;
+      const kx = margin + (j + 0.5) * slotW;
+      ctx.strokeStyle = "rgba(192,153,255," + Math.min(0.98, 0.12 + w * 1.15) + ")";
+      ctx.lineWidth = Math.max(1.2, w * 10);
+      ctx.beginPath();
+      ctx.moveTo(qx, qY + 18);
+      ctx.bezierCurveTo(qx, qY + 100, kx, kY - 100, kx, kY - 18);
+      ctx.stroke();
+    }
+
+    // Draw top (Query) and bottom (Key) pills
+    for (let i = 0; i < T; i++) {
+      const cx = margin + (i + 0.5) * slotW;
+      const bw = Math.min(slotW - 4, 58);
+      const isQ = i === selectedQ;
+      tokenBoxes.push({i, x: cx - bw / 2, y: qY - 14, w: bw, h: 30});
+
+      ctx.fillStyle = isQ ? "#352654" : "#181d26";
+      ctx.strokeStyle = isQ ? "#c099ff" : "#2e3541";
+      ctx.lineWidth = isQ ? 2 : 1;
+      ctx.beginPath();
+      ctx.roundRect(cx - bw / 2, qY - 14, bw, 28, 6);
+      ctx.fill(); ctx.stroke();
+
+      ctx.fillStyle = isQ ? "#ffffff" : "#b0bac9";
+      ctx.font = (isQ ? "700 " : "500 ") + "10.5px 'JetBrains Mono', monospace";
+      ctx.textAlign = "center";
+      ctx.fillText(toks[i].slice(0, 7), cx, qY + 4);
+
+      // Key pill at bottom
+      const w = row[i];
+      const masked = causalChk.checked && i > selectedQ;
+      ctx.fillStyle = masked ? "#12141a" : "rgba(114,241,184," + (0.08 + w * 0.55) + ")";
+      ctx.strokeStyle = masked ? "#222630" : w > 0.2 ? "#72f1b8" : "#2e3541";
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.roundRect(cx - bw / 2, kY - 14, bw, 28, 6);
+      ctx.fill(); ctx.stroke();
+
+      ctx.fillStyle = masked ? "#484f5c" : "#e6edf3";
+      ctx.fillText(toks[i].slice(0, 7), cx, kY + 4);
+
+      ctx.fillStyle = masked ? "#484f5c" : "#72f1b8";
+      ctx.font = "600 9.5px 'JetBrains Mono', monospace";
+      ctx.fillText(masked ? "mask" : Math.round(w * 100) + "%", cx, kY + 28);
+    }
+
+    // Right: T x T Attention Heatmap Matrix
+    const mx = 406, my = 54;
+    const mCell = Math.floor(204 / T);
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "700 13px 'Inter', sans-serif";
+    ctx.textAlign = "left";
+    ctx.fillText("Attention Matrix (T x T)", mx, 24);
+    for (let i = 0; i < T; i++) {
+      for (let j = 0; j < T; j++) {
+        const w = mat[i][j];
+        const masked = causalChk.checked && j > i;
+        if (masked) {
+          ctx.fillStyle = "#12151b";
+        } else {
+          const r = Math.round(28 + 164 * w);
+          const g = Math.round(28 + 125 * w);
+          const b = Math.round(48 + 207 * w);
+          ctx.fillStyle = "rgb(" + r + "," + g + "," + b + ")";
+        }
+        ctx.fillRect(mx + j * mCell, my + i * mCell, mCell - 1, mCell - 1);
+      }
+    }
+    // Highlight selected query row in matrix
+    ctx.strokeStyle = "#fede5d";
+    ctx.lineWidth = 2;
+    ctx.strokeRect(mx - 1, my + selectedQ * mCell - 1, T * mCell + 1, mCell + 1);
+
+    // Top attended keys summary
+    const pairs = toks.map((t, j) => [t, row[j]]).sort((a, b) => b[1] - a[1]).slice(0, 3);
+    const summary = pairs.map(([t, w]) => t + " (" + Math.round(w * 100) + "%)").join("  |  ");
+    infoEl.innerHTML =
+      "Query <strong style='color:#c099ff;'>"" + toks[selectedQ] + ""</strong> attends most to: " +
+      "<strong style='color:#72f1b8;'>" + summary + "</strong>";
+  }
+
+  cvs.addEventListener("click", e => {
+    const rect = cvs.getBoundingClientRect();
+    const x = (e.clientX - rect.left) * (cvs.width / rect.width);
+    const y = (e.clientY - rect.top) * (cvs.height / rect.height);
+    for (const b of tokenBoxes) {
+      if (x >= b.x && x <= b.x + b.w && y >= b.y - 10 && y <= b.y + b.h + 10) {
+        selectedQ = b.i;
+        draw();
+        return;
+      }
+    }
+    // Also allow clicking rows in the right-hand matrix
+    const s = SENTENCES[sentSel.value];
+    const mCell = Math.floor(204 / s.tokens.length);
+    if (x >= 406 && x <= 406 + s.tokens.length * mCell && y >= 54 && y <= 54 + s.tokens.length * mCell) {
+      selectedQ = Math.min(s.tokens.length - 1, Math.floor((y - 54) / mCell));
+      draw();
+    }
+  });
+  sentSel.addEventListener("change", () => {
+    selectedQ = SENTENCES[sentSel.value].defaultQ;
+    draw();
+  });
+  headSel.addEventListener("change", draw);
+  causalChk.addEventListener("change", draw);
+  tempIn.addEventListener("input", () => {
+    tvEl.textContent = parseFloat(tempIn.value).toFixed(1);
+    draw();
+  });
+
+  draw();
+})();
+</script>
+</div>
+</div>
+</div>
+</div>
 </div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=8f48bb91">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
