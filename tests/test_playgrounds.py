@@ -38,3 +38,5 @@ def test_interact_attention_html():
     assert "<script>" in html
     assert '"england"' in html
     assert "Causal Mask" in html
+    assert '"" +' not in html
+    assert "roundRect" not in html

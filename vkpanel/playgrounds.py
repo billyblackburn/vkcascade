@@ -1181,6 +1181,17 @@ class AttentionPlayground(_BasePlayground):
       ctx.stroke();
     }}
 
+    // Portable rounded-rect helper (works on all browsers/WebViews)
+    function rrect(x, y, w, h, r) {{
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+    }}
+
     // Draw top (Query) and bottom (Key) pills
     for (let i = 0; i < T; i++) {{
       const cx = margin + (i + 0.5) * slotW;
@@ -1191,8 +1202,7 @@ class AttentionPlayground(_BasePlayground):
       ctx.fillStyle = isQ ? "#352654" : "#181d26";
       ctx.strokeStyle = isQ ? "#c099ff" : "#2e3541";
       ctx.lineWidth = isQ ? 2 : 1;
-      ctx.beginPath();
-      ctx.roundRect(cx - bw / 2, qY - 14, bw, 28, 6);
+      rrect(cx - bw / 2, qY - 14, bw, 28, 6);
       ctx.fill(); ctx.stroke();
 
       ctx.fillStyle = isQ ? "#ffffff" : "#b0bac9";
@@ -1206,8 +1216,7 @@ class AttentionPlayground(_BasePlayground):
       ctx.fillStyle = masked ? "#12141a" : "rgba(114,241,184," + (0.08 + w * 0.55) + ")";
       ctx.strokeStyle = masked ? "#222630" : w > 0.2 ? "#72f1b8" : "#2e3541";
       ctx.lineWidth = 1.2;
-      ctx.beginPath();
-      ctx.roundRect(cx - bw / 2, kY - 14, bw, 28, 6);
+      rrect(cx - bw / 2, kY - 14, bw, 28, 6);
       ctx.fill(); ctx.stroke();
 
       ctx.fillStyle = masked ? "#484f5c" : "#e6edf3";
@@ -1249,7 +1258,7 @@ class AttentionPlayground(_BasePlayground):
     const pairs = toks.map((t, j) => [t, row[j]]).sort((a, b) => b[1] - a[1]).slice(0, 3);
     const summary = pairs.map(([t, w]) => t + " (" + Math.round(w * 100) + "%)").join("  |  ");
     infoEl.innerHTML =
-      "Query <strong style='color:#c099ff;'>\"" + toks[selectedQ] + "\"</strong> attends most to: " +
+      "Query <strong style='color:#c099ff;'>&quot;" + toks[selectedQ] + "&quot;</strong> attends most to: " +
       "<strong style='color:#72f1b8;'>" + summary + "</strong>";
   }}
 
