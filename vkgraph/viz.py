@@ -68,7 +68,7 @@ def render_graph(
     px = pad_x + ((pos[:, 0] + 1.0) * 0.5) * pw
     py = pad_t + ((1.0 - pos[:, 1]) * 0.5) * ph
 
-    img = Image.new("RGB", (width, height), "#1b1728")
+    img = Image.new("RGB", (width, height), "#0f1115")
     dr = ImageDraw.Draw(img)
     if title:
         dr.text((16, 12), title, fill="#f4eee4")
@@ -100,19 +100,23 @@ def render_graph(
         r = float(radii[i])
         cx, cy = float(px[i]), float(py[i])
         col = pal[int(lab_np[i]) % len(pal)]
-        outline = "#fede5d" if i in path_set else "#1b1728"
+        outline = "#fede5d" if i in path_set else "#0f1115"
         ow = 3 if i in path_set else 2
         dr.ellipse([cx - r, cy - r, cx + r, cy + r], fill=col, outline=outline, width=ow)
         if show_ids and graph.num_nodes <= 60:
-            dr.text((cx - (6 if i >= 10 else 3), cy - 5), str(i), fill="#1b1728")
+            dr.text((cx - (6 if i >= 10 else 3), cy - 5), str(i), fill="#0f1115")
 
     if class_names:
         box_w = max(135, max(len(str(c)) for c in class_names) * 7 + 40)
         box_h = len(class_names) * 24 + 16
         lx, ly = width - box_w - 16, height - box_h - 16
-        dr.rounded_rectangle([lx, ly, lx + box_w, ly + box_h], radius=8, fill="#262335", outline="#c792ea", width=2)
+        dr.rounded_rectangle([lx, ly, lx + box_w, ly + box_h], radius=8, fill="#14171c", outline="#30363d", width=1)
         for i, cname in enumerate(class_names):
             yy = ly + 10 + i * 24
             dr.ellipse([lx + 10, yy + 2, lx + 22, yy + 14], fill=pal[i % len(pal)])
-            dr.text((lx + 30, yy + 1), str(cname), fill="#f4eee4")
-    return img
+            dr.text((lx + 30, yy + 1), str(cname), fill="#e8eaed")
+    try:
+        from vkplot.html_render import ChartImage, render_raster_card
+        return ChartImage(img, render_raster_card(img, "", f"Vulkan GPU Graph · {graph.num_nodes:,} nodes"))
+    except Exception:
+        return img

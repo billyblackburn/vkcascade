@@ -12,6 +12,18 @@ from .playgrounds import (
     interact_mlp,
     interact_perceptron,
 )
+from .domain_playgrounds import (
+    CosineSearchPlayground,
+    DNAMotifPlayground,
+    GCNPlayground,
+    RegressionPlayground,
+    TimeSeriesPlayground,
+    interact_cosine_search,
+    interact_dna_motif,
+    interact_gcn,
+    interact_regression,
+    interact_timeseries,
+)
 from .widgets import Button, Checkbox, DataTable, FloatSlider, IntSlider, Select, TextInput
 
 __all__ = [
@@ -36,8 +48,18 @@ __all__ = [
     "bind",
     "interact_attention",
     "interact_conv2d",
+    "interact_cosine_search",
+    "interact_dna_motif",
+    "interact_gcn",
     "interact_mlp",
     "interact_perceptron",
+    "interact_regression",
+    "interact_timeseries",
+    "CosineSearchPlayground",
+    "DNAMotifPlayground",
+    "GCNPlayground",
+    "RegressionPlayground",
+    "TimeSeriesPlayground",
     "playgrounds",
     "widgets",
 ]

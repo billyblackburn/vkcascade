@@ -40,3 +40,20 @@ def test_interact_attention_html():
     assert "Causal Mask" in html
     assert '"" +' not in html
     assert "roundRect" not in html
+
+
+def test_domain_playgrounds_render_valid_html():
+    import vkpanel as vkpn
+
+    widgets = [
+        vkpn.interact_regression(),
+        vkpn.interact_cosine_search(),
+        vkpn.interact_timeseries(),
+        vkpn.interact_gcn(),
+        vkpn.interact_dna_motif(),
+    ]
+    for w in widgets:
+        h = w._repr_html_()
+        assert "<canvas" in h and "<script>" in h
+        assert '"" +' not in h
+        assert "ctx.roundRect" not in h

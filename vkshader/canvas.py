@@ -169,6 +169,21 @@ class ShadedImage:
         self.to_pil().save(buf, format="PNG", compress_level=1)
         return buf.getvalue()
 
+    def _repr_html_(self) -> str:
+        import base64
+        b64 = base64.b64encode(self._repr_png_()).decode("ascii")
+        w = int(self.rgba.shape[1]) if self.rgba.ndim >= 2 else 640
+        max_w = max(480, min(920, w + 40))
+        return (
+            f'<div style="background:#14171c;border:1px solid #262b35;border-left:3px solid #8ab4f8;'
+            f'border-radius:10px;padding:12px 14px;margin:10px 0;max-width:{max_w}px;'
+            f'font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;box-sizing:border-box;">'
+            f'<div style="background:#0f1115;border:1px solid #262b35;border-radius:8px;padding:4px;overflow:hidden;">'
+            f'<img src="data:image/png;base64,{b64}" class="vkp-raster" '
+            f'style="max-width:100%;height:auto;display:block;margin:0 auto;border-radius:4px;" />'
+            f'</div></div>'
+        )
+
 
 def encode_jpeg(rgba: np.ndarray, quality: int = 85) -> bytes:
     """Encode an (H, W, 4) RGBA array to JPEG bytes (~5-9 ms at 720x720)."""

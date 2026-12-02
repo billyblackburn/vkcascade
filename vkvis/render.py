@@ -198,14 +198,18 @@ def render_embedding(
         ly = 36 if "upper" in legend_loc else im.height - box_h - 16
         draw.rounded_rectangle(
             [lx, ly, lx + box_w, ly + box_h],
-            radius=8, fill="#262335", outline="#ff7edb", width=2,
+            radius=8, fill="#14171c", outline="#30363d", width=1,
         )
         for i, cname in enumerate(class_names):
             yy = ly + 10 + i * 24
             col = pal[i % len(pal)]
             draw.ellipse([lx + 10, yy + 2, lx + 22, yy + 14], fill=col)
-            draw.text((lx + 30, yy + 1), str(cname), fill="#f4eee4")
-    return im
+            draw.text((lx + 30, yy + 1), str(cname), fill="#e8eaed")
+    try:
+        from vkplot.html_render import ChartImage, render_raster_card
+        return ChartImage(im, render_raster_card(im, "", f"Vulkan GPU Embedding · {len(Y):,} pts"))
+    except Exception:
+        return im
 
 
 def compare_embeddings(
@@ -238,8 +242,12 @@ def compare_embeddings(
             point_size=point_size, palette=palette, cmap=cmap,
             background=background, title=name,
         )
-        grid.paste(im, (pad + c * (width + pad), pad + r * (tile_h + pad)))
-    return grid
+        grid.paste(getattr(im, "_img", im), (pad + c * (width + pad), pad + r * (tile_h + pad)))
+    try:
+        from vkplot.html_render import ChartImage, render_raster_card
+        return ChartImage(grid, render_raster_card(grid, "", "Vulkan GPU Embedding Comparison"))
+    except Exception:
+        return grid
 
 
 def animate_embedding(
@@ -261,7 +269,7 @@ def animate_embedding(
             Y, labels=labels, width=width, height=height,
             point_size=point_size, title=f"{title_prefix} ({i + 1}/{total})",
         )
-        frames.append(im)
+        frames.append(getattr(im, "_img", im))
     if save_path is not None and frames:
         p = Path(save_path)
         p.parent.mkdir(parents=True, exist_ok=True)
