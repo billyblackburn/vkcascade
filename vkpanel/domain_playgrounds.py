@@ -701,10 +701,14 @@ class PointCloudPlayground(_BasePlayground):
     <label style="display:flex;align-items:center;gap:5px;cursor:pointer;">
       <input id="{uid}_knn" type="checkbox" checked style="accent-color:#72f1b8;" /> Local k-NN Links
     </label>
+    <label style="display:flex;align-items:center;gap:5px;">Yaw
+      <input id="{uid}_yaw" type="range" min="-180" max="180" step="2" value="32" style="width:82px;accent-color:#8ab4f8;" />
+    </label>
+    <button id="{uid}_spin" type="button" style="background:#1c2128;color:#e8eaed;border:1px solid #30363d;border-radius:6px;padding:3px 9px;font-size:11.5px;cursor:pointer;">Auto-Spin</button>
     <span id="{uid}_stat" style="margin-left:auto;font-size:11.5px;color:#8b949e;"></span>
   </div>
   <div style="background:#0f1115;border:1px solid #262b35;border-radius:8px;overflow:hidden;">
-    <canvas id="{uid}_cv" style="display:block;width:100%;height:auto;cursor:grab;"></canvas>
+    <canvas id="{uid}_cv" style="display:block;width:100%;height:auto;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;"></canvas>
   </div>
 </div>
 <script>(function(){{
@@ -712,6 +716,8 @@ class PointCloudPlayground(_BasePlayground):
   const colSel=document.getElementById('{uid}_col');
   const voxChk=document.getElementById('{uid}_vox');
   const knnChk=document.getElementById('{uid}_knn');
+  const yawIn=document.getElementById('{uid}_yaw');
+  const spinBtn=document.getElementById('{uid}_spin');
   const stat=document.getElementById('{uid}_stat');
   if(!cv) return;
   const ctx=cv.getContext('2d');
@@ -796,13 +802,35 @@ class PointCloudPlayground(_BasePlayground):
     stat.textContent=pts.length+' 3D pts · yaw '+Math.round(yaw*57.3)%360+'°';
     ctx.restore();
   }}
-  cv.addEventListener('mousedown', e=>{{ dragging=true; lx=e.clientX; ly=e.clientY; }});
-  window.addEventListener('mousemove', e=>{{
-    if(!dragging) return;
-    yaw+=(e.clientX-lx)*0.01; pitch=Math.max(-1.4,Math.min(1.4,pitch+(e.clientY-ly)*0.01));
-    lx=e.clientX; ly=e.clientY; draw();
+  let spinId=null;
+  function stopSpin(){{ if(spinId!==null){{ cancelAnimationFrame(spinId); spinId=null; spinBtn.textContent='Auto-Spin'; }} }}
+  cv.addEventListener('pointerdown', e=>{{
+    e.preventDefault(); stopSpin(); dragging=true; lx=e.clientX; ly=e.clientY;
+    cv.style.cursor='grabbing';
+    if(cv.setPointerCapture) try{{ cv.setPointerCapture(e.pointerId); }}catch(_){{}}
   }});
-  window.addEventListener('mouseup', ()=>{{ dragging=false; }});
+  cv.addEventListener('pointermove', e=>{{
+    if(!dragging) return;
+    e.preventDefault();
+    yaw+=(e.clientX-lx)*0.012;
+    pitch=Math.max(-1.4,Math.min(1.4,pitch+(e.clientY-ly)*0.012));
+    lx=e.clientX; ly=e.clientY;
+    if(yawIn){{ let d=Math.round(yaw*57.2958)%360; if(d>180)d-=360; if(d<-180)d+=360; yawIn.value=d; }}
+    draw();
+  }});
+  function endDrag(e){{
+    dragging=false; cv.style.cursor='grab';
+    if(e&&cv.releasePointerCapture) try{{ cv.releasePointerCapture(e.pointerId); }}catch(_){{}}
+  }}
+  cv.addEventListener('pointerup', endDrag);
+  cv.addEventListener('pointercancel', endDrag);
+  if(yawIn) yawIn.addEventListener('input', ()=>{{ stopSpin(); yaw=parseFloat(yawIn.value)/57.2958; draw(); }});
+  if(spinBtn) spinBtn.addEventListener('click', ()=>{{
+    if(spinId!==null){{ stopSpin(); return; }}
+    spinBtn.textContent='Pause';
+    function tick(){{ yaw+=0.015; draw(); spinId=requestAnimationFrame(tick); }}
+    spinId=requestAnimationFrame(tick);
+  }});
   colSel.addEventListener('change', draw);
   voxChk.addEventListener('change', draw);
   knnChk.addEventListener('change', draw);
