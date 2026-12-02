@@ -133,6 +133,8 @@ GLOSSARY = [
      "Unlike a classical bit (strictly 0 or 1), a qubit exists in a superposition of both states at once and produces percentage probabilities P(0) + P(1) = 100% when measured."),
     ("Ket", "Dirac State Label Box (|0⟩, |1⟩)", "Science & Quantum",
      "A label box around a quantum state (like |0⟩ or |1⟩) so you can write blends like 0.707|0⟩ + 0.707|1⟩ without ordinary algebra multiplying by the number 0."),
+    ("Bloch Sphere", "3D Geometric Qubit Map (vkquantum.interact_bloch)", "Science & Quantum",
+     "Represents any pure 1-qubit state as a point on a 3D unit sphere: North Pole = |0⟩ (100% No), South Pole = |1⟩ (100% Yes), and the Equator = 50/50 superpositions with different phases."),
     ("Superposition", "Quantum Wave Combination", "Science & Quantum",
      "A qubit carrying complex amplitudes for both |0> and |1> simultaneously (e.g., H|0> gives 50% No / 50% Yes). Amplitudes can interfere constructively or cancel out!"),
     ("Entanglement", "Linked Multi-Qubit Correlation (Bell / GHZ)", "Science & Quantum",
@@ -1421,6 +1423,7 @@ index_html = f"""<!DOCTYPE html>
           <tr><td class="rw-type" style="color:#f7768e;">Geospatial</td><td>Haversine, Morton Z-Order / H3, DBSCAN, GBDT, Fourier Geo-Nets (SatCLIP)</td><td>Uber, Google Maps, DoorDash, USGS, NOAA</td></tr>
           <tr><td class="rw-type" style="color:#c099ff;">Sequence / Language</td><td>N-Grams, Perplexity, Causal Self-Attention, RoPE, SwiGLU, Llama / GPT Transformers</td><td>Google Gemini, Anthropic Claude, OpenAI, Meta Llama</td></tr>
           <tr><td class="rw-type" style="color:#72f1b8;">Genomics / DNA</td><td>k-mer Spectra, Smith-Waterman Alignment, DeepBind 1D-CNNs, AlphaGenome / Evo</td><td>Illumina, Broad Institute, Google DeepMind, NVIDIA Parabricks</td></tr>
+          <tr><td class="rw-type" style="color:#fede5d;">Quantum / Hilbert State</td><td>Statevectors, QFT, Grover&rsquo;s Search, VQE, QAOA, Quantum Error Correction</td><td>Google Quantum AI, IBM Quantum, Quantinuum, IonQ, NVIDIA cuQuantum</td></tr>
         </tbody>
       </table>
     </div>

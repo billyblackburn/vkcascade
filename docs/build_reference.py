@@ -188,7 +188,7 @@ PACKAGES: List[Tuple[str, str, str, str, str, str, List[str]]] = [
         "cuQuantum / cuStateVec / PennyLane",
         "Pure-Vulkan GPU Quantum Statevector Simulator (up to 22+ qubits in VRAM, zero host transfers): single- and two-qubit SPIR-V gates (X, Y, Z, H, RX, RY, RZ, CNOT, CZ, CP, RZZ, SWAP), QFT, Grover's Search, and VQE molecular chemistry with exact parameter-shift gradients.",
         "import vkquantum as vkq\nqc = vkq.QuantumCircuit(2).h(0).cx(0, 1)\nprint(qc.probs_dict())  # {'00': 0.5, '11': 0.5}",
-        ["vkquantum.state", "vkquantum.circuit", "vkquantum.vqe"],
+        ["vkquantum.state", "vkquantum.circuit", "vkquantum.vqe", "vkquantum.bloch"],
     ),
 ]
 

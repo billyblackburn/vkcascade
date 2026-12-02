@@ -94,3 +94,26 @@ def test_vqe_h2_equilibrium_matches_exact_eigh():
     _, vqe_e, hist = vkq.vqe_optimize(ansatz, H, [0.1, -0.1, 0.2, -0.2], steps=55, lr=0.15)
     assert abs(vqe_e - exact_e) < 3e-3, f"VQE {vqe_e:.5f} vs exact {exact_e:.5f}"
     assert hist[-1] < hist[0]
+
+
+def test_bloch_vector_render_3d_and_widget():
+    # |0> -> North Pole (0, 0, +1)
+    assert np.allclose(vkq.bloch_vector(vkq.QuantumCircuit(1)), (0.0, 0.0, 1.0), atol=1e-5)
+    # X|0> = |1> -> South Pole (0, 0, -1)
+    assert np.allclose(vkq.bloch_vector(vkq.QuantumCircuit(1).x(0)), (0.0, 0.0, -1.0), atol=1e-5)
+    # H|0> = |+> -> +X Equator (+1, 0, 0)
+    assert np.allclose(vkq.bloch_vector(vkq.QuantumCircuit(1).h(0)), (1.0, 0.0, 0.0), atol=1e-5)
+    # S*H|0> = |+i> -> +Y Equator (0, +1, 0)
+    assert np.allclose(vkq.bloch_vector(vkq.QuantumCircuit(1).h(0).s(0)), (0.0, 1.0, 0.0), atol=1e-5)
+    # Entangled Bell state |Phi+> -> center of Bloch sphere (0, 0, 0)
+    bell = vkq.QuantumCircuit(2).h(0).cx(0, 1)
+    assert np.allclose(vkq.bloch_vector(bell, qubit=0), (0.0, 0.0, 0.0), atol=1e-5)
+
+    # Vulkan 3D render + HDR bloom via vkshader
+    img = vkq.render_bloch_3d(vkq.QuantumCircuit(1).ry(math.pi / 3.0, 0), width=160, height=120)
+    assert img.rgba.shape == (120, 160, 4)
+    assert int(img.rgba[:, :, :3].max()) > 100
+
+    # Interactive HTML5 Canvas widget
+    html = vkq.interact_bloch(vkq.QuantumCircuit(1).h(0))._repr_html_()
+    assert "<canvas" in html and "Bloch" in html

@@ -1,13 +1,14 @@
 """vkquantum: Pure-Vulkan GPU Quantum Computing Simulator (cuQuantum / cuStateVec style).
 
 Zero-copy GLSL 450 SPIR-V statevector simulator supporting up to 22+ qubits in VRAM,
-fluent :class:`QuantumCircuit` builder, QFT, Grover's Search, and Variational Quantum
-Eigensolver (VQE) with exact parameter-shift gradients.
+fluent :class:`QuantumCircuit` builder, 3D Bloch sphere renderer & interactive widget,
+QFT, Grover's Search, and Variational Quantum Eigensolver (VQE).
 """
 
 from __future__ import annotations
 
-from . import circuit, state, vqe
+from . import bloch, circuit, state, vqe
+from .bloch import BlochWidget, bloch_vector, interact_bloch, render_bloch_3d
 from .circuit import QuantumCircuit, grover_search
 from .state import StateVector
 from .vqe import Hamiltonian, h2_hamiltonian, parameter_shift_grad, vqe_optimize
@@ -16,6 +17,7 @@ __all__ = [
     "state",
     "circuit",
     "vqe",
+    "bloch",
     "StateVector",
     "QuantumCircuit",
     "grover_search",
@@ -23,4 +25,8 @@ __all__ = [
     "h2_hamiltonian",
     "parameter_shift_grad",
     "vqe_optimize",
+    "BlochWidget",
+    "bloch_vector",
+    "render_bloch_3d",
+    "interact_bloch",
 ]
