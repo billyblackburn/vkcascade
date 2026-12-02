@@ -47,7 +47,7 @@ def karate_club() -> Tuple[Graph, np.ndarray]:
 
 
 def load_cora(data_dir: Union[str, Path] = "data/cora") -> Tuple[Graph, vnp.ndarray, List[str]]:
-    """Download (once) and load the real Cora AI Citation Network (2,708 papers, 5,429 citations, 7 topics)."""
+    """Download (once) and load the real Cora Citation Network (2,708 papers, 5,429 citations, 7 topics)."""
     d = Path(data_dir)
     d.mkdir(parents=True, exist_ok=True)
     content_p, cites_p = d / "cora.content", d / "cora.cites"
@@ -83,6 +83,6 @@ def load_cora(data_dir: Union[str, Path] = "data/cora") -> Tuple[Graph, vnp.ndar
         node_ids=paper_ids,
         node_metadata=[{"paper_id": pid, "topic": top} for pid, top in zip(paper_ids, topics)],
         directed=False,
-        name="Cora AI Citations",
+        name="Cora Citations",
     )
     return g, vnp.array(y_np, dtype=np.int32), class_names

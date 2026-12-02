@@ -6844,9 +6844,7 @@ all of MD as it is not optimized for dense, information rich UIs.
    * https://material-components-web.appspot.com/elevation.html
    */
 
-  /* The dark theme shadows need a bit of work, but this will probably also require work on the core layout
-   * colors used in the theme as well. */
-  --jp-shadow-base-lightness: 32;
+  --jp-shadow-base-lightness: 0;
   --jp-shadow-umbra-color: rgba(
     var(--jp-shadow-base-lightness),
     var(--jp-shadow-base-lightness),
@@ -6900,10 +6898,10 @@ all of MD as it is not optimized for dense, information rich UIs.
    */
 
   --jp-border-width: 1px;
-  --jp-border-color0: var(--md-grey-700);
-  --jp-border-color1: var(--md-grey-700);
-  --jp-border-color2: var(--md-grey-800);
-  --jp-border-color3: var(--md-grey-900);
+  --jp-border-color0: var(--md-grey-400);
+  --jp-border-color1: var(--md-grey-400);
+  --jp-border-color2: var(--md-grey-300);
+  --jp-border-color3: var(--md-grey-200);
   --jp-inverse-border-color: var(--md-grey-600);
   --jp-border-radius: 2px;
 
@@ -6932,20 +6930,20 @@ all of MD as it is not optimized for dense, information rich UIs.
    */
 
   /* Defaults use Material Design specification */
-  --jp-ui-font-color0: rgba(255, 255, 255, 1);
-  --jp-ui-font-color1: rgba(255, 255, 255, 0.87);
-  --jp-ui-font-color2: rgba(255, 255, 255, 0.54);
-  --jp-ui-font-color3: rgba(255, 255, 255, 0.38);
+  --jp-ui-font-color0: rgba(0, 0, 0, 1);
+  --jp-ui-font-color1: rgba(0, 0, 0, 0.87);
+  --jp-ui-font-color2: rgba(0, 0, 0, 0.54);
+  --jp-ui-font-color3: rgba(0, 0, 0, 0.38);
 
   /*
    * Use these against the brand/accent/warn/error colors.
    * These will typically go from light to darker, in both a dark and light theme.
    */
 
-  --jp-ui-inverse-font-color0: rgba(0, 0, 0, 1);
-  --jp-ui-inverse-font-color1: rgba(0, 0, 0, 0.8);
-  --jp-ui-inverse-font-color2: rgba(0, 0, 0, 0.5);
-  --jp-ui-inverse-font-color3: rgba(0, 0, 0, 0.3);
+  --jp-ui-inverse-font-color0: rgba(255, 255, 255, 1);
+  --jp-ui-inverse-font-color1: rgba(255, 255, 255, 1);
+  --jp-ui-inverse-font-color2: rgba(255, 255, 255, 0.7);
+  --jp-ui-inverse-font-color3: rgba(255, 255, 255, 0.5);
 
   /* Content Fonts
    *
@@ -6973,11 +6971,11 @@ all of MD as it is not optimized for dense, information rich UIs.
   --jp-content-heading-font-weight: 500;
 
   /* Defaults use Material Design specification */
-  --jp-content-font-color0: rgba(255, 255, 255, 1);
-  --jp-content-font-color1: rgba(255, 255, 255, 1);
-  --jp-content-font-color2: rgba(255, 255, 255, 0.7);
-  --jp-content-font-color3: rgba(255, 255, 255, 0.5);
-  --jp-content-link-color: var(--md-blue-300);
+  --jp-content-font-color0: rgba(0, 0, 0, 1);
+  --jp-content-font-color1: rgba(0, 0, 0, 0.87);
+  --jp-content-font-color2: rgba(0, 0, 0, 0.54);
+  --jp-content-font-color3: rgba(0, 0, 0, 0.38);
+  --jp-content-link-color: var(--md-blue-900);
   --jp-content-font-family: system-ui, -apple-system, blinkmacsystemfont,
     'Segoe UI', helvetica, arial, sans-serif, 'Apple Color Emoji',
     'Segoe UI Emoji', 'Segoe UI Symbol';
@@ -7008,10 +7006,10 @@ all of MD as it is not optimized for dense, information rich UIs.
    * theme these would go from light to dark.
    */
 
-  --jp-layout-color0: #111;
-  --jp-layout-color1: var(--md-grey-900);
-  --jp-layout-color2: var(--md-grey-800);
-  --jp-layout-color3: var(--md-grey-700);
+  --jp-layout-color0: white;
+  --jp-layout-color1: white;
+  --jp-layout-color2: var(--md-grey-200);
+  --jp-layout-color3: var(--md-grey-400);
   --jp-layout-color4: var(--md-grey-600);
 
   /* Inverse Layout
@@ -7020,40 +7018,40 @@ all of MD as it is not optimized for dense, information rich UIs.
    * theme these would go from dark to light.
    */
 
-  --jp-inverse-layout-color0: white;
-  --jp-inverse-layout-color1: white;
-  --jp-inverse-layout-color2: var(--md-grey-200);
-  --jp-inverse-layout-color3: var(--md-grey-400);
+  --jp-inverse-layout-color0: #111;
+  --jp-inverse-layout-color1: var(--md-grey-900);
+  --jp-inverse-layout-color2: var(--md-grey-800);
+  --jp-inverse-layout-color3: var(--md-grey-700);
   --jp-inverse-layout-color4: var(--md-grey-600);
 
   /* Brand/accent */
 
-  --jp-brand-color0: var(--md-blue-700);
-  --jp-brand-color1: var(--md-blue-500);
+  --jp-brand-color0: var(--md-blue-900);
+  --jp-brand-color1: var(--md-blue-700);
   --jp-brand-color2: var(--md-blue-300);
   --jp-brand-color3: var(--md-blue-100);
   --jp-brand-color4: var(--md-blue-50);
-  --jp-accent-color0: var(--md-green-700);
-  --jp-accent-color1: var(--md-green-500);
+  --jp-accent-color0: var(--md-green-900);
+  --jp-accent-color1: var(--md-green-700);
   --jp-accent-color2: var(--md-green-300);
   --jp-accent-color3: var(--md-green-100);
 
   /* State colors (warn, error, success, info) */
 
-  --jp-warn-color0: var(--md-orange-700);
-  --jp-warn-color1: var(--md-orange-500);
+  --jp-warn-color0: var(--md-orange-900);
+  --jp-warn-color1: var(--md-orange-700);
   --jp-warn-color2: var(--md-orange-300);
   --jp-warn-color3: var(--md-orange-100);
-  --jp-error-color0: var(--md-red-700);
-  --jp-error-color1: var(--md-red-500);
+  --jp-error-color0: var(--md-red-900);
+  --jp-error-color1: var(--md-red-700);
   --jp-error-color2: var(--md-red-300);
   --jp-error-color3: var(--md-red-100);
-  --jp-success-color0: var(--md-green-700);
-  --jp-success-color1: var(--md-green-500);
+  --jp-success-color0: var(--md-green-900);
+  --jp-success-color1: var(--md-green-700);
   --jp-success-color2: var(--md-green-300);
   --jp-success-color3: var(--md-green-100);
-  --jp-info-color0: var(--md-cyan-700);
-  --jp-info-color1: var(--md-cyan-500);
+  --jp-info-color0: var(--md-cyan-900);
+  --jp-info-color1: var(--md-cyan-700);
   --jp-info-color2: var(--md-cyan-300);
   --jp-info-color3: var(--md-cyan-100);
 
@@ -7063,8 +7061,8 @@ all of MD as it is not optimized for dense, information rich UIs.
   --jp-cell-collapser-width: 8px;
   --jp-cell-collapser-min-height: 20px;
   --jp-cell-collapser-not-active-hover-opacity: 0.6;
-  --jp-cell-editor-background: var(--jp-layout-color1);
-  --jp-cell-editor-border-color: var(--md-grey-700);
+  --jp-cell-editor-background: var(--md-grey-100);
+  --jp-cell-editor-border-color: var(--md-grey-300);
   --jp-cell-editor-box-shadow: inset 0 0 2px var(--md-blue-300);
   --jp-cell-editor-active-background: var(--jp-layout-color0);
   --jp-cell-editor-active-border-color: var(--jp-brand-color1);
@@ -7072,8 +7070,8 @@ all of MD as it is not optimized for dense, information rich UIs.
   --jp-cell-prompt-font-family: var(--jp-code-font-family-default);
   --jp-cell-prompt-letter-spacing: 0;
   --jp-cell-prompt-opacity: 1;
-  --jp-cell-prompt-not-active-opacity: 1;
-  --jp-cell-prompt-not-active-font-color: var(--md-grey-300);
+  --jp-cell-prompt-not-active-opacity: 0.5;
+  --jp-cell-prompt-not-active-font-color: var(--md-grey-700);
 
   /* A custom blend of MD grey and blue 600
    * See https://meyerweb.com/eric/tools/color-blend/#546E7A:1E88E5:5:hex */
@@ -7087,7 +7085,7 @@ all of MD as it is not optimized for dense, information rich UIs.
 
   --jp-notebook-padding: 10px;
   --jp-notebook-select-background: var(--jp-layout-color1);
-  --jp-notebook-multiselected-color: rgba(33, 150, 243, 0.24);
+  --jp-notebook-multiselected-color: var(--md-blue-50);
 
   /* The scroll padding is calculated to fill enough space at the bottom of the
   notebook to show one single-line cell (with appropriate padding) at the top
@@ -7102,13 +7100,13 @@ all of MD as it is not optimized for dense, information rich UIs.
 
   /* Rendermime styles */
 
-  --jp-rendermime-error-background: rgba(244, 67, 54, 0.28);
-  --jp-rendermime-table-row-background: var(--md-grey-900);
-  --jp-rendermime-table-row-hover-background: rgba(3, 169, 244, 0.2);
+  --jp-rendermime-error-background: #fdd;
+  --jp-rendermime-table-row-background: var(--md-grey-100);
+  --jp-rendermime-table-row-hover-background: var(--md-light-blue-50);
 
   /* Dialog specific styles */
 
-  --jp-dialog-background: rgba(0, 0, 0, 0.6);
+  --jp-dialog-background: rgba(0, 0, 0, 0.25);
 
   /* Console specific styles */
 
@@ -7116,12 +7114,12 @@ all of MD as it is not optimized for dense, information rich UIs.
 
   /* Toolbar specific styles */
 
-  --jp-toolbar-border-color: var(--jp-border-color2);
+  --jp-toolbar-border-color: var(--jp-border-color1);
   --jp-toolbar-micro-height: 8px;
   --jp-toolbar-background: var(--jp-layout-color1);
-  --jp-toolbar-box-shadow: 0 0 2px 0 rgba(0, 0, 0, 0.8);
+  --jp-toolbar-box-shadow: 0 0 2px 0 rgba(0, 0, 0, 0.24);
   --jp-toolbar-header-margin: 4px 4px 0 4px;
-  --jp-toolbar-active-background: var(--jp-layout-color0);
+  --jp-toolbar-active-background: var(--md-grey-300);
 
   /* Statusbar specific styles */
 
@@ -7130,43 +7128,43 @@ all of MD as it is not optimized for dense, information rich UIs.
   /* Input field styles */
 
   --jp-input-box-shadow: inset 0 0 2px var(--md-blue-300);
-  --jp-input-active-background: var(--jp-layout-color0);
-  --jp-input-hover-background: var(--jp-layout-color2);
-  --jp-input-background: var(--md-grey-800);
+  --jp-input-active-background: var(--jp-layout-color1);
+  --jp-input-hover-background: var(--jp-layout-color1);
+  --jp-input-background: var(--md-grey-100);
   --jp-input-border-color: var(--jp-inverse-border-color);
   --jp-input-active-border-color: var(--jp-brand-color1);
   --jp-input-active-box-shadow-color: rgba(19, 124, 189, 0.3);
 
   /* General editor styles */
 
-  --jp-editor-selected-background: var(--jp-layout-color2);
-  --jp-editor-selected-focused-background: rgba(33, 150, 243, 0.24);
+  --jp-editor-selected-background: #d9d9d9;
+  --jp-editor-selected-focused-background: #d7d4f0;
   --jp-editor-cursor-color: var(--jp-ui-font-color0);
 
   /* Code mirror specific styles */
 
-  --jp-mirror-editor-keyword-color: var(--md-green-500);
-  --jp-mirror-editor-atom-color: var(--md-blue-300);
-  --jp-mirror-editor-number-color: var(--md-green-400);
-  --jp-mirror-editor-def-color: var(--md-blue-600);
-  --jp-mirror-editor-variable-color: var(--md-grey-300);
-  --jp-mirror-editor-variable-2-color: var(--md-blue-500);
-  --jp-mirror-editor-variable-3-color: var(--md-green-600);
-  --jp-mirror-editor-punctuation-color: var(--md-blue-400);
-  --jp-mirror-editor-property-color: var(--md-blue-400);
+  --jp-mirror-editor-keyword-color: #008000;
+  --jp-mirror-editor-atom-color: #88f;
+  --jp-mirror-editor-number-color: #080;
+  --jp-mirror-editor-def-color: #00f;
+  --jp-mirror-editor-variable-color: var(--md-grey-900);
+  --jp-mirror-editor-variable-2-color: rgb(0, 54, 109);
+  --jp-mirror-editor-variable-3-color: #085;
+  --jp-mirror-editor-punctuation-color: #05a;
+  --jp-mirror-editor-property-color: #05a;
   --jp-mirror-editor-operator-color: #a2f;
   --jp-mirror-editor-comment-color: #408080;
-  --jp-mirror-editor-string-color: #ff7070;
-  --jp-mirror-editor-string-2-color: var(--md-purple-300);
+  --jp-mirror-editor-string-color: #ba2121;
+  --jp-mirror-editor-string-2-color: #708;
   --jp-mirror-editor-meta-color: #a2f;
   --jp-mirror-editor-qualifier-color: #555;
-  --jp-mirror-editor-builtin-color: var(--md-green-600);
+  --jp-mirror-editor-builtin-color: #008000;
   --jp-mirror-editor-bracket-color: #997;
-  --jp-mirror-editor-tag-color: var(--md-green-700);
-  --jp-mirror-editor-attribute-color: var(--md-blue-700);
-  --jp-mirror-editor-header-color: var(--md-blue-500);
-  --jp-mirror-editor-quote-color: var(--md-green-300);
-  --jp-mirror-editor-link-color: var(--md-blue-700);
+  --jp-mirror-editor-tag-color: #170;
+  --jp-mirror-editor-attribute-color: #00c;
+  --jp-mirror-editor-header-color: blue;
+  --jp-mirror-editor-quote-color: #090;
+  --jp-mirror-editor-link-color: #00c;
   --jp-mirror-editor-error-color: #f00;
   --jp-mirror-editor-hr-color: #999;
 
@@ -7176,17 +7174,17 @@ all of MD as it is not optimized for dense, information rich UIs.
     and the icon of the user.
   */
 
-  --jp-collaborator-color1: #ad4a00;
-  --jp-collaborator-color2: #7b6a00;
-  --jp-collaborator-color3: #007e00;
-  --jp-collaborator-color4: #008772;
-  --jp-collaborator-color5: #0079b9;
-  --jp-collaborator-color6: #8b45c6;
-  --jp-collaborator-color7: #be208b;
+  --jp-collaborator-color1: #ffad8e;
+  --jp-collaborator-color2: #dac83d;
+  --jp-collaborator-color3: #72dd76;
+  --jp-collaborator-color4: #00e4d0;
+  --jp-collaborator-color5: #45d4ff;
+  --jp-collaborator-color6: #e2b1ff;
+  --jp-collaborator-color7: #ff9de6;
 
   /* Vega extension styles */
 
-  --jp-vega-background: var(--md-grey-400);
+  --jp-vega-background: white;
 
   /* Sidebar-related styles */
 
@@ -7194,28 +7192,15 @@ all of MD as it is not optimized for dense, information rich UIs.
 
   /* Search-related styles */
 
-  --jp-search-toggle-off-opacity: 0.6;
+  --jp-search-toggle-off-opacity: 0.5;
   --jp-search-toggle-hover-opacity: 0.8;
   --jp-search-toggle-on-opacity: 1;
-  --jp-search-selected-match-background-color: rgb(255, 225, 0);
+  --jp-search-selected-match-background-color: rgb(245, 200, 0);
   --jp-search-selected-match-color: black;
   --jp-search-unselected-match-background-color: var(
     --jp-inverse-layout-color0
   );
   --jp-search-unselected-match-color: var(--jp-ui-inverse-font-color0);
-
-  /* scrollbar related styles. Supports every browser except Edge. */
-
-  /* colors based on JetBrain's Darcula theme */
-
-  --jp-scrollbar-background-color: #3f4244;
-  --jp-scrollbar-thumb-color: 88, 96, 97; /* need to specify thumb color as an RGB triplet */
-  --jp-scrollbar-endpad: 3px; /* the minimum gap between the thumb and the ends of a scrollbar */
-
-  /* hacks for setting the thumb shape. These do nothing in Firefox */
-
-  --jp-scrollbar-thumb-margin: 3.5px; /* the space in between the sides of the thumb and the track */
-  --jp-scrollbar-thumb-radius: 9px; /* set to a large-ish value for rounded endcaps on the thumb */
 
   /* Icon colors that work well with light or dark backgrounds */
   --jp-icon-contrast-color0: var(--md-purple-600);
@@ -7237,15 +7222,15 @@ all of MD as it is not optimized for dense, information rich UIs.
   /* File or activity icons and switch semantic variables */
   --jp-jupyter-icon-color: #f37626;
   --jp-notebook-icon-color: #f37626;
-  --jp-json-icon-color: var(--md-orange-500);
-  --jp-console-icon-background-color: var(--md-blue-500);
+  --jp-json-icon-color: var(--md-orange-700);
+  --jp-console-icon-background-color: var(--md-blue-700);
   --jp-console-icon-color: white;
-  --jp-terminal-icon-background-color: var(--md-grey-200);
-  --jp-terminal-icon-color: var(--md-grey-800);
-  --jp-text-editor-icon-color: var(--md-grey-200);
-  --jp-inspector-icon-color: var(--md-grey-200);
+  --jp-terminal-icon-background-color: var(--md-grey-800);
+  --jp-terminal-icon-color: var(--md-grey-200);
+  --jp-text-editor-icon-color: var(--md-grey-700);
+  --jp-inspector-icon-color: var(--md-grey-700);
   --jp-switch-color: var(--md-grey-400);
-  --jp-switch-true-position-color: var(--md-orange-700);
+  --jp-switch-true-position-color: var(--md-orange-900);
 }
 </style>
 <style type="text/css">
@@ -8152,8 +8137,8 @@ a.anchor-link {
 </style>
 
 </head>
-<body class="jp-Notebook" data-jp-theme-light="false" data-jp-theme-name="JupyterLab Dark">
-<div class="vkbook-nav"><span style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;"><a href="../index.html">&larr; Home</a><a class="gloss-btn" href="../glossary.html">Glossary</a><a class="gloss-btn" href="../reference.html">API Docs</a><button type="button" class="code-all-btn" id="vk-toggle-all-code">Show All Code</button><button type="button" class="font-btn" id="vk-font-dec" title="Decrease font size">A&minus;</button><button type="button" class="font-btn" id="vk-font-inc" title="Increase font size">A+</button></span><span class="title">Vectors &amp; Text &middot; Part 2: Neural Embeddings</span><span style="display:flex;gap:6px;"><a href="05_vector_search_classical_ml.html">&larr; Prev</a><a href="07_solar_timeseries_classical_ml.html">Next &rarr;</a></span></div><div class="vk-reader-banner"><strong>Reader Mode:</strong> Modern AI coding assistants can write and run this code for you &mdash; so Python cells start collapsed to keep the book easy to read. Tap any <code>&lt;/&gt; Show Code</code> bar (or <strong>Show All Code</strong> above) whenever you want to peek under the hood and see how it works.</div>
+<body class="jp-Notebook" data-jp-theme-light="true" data-jp-theme-name="JupyterLab Light">
+<div class="vkbook-nav"><span style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;"><a href="../index.html">&larr; Home</a><a class="gloss-btn" href="../glossary.html">Glossary</a><a class="gloss-btn" href="../reference.html">API Docs</a><button type="button" class="code-all-btn" id="vk-toggle-all-code">Show All Code</button><button type="button" class="font-btn" id="vk-font-dec" title="Decrease font size">A&minus;</button><button type="button" class="font-btn" id="vk-font-inc" title="Increase font size">A+</button></span><span class="title">Vectors &amp; Text &middot; Part 2: Neural Embeddings</span><span style="display:flex;gap:6px;"><a href="05_vector_search_classical_ml.html">&larr; Prev</a><a href="07_solar_timeseries_classical_ml.html">Next &rarr;</a></span></div><div class="vk-reader-banner"><strong>Reader Mode:</strong> Modern coding assistants can write and run this code for you &mdash; so Python cells start collapsed to keep the book easy to read. Tap any <code>&lt;/&gt; Show Code</code> bar (or <strong>Show All Code</strong> above) whenever you want to peek under the hood and see how it works.</div>
 
 <main>
 <div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=6fcb674f">
@@ -8162,18 +8147,18 @@ a.anchor-link {
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h1 id="Vector-&amp;-Text-Data-%C2%B7-Part-2:-Full-Length-BBC-News-%E2%80%94-Learned-Neural-Embeddings,-HybridIndex-&amp;-IVFIndex">Vector &amp; Text Data · Part 2: Full-Length BBC News — Learned Neural Embeddings, <code>HybridIndex</code> &amp; <code>IVFIndex</code><a class="anchor-link" href="#Vector-&amp;-Text-Data-%C2%B7-Part-2:-Full-Length-BBC-News-%E2%80%94-Learned-Neural-Embeddings,-HybridIndex-&amp;-IVFIndex">¶</a></h1><p>In Chapter 5, <code>vkvec.TfidfVectorizer</code> + <a class="vk-term" href="../glossary.html#term-gpu" title="Graphics Processing Unit: A chip with thousands of tiny parallel cores originally built for 3D graphics, now ideal for doing millions of AI math operations at once." data-term="GPU" data-full="Graphics Processing Unit" data-desc="A chip with thousands of tiny parallel cores originally built for 3D graphics, now ideal for doing millions of AI math operations at once.">GPU</a> <a class="vk-term vk-code-term" href="../glossary.html#term-ridge" title="Ridge Regression (L2 Regularization): Linear regression with a gentle penalty (alpha) on huge weights so correlated features don&#x27;t make the model overfit." data-term="Ridge" data-full="Ridge Regression (L2 Regularization)" data-desc="Linear regression with a gentle penalty (alpha) on huge weights so correlated features don&#x27;t make the model overfit."><code>Ridge</code></a> scored <strong><code>97.30%</code></strong> on our <strong>2,225 full-length BBC News articles</strong> — <strong>but</strong> hit two classic walls:</p>
+<h1 id="Vector-&amp;-Text-Data-%C2%B7-Part-2:-Full-Length-BBC-News-%E2%80%94-Learned-Neural-Embeddings,-HybridIndex-&amp;-IVFIndex">Vector &amp; Text Data · Part 2: Full-Length BBC News — Learned Neural Embeddings, <code>HybridIndex</code> &amp; <code>IVFIndex</code><a class="anchor-link" href="#Vector-&amp;-Text-Data-%C2%B7-Part-2:-Full-Length-BBC-News-%E2%80%94-Learned-Neural-Embeddings,-HybridIndex-&amp;-IVFIndex">¶</a></h1><p>In Chapter 5, <code>vkvec.TfidfVectorizer</code> + <a class="vk-term" href="../glossary.html#term-gpu" title="Graphics Processing Unit: A chip with thousands of tiny parallel cores originally built for 3D graphics, now ideal for doing millions of matrix and math operations at once." data-term="GPU" data-full="Graphics Processing Unit" data-desc="A chip with thousands of tiny parallel cores originally built for 3D graphics, now ideal for doing millions of matrix and math operations at once.">GPU</a> <a class="vk-term vk-code-term" href="../glossary.html#term-ridge" title="Ridge Regression (L2 Regularization): Linear regression with a gentle penalty (alpha) on huge weights so correlated features don&#x27;t make the model overfit." data-term="Ridge" data-full="Ridge Regression (L2 Regularization)" data-desc="Linear regression with a gentle penalty (alpha) on huge weights so correlated features don&#x27;t make the model overfit."><code>Ridge</code></a> scored <strong><code>97.30%</code></strong> on our <strong>2,225 full-length BBC News articles</strong> — <strong>but</strong> hit two classic walls:</p>
 <ol>
 <li><strong>Giant Sparse Vectors:</strong> Every article took <code>2,000</code> numbers (mostly zeros).</li>
 <li><strong>The Synonym Wall (<code>0.000</code>):</strong> Two phrases with the exact same meaning (<code>"football striker match coach goal"</code> vs. <code>"rugby olympic tournament champion"</code>) scored <strong><code>0.000</code></strong> because they shared zero exact words!</li>
 </ol>
-<h3 id="How-Modern-AI-Solves-This:-Learned-64-D-Neural-Embeddings-+-Hybrid-Search">How Modern AI Solves This: Learned 64-D Neural Embeddings + Hybrid Search<a class="anchor-link" href="#How-Modern-AI-Solves-This:-Learned-64-D-Neural-Embeddings-+-Hybrid-Search">¶</a></h3><p>In this chapter we use the <strong>exact same 1,780 / 445 BBC News split</strong> to:</p>
+<h3 id="How-Neural-Embeddings-Solve-This:-Learned-64-D-Neural-Embeddings-+-Hybrid-Search">How Neural Embeddings Solve This: Learned 64-D Neural Embeddings + Hybrid Search<a class="anchor-link" href="#How-Neural-Embeddings-Solve-This:-Learned-64-D-Neural-Embeddings-+-Hybrid-Search">¶</a></h3><p>In this chapter we use the <strong>exact same 1,780 / 445 BBC News split</strong> to:</p>
 <ol>
 <li>Train a <strong><code>vktorch</code> Neural Text Encoder</strong> (<code>3,000 → 128 → 64</code>-D bottleneck → <code>5</code> classes) using fused <a class="vk-term" href="../glossary.html#term-spir-v" title="Standard Portable Intermediate Representation: The compact binary bytecode that Vulkan GPUs execute. Our fused kernels compile GLSL shaders into SPIR-V once and run natively in VRAM." data-term="SPIR-V" data-full="Standard Portable Intermediate Representation" data-desc="The compact binary bytecode that Vulkan GPUs execute. Our fused kernels compile GLSL shaders into SPIR-V once and run natively in VRAM.">SPIR-V</a> <a class="vk-term vk-code-term" href="../glossary.html#term-layernorm" title="Layer Normalization: Rescales each row of neuron outputs to mean 0 and variance 1 so deep networks train smoothly without exploding or vanishing numbers." data-term="LayerNorm" data-full="Layer Normalization" data-desc="Rescales each row of neuron outputs to mean 0 and variance 1 so deep networks train smoothly without exploding or vanishing numbers."><code>LayerNorm</code></a>, <a class="vk-term vk-code-term" href="../glossary.html#term-gelu" title="Gaussian Error Linear Unit: A smooth modern activation function used in Transformers and ResNets that gently bends negative values toward zero so stacked layers can learn curves." data-term="GELU" data-full="Gaussian Error Linear Unit" data-desc="A smooth modern activation function used in Transformers and ResNets that gently bends negative values toward zero so stacked layers can learn curves."><code>GELU</code></a>, <code>CrossEntropy</code>, and <a class="vk-term vk-code-term" href="../glossary.html#term-adamw" title="Adam with Decoupled Weight Decay: The go-to modern neural network optimizer: adapts the learning rate for every weight individually and gently shrinks large weights to prevent overfitting." data-term="AdamW" data-full="Adam with Decoupled Weight Decay" data-desc="The go-to modern neural network optimizer: adapts the learning rate for every weight individually and gently shrinks large weights to prevent overfitting."><code>AdamW</code></a>.</li>
-<li>Compress every full-length article into a <strong>64-D dense meaning vector (<code>31×</code> smaller!)</strong> and beat every Classical <a class="vk-term" href="../glossary.html#term-nlp" title="Natural Language Processing: The branch of AI focused on helping computers read, search, classify, and generate human language — from TF-IDF keyword vectors to neural embeddings and LLMs." data-term="NLP" data-full="Natural Language Processing" data-desc="The branch of AI focused on helping computers read, search, classify, and generate human language — from TF-IDF keyword vectors to neural embeddings and LLMs.">NLP</a> baseline.</li>
+<li>Compress every full-length article into a <strong>64-D dense meaning vector (<code>31×</code> smaller!)</strong> and beat every Classical <a class="vk-term" href="../glossary.html#term-nlp" title="Natural Language Processing: The branch of computer science focused on helping computers read, search, classify, and generate human language — from TF-IDF keyword vectors to neural embeddings and LLMs." data-term="NLP" data-full="Natural Language Processing" data-desc="The branch of computer science focused on helping computers read, search, classify, and generate human language — from TF-IDF keyword vectors to neural embeddings and LLMs.">NLP</a> baseline.</li>
 <li><strong>Shatter the Synonym Wall</strong> on zero-word-overlap synonym pairs.</li>
 <li>Visualize the learned 64-D meaning space with <strong><a class="vk-term vk-code-term" href="../glossary.html#term-umap" title="Uniform Manifold Approximation and Projection: A fast dimensionality-reduction algorithm that projects high-dimensional vectors (like 64-D or 2,000-D embeddings) into 2D/3D maps while keeping clusters intact." data-term="UMAP" data-full="Uniform Manifold Approximation and Projection" data-desc="A fast dimensionality-reduction algorithm that projects high-dimensional vectors (like 64-D or 2,000-D embeddings) into 2D/3D maps while keeping clusters intact."><code>vkvis.UMAP</code></a></strong>.</li>
-<li>Build a production <strong><code>vkvec.HybridIndex</code></strong> fusing <strong>Okapi <a class="vk-term vk-code-term" href="../glossary.html#term-bm25" title="Best Matching 25 (Okapi BM25): The gold-standard full-text keyword search algorithm used by Elasticsearch and Lucene — scores exact word matches while balancing term frequency and document length." data-term="BM25" data-full="Best Matching 25 (Okapi BM25)" data-desc="The gold-standard full-text keyword search algorithm used by Elasticsearch and Lucene — scores exact word matches while balancing term frequency and document length."><code>BM25</code></a> keyword search</strong> + <strong>64-D <a class="vk-term" href="../glossary.html#term-gpu" title="Graphics Processing Unit: A chip with thousands of tiny parallel cores originally built for 3D graphics, now ideal for doing millions of AI math operations at once." data-term="GPU" data-full="Graphics Processing Unit" data-desc="A chip with thousands of tiny parallel cores originally built for 3D graphics, now ideal for doing millions of AI math operations at once.">GPU</a> neural search</strong> via <strong>Reciprocal Rank Fusion (<a class="vk-term vk-code-term" href="../glossary.html#term-rrf" title="Reciprocal Rank Fusion: A simple, scale-invariant formula (sum of 1 / (60 + rank)) that combines ranked results from keyword search (BM25) and neural vector search into one stronger Hybrid Search list." data-term="RRF" data-full="Reciprocal Rank Fusion" data-desc="A simple, scale-invariant formula (sum of 1 / (60 + rank)) that combines ranked results from keyword search (BM25) and neural vector search into one stronger Hybrid Search list."><code>RRF</code></a>)</strong>, and persist both model &amp; index to disk!</li>
+<li>Build a production <strong><code>vkvec.HybridIndex</code></strong> fusing <strong>Okapi <a class="vk-term vk-code-term" href="../glossary.html#term-bm25" title="Best Matching 25 (Okapi BM25): The gold-standard full-text keyword search algorithm used by Elasticsearch and Lucene — scores exact word matches while balancing term frequency and document length." data-term="BM25" data-full="Best Matching 25 (Okapi BM25)" data-desc="The gold-standard full-text keyword search algorithm used by Elasticsearch and Lucene — scores exact word matches while balancing term frequency and document length."><code>BM25</code></a> keyword search</strong> + <strong>64-D <a class="vk-term" href="../glossary.html#term-gpu" title="Graphics Processing Unit: A chip with thousands of tiny parallel cores originally built for 3D graphics, now ideal for doing millions of matrix and math operations at once." data-term="GPU" data-full="Graphics Processing Unit" data-desc="A chip with thousands of tiny parallel cores originally built for 3D graphics, now ideal for doing millions of matrix and math operations at once.">GPU</a> neural search</strong> via <strong>Reciprocal Rank Fusion (<a class="vk-term vk-code-term" href="../glossary.html#term-rrf" title="Reciprocal Rank Fusion: A simple, scale-invariant formula (sum of 1 / (60 + rank)) that combines ranked results from keyword search (BM25) and neural vector search into one stronger Hybrid Search list." data-term="RRF" data-full="Reciprocal Rank Fusion" data-desc="A simple, scale-invariant formula (sum of 1 / (60 + rank)) that combines ranked results from keyword search (BM25) and neural vector search into one stronger Hybrid Search list."><code>RRF</code></a>)</strong>, and persist both model &amp; index to disk!</li>
 </ol>
 </div>
 </div>
@@ -8261,7 +8246,7 @@ ggml_vulkan: 0 = AMD Custom GPU 0405 (RADV VANGOGH) (radv) | uma: 1 | rebar: 1 |
 <h3 id="Step-1-%C2%B7-Designing-&amp;-Training-the-vktorch-Neural-Text-Encoder-(Bottleneck-Embedding)">Step 1 · Designing &amp; Training the <code>vktorch</code> Neural Text Encoder (Bottleneck <a class="vk-term vk-code-term" href="../glossary.html#term-embedding" title="Dense Meaning Vector: A learned list of numbers (e.g. 64 or 4,096 floats) representing a word, sentence, or image so that similar meanings live close together in vector space." data-term="Embedding" data-full="Dense Meaning Vector" data-desc="A learned list of numbers (e.g. 64 or 4,096 floats) representing a word, sentence, or image so that similar meanings live close together in vector space."><code>Embedding</code></a>)<a class="anchor-link" href="#Step-1-%C2%B7-Designing-&amp;-Training-the-vktorch-Neural-Text-Encoder-(Bottleneck-Embedding)">¶</a></h3><p>Look at the architecture below: <code>3,000 → 128 → 64 → 5</code>. Why squeeze through a narrow <strong>64-neuron bottleneck</strong> right before the 5-class output head?</p>
 <ul>
 <li>Because the network <em>cannot</em> memorize 3,000 separate keywords in 64 floats — it is <strong>forced</strong> to map synonyms and related concepts (like <em>"broadband"</em>, <em>"software"</em>, <em>"microsoft"</em>, and <em>"laptop"</em>) onto the <strong>exact same 64-D direction</strong>!</li>
-<li>L2-normalizing that 64-D bottleneck puts every article on a unit hypersphere ready for instant Vulkan <a class="vk-term" href="../glossary.html#term-gpu" title="Graphics Processing Unit: A chip with thousands of tiny parallel cores originally built for 3D graphics, now ideal for doing millions of AI math operations at once." data-term="GPU" data-full="Graphics Processing Unit" data-desc="A chip with thousands of tiny parallel cores originally built for 3D graphics, now ideal for doing millions of AI math operations at once.">GPU</a> <a class="vk-term vk-code-term" href="../glossary.html#term-cosine-similarity" title="Angle-Based Vector Similarity: Measures how closely two vectors point in the same direction (1.0 = identical direction, 0.0 = unrelated). For unit-length vectors, it&#x27;s just one dot product!" data-term="Cosine Similarity" data-full="Angle-Based Vector Similarity" data-desc="Measures how closely two vectors point in the same direction (1.0 = identical direction, 0.0 = unrelated). For unit-length vectors, it&#x27;s just one dot product!"><code>Cosine Similarity</code></a> search.</li>
+<li>L2-normalizing that 64-D bottleneck puts every article on a unit hypersphere ready for instant Vulkan <a class="vk-term" href="../glossary.html#term-gpu" title="Graphics Processing Unit: A chip with thousands of tiny parallel cores originally built for 3D graphics, now ideal for doing millions of matrix and math operations at once." data-term="GPU" data-full="Graphics Processing Unit" data-desc="A chip with thousands of tiny parallel cores originally built for 3D graphics, now ideal for doing millions of matrix and math operations at once.">GPU</a> <a class="vk-term vk-code-term" href="../glossary.html#term-cosine-similarity" title="Angle-Based Vector Similarity: Measures how closely two vectors point in the same direction (1.0 = identical direction, 0.0 = unrelated). For unit-length vectors, it&#x27;s just one dot product!" data-term="Cosine Similarity" data-full="Angle-Based Vector Similarity" data-desc="Measures how closely two vectors point in the same direction (1.0 = identical direction, 0.0 = unrelated). For unit-length vectors, it&#x27;s just one dot product!"><code>Cosine Similarity</code></a> search.</li>
 </ul>
 </div>
 </div>
@@ -8464,7 +8449,7 @@ laptop computer software chip &lt;-&gt; football striker match coach g     |  +0
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <hr/>
-<h3 id="Step-3-%C2%B7-Visualizing-the-64-D-Neural-Embedding-Space-(vkvis.UMAP)">Step 3 · Visualizing the 64-D Neural Embedding Space (<a class="vk-term vk-code-term" href="../glossary.html#term-umap" title="Uniform Manifold Approximation and Projection: A fast dimensionality-reduction algorithm that projects high-dimensional vectors (like 64-D or 2,000-D embeddings) into 2D/3D maps while keeping clusters intact." data-term="UMAP" data-full="Uniform Manifold Approximation and Projection" data-desc="A fast dimensionality-reduction algorithm that projects high-dimensional vectors (like 64-D or 2,000-D embeddings) into 2D/3D maps while keeping clusters intact."><code>vkvis.UMAP</code></a>)<a class="anchor-link" href="#Step-3-%C2%B7-Visualizing-the-64-D-Neural-Embedding-Space-(vkvis.UMAP)">¶</a></h3><p>Projecting the 445 <strong>unseen test articles'</strong> 64-D neural embeddings to 2D on Vulkan <a class="vk-term" href="../glossary.html#term-gpu" title="Graphics Processing Unit: A chip with thousands of tiny parallel cores originally built for 3D graphics, now ideal for doing millions of AI math operations at once." data-term="GPU" data-full="Graphics Processing Unit" data-desc="A chip with thousands of tiny parallel cores originally built for 3D graphics, now ideal for doing millions of AI math operations at once.">GPU</a> shows 5 razor-sharp, tightly clustered topic islands!</p>
+<h3 id="Step-3-%C2%B7-Visualizing-the-64-D-Neural-Embedding-Space-(vkvis.UMAP)">Step 3 · Visualizing the 64-D Neural Embedding Space (<a class="vk-term vk-code-term" href="../glossary.html#term-umap" title="Uniform Manifold Approximation and Projection: A fast dimensionality-reduction algorithm that projects high-dimensional vectors (like 64-D or 2,000-D embeddings) into 2D/3D maps while keeping clusters intact." data-term="UMAP" data-full="Uniform Manifold Approximation and Projection" data-desc="A fast dimensionality-reduction algorithm that projects high-dimensional vectors (like 64-D or 2,000-D embeddings) into 2D/3D maps while keeping clusters intact."><code>vkvis.UMAP</code></a>)<a class="anchor-link" href="#Step-3-%C2%B7-Visualizing-the-64-D-Neural-Embedding-Space-(vkvis.UMAP)">¶</a></h3><p>Projecting the 445 <strong>unseen test articles'</strong> 64-D neural embeddings to 2D on Vulkan <a class="vk-term" href="../glossary.html#term-gpu" title="Graphics Processing Unit: A chip with thousands of tiny parallel cores originally built for 3D graphics, now ideal for doing millions of matrix and math operations at once." data-term="GPU" data-full="Graphics Processing Unit" data-desc="A chip with thousands of tiny parallel cores originally built for 3D graphics, now ideal for doing millions of matrix and math operations at once.">GPU</a> shows 5 razor-sharp, tightly clustered topic islands!</p>
 </div>
 </div>
 </div>
@@ -8508,10 +8493,10 @@ laptop computer software chip &lt;-&gt; football striker match coach g     |  +0
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <hr/>
 <h3 id="Step-4-%C2%B7-Production-Hybrid-Search:-Fusing-BM25-Keywords-+-64-D-Neural-Embeddings-(vkvec.HybridIndex)">Step 4 · Production <strong>Hybrid Search</strong>: Fusing <a class="vk-term vk-code-term" href="../glossary.html#term-bm25" title="Best Matching 25 (Okapi BM25): The gold-standard full-text keyword search algorithm used by Elasticsearch and Lucene — scores exact word matches while balancing term frequency and document length." data-term="BM25" data-full="Best Matching 25 (Okapi BM25)" data-desc="The gold-standard full-text keyword search algorithm used by Elasticsearch and Lucene — scores exact word matches while balancing term frequency and document length."><code>BM25</code></a> Keywords + 64-D Neural Embeddings (<code>vkvec.HybridIndex</code>)<a class="anchor-link" href="#Step-4-%C2%B7-Production-Hybrid-Search:-Fusing-BM25-Keywords-+-64-D-Neural-Embeddings-(vkvec.HybridIndex)">¶</a></h3><p>Neural embeddings shattered the Synonym Wall — <strong>so should we throw away keyword search completely?</strong></p>
-<p><strong>No!</strong> In real-world production <a class="vk-term" href="../glossary.html#term-ai" title="Artificial Intelligence: The broad field of building computer programs that can learn patterns, make decisions, or generate text and images." data-term="AI" data-full="Artificial Intelligence" data-desc="The broad field of building computer programs that can learn patterns, make decisions, or generate text and images.">AI</a> &amp; <a class="vk-term vk-code-term" href="../glossary.html#term-rag" title="Retrieval-Augmented Generation: Searching a Vector Database for the most relevant documents first, then feeding those retrieved snippets into an LLM so it answers with grounded facts." data-term="RAG" data-full="Retrieval-Augmented Generation" data-desc="Searching a Vector Database for the most relevant documents first, then feeding those retrieved snippets into an LLM so it answers with grounded facts."><code>RAG</code></a> systems (Elasticsearch, Qdrant, Weaviate), neural embeddings have one blind spot: <strong>rare exact names, product models, or codes</strong> (like <code>"PlayStation"</code>, <code>"FTSE"</code>, or <code>"Tony Blair"</code>). Meanwhile, classic <strong>Okapi <a class="vk-term vk-code-term" href="../glossary.html#term-bm25" title="Best Matching 25 (Okapi BM25): The gold-standard full-text keyword search algorithm used by Elasticsearch and Lucene — scores exact word matches while balancing term frequency and document length." data-term="BM25" data-full="Best Matching 25 (Okapi BM25)" data-desc="The gold-standard full-text keyword search algorithm used by Elasticsearch and Lucene — scores exact word matches while balancing term frequency and document length."><code>BM25</code></a></strong> (an inverted full-text index) nails exact words with 100% precision.</p>
+<p><strong>No!</strong> In real-world production search &amp; <a class="vk-term vk-code-term" href="../glossary.html#term-rag" title="Retrieval-Augmented Generation: Searching a Vector Database for the most relevant documents first, then feeding those retrieved snippets into an LLM so it answers with grounded facts." data-term="RAG" data-full="Retrieval-Augmented Generation" data-desc="Searching a Vector Database for the most relevant documents first, then feeding those retrieved snippets into an LLM so it answers with grounded facts."><code>RAG</code></a> systems (Elasticsearch, Qdrant, Weaviate), neural embeddings have one blind spot: <strong>rare exact names, product models, or codes</strong> (like <code>"PlayStation"</code>, <code>"FTSE"</code>, or <code>"Tony Blair"</code>). Meanwhile, classic <strong>Okapi <a class="vk-term vk-code-term" href="../glossary.html#term-bm25" title="Best Matching 25 (Okapi BM25): The gold-standard full-text keyword search algorithm used by Elasticsearch and Lucene — scores exact word matches while balancing term frequency and document length." data-term="BM25" data-full="Best Matching 25 (Okapi BM25)" data-desc="The gold-standard full-text keyword search algorithm used by Elasticsearch and Lucene — scores exact word matches while balancing term frequency and document length."><code>BM25</code></a></strong> (an inverted full-text index) nails exact words with 100% precision.</p>
 <p>The production solution is <strong><a class="vk-term" href="../glossary.html#term-hybrid-search" title="BM25 Keyword + Neural Vector Search: Running exact full-text search (BM25) and semantic GPU vector search together and fusing them with RRF — the production standard for RAG so both rare names/codes and synonyms match." data-term="Hybrid Search" data-full="BM25 Keyword + Neural Vector Search" data-desc="Running exact full-text search (BM25) and semantic GPU vector search together and fusing them with RRF — the production standard for RAG so both rare names/codes and synonyms match.">Hybrid Search</a></strong> with <strong>Reciprocal Rank Fusion (<a class="vk-term vk-code-term" href="../glossary.html#term-rrf" title="Reciprocal Rank Fusion: A simple, scale-invariant formula (sum of 1 / (60 + rank)) that combines ranked results from keyword search (BM25) and neural vector search into one stronger Hybrid Search list." data-term="RRF" data-full="Reciprocal Rank Fusion" data-desc="A simple, scale-invariant formula (sum of 1 / (60 + rank)) that combines ranked results from keyword search (BM25) and neural vector search into one stronger Hybrid Search list."><code>RRF</code></a>)</strong>:</p>
 <ol>
-<li>Run <strong><a class="vk-term" href="../glossary.html#term-gpu" title="Graphics Processing Unit: A chip with thousands of tiny parallel cores originally built for 3D graphics, now ideal for doing millions of AI math operations at once." data-term="GPU" data-full="Graphics Processing Unit" data-desc="A chip with thousands of tiny parallel cores originally built for 3D graphics, now ideal for doing millions of AI math operations at once.">GPU</a> Vector Search</strong> (<code>vkvec.VectorIndex</code>) to capture meaning &amp; synonyms.</li>
+<li>Run <strong><a class="vk-term" href="../glossary.html#term-gpu" title="Graphics Processing Unit: A chip with thousands of tiny parallel cores originally built for 3D graphics, now ideal for doing millions of matrix and math operations at once." data-term="GPU" data-full="Graphics Processing Unit" data-desc="A chip with thousands of tiny parallel cores originally built for 3D graphics, now ideal for doing millions of matrix and math operations at once.">GPU</a> Vector Search</strong> (<code>vkvec.VectorIndex</code>) to capture meaning &amp; synonyms.</li>
 <li>Run <strong><a class="vk-term" href="../glossary.html#term-bm25" title="Best Matching 25 (Okapi BM25): The gold-standard full-text keyword search algorithm used by Elasticsearch and Lucene — scores exact word matches while balancing term frequency and document length." data-term="BM25" data-full="Best Matching 25 (Okapi BM25)" data-desc="The gold-standard full-text keyword search algorithm used by Elasticsearch and Lucene — scores exact word matches while balancing term frequency and document length.">BM25</a> Full-Text Search</strong> (<code>vkvec.BM25Index</code>) to capture exact names, codes &amp; tickers.</li>
 <li>Fuse both ranked lists with <strong><a class="vk-term vk-code-term" href="../glossary.html#term-rrf" title="Reciprocal Rank Fusion: A simple, scale-invariant formula (sum of 1 / (60 + rank)) that combines ranked results from keyword search (BM25) and neural vector search into one stronger Hybrid Search list." data-term="RRF" data-full="Reciprocal Rank Fusion" data-desc="A simple, scale-invariant formula (sum of 1 / (60 + rank)) that combines ranked results from keyword search (BM25) and neural vector search into one stronger Hybrid Search list."><code>RRF</code></a></strong>: <code>score(d) = sum(w / (60 + rank))</code> — scale-invariant, zero fragile score tuning!</li>
 </ol>
@@ -8684,7 +8669,7 @@ laptop computer software chip &lt;-&gt; football striker match coach g     |  +0
 <td>Learned 3×3 filters beat hand-crafted edges</td>
 </tr>
 <tr>
-<td><strong>Vector / Text (<a class="vk-term vk-code-term" href="../glossary.html#term-nlp" title="Natural Language Processing: The branch of AI focused on helping computers read, search, classify, and generate human language — from TF-IDF keyword vectors to neural embeddings and LLMs." data-term="NLP" data-full="Natural Language Processing" data-desc="The branch of AI focused on helping computers read, search, classify, and generate human language — from TF-IDF keyword vectors to neural embeddings and LLMs."><code>NLP</code></a>)</strong></td>
+<td><strong>Vector / Text (<a class="vk-term vk-code-term" href="../glossary.html#term-nlp" title="Natural Language Processing: The branch of computer science focused on helping computers read, search, classify, and generate human language — from TF-IDF keyword vectors to neural embeddings and LLMs." data-term="NLP" data-full="Natural Language Processing" data-desc="The branch of computer science focused on helping computers read, search, classify, and generate human language — from TF-IDF keyword vectors to neural embeddings and LLMs."><code>NLP</code></a>)</strong></td>
 <td>Ch. 5–6</td>
 <td>Full-Length BBC News (2,225 articles)</td>
 <td><code>97.30%</code> (2,000-D <a class="vk-term vk-code-term" href="../glossary.html#term-tf-idf" title="Term Frequency - Inverse Document Frequency: A classic formula that turns text into a vector by boosting distinctive topic words and down-weighting common filler words like &#x27;the&#x27; and &#x27;said&#x27;." data-term="TF-IDF" data-full="Term Frequency - Inverse Document Frequency" data-desc="A classic formula that turns text into a vector by boosting distinctive topic words and down-weighting common filler words like &#x27;the&#x27; and &#x27;said&#x27;."><code>TF-IDF</code></a> + <a class="vk-term" href="../glossary.html#term-ridge" title="Ridge Regression (L2 Regularization): Linear regression with a gentle penalty (alpha) on huge weights so correlated features don&#x27;t make the model overfit." data-term="Ridge" data-full="Ridge Regression (L2 Regularization)" data-desc="Linear regression with a gentle penalty (alpha) on huge weights so correlated features don&#x27;t make the model overfit.">Ridge</a>)</td>

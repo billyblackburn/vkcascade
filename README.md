@@ -1,4 +1,4 @@
-# `vkdata` — Hands-On AI, Machine Learning & Scientific Computing on Open Vulkan
+# `vkdata` — Hands-On Machine Learning, Deep Learning & Scientific Computing on Open Vulkan
 
 [![CI](https://github.com/billyblackburn/vkdata/actions/workflows/ci.yml/badge.svg)](https://github.com/billyblackburn/vkdata/actions/workflows/ci.yml)
 
@@ -35,7 +35,7 @@ pixi run lab        # Launch JupyterLab to run any book chapter locally
 
 ## What's Inside
 
-- **Interactive Online Book ([`billyblackburn.github.io/vkdata`](https://billyblackburn.github.io/vkdata/)):** Start with AI Foundations (Perceptron, MLPs, & Qubits), then pick any **2-chapter track** (Classical ML / Science → Deep Learning / Quantum AI) across Tabular, Image, Vector/Text, Time-Series, Graph, Geospatial, Sequence/Language, and Scientific Computing (Genomics & Quantum Computing).
+- **Interactive Online Book ([`billyblackburn.github.io/vkdata`](https://billyblackburn.github.io/vkdata/)):** Start with ML Foundations (Perceptron, MLPs, & Qubits), then pick any **2-chapter track** (Classical ML / Science → Deep Learning / Variational Quantum) across Tabular, Image, Vector/Text, Time-Series, Graph, Geospatial, Sequence/Language, and Scientific Computing (Genomics & Quantum Computing).
 - **19 Pure-Vulkan Packages ([API Docs](https://billyblackburn.github.io/vkdata/reference.html)):** `vknumpy` (`@vnp.kernel`, `vnp.fuse()`, `vnp.batch()`, `vnp.Graph`, `cuSOLVER`-style `linalg`, `CUB`/`Thrust`-style `cub`), `vkpandas`, `vkscipy` (incl. `cuSPARSE`/`cuDSS`-style `sparse`), `vklearn`, `vktorch`, `vkvec`, `vktime`, `vkgraph`, `vkspatial`, `vkvis`, `vkshader`, `vkcolorcet`, `vkholoviews`, `vkgeoviews`, `vkplot`, `vkpanel`, `vkastro`, `vkbio`, and `vkquantum`.
 - **Notebooks & Bonus Labs ([`examples/`](examples/)):** Every book chapter notebook, Vulkan GPU compute puzzles (`examples/00_vulkan_gpu_puzzles/`), VRAM/OOM streaming lab, and 3D GPU showcases.
 - **Benchmarks ([`benchmarks/`](benchmarks/)):** Reproducible Vulkan vs. NVIDIA CUDA (15 W) and CPU benchmarks for GEMM, bandwidth, `vnp.Graph`, `vknumpy.cub`, and `vkscipy.sparse`.

@@ -48,7 +48,7 @@ PACKAGES: List[Tuple[str, str, str, str, str, str, List[str]]] = [
     ),
     (
         "vklearn",
-        "AI, ML, Search & Time-Series",
+        "ML, Search & Time-Series",
         "#72f1b8",
         "scikit-learn / cuML",
         "Classical Machine Learning on Vulkan GPU: scalers, LinearRegression, Ridge, LogisticRegression, Perceptron, PCA, KMeans, KNN, Pipelines, and evaluation metrics.",
@@ -57,7 +57,7 @@ PACKAGES: List[Tuple[str, str, str, str, str, str, List[str]]] = [
     ),
     (
         "vktorch",
-        "AI, ML, Search & Time-Series",
+        "ML, Search & Time-Series",
         "#72f1b8",
         "PyTorch",
         "Dynamic reverse-mode autograd and deep learning framework with fused single-pass SPIR-V kernels (LayerNorm, RMSNorm, GELU, SiLU, SwiGLU, Softmax, CrossEntropy, AdamW, Conv2d im2col, MaxPool2d, RoPE, KV-Cache, LoRA).",
@@ -66,7 +66,7 @@ PACKAGES: List[Tuple[str, str, str, str, str, str, List[str]]] = [
     ),
     (
         "vkvec",
-        "AI, ML, Search & Time-Series",
+        "ML, Search & Time-Series",
         "#72f1b8",
         "FAISS / Qdrant / ChromaDB",
         "In-VRAM Vulkan GPU Vector Database & Hybrid Search engine: Cosine/L2/Dot VectorIndex with metadata filters, Okapi BM25Index full-text inverted index, Reciprocal Rank Fusion (HybridIndex), GPU TfidfVectorizer, and RAG chunk_text.",
@@ -75,7 +75,7 @@ PACKAGES: List[Tuple[str, str, str, str, str, str, List[str]]] = [
     ),
     (
         "vktime",
-        "AI, ML, Search & Time-Series",
+        "ML, Search & Time-Series",
         "#ff9e64",
         "Timescale / statsmodels",
         "GPU Time-Series database & signal toolkit: TimeSeries container (resampling, detrending, persistence), rolling stats & EWMA, supervised lag matrices, 1D-CNN sliding windows, leak-free temporal_split, GPU autocorrelation, periodogram, anomaly detection, and astronomy phase_fold.",
@@ -84,7 +84,7 @@ PACKAGES: List[Tuple[str, str, str, str, str, str, List[str]]] = [
     ),
     (
         "vkgraph",
-        "AI, ML, Search & Time-Series",
+        "ML, Search & Time-Series",
         "#c792ea",
         "NetworkX / PyG / cuGraph",
         "In-VRAM Vulkan GPU Graph Database & Analytics: Graph (from edge lists or vkpandas DataFrames), GPU PageRank, BFS shortest_path, GraphRAG k_hop_neighbors, GPU Label Propagation, normalized_adjacency for vktorch GCNs, Karate Club & Cora loaders, and SynthWave render_graph.",
@@ -93,7 +93,7 @@ PACKAGES: List[Tuple[str, str, str, str, str, str, List[str]]] = [
     ),
     (
         "vkvis",
-        "AI, ML, Search & Time-Series",
+        "ML, Search & Time-Series",
         "#72f1b8",
         "UMAP / mlx-vis",
         "Pure-Vulkan GPU manifold learning and dimensionality reduction (UMAP, TSNE, PaCMAP, LocalMAP, TriMap, DREAMS, CNE, NNDescent) plus crisp 2D/3D embedding renderers.",

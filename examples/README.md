@@ -2,13 +2,13 @@
 
 Every folder below mirrors the **[Online Book](https://billyblackburn.github.io/vkdata/)** chapter-for-chapter — 100% pure Vulkan GPU, zero NumPy, zero CUDA/ROCm.
 
-## Part 0 · AI Foundations (`00_foundations/`)
+## Part 0 · ML Foundations (`00_foundations/`)
 | Notebook | Topic |
 |---|---|
 | [`00_foundations/00a_the_perceptron.ipynb`](00_foundations/00a_the_perceptron.ipynb) | How a single artificial neuron works (`AND`/`OR`/`NOT`/`NAND`/`NOR`, learning a line, hitting `XOR`) |
 | [`00_foundations/00b_multi_layer_perceptron.ipynb`](00_foundations/00b_multi_layer_perceptron.ipynb) | Bending space with `GELU`, solving `XOR` & concentric circles, and the 3 → 8B parameter ladder |
 
-## AI by Data Type
+## Machine Learning by Data Type
 | Folder | Data Type | Part 1 · Classical ML | Part 2 · Deep Learning (`vktorch`) |
 |---|---|---|---|
 | **`01_tabular/`** | **Tabular** *(California Housing)* | [`01_housing_classical_ml.ipynb`](01_tabular/01_housing_classical_ml.ipynb) | [`02_housing_neural_network.ipynb`](01_tabular/02_housing_neural_network.ipynb) |

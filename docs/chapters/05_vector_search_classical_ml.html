@@ -6844,9 +6844,7 @@ all of MD as it is not optimized for dense, information rich UIs.
    * https://material-components-web.appspot.com/elevation.html
    */
 
-  /* The dark theme shadows need a bit of work, but this will probably also require work on the core layout
-   * colors used in the theme as well. */
-  --jp-shadow-base-lightness: 32;
+  --jp-shadow-base-lightness: 0;
   --jp-shadow-umbra-color: rgba(
     var(--jp-shadow-base-lightness),
     var(--jp-shadow-base-lightness),
@@ -6900,10 +6898,10 @@ all of MD as it is not optimized for dense, information rich UIs.
    */
 
   --jp-border-width: 1px;
-  --jp-border-color0: var(--md-grey-700);
-  --jp-border-color1: var(--md-grey-700);
-  --jp-border-color2: var(--md-grey-800);
-  --jp-border-color3: var(--md-grey-900);
+  --jp-border-color0: var(--md-grey-400);
+  --jp-border-color1: var(--md-grey-400);
+  --jp-border-color2: var(--md-grey-300);
+  --jp-border-color3: var(--md-grey-200);
   --jp-inverse-border-color: var(--md-grey-600);
   --jp-border-radius: 2px;
 
@@ -6932,20 +6930,20 @@ all of MD as it is not optimized for dense, information rich UIs.
    */
 
   /* Defaults use Material Design specification */
-  --jp-ui-font-color0: rgba(255, 255, 255, 1);
-  --jp-ui-font-color1: rgba(255, 255, 255, 0.87);
-  --jp-ui-font-color2: rgba(255, 255, 255, 0.54);
-  --jp-ui-font-color3: rgba(255, 255, 255, 0.38);
+  --jp-ui-font-color0: rgba(0, 0, 0, 1);
+  --jp-ui-font-color1: rgba(0, 0, 0, 0.87);
+  --jp-ui-font-color2: rgba(0, 0, 0, 0.54);
+  --jp-ui-font-color3: rgba(0, 0, 0, 0.38);
 
   /*
    * Use these against the brand/accent/warn/error colors.
    * These will typically go from light to darker, in both a dark and light theme.
    */
 
-  --jp-ui-inverse-font-color0: rgba(0, 0, 0, 1);
-  --jp-ui-inverse-font-color1: rgba(0, 0, 0, 0.8);
-  --jp-ui-inverse-font-color2: rgba(0, 0, 0, 0.5);
-  --jp-ui-inverse-font-color3: rgba(0, 0, 0, 0.3);
+  --jp-ui-inverse-font-color0: rgba(255, 255, 255, 1);
+  --jp-ui-inverse-font-color1: rgba(255, 255, 255, 1);
+  --jp-ui-inverse-font-color2: rgba(255, 255, 255, 0.7);
+  --jp-ui-inverse-font-color3: rgba(255, 255, 255, 0.5);
 
   /* Content Fonts
    *
@@ -6973,11 +6971,11 @@ all of MD as it is not optimized for dense, information rich UIs.
   --jp-content-heading-font-weight: 500;
 
   /* Defaults use Material Design specification */
-  --jp-content-font-color0: rgba(255, 255, 255, 1);
-  --jp-content-font-color1: rgba(255, 255, 255, 1);
-  --jp-content-font-color2: rgba(255, 255, 255, 0.7);
-  --jp-content-font-color3: rgba(255, 255, 255, 0.5);
-  --jp-content-link-color: var(--md-blue-300);
+  --jp-content-font-color0: rgba(0, 0, 0, 1);
+  --jp-content-font-color1: rgba(0, 0, 0, 0.87);
+  --jp-content-font-color2: rgba(0, 0, 0, 0.54);
+  --jp-content-font-color3: rgba(0, 0, 0, 0.38);
+  --jp-content-link-color: var(--md-blue-900);
   --jp-content-font-family: system-ui, -apple-system, blinkmacsystemfont,
     'Segoe UI', helvetica, arial, sans-serif, 'Apple Color Emoji',
     'Segoe UI Emoji', 'Segoe UI Symbol';
@@ -7008,10 +7006,10 @@ all of MD as it is not optimized for dense, information rich UIs.
    * theme these would go from light to dark.
    */
 
-  --jp-layout-color0: #111;
-  --jp-layout-color1: var(--md-grey-900);
-  --jp-layout-color2: var(--md-grey-800);
-  --jp-layout-color3: var(--md-grey-700);
+  --jp-layout-color0: white;
+  --jp-layout-color1: white;
+  --jp-layout-color2: var(--md-grey-200);
+  --jp-layout-color3: var(--md-grey-400);
   --jp-layout-color4: var(--md-grey-600);
 
   /* Inverse Layout
@@ -7020,40 +7018,40 @@ all of MD as it is not optimized for dense, information rich UIs.
    * theme these would go from dark to light.
    */
 
-  --jp-inverse-layout-color0: white;
-  --jp-inverse-layout-color1: white;
-  --jp-inverse-layout-color2: var(--md-grey-200);
-  --jp-inverse-layout-color3: var(--md-grey-400);
+  --jp-inverse-layout-color0: #111;
+  --jp-inverse-layout-color1: var(--md-grey-900);
+  --jp-inverse-layout-color2: var(--md-grey-800);
+  --jp-inverse-layout-color3: var(--md-grey-700);
   --jp-inverse-layout-color4: var(--md-grey-600);
 
   /* Brand/accent */
 
-  --jp-brand-color0: var(--md-blue-700);
-  --jp-brand-color1: var(--md-blue-500);
+  --jp-brand-color0: var(--md-blue-900);
+  --jp-brand-color1: var(--md-blue-700);
   --jp-brand-color2: var(--md-blue-300);
   --jp-brand-color3: var(--md-blue-100);
   --jp-brand-color4: var(--md-blue-50);
-  --jp-accent-color0: var(--md-green-700);
-  --jp-accent-color1: var(--md-green-500);
+  --jp-accent-color0: var(--md-green-900);
+  --jp-accent-color1: var(--md-green-700);
   --jp-accent-color2: var(--md-green-300);
   --jp-accent-color3: var(--md-green-100);
 
   /* State colors (warn, error, success, info) */
 
-  --jp-warn-color0: var(--md-orange-700);
-  --jp-warn-color1: var(--md-orange-500);
+  --jp-warn-color0: var(--md-orange-900);
+  --jp-warn-color1: var(--md-orange-700);
   --jp-warn-color2: var(--md-orange-300);
   --jp-warn-color3: var(--md-orange-100);
-  --jp-error-color0: var(--md-red-700);
-  --jp-error-color1: var(--md-red-500);
+  --jp-error-color0: var(--md-red-900);
+  --jp-error-color1: var(--md-red-700);
   --jp-error-color2: var(--md-red-300);
   --jp-error-color3: var(--md-red-100);
-  --jp-success-color0: var(--md-green-700);
-  --jp-success-color1: var(--md-green-500);
+  --jp-success-color0: var(--md-green-900);
+  --jp-success-color1: var(--md-green-700);
   --jp-success-color2: var(--md-green-300);
   --jp-success-color3: var(--md-green-100);
-  --jp-info-color0: var(--md-cyan-700);
-  --jp-info-color1: var(--md-cyan-500);
+  --jp-info-color0: var(--md-cyan-900);
+  --jp-info-color1: var(--md-cyan-700);
   --jp-info-color2: var(--md-cyan-300);
   --jp-info-color3: var(--md-cyan-100);
 
@@ -7063,8 +7061,8 @@ all of MD as it is not optimized for dense, information rich UIs.
   --jp-cell-collapser-width: 8px;
   --jp-cell-collapser-min-height: 20px;
   --jp-cell-collapser-not-active-hover-opacity: 0.6;
-  --jp-cell-editor-background: var(--jp-layout-color1);
-  --jp-cell-editor-border-color: var(--md-grey-700);
+  --jp-cell-editor-background: var(--md-grey-100);
+  --jp-cell-editor-border-color: var(--md-grey-300);
   --jp-cell-editor-box-shadow: inset 0 0 2px var(--md-blue-300);
   --jp-cell-editor-active-background: var(--jp-layout-color0);
   --jp-cell-editor-active-border-color: var(--jp-brand-color1);
@@ -7072,8 +7070,8 @@ all of MD as it is not optimized for dense, information rich UIs.
   --jp-cell-prompt-font-family: var(--jp-code-font-family-default);
   --jp-cell-prompt-letter-spacing: 0;
   --jp-cell-prompt-opacity: 1;
-  --jp-cell-prompt-not-active-opacity: 1;
-  --jp-cell-prompt-not-active-font-color: var(--md-grey-300);
+  --jp-cell-prompt-not-active-opacity: 0.5;
+  --jp-cell-prompt-not-active-font-color: var(--md-grey-700);
 
   /* A custom blend of MD grey and blue 600
    * See https://meyerweb.com/eric/tools/color-blend/#546E7A:1E88E5:5:hex */
@@ -7087,7 +7085,7 @@ all of MD as it is not optimized for dense, information rich UIs.
 
   --jp-notebook-padding: 10px;
   --jp-notebook-select-background: var(--jp-layout-color1);
-  --jp-notebook-multiselected-color: rgba(33, 150, 243, 0.24);
+  --jp-notebook-multiselected-color: var(--md-blue-50);
 
   /* The scroll padding is calculated to fill enough space at the bottom of the
   notebook to show one single-line cell (with appropriate padding) at the top
@@ -7102,13 +7100,13 @@ all of MD as it is not optimized for dense, information rich UIs.
 
   /* Rendermime styles */
 
-  --jp-rendermime-error-background: rgba(244, 67, 54, 0.28);
-  --jp-rendermime-table-row-background: var(--md-grey-900);
-  --jp-rendermime-table-row-hover-background: rgba(3, 169, 244, 0.2);
+  --jp-rendermime-error-background: #fdd;
+  --jp-rendermime-table-row-background: var(--md-grey-100);
+  --jp-rendermime-table-row-hover-background: var(--md-light-blue-50);
 
   /* Dialog specific styles */
 
-  --jp-dialog-background: rgba(0, 0, 0, 0.6);
+  --jp-dialog-background: rgba(0, 0, 0, 0.25);
 
   /* Console specific styles */
 
@@ -7116,12 +7114,12 @@ all of MD as it is not optimized for dense, information rich UIs.
 
   /* Toolbar specific styles */
 
-  --jp-toolbar-border-color: var(--jp-border-color2);
+  --jp-toolbar-border-color: var(--jp-border-color1);
   --jp-toolbar-micro-height: 8px;
   --jp-toolbar-background: var(--jp-layout-color1);
-  --jp-toolbar-box-shadow: 0 0 2px 0 rgba(0, 0, 0, 0.8);
+  --jp-toolbar-box-shadow: 0 0 2px 0 rgba(0, 0, 0, 0.24);
   --jp-toolbar-header-margin: 4px 4px 0 4px;
-  --jp-toolbar-active-background: var(--jp-layout-color0);
+  --jp-toolbar-active-background: var(--md-grey-300);
 
   /* Statusbar specific styles */
 
@@ -7130,43 +7128,43 @@ all of MD as it is not optimized for dense, information rich UIs.
   /* Input field styles */
 
   --jp-input-box-shadow: inset 0 0 2px var(--md-blue-300);
-  --jp-input-active-background: var(--jp-layout-color0);
-  --jp-input-hover-background: var(--jp-layout-color2);
-  --jp-input-background: var(--md-grey-800);
+  --jp-input-active-background: var(--jp-layout-color1);
+  --jp-input-hover-background: var(--jp-layout-color1);
+  --jp-input-background: var(--md-grey-100);
   --jp-input-border-color: var(--jp-inverse-border-color);
   --jp-input-active-border-color: var(--jp-brand-color1);
   --jp-input-active-box-shadow-color: rgba(19, 124, 189, 0.3);
 
   /* General editor styles */
 
-  --jp-editor-selected-background: var(--jp-layout-color2);
-  --jp-editor-selected-focused-background: rgba(33, 150, 243, 0.24);
+  --jp-editor-selected-background: #d9d9d9;
+  --jp-editor-selected-focused-background: #d7d4f0;
   --jp-editor-cursor-color: var(--jp-ui-font-color0);
 
   /* Code mirror specific styles */
 
-  --jp-mirror-editor-keyword-color: var(--md-green-500);
-  --jp-mirror-editor-atom-color: var(--md-blue-300);
-  --jp-mirror-editor-number-color: var(--md-green-400);
-  --jp-mirror-editor-def-color: var(--md-blue-600);
-  --jp-mirror-editor-variable-color: var(--md-grey-300);
-  --jp-mirror-editor-variable-2-color: var(--md-blue-500);
-  --jp-mirror-editor-variable-3-color: var(--md-green-600);
-  --jp-mirror-editor-punctuation-color: var(--md-blue-400);
-  --jp-mirror-editor-property-color: var(--md-blue-400);
+  --jp-mirror-editor-keyword-color: #008000;
+  --jp-mirror-editor-atom-color: #88f;
+  --jp-mirror-editor-number-color: #080;
+  --jp-mirror-editor-def-color: #00f;
+  --jp-mirror-editor-variable-color: var(--md-grey-900);
+  --jp-mirror-editor-variable-2-color: rgb(0, 54, 109);
+  --jp-mirror-editor-variable-3-color: #085;
+  --jp-mirror-editor-punctuation-color: #05a;
+  --jp-mirror-editor-property-color: #05a;
   --jp-mirror-editor-operator-color: #a2f;
   --jp-mirror-editor-comment-color: #408080;
-  --jp-mirror-editor-string-color: #ff7070;
-  --jp-mirror-editor-string-2-color: var(--md-purple-300);
+  --jp-mirror-editor-string-color: #ba2121;
+  --jp-mirror-editor-string-2-color: #708;
   --jp-mirror-editor-meta-color: #a2f;
   --jp-mirror-editor-qualifier-color: #555;
-  --jp-mirror-editor-builtin-color: var(--md-green-600);
+  --jp-mirror-editor-builtin-color: #008000;
   --jp-mirror-editor-bracket-color: #997;
-  --jp-mirror-editor-tag-color: var(--md-green-700);
-  --jp-mirror-editor-attribute-color: var(--md-blue-700);
-  --jp-mirror-editor-header-color: var(--md-blue-500);
-  --jp-mirror-editor-quote-color: var(--md-green-300);
-  --jp-mirror-editor-link-color: var(--md-blue-700);
+  --jp-mirror-editor-tag-color: #170;
+  --jp-mirror-editor-attribute-color: #00c;
+  --jp-mirror-editor-header-color: blue;
+  --jp-mirror-editor-quote-color: #090;
+  --jp-mirror-editor-link-color: #00c;
   --jp-mirror-editor-error-color: #f00;
   --jp-mirror-editor-hr-color: #999;
 
@@ -7176,17 +7174,17 @@ all of MD as it is not optimized for dense, information rich UIs.
     and the icon of the user.
   */
 
-  --jp-collaborator-color1: #ad4a00;
-  --jp-collaborator-color2: #7b6a00;
-  --jp-collaborator-color3: #007e00;
-  --jp-collaborator-color4: #008772;
-  --jp-collaborator-color5: #0079b9;
-  --jp-collaborator-color6: #8b45c6;
-  --jp-collaborator-color7: #be208b;
+  --jp-collaborator-color1: #ffad8e;
+  --jp-collaborator-color2: #dac83d;
+  --jp-collaborator-color3: #72dd76;
+  --jp-collaborator-color4: #00e4d0;
+  --jp-collaborator-color5: #45d4ff;
+  --jp-collaborator-color6: #e2b1ff;
+  --jp-collaborator-color7: #ff9de6;
 
   /* Vega extension styles */
 
-  --jp-vega-background: var(--md-grey-400);
+  --jp-vega-background: white;
 
   /* Sidebar-related styles */
 
@@ -7194,28 +7192,15 @@ all of MD as it is not optimized for dense, information rich UIs.
 
   /* Search-related styles */
 
-  --jp-search-toggle-off-opacity: 0.6;
+  --jp-search-toggle-off-opacity: 0.5;
   --jp-search-toggle-hover-opacity: 0.8;
   --jp-search-toggle-on-opacity: 1;
-  --jp-search-selected-match-background-color: rgb(255, 225, 0);
+  --jp-search-selected-match-background-color: rgb(245, 200, 0);
   --jp-search-selected-match-color: black;
   --jp-search-unselected-match-background-color: var(
     --jp-inverse-layout-color0
   );
   --jp-search-unselected-match-color: var(--jp-ui-inverse-font-color0);
-
-  /* scrollbar related styles. Supports every browser except Edge. */
-
-  /* colors based on JetBrain's Darcula theme */
-
-  --jp-scrollbar-background-color: #3f4244;
-  --jp-scrollbar-thumb-color: 88, 96, 97; /* need to specify thumb color as an RGB triplet */
-  --jp-scrollbar-endpad: 3px; /* the minimum gap between the thumb and the ends of a scrollbar */
-
-  /* hacks for setting the thumb shape. These do nothing in Firefox */
-
-  --jp-scrollbar-thumb-margin: 3.5px; /* the space in between the sides of the thumb and the track */
-  --jp-scrollbar-thumb-radius: 9px; /* set to a large-ish value for rounded endcaps on the thumb */
 
   /* Icon colors that work well with light or dark backgrounds */
   --jp-icon-contrast-color0: var(--md-purple-600);
@@ -7237,15 +7222,15 @@ all of MD as it is not optimized for dense, information rich UIs.
   /* File or activity icons and switch semantic variables */
   --jp-jupyter-icon-color: #f37626;
   --jp-notebook-icon-color: #f37626;
-  --jp-json-icon-color: var(--md-orange-500);
-  --jp-console-icon-background-color: var(--md-blue-500);
+  --jp-json-icon-color: var(--md-orange-700);
+  --jp-console-icon-background-color: var(--md-blue-700);
   --jp-console-icon-color: white;
-  --jp-terminal-icon-background-color: var(--md-grey-200);
-  --jp-terminal-icon-color: var(--md-grey-800);
-  --jp-text-editor-icon-color: var(--md-grey-200);
-  --jp-inspector-icon-color: var(--md-grey-200);
+  --jp-terminal-icon-background-color: var(--md-grey-800);
+  --jp-terminal-icon-color: var(--md-grey-200);
+  --jp-text-editor-icon-color: var(--md-grey-700);
+  --jp-inspector-icon-color: var(--md-grey-700);
   --jp-switch-color: var(--md-grey-400);
-  --jp-switch-true-position-color: var(--md-orange-700);
+  --jp-switch-true-position-color: var(--md-orange-900);
 }
 </style>
 <style type="text/css">
@@ -8152,8 +8137,8 @@ a.anchor-link {
 </style>
 
 </head>
-<body class="jp-Notebook" data-jp-theme-light="false" data-jp-theme-name="JupyterLab Dark">
-<div class="vkbook-nav"><span style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;"><a href="../index.html">&larr; Home</a><a class="gloss-btn" href="../glossary.html">Glossary</a><a class="gloss-btn" href="../reference.html">API Docs</a><button type="button" class="code-all-btn" id="vk-toggle-all-code">Show All Code</button><button type="button" class="font-btn" id="vk-font-dec" title="Decrease font size">A&minus;</button><button type="button" class="font-btn" id="vk-font-inc" title="Increase font size">A+</button></span><span class="title">Vectors &amp; Text &middot; Part 1: Classical NLP</span><span style="display:flex;gap:6px;"><a href="04_fashion_cnn_deep_learning.html">&larr; Prev</a><a href="06_vector_embeddings_neural_net.html">Next &rarr;</a></span></div><div class="vk-reader-banner"><strong>Reader Mode:</strong> Modern AI coding assistants can write and run this code for you &mdash; so Python cells start collapsed to keep the book easy to read. Tap any <code>&lt;/&gt; Show Code</code> bar (or <strong>Show All Code</strong> above) whenever you want to peek under the hood and see how it works.</div>
+<body class="jp-Notebook" data-jp-theme-light="true" data-jp-theme-name="JupyterLab Light">
+<div class="vkbook-nav"><span style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;"><a href="../index.html">&larr; Home</a><a class="gloss-btn" href="../glossary.html">Glossary</a><a class="gloss-btn" href="../reference.html">API Docs</a><button type="button" class="code-all-btn" id="vk-toggle-all-code">Show All Code</button><button type="button" class="font-btn" id="vk-font-dec" title="Decrease font size">A&minus;</button><button type="button" class="font-btn" id="vk-font-inc" title="Increase font size">A+</button></span><span class="title">Vectors &amp; Text &middot; Part 1: Classical NLP</span><span style="display:flex;gap:6px;"><a href="04_fashion_cnn_deep_learning.html">&larr; Prev</a><a href="06_vector_embeddings_neural_net.html">Next &rarr;</a></span></div><div class="vk-reader-banner"><strong>Reader Mode:</strong> Modern coding assistants can write and run this code for you &mdash; so Python cells start collapsed to keep the book easy to read. Tap any <code>&lt;/&gt; Show Code</code> bar (or <strong>Show All Code</strong> above) whenever you want to peek under the hood and see how it works.</div>
 
 <main>
 <div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=7ad475c0">
@@ -8162,26 +8147,26 @@ a.anchor-link {
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h1 id="Vector-&amp;-Text-Data-%C2%B7-Part-1:-Full-Length-BBC-News-%E2%80%94-TF-IDF,-RAG-Chunking-&amp;-GPU-Vector-Search-(vkvec)">Vector &amp; Text Data · Part 1: Full-Length BBC News — TF-IDF, RAG Chunking &amp; GPU Vector Search (<code>vkvec</code>)<a class="anchor-link" href="#Vector-&amp;-Text-Data-%C2%B7-Part-1:-Full-Length-BBC-News-%E2%80%94-TF-IDF,-RAG-Chunking-&amp;-GPU-Vector-Search-(vkvec)">¶</a></h1><p>In Chapters 1–2 we worked with <strong>Tabular data</strong> (rows and columns of numbers). In Chapters 3–4 we worked with <strong>Image data</strong> (2D grids of pixels). Now we tackle the third pillar of modern <a class="vk-term" href="../glossary.html#term-ai" title="Artificial Intelligence: The broad field of building computer programs that can learn patterns, make decisions, or generate text and images." data-term="AI" data-full="Artificial Intelligence" data-desc="The broad field of building computer programs that can learn patterns, make decisions, or generate text and images.">AI</a>: <strong>Vector / Text Data &amp; Natural Language Processing (<a class="vk-term vk-code-term" href="../glossary.html#term-nlp" title="Natural Language Processing: The branch of AI focused on helping computers read, search, classify, and generate human language — from TF-IDF keyword vectors to neural embeddings and LLMs." data-term="NLP" data-full="Natural Language Processing" data-desc="The branch of AI focused on helping computers read, search, classify, and generate human language — from TF-IDF keyword vectors to neural embeddings and LLMs."><code>NLP</code></a>)</strong>.</p>
-<h3 id="What-Is-NLP-(Natural-Language-Processing)-in-Plain-English?">What Is NLP (Natural Language Processing) in Plain English?<a class="anchor-link" href="#What-Is-NLP-(Natural-Language-Processing)-in-Plain-English?">¶</a></h3><p>Computers can't read English words directly — a <a class="vk-term" href="../glossary.html#term-gpu" title="Graphics Processing Unit: A chip with thousands of tiny parallel cores originally built for 3D graphics, now ideal for doing millions of AI math operations at once." data-term="GPU" data-full="Graphics Processing Unit" data-desc="A chip with thousands of tiny parallel cores originally built for 3D graphics, now ideal for doing millions of AI math operations at once.">GPU</a> only understands floating-point numbers. Every <a class="vk-term vk-code-term" href="../glossary.html#term-nlp" title="Natural Language Processing: The branch of AI focused on helping computers read, search, classify, and generate human language — from TF-IDF keyword vectors to neural embeddings and LLMs." data-term="NLP" data-full="Natural Language Processing" data-desc="The branch of AI focused on helping computers read, search, classify, and generate human language — from TF-IDF keyword vectors to neural embeddings and LLMs."><code>NLP</code></a> system follows the same 3-step pipeline:</p>
+<h1 id="Vector-&amp;-Text-Data-%C2%B7-Part-1:-Full-Length-BBC-News-%E2%80%94-TF-IDF,-RAG-Chunking-&amp;-GPU-Vector-Search-(vkvec)">Vector &amp; Text Data · Part 1: Full-Length BBC News — TF-IDF, RAG Chunking &amp; GPU Vector Search (<code>vkvec</code>)<a class="anchor-link" href="#Vector-&amp;-Text-Data-%C2%B7-Part-1:-Full-Length-BBC-News-%E2%80%94-TF-IDF,-RAG-Chunking-&amp;-GPU-Vector-Search-(vkvec)">¶</a></h1><p>In Chapters 1–2 we worked with <strong>Tabular data</strong> (rows and columns of numbers). In Chapters 3–4 we worked with <strong>Image data</strong> (2D grids of pixels). Now we tackle the third pillar of modern <a class="vk-term" href="../glossary.html#term-ml" title="Machine Learning: Teaching a computer to learn rules from data examples instead of hand-coding every if-statement yourself." data-term="ML" data-full="Machine Learning" data-desc="Teaching a computer to learn rules from data examples instead of hand-coding every if-statement yourself.">ML</a>: <strong>Vector / Text Data &amp; Natural Language Processing (<a class="vk-term vk-code-term" href="../glossary.html#term-nlp" title="Natural Language Processing: The branch of computer science focused on helping computers read, search, classify, and generate human language — from TF-IDF keyword vectors to neural embeddings and LLMs." data-term="NLP" data-full="Natural Language Processing" data-desc="The branch of computer science focused on helping computers read, search, classify, and generate human language — from TF-IDF keyword vectors to neural embeddings and LLMs."><code>NLP</code></a>)</strong>.</p>
+<h3 id="What-Is-NLP-(Natural-Language-Processing)-in-Plain-English?">What Is NLP (Natural Language Processing) in Plain English?<a class="anchor-link" href="#What-Is-NLP-(Natural-Language-Processing)-in-Plain-English?">¶</a></h3><p>Computers can't read English words directly — a <a class="vk-term" href="../glossary.html#term-gpu" title="Graphics Processing Unit: A chip with thousands of tiny parallel cores originally built for 3D graphics, now ideal for doing millions of matrix and math operations at once." data-term="GPU" data-full="Graphics Processing Unit" data-desc="A chip with thousands of tiny parallel cores originally built for 3D graphics, now ideal for doing millions of matrix and math operations at once.">GPU</a> only understands floating-point numbers. Every <a class="vk-term vk-code-term" href="../glossary.html#term-nlp" title="Natural Language Processing: The branch of computer science focused on helping computers read, search, classify, and generate human language — from TF-IDF keyword vectors to neural embeddings and LLMs." data-term="NLP" data-full="Natural Language Processing" data-desc="The branch of computer science focused on helping computers read, search, classify, and generate human language — from TF-IDF keyword vectors to neural embeddings and LLMs."><code>NLP</code></a> system follows the same 3-step pipeline:</p>
 <ol>
 <li><strong><a class="vk-term vk-code-term" href="../glossary.html#term-tokenization" title="Splitting Text into Tokens: Step 1 of every NLP pipeline: chopping raw text into clean pieces (words, subwords, or characters) and mapping each piece to an integer ID so a computer can do math on it." data-term="Tokenization" data-full="Splitting Text into Tokens" data-desc="Step 1 of every NLP pipeline: chopping raw text into clean pieces (words, subwords, or characters) and mapping each piece to an integer ID so a computer can do math on it."><code>Tokenization</code></a>:</strong> Clean and split raw text into tokens (words or subwords) and drop common filler words like <code>the</code>, <code>and</code>, <code>said</code>.</li>
 <li><strong>Vectorization (<a class="vk-term vk-code-term" href="../glossary.html#term-bow" title="Bag-of-Words: The simplest text-to-vector method: count how many times each vocabulary word appears in a document, ignoring grammar and word order." data-term="BoW" data-full="Bag-of-Words" data-desc="The simplest text-to-vector method: count how many times each vocabulary word appears in a document, ignoring grammar and word order."><code>BoW</code></a>, <a class="vk-term vk-code-term" href="../glossary.html#term-tf-idf" title="Term Frequency - Inverse Document Frequency: A classic formula that turns text into a vector by boosting distinctive topic words and down-weighting common filler words like &#x27;the&#x27; and &#x27;said&#x27;." data-term="TF-IDF" data-full="Term Frequency - Inverse Document Frequency" data-desc="A classic formula that turns text into a vector by boosting distinctive topic words and down-weighting common filler words like &#x27;the&#x27; and &#x27;said&#x27;."><code>TF-IDF</code></a>, or Neural <a class="vk-term vk-code-term" href="../glossary.html#term-embedding" title="Dense Meaning Vector: A learned list of numbers (e.g. 64 or 4,096 floats) representing a word, sentence, or image so that similar meanings live close together in vector space." data-term="Embedding" data-full="Dense Meaning Vector" data-desc="A learned list of numbers (e.g. 64 or 4,096 floats) representing a word, sentence, or image so that similar meanings live close together in vector space."><code>Embedding</code></a>):</strong> Turn each document into a point (a <strong>vector</strong> of numbers) in high-dimensional space.</li>
 <li><strong>Meaning &amp; Geometry (<a class="vk-term vk-code-term" href="../glossary.html#term-cosine-similarity" title="Angle-Based Vector Similarity: Measures how closely two vectors point in the same direction (1.0 = identical direction, 0.0 = unrelated). For unit-length vectors, it&#x27;s just one dot product!" data-term="Cosine Similarity" data-full="Angle-Based Vector Similarity" data-desc="Measures how closely two vectors point in the same direction (1.0 = identical direction, 0.0 = unrelated). For unit-length vectors, it&#x27;s just one dot product!"><code>Cosine Similarity</code></a>):</strong> Once text is a vector, <strong>similarity becomes geometry</strong>! Two articles about the same topic point in almost the same direction (<code>score → 1.0</code>), while unrelated articles point at 90° (<code>score → 0.0</code>).</li>
 </ol>
 <h3 id="Our-Real-World-Dataset:-Full-Length-BBC-News-(2,225-Complete-Articles)">Our Real-World Dataset: Full-Length BBC News (2,225 Complete Articles)<a class="anchor-link" href="#Our-Real-World-Dataset:-Full-Length-BBC-News-(2,225-Complete-Articles)">¶</a></h3><p>Instead of tiny 1-sentence snippets, we will work with <strong>2,225 full, multi-paragraph BBC News articles</strong> (median <strong>337 words</strong>, up to <strong>4,492 words</strong>!) across 5 real sections: <strong><code>Business</code></strong>, <strong><code>Entertainment</code></strong>, <strong><code>Politics</code></strong>, <strong><code>Sport</code></strong>, and <strong><code>Tech</code></strong>.</p>
-<p>In this chapter we use our bundled <strong><code>vkvec</code></strong> Vulkan <a class="vk-term" href="../glossary.html#term-gpu" title="Graphics Processing Unit: A chip with thousands of tiny parallel cores originally built for 3D graphics, now ideal for doing millions of AI math operations at once." data-term="GPU" data-full="Graphics Processing Unit" data-desc="A chip with thousands of tiny parallel cores originally built for 3D graphics, now ideal for doing millions of AI math operations at once.">GPU</a> vector toolkit to:</p>
+<p>In this chapter we use our bundled <strong><code>vkvec</code></strong> Vulkan <a class="vk-term" href="../glossary.html#term-gpu" title="Graphics Processing Unit: A chip with thousands of tiny parallel cores originally built for 3D graphics, now ideal for doing millions of matrix and math operations at once." data-term="GPU" data-full="Graphics Processing Unit" data-desc="A chip with thousands of tiny parallel cores originally built for 3D graphics, now ideal for doing millions of matrix and math operations at once.">GPU</a> vector toolkit to:</p>
 <ul>
 <li>Inspect real full-length articles &amp; split them leak-free (<code>1,780</code> train / <code>445</code> test)</li>
-<li>Turn articles into L2-normalized <strong>2,000-D <a class="vk-term vk-code-term" href="../glossary.html#term-tf-idf" title="Term Frequency - Inverse Document Frequency: A classic formula that turns text into a vector by boosting distinctive topic words and down-weighting common filler words like &#x27;the&#x27; and &#x27;said&#x27;." data-term="TF-IDF" data-full="Term Frequency - Inverse Document Frequency" data-desc="A classic formula that turns text into a vector by boosting distinctive topic words and down-weighting common filler words like &#x27;the&#x27; and &#x27;said&#x27;."><code>TF-IDF</code></a> vectors</strong> on Vulkan <a class="vk-term" href="../glossary.html#term-gpu" title="Graphics Processing Unit: A chip with thousands of tiny parallel cores originally built for 3D graphics, now ideal for doing millions of AI math operations at once." data-term="GPU" data-full="Graphics Processing Unit" data-desc="A chip with thousands of tiny parallel cores originally built for 3D graphics, now ideal for doing millions of AI math operations at once.">GPU</a> (<code>vkvec.TfidfVectorizer</code>)</li>
-<li>Build an in-<a class="vk-term" href="../glossary.html#term-vram" title="Video RAM (GPU Memory): The high-speed memory attached to your GPU where tensors, model weights, and shaders live while training." data-term="VRAM" data-full="Video RAM (GPU Memory)" data-desc="The high-speed memory attached to your GPU where tensors, model weights, and shaders live while training.">VRAM</a> <strong><a class="vk-term" href="../glossary.html#term-gpu" title="Graphics Processing Unit: A chip with thousands of tiny parallel cores originally built for 3D graphics, now ideal for doing millions of AI math operations at once." data-term="GPU" data-full="Graphics Processing Unit" data-desc="A chip with thousands of tiny parallel cores originally built for 3D graphics, now ideal for doing millions of AI math operations at once.">GPU</a> Vector Database</strong> (<code>vkvec.VectorIndex</code>) with <strong>metadata filtering (<code>where=</code>)</strong> and <strong><a class="vk-term" href="../glossary.html#term-rag" title="Retrieval-Augmented Generation: Searching a Vector Database for the most relevant documents first, then feeding those retrieved snippets into an LLM so it answers with grounded facts." data-term="RAG" data-full="Retrieval-Augmented Generation" data-desc="Searching a Vector Database for the most relevant documents first, then feeding those retrieved snippets into an LLM so it answers with grounded facts.">RAG</a> passage chunking (<code>vkvec.chunk_text</code>)</strong></li>
+<li>Turn articles into L2-normalized <strong>2,000-D <a class="vk-term vk-code-term" href="../glossary.html#term-tf-idf" title="Term Frequency - Inverse Document Frequency: A classic formula that turns text into a vector by boosting distinctive topic words and down-weighting common filler words like &#x27;the&#x27; and &#x27;said&#x27;." data-term="TF-IDF" data-full="Term Frequency - Inverse Document Frequency" data-desc="A classic formula that turns text into a vector by boosting distinctive topic words and down-weighting common filler words like &#x27;the&#x27; and &#x27;said&#x27;."><code>TF-IDF</code></a> vectors</strong> on Vulkan <a class="vk-term" href="../glossary.html#term-gpu" title="Graphics Processing Unit: A chip with thousands of tiny parallel cores originally built for 3D graphics, now ideal for doing millions of matrix and math operations at once." data-term="GPU" data-full="Graphics Processing Unit" data-desc="A chip with thousands of tiny parallel cores originally built for 3D graphics, now ideal for doing millions of matrix and math operations at once.">GPU</a> (<code>vkvec.TfidfVectorizer</code>)</li>
+<li>Build an in-<a class="vk-term" href="../glossary.html#term-vram" title="Video RAM (GPU Memory): The high-speed memory attached to your GPU where tensors, model weights, and shaders live while training." data-term="VRAM" data-full="Video RAM (GPU Memory)" data-desc="The high-speed memory attached to your GPU where tensors, model weights, and shaders live while training.">VRAM</a> <strong><a class="vk-term" href="../glossary.html#term-gpu" title="Graphics Processing Unit: A chip with thousands of tiny parallel cores originally built for 3D graphics, now ideal for doing millions of matrix and math operations at once." data-term="GPU" data-full="Graphics Processing Unit" data-desc="A chip with thousands of tiny parallel cores originally built for 3D graphics, now ideal for doing millions of matrix and math operations at once.">GPU</a> Vector Database</strong> (<code>vkvec.VectorIndex</code>) with <strong>metadata filtering (<code>where=</code>)</strong> and <strong><a class="vk-term" href="../glossary.html#term-rag" title="Retrieval-Augmented Generation: Searching a Vector Database for the most relevant documents first, then feeding those retrieved snippets into an LLM so it answers with grounded facts." data-term="RAG" data-full="Retrieval-Augmented Generation" data-desc="Searching a Vector Database for the most relevant documents first, then feeding those retrieved snippets into an LLM so it answers with grounded facts.">RAG</a> passage chunking (<code>vkvec.chunk_text</code>)</strong></li>
 <li>Map all 2,225 articles into a 2D neon topic galaxy with <strong><a class="vk-term vk-code-term" href="../glossary.html#term-umap" title="Uniform Manifold Approximation and Projection: A fast dimensionality-reduction algorithm that projects high-dimensional vectors (like 64-D or 2,000-D embeddings) into 2D/3D maps while keeping clusters intact." data-term="UMAP" data-full="Uniform Manifold Approximation and Projection" data-desc="A fast dimensionality-reduction algorithm that projects high-dimensional vectors (like 64-D or 2,000-D embeddings) into 2D/3D maps while keeping clusters intact."><code>vkvis.UMAP</code></a></strong></li>
-<li>Race 4 Classical <a class="vk-term" href="../glossary.html#term-nlp" title="Natural Language Processing: The branch of AI focused on helping computers read, search, classify, and generate human language — from TF-IDF keyword vectors to neural embeddings and LLMs." data-term="NLP" data-full="Natural Language Processing" data-desc="The branch of AI focused on helping computers read, search, classify, and generate human language — from TF-IDF keyword vectors to neural embeddings and LLMs.">NLP</a> models on <a class="vk-term" href="../glossary.html#term-gpu" title="Graphics Processing Unit: A chip with thousands of tiny parallel cores originally built for 3D graphics, now ideal for doing millions of AI math operations at once." data-term="GPU" data-full="Graphics Processing Unit" data-desc="A chip with thousands of tiny parallel cores originally built for 3D graphics, now ideal for doing millions of AI math operations at once.">GPU</a> (<strong><code>93.26%</code> → <code>97.30%</code></strong>) — and discover the <strong>Synonym Wall</strong> that sets up Chapter 6!</li>
+<li>Race 4 Classical <a class="vk-term" href="../glossary.html#term-nlp" title="Natural Language Processing: The branch of computer science focused on helping computers read, search, classify, and generate human language — from TF-IDF keyword vectors to neural embeddings and LLMs." data-term="NLP" data-full="Natural Language Processing" data-desc="The branch of computer science focused on helping computers read, search, classify, and generate human language — from TF-IDF keyword vectors to neural embeddings and LLMs.">NLP</a> models on <a class="vk-term" href="../glossary.html#term-gpu" title="Graphics Processing Unit: A chip with thousands of tiny parallel cores originally built for 3D graphics, now ideal for doing millions of matrix and math operations at once." data-term="GPU" data-full="Graphics Processing Unit" data-desc="A chip with thousands of tiny parallel cores originally built for 3D graphics, now ideal for doing millions of matrix and math operations at once.">GPU</a> (<strong><code>93.26%</code> → <code>97.30%</code></strong>) — and discover the <strong>Synonym Wall</strong> that sets up Chapter 6!</li>
 </ul>
 <blockquote>
-<p><strong>Where Vector / Text <a class="vk-term" href="../glossary.html#term-ai" title="Artificial Intelligence: The broad field of building computer programs that can learn patterns, make decisions, or generate text and images." data-term="AI" data-full="Artificial Intelligence" data-desc="The broad field of building computer programs that can learn patterns, make decisions, or generate text and images.">AI</a> (<a class="vk-term vk-code-term" href="../glossary.html#term-nlp" title="Natural Language Processing: The branch of AI focused on helping computers read, search, classify, and generate human language — from TF-IDF keyword vectors to neural embeddings and LLMs." data-term="NLP" data-full="Natural Language Processing" data-desc="The branch of AI focused on helping computers read, search, classify, and generate human language — from TF-IDF keyword vectors to neural embeddings and LLMs."><code>NLP</code></a>) Is Used in the Real World:</strong></p>
+<p><strong>Where Vector / Text <a class="vk-term" href="../glossary.html#term-ml" title="Machine Learning: Teaching a computer to learn rules from data examples instead of hand-coding every if-statement yourself." data-term="ML" data-full="Machine Learning" data-desc="Teaching a computer to learn rules from data examples instead of hand-coding every if-statement yourself.">ML</a> (<a class="vk-term vk-code-term" href="../glossary.html#term-nlp" title="Natural Language Processing: The branch of computer science focused on helping computers read, search, classify, and generate human language — from TF-IDF keyword vectors to neural embeddings and LLMs." data-term="NLP" data-full="Natural Language Processing" data-desc="The branch of computer science focused on helping computers read, search, classify, and generate human language — from TF-IDF keyword vectors to neural embeddings and LLMs."><code>NLP</code></a>) Is Used in the Real World:</strong></p>
 <ul>
-<li><strong>Companies &amp; Products:</strong> Semantic search &amp; <a class="vk-term vk-code-term" href="../glossary.html#term-rag" title="Retrieval-Augmented Generation: Searching a Vector Database for the most relevant documents first, then feeding those retrieved snippets into an LLM so it answers with grounded facts." data-term="RAG" data-full="Retrieval-Augmented Generation" data-desc="Searching a Vector Database for the most relevant documents first, then feeding those retrieved snippets into an LLM so it answers with grounded facts."><code>RAG</code></a> (<strong>Google, Perplexity, Notion, Spotify</strong>), spam/ticket routing (<strong>Gmail, Zendesk</strong>), and modern <a class="vk-term" href="../glossary.html#term-ai" title="Artificial Intelligence: The broad field of building computer programs that can learn patterns, make decisions, or generate text and images." data-term="AI" data-full="Artificial Intelligence" data-desc="The broad field of building computer programs that can learn patterns, make decisions, or generate text and images.">AI</a> assistants (<strong>Gemini, ChatGPT, Claude</strong>).</li>
+<li><strong>Companies &amp; Products:</strong> Semantic search &amp; <a class="vk-term vk-code-term" href="../glossary.html#term-rag" title="Retrieval-Augmented Generation: Searching a Vector Database for the most relevant documents first, then feeding those retrieved snippets into an LLM so it answers with grounded facts." data-term="RAG" data-full="Retrieval-Augmented Generation" data-desc="Searching a Vector Database for the most relevant documents first, then feeding those retrieved snippets into an LLM so it answers with grounded facts."><code>RAG</code></a> (<strong>Google, <a class="vk-term" href="../glossary.html#term-perplexity" title="Language Model Uncertainty (PPL = exp(loss)): The standard score for language models: the average number of equally likely next tokens the model is torn between. Random guessing over V tokens has perplexity V; lower is better." data-term="Perplexity" data-full="Language Model Uncertainty (PPL = exp(loss))" data-desc="The standard score for language models: the average number of equally likely next tokens the model is torn between. Random guessing over V tokens has perplexity V; lower is better.">Perplexity</a>, Notion, Spotify</strong>), spam/ticket routing (<strong>Gmail, Zendesk</strong>), and modern chat assistants (<strong>Gemini, ChatGPT, Claude</strong>).</li>
 <li><strong>Popular Algorithms:</strong> <a class="vk-term vk-code-term" href="../glossary.html#term-tf-idf" title="Term Frequency - Inverse Document Frequency: A classic formula that turns text into a vector by boosting distinctive topic words and down-weighting common filler words like &#x27;the&#x27; and &#x27;said&#x27;." data-term="TF-IDF" data-full="Term Frequency - Inverse Document Frequency" data-desc="A classic formula that turns text into a vector by boosting distinctive topic words and down-weighting common filler words like &#x27;the&#x27; and &#x27;said&#x27;."><code>TF-IDF</code></a> &amp; Okapi <a class="vk-term vk-code-term" href="../glossary.html#term-bm25" title="Best Matching 25 (Okapi BM25): The gold-standard full-text keyword search algorithm used by Elasticsearch and Lucene — scores exact word matches while balancing term frequency and document length." data-term="BM25" data-full="Best Matching 25 (Okapi BM25)" data-desc="The gold-standard full-text keyword search algorithm used by Elasticsearch and Lucene — scores exact word matches while balancing term frequency and document length."><code>BM25</code></a> keyword search, Dense Neural <a class="vk-term vk-code-term" href="../glossary.html#term-embedding" title="Dense Meaning Vector: A learned list of numbers (e.g. 64 or 4,096 floats) representing a word, sentence, or image so that similar meanings live close together in vector space." data-term="Embedding" data-full="Dense Meaning Vector" data-desc="A learned list of numbers (e.g. 64 or 4,096 floats) representing a word, sentence, or image so that similar meanings live close together in vector space."><code>Embedding</code></a>s + Vector DBs (<strong>FAISS, Qdrant, <code>vkvec</code></strong>), Hybrid <a class="vk-term vk-code-term" href="../glossary.html#term-rrf" title="Reciprocal Rank Fusion: A simple, scale-invariant formula (sum of 1 / (60 + rank)) that combines ranked results from keyword search (BM25) and neural vector search into one stronger Hybrid Search list." data-term="RRF" data-full="Reciprocal Rank Fusion" data-desc="A simple, scale-invariant formula (sum of 1 / (60 + rank)) that combines ranked results from keyword search (BM25) and neural vector search into one stronger Hybrid Search list."><code>RRF</code></a> Search (Chapter 6!), and Transformers (<strong>BERT, Llama</strong>).</li>
 </ul>
 </blockquote>
@@ -8290,7 +8275,7 @@ Article length (words): median=337, mean=390, max=4,492
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <hr/>
-<h3 id="Step-1-%C2%B7-Turning-Full-Articles-into-TF-IDF-Vectors-with-vkvec">Step 1 · Turning Full Articles into <a class="vk-term vk-code-term" href="../glossary.html#term-tf-idf" title="Term Frequency - Inverse Document Frequency: A classic formula that turns text into a vector by boosting distinctive topic words and down-weighting common filler words like &#x27;the&#x27; and &#x27;said&#x27;." data-term="TF-IDF" data-full="Term Frequency - Inverse Document Frequency" data-desc="A classic formula that turns text into a vector by boosting distinctive topic words and down-weighting common filler words like &#x27;the&#x27; and &#x27;said&#x27;."><code>TF-IDF</code></a> Vectors with <code>vkvec</code><a class="anchor-link" href="#Step-1-%C2%B7-Turning-Full-Articles-into-TF-IDF-Vectors-with-vkvec">¶</a></h3><p>A naive <a class="vk-term vk-code-term" href="../glossary.html#term-bow" title="Bag-of-Words: The simplest text-to-vector method: count how many times each vocabulary word appears in a document, ignoring grammar and word order." data-term="BoW" data-full="Bag-of-Words" data-desc="The simplest text-to-vector method: count how many times each vocabulary word appears in a document, ignoring grammar and word order."><code>BoW</code></a> (Bag-of-Words) counter treats common words like <em>"said"</em>, <em>"government"</em>, or <em>"people"</em> the same as distinctive topic words like <em>"playstation"</em> or <em>"premiership"</em>. <strong><a class="vk-term vk-code-term" href="../glossary.html#term-tf-idf" title="Term Frequency - Inverse Document Frequency: A classic formula that turns text into a vector by boosting distinctive topic words and down-weighting common filler words like &#x27;the&#x27; and &#x27;said&#x27;." data-term="TF-IDF" data-full="Term Frequency - Inverse Document Frequency" data-desc="A classic formula that turns text into a vector by boosting distinctive topic words and down-weighting common filler words like &#x27;the&#x27; and &#x27;said&#x27;."><code>TF-IDF</code></a></strong> fixes this by boosting rare, topic-defining words and L2-normalizing every document vector to length <code>1.0</code> on your Vulkan <a class="vk-term" href="../glossary.html#term-gpu" title="Graphics Processing Unit: A chip with thousands of tiny parallel cores originally built for 3D graphics, now ideal for doing millions of AI math operations at once." data-term="GPU" data-full="Graphics Processing Unit" data-desc="A chip with thousands of tiny parallel cores originally built for 3D graphics, now ideal for doing millions of AI math operations at once.">GPU</a> — so <a class="vk-term vk-code-term" href="../glossary.html#term-cosine-similarity" title="Angle-Based Vector Similarity: Measures how closely two vectors point in the same direction (1.0 = identical direction, 0.0 = unrelated). For unit-length vectors, it&#x27;s just one dot product!" data-term="Cosine Similarity" data-full="Angle-Based Vector Similarity" data-desc="Measures how closely two vectors point in the same direction (1.0 = identical direction, 0.0 = unrelated). For unit-length vectors, it&#x27;s just one dot product!"><code>Cosine Similarity</code></a> is literally a single <a class="vk-term" href="../glossary.html#term-gpu" title="Graphics Processing Unit: A chip with thousands of tiny parallel cores originally built for 3D graphics, now ideal for doing millions of AI math operations at once." data-term="GPU" data-full="Graphics Processing Unit" data-desc="A chip with thousands of tiny parallel cores originally built for 3D graphics, now ideal for doing millions of AI math operations at once.">GPU</a> matrix multiply (<code>q @ X.T</code>)!</p>
+<h3 id="Step-1-%C2%B7-Turning-Full-Articles-into-TF-IDF-Vectors-with-vkvec">Step 1 · Turning Full Articles into <a class="vk-term vk-code-term" href="../glossary.html#term-tf-idf" title="Term Frequency - Inverse Document Frequency: A classic formula that turns text into a vector by boosting distinctive topic words and down-weighting common filler words like &#x27;the&#x27; and &#x27;said&#x27;." data-term="TF-IDF" data-full="Term Frequency - Inverse Document Frequency" data-desc="A classic formula that turns text into a vector by boosting distinctive topic words and down-weighting common filler words like &#x27;the&#x27; and &#x27;said&#x27;."><code>TF-IDF</code></a> Vectors with <code>vkvec</code><a class="anchor-link" href="#Step-1-%C2%B7-Turning-Full-Articles-into-TF-IDF-Vectors-with-vkvec">¶</a></h3><p>A naive <a class="vk-term vk-code-term" href="../glossary.html#term-bow" title="Bag-of-Words: The simplest text-to-vector method: count how many times each vocabulary word appears in a document, ignoring grammar and word order." data-term="BoW" data-full="Bag-of-Words" data-desc="The simplest text-to-vector method: count how many times each vocabulary word appears in a document, ignoring grammar and word order."><code>BoW</code></a> (Bag-of-Words) counter treats common words like <em>"said"</em>, <em>"government"</em>, or <em>"people"</em> the same as distinctive topic words like <em>"playstation"</em> or <em>"premiership"</em>. <strong><a class="vk-term vk-code-term" href="../glossary.html#term-tf-idf" title="Term Frequency - Inverse Document Frequency: A classic formula that turns text into a vector by boosting distinctive topic words and down-weighting common filler words like &#x27;the&#x27; and &#x27;said&#x27;." data-term="TF-IDF" data-full="Term Frequency - Inverse Document Frequency" data-desc="A classic formula that turns text into a vector by boosting distinctive topic words and down-weighting common filler words like &#x27;the&#x27; and &#x27;said&#x27;."><code>TF-IDF</code></a></strong> fixes this by boosting rare, topic-defining words and L2-normalizing every document vector to length <code>1.0</code> on your Vulkan <a class="vk-term" href="../glossary.html#term-gpu" title="Graphics Processing Unit: A chip with thousands of tiny parallel cores originally built for 3D graphics, now ideal for doing millions of matrix and math operations at once." data-term="GPU" data-full="Graphics Processing Unit" data-desc="A chip with thousands of tiny parallel cores originally built for 3D graphics, now ideal for doing millions of matrix and math operations at once.">GPU</a> — so <a class="vk-term vk-code-term" href="../glossary.html#term-cosine-similarity" title="Angle-Based Vector Similarity: Measures how closely two vectors point in the same direction (1.0 = identical direction, 0.0 = unrelated). For unit-length vectors, it&#x27;s just one dot product!" data-term="Cosine Similarity" data-full="Angle-Based Vector Similarity" data-desc="Measures how closely two vectors point in the same direction (1.0 = identical direction, 0.0 = unrelated). For unit-length vectors, it&#x27;s just one dot product!"><code>Cosine Similarity</code></a> is literally a single <a class="vk-term" href="../glossary.html#term-gpu" title="Graphics Processing Unit: A chip with thousands of tiny parallel cores originally built for 3D graphics, now ideal for doing millions of matrix and math operations at once." data-term="GPU" data-full="Graphics Processing Unit" data-desc="A chip with thousands of tiny parallel cores originally built for 3D graphics, now ideal for doing millions of matrix and math operations at once.">GPU</a> matrix multiply (<code>q @ X.T</code>)!</p>
 </div>
 </div>
 </div>
@@ -8353,7 +8338,7 @@ Top distinctive TF-IDF words per BBC News section:
 <hr/>
 <h3 id="Step-2-%C2%B7-Vulkan-GPU-Vector-Database-(vkvec.VectorIndex)-&amp;-Full-Article-RAG-Chunking-(vkvec.chunk_text)">Step 2 · Vulkan GPU Vector Database (<code>vkvec.VectorIndex</code>) &amp; Full-Article RAG Chunking (<code>vkvec.chunk_text</code>)<a class="anchor-link" href="#Step-2-%C2%B7-Vulkan-GPU-Vector-Database-(vkvec.VectorIndex)-&amp;-Full-Article-RAG-Chunking-(vkvec.chunk_text)">¶</a></h3><p>With full-length 400–4,000 word articles, real <strong><a class="vk-term vk-code-term" href="../glossary.html#term-rag" title="Retrieval-Augmented Generation: Searching a Vector Database for the most relevant documents first, then feeding those retrieved snippets into an LLM so it answers with grounded facts." data-term="RAG" data-full="Retrieval-Augmented Generation" data-desc="Searching a Vector Database for the most relevant documents first, then feeding those retrieved snippets into an LLM so it answers with grounded facts."><code>RAG</code></a></strong> (Retrieval-Augmented Generation) pipelines do two things:</p>
 <ol>
-<li><strong>Article-level <a class="vk-term" href="../glossary.html#term-gpu" title="Graphics Processing Unit: A chip with thousands of tiny parallel cores originally built for 3D graphics, now ideal for doing millions of AI math operations at once." data-term="GPU" data-full="Graphics Processing Unit" data-desc="A chip with thousands of tiny parallel cores originally built for 3D graphics, now ideal for doing millions of AI math operations at once.">GPU</a> Vector Search</strong> (with optional <strong><code>where=</code> metadata filtering</strong>, e.g. search only within <code>Tech</code> or <code>Business</code>).</li>
+<li><strong>Article-level <a class="vk-term" href="../glossary.html#term-gpu" title="Graphics Processing Unit: A chip with thousands of tiny parallel cores originally built for 3D graphics, now ideal for doing millions of matrix and math operations at once." data-term="GPU" data-full="Graphics Processing Unit" data-desc="A chip with thousands of tiny parallel cores originally built for 3D graphics, now ideal for doing millions of matrix and math operations at once.">GPU</a> Vector Search</strong> (with optional <strong><code>where=</code> metadata filtering</strong>, e.g. search only within <code>Tech</code> or <code>Business</code>).</li>
 <li><strong>Passage Chunking (<code>vkvec.chunk_text</code>)</strong> — slicing long articles into overlapping ~120-word passages so a search engine returns the <em>exact paragraph</em> that answers your question instead of dumping a 4,000-word article into an <a class="vk-term" href="../glossary.html#term-llm" title="Large Language Model: A giant Transformer neural network (like Llama or GPT) trained on massive text datasets to predict the next word/token." data-term="LLM" data-full="Large Language Model" data-desc="A giant Transformer neural network (like Llama or GPT) trained on massive text datasets to predict the next word/token.">LLM</a>!</li>
 </ol>
 </div>
@@ -8437,7 +8422,7 @@ Top RAG passage (cos=0.496, [Entertainment], chunk #1):
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <hr/>
-<h3 id="Step-3-%C2%B7-Visualizing-2,000-D-Full-Article-Vectors-in-2D-(vkvis.UMAP)">Step 3 · Visualizing 2,000-D Full-Article Vectors in 2D (<a class="vk-term vk-code-term" href="../glossary.html#term-umap" title="Uniform Manifold Approximation and Projection: A fast dimensionality-reduction algorithm that projects high-dimensional vectors (like 64-D or 2,000-D embeddings) into 2D/3D maps while keeping clusters intact." data-term="UMAP" data-full="Uniform Manifold Approximation and Projection" data-desc="A fast dimensionality-reduction algorithm that projects high-dimensional vectors (like 64-D or 2,000-D embeddings) into 2D/3D maps while keeping clusters intact."><code>vkvis.UMAP</code></a>)<a class="anchor-link" href="#Step-3-%C2%B7-Visualizing-2,000-D-Full-Article-Vectors-in-2D-(vkvis.UMAP)">¶</a></h3><p>Can we actually <em>see</em> 2,000-dimensional text vectors? <strong><a class="vk-term vk-code-term" href="../glossary.html#term-umap" title="Uniform Manifold Approximation and Projection: A fast dimensionality-reduction algorithm that projects high-dimensional vectors (like 64-D or 2,000-D embeddings) into 2D/3D maps while keeping clusters intact." data-term="UMAP" data-full="Uniform Manifold Approximation and Projection" data-desc="A fast dimensionality-reduction algorithm that projects high-dimensional vectors (like 64-D or 2,000-D embeddings) into 2D/3D maps while keeping clusters intact."><code>vkvis.UMAP</code></a></strong> projects all 1,780 full-length BBC articles down to 2D on your Vulkan <a class="vk-term" href="../glossary.html#term-gpu" title="Graphics Processing Unit: A chip with thousands of tiny parallel cores originally built for 3D graphics, now ideal for doing millions of AI math operations at once." data-term="GPU" data-full="Graphics Processing Unit" data-desc="A chip with thousands of tiny parallel cores originally built for 3D graphics, now ideal for doing millions of AI math operations at once.">GPU</a> while preserving cosine neighborhoods — watch how cleanly the 5 news sections separate into glowing islands!</p>
+<h3 id="Step-3-%C2%B7-Visualizing-2,000-D-Full-Article-Vectors-in-2D-(vkvis.UMAP)">Step 3 · Visualizing 2,000-D Full-Article Vectors in 2D (<a class="vk-term vk-code-term" href="../glossary.html#term-umap" title="Uniform Manifold Approximation and Projection: A fast dimensionality-reduction algorithm that projects high-dimensional vectors (like 64-D or 2,000-D embeddings) into 2D/3D maps while keeping clusters intact." data-term="UMAP" data-full="Uniform Manifold Approximation and Projection" data-desc="A fast dimensionality-reduction algorithm that projects high-dimensional vectors (like 64-D or 2,000-D embeddings) into 2D/3D maps while keeping clusters intact."><code>vkvis.UMAP</code></a>)<a class="anchor-link" href="#Step-3-%C2%B7-Visualizing-2,000-D-Full-Article-Vectors-in-2D-(vkvis.UMAP)">¶</a></h3><p>Can we actually <em>see</em> 2,000-dimensional text vectors? <strong><a class="vk-term vk-code-term" href="../glossary.html#term-umap" title="Uniform Manifold Approximation and Projection: A fast dimensionality-reduction algorithm that projects high-dimensional vectors (like 64-D or 2,000-D embeddings) into 2D/3D maps while keeping clusters intact." data-term="UMAP" data-full="Uniform Manifold Approximation and Projection" data-desc="A fast dimensionality-reduction algorithm that projects high-dimensional vectors (like 64-D or 2,000-D embeddings) into 2D/3D maps while keeping clusters intact."><code>vkvis.UMAP</code></a></strong> projects all 1,780 full-length BBC articles down to 2D on your Vulkan <a class="vk-term" href="../glossary.html#term-gpu" title="Graphics Processing Unit: A chip with thousands of tiny parallel cores originally built for 3D graphics, now ideal for doing millions of matrix and math operations at once." data-term="GPU" data-full="Graphics Processing Unit" data-desc="A chip with thousands of tiny parallel cores originally built for 3D graphics, now ideal for doing millions of matrix and math operations at once.">GPU</a> while preserving cosine neighborhoods — watch how cleanly the 5 news sections separate into glowing islands!</p>
 </div>
 </div>
 </div>
@@ -8491,12 +8476,12 @@ Top RAG passage (cos=0.496, [Entertainment], chunk #1):
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <hr/>
-<h3 id="Step-4-%C2%B7-Classical-NLP-Classification-Race-(vklearn-on-Vulkan-GPU)">Step 4 · Classical NLP Classification Race (<code>vklearn</code> on Vulkan GPU)<a class="anchor-link" href="#Step-4-%C2%B7-Classical-NLP-Classification-Race-(vklearn-on-Vulkan-GPU)">¶</a></h3><p>Now let's benchmark 4 Classical <a class="vk-term" href="../glossary.html#term-nlp" title="Natural Language Processing: The branch of AI focused on helping computers read, search, classify, and generate human language — from TF-IDF keyword vectors to neural embeddings and LLMs." data-term="NLP" data-full="Natural Language Processing" data-desc="The branch of AI focused on helping computers read, search, classify, and generate human language — from TF-IDF keyword vectors to neural embeddings and LLMs.">NLP</a> pipelines on the exact 445 held-out test articles:</p>
+<h3 id="Step-4-%C2%B7-Classical-NLP-Classification-Race-(vklearn-on-Vulkan-GPU)">Step 4 · Classical NLP Classification Race (<code>vklearn</code> on Vulkan GPU)<a class="anchor-link" href="#Step-4-%C2%B7-Classical-NLP-Classification-Race-(vklearn-on-Vulkan-GPU)">¶</a></h3><p>Now let's benchmark 4 Classical <a class="vk-term" href="../glossary.html#term-nlp" title="Natural Language Processing: The branch of computer science focused on helping computers read, search, classify, and generate human language — from TF-IDF keyword vectors to neural embeddings and LLMs." data-term="NLP" data-full="Natural Language Processing" data-desc="The branch of computer science focused on helping computers read, search, classify, and generate human language — from TF-IDF keyword vectors to neural embeddings and LLMs.">NLP</a> pipelines on the exact 445 held-out test articles:</p>
 <ol>
-<li><strong>Bag-of-Words (<a class="vk-term vk-code-term" href="../glossary.html#term-bow" title="Bag-of-Words: The simplest text-to-vector method: count how many times each vocabulary word appears in a document, ignoring grammar and word order." data-term="BoW" data-full="Bag-of-Words" data-desc="The simplest text-to-vector method: count how many times each vocabulary word appears in a document, ignoring grammar and word order."><code>BoW</code></a>, 2,000-D) + <a class="vk-term" href="../glossary.html#term-gpu" title="Graphics Processing Unit: A chip with thousands of tiny parallel cores originally built for 3D graphics, now ideal for doing millions of AI math operations at once." data-term="GPU" data-full="Graphics Processing Unit" data-desc="A chip with thousands of tiny parallel cores originally built for 3D graphics, now ideal for doing millions of AI math operations at once.">GPU</a> <a class="vk-term vk-code-term" href="../glossary.html#term-knn" title="K-Nearest Neighbors: A simple non-linear algorithm that predicts an answer by finding the K most similar training examples and averaging or voting on their labels." data-term="KNN" data-full="K-Nearest Neighbors" data-desc="A simple non-linear algorithm that predicts an answer by finding the K most similar training examples and averaging or voting on their labels."><code>KNN</code></a></strong> (baseline — raw word counts)</li>
-<li><strong><a class="vk-term vk-code-term" href="../glossary.html#term-tf-idf" title="Term Frequency - Inverse Document Frequency: A classic formula that turns text into a vector by boosting distinctive topic words and down-weighting common filler words like &#x27;the&#x27; and &#x27;said&#x27;." data-term="TF-IDF" data-full="Term Frequency - Inverse Document Frequency" data-desc="A classic formula that turns text into a vector by boosting distinctive topic words and down-weighting common filler words like &#x27;the&#x27; and &#x27;said&#x27;."><code>TF-IDF</code></a> (2,000-D) + <a class="vk-term" href="../glossary.html#term-gpu" title="Graphics Processing Unit: A chip with thousands of tiny parallel cores originally built for 3D graphics, now ideal for doing millions of AI math operations at once." data-term="GPU" data-full="Graphics Processing Unit" data-desc="A chip with thousands of tiny parallel cores originally built for 3D graphics, now ideal for doing millions of AI math operations at once.">GPU</a> <a class="vk-term vk-code-term" href="../glossary.html#term-knn" title="K-Nearest Neighbors: A simple non-linear algorithm that predicts an answer by finding the K most similar training examples and averaging or voting on their labels." data-term="KNN" data-full="K-Nearest Neighbors" data-desc="A simple non-linear algorithm that predicts an answer by finding the K most similar training examples and averaging or voting on their labels."><code>KNN</code></a></strong> (does IDF weighting beat raw counts?)</li>
-<li><strong><a class="vk-term vk-code-term" href="../glossary.html#term-tf-idf" title="Term Frequency - Inverse Document Frequency: A classic formula that turns text into a vector by boosting distinctive topic words and down-weighting common filler words like &#x27;the&#x27; and &#x27;said&#x27;." data-term="TF-IDF" data-full="Term Frequency - Inverse Document Frequency" data-desc="A classic formula that turns text into a vector by boosting distinctive topic words and down-weighting common filler words like &#x27;the&#x27; and &#x27;said&#x27;."><code>TF-IDF</code></a> → <a class="vk-term" href="../glossary.html#term-gpu" title="Graphics Processing Unit: A chip with thousands of tiny parallel cores originally built for 3D graphics, now ideal for doing millions of AI math operations at once." data-term="GPU" data-full="Graphics Processing Unit" data-desc="A chip with thousands of tiny parallel cores originally built for 3D graphics, now ideal for doing millions of AI math operations at once.">GPU</a> <a class="vk-term vk-code-term" href="../glossary.html#term-pca" title="Principal Component Analysis: A classic dimensionality-reduction algorithm that compresses many correlated features (like 784 pixels) into a smaller set of top visual patterns." data-term="PCA" data-full="Principal Component Analysis" data-desc="A classic dimensionality-reduction algorithm that compresses many correlated features (like 784 pixels) into a smaller set of top visual patterns."><code>PCA</code></a> (64-D) + One-vs-Rest <a class="vk-term vk-code-term" href="../glossary.html#term-ridge" title="Ridge Regression (L2 Regularization): Linear regression with a gentle penalty (alpha) on huge weights so correlated features don&#x27;t make the model overfit." data-term="Ridge" data-full="Ridge Regression (L2 Regularization)" data-desc="Linear regression with a gentle penalty (alpha) on huge weights so correlated features don&#x27;t make the model overfit."><code>Ridge</code></a></strong> (compressing 2,000-D down to 64-D)</li>
-<li><strong><a class="vk-term vk-code-term" href="../glossary.html#term-tf-idf" title="Term Frequency - Inverse Document Frequency: A classic formula that turns text into a vector by boosting distinctive topic words and down-weighting common filler words like &#x27;the&#x27; and &#x27;said&#x27;." data-term="TF-IDF" data-full="Term Frequency - Inverse Document Frequency" data-desc="A classic formula that turns text into a vector by boosting distinctive topic words and down-weighting common filler words like &#x27;the&#x27; and &#x27;said&#x27;."><code>TF-IDF</code></a> (2,000-D) + One-vs-Rest <a class="vk-term" href="../glossary.html#term-gpu" title="Graphics Processing Unit: A chip with thousands of tiny parallel cores originally built for 3D graphics, now ideal for doing millions of AI math operations at once." data-term="GPU" data-full="Graphics Processing Unit" data-desc="A chip with thousands of tiny parallel cores originally built for 3D graphics, now ideal for doing millions of AI math operations at once.">GPU</a> <a class="vk-term vk-code-term" href="../glossary.html#term-ridge" title="Ridge Regression (L2 Regularization): Linear regression with a gentle penalty (alpha) on huge weights so correlated features don&#x27;t make the model overfit." data-term="Ridge" data-full="Ridge Regression (L2 Regularization)" data-desc="Linear regression with a gentle penalty (alpha) on huge weights so correlated features don&#x27;t make the model overfit."><code>Ridge</code></a></strong> (linear hyperplane per news section)</li>
+<li><strong>Bag-of-Words (<a class="vk-term vk-code-term" href="../glossary.html#term-bow" title="Bag-of-Words: The simplest text-to-vector method: count how many times each vocabulary word appears in a document, ignoring grammar and word order." data-term="BoW" data-full="Bag-of-Words" data-desc="The simplest text-to-vector method: count how many times each vocabulary word appears in a document, ignoring grammar and word order."><code>BoW</code></a>, 2,000-D) + <a class="vk-term" href="../glossary.html#term-gpu" title="Graphics Processing Unit: A chip with thousands of tiny parallel cores originally built for 3D graphics, now ideal for doing millions of matrix and math operations at once." data-term="GPU" data-full="Graphics Processing Unit" data-desc="A chip with thousands of tiny parallel cores originally built for 3D graphics, now ideal for doing millions of matrix and math operations at once.">GPU</a> <a class="vk-term vk-code-term" href="../glossary.html#term-knn" title="K-Nearest Neighbors: A simple non-linear algorithm that predicts an answer by finding the K most similar training examples and averaging or voting on their labels." data-term="KNN" data-full="K-Nearest Neighbors" data-desc="A simple non-linear algorithm that predicts an answer by finding the K most similar training examples and averaging or voting on their labels."><code>KNN</code></a></strong> (baseline — raw word counts)</li>
+<li><strong><a class="vk-term vk-code-term" href="../glossary.html#term-tf-idf" title="Term Frequency - Inverse Document Frequency: A classic formula that turns text into a vector by boosting distinctive topic words and down-weighting common filler words like &#x27;the&#x27; and &#x27;said&#x27;." data-term="TF-IDF" data-full="Term Frequency - Inverse Document Frequency" data-desc="A classic formula that turns text into a vector by boosting distinctive topic words and down-weighting common filler words like &#x27;the&#x27; and &#x27;said&#x27;."><code>TF-IDF</code></a> (2,000-D) + <a class="vk-term" href="../glossary.html#term-gpu" title="Graphics Processing Unit: A chip with thousands of tiny parallel cores originally built for 3D graphics, now ideal for doing millions of matrix and math operations at once." data-term="GPU" data-full="Graphics Processing Unit" data-desc="A chip with thousands of tiny parallel cores originally built for 3D graphics, now ideal for doing millions of matrix and math operations at once.">GPU</a> <a class="vk-term vk-code-term" href="../glossary.html#term-knn" title="K-Nearest Neighbors: A simple non-linear algorithm that predicts an answer by finding the K most similar training examples and averaging or voting on their labels." data-term="KNN" data-full="K-Nearest Neighbors" data-desc="A simple non-linear algorithm that predicts an answer by finding the K most similar training examples and averaging or voting on their labels."><code>KNN</code></a></strong> (does IDF weighting beat raw counts?)</li>
+<li><strong><a class="vk-term vk-code-term" href="../glossary.html#term-tf-idf" title="Term Frequency - Inverse Document Frequency: A classic formula that turns text into a vector by boosting distinctive topic words and down-weighting common filler words like &#x27;the&#x27; and &#x27;said&#x27;." data-term="TF-IDF" data-full="Term Frequency - Inverse Document Frequency" data-desc="A classic formula that turns text into a vector by boosting distinctive topic words and down-weighting common filler words like &#x27;the&#x27; and &#x27;said&#x27;."><code>TF-IDF</code></a> → <a class="vk-term" href="../glossary.html#term-gpu" title="Graphics Processing Unit: A chip with thousands of tiny parallel cores originally built for 3D graphics, now ideal for doing millions of matrix and math operations at once." data-term="GPU" data-full="Graphics Processing Unit" data-desc="A chip with thousands of tiny parallel cores originally built for 3D graphics, now ideal for doing millions of matrix and math operations at once.">GPU</a> <a class="vk-term vk-code-term" href="../glossary.html#term-pca" title="Principal Component Analysis: A classic dimensionality-reduction algorithm that compresses many correlated features (like 784 pixels) into a smaller set of top visual patterns." data-term="PCA" data-full="Principal Component Analysis" data-desc="A classic dimensionality-reduction algorithm that compresses many correlated features (like 784 pixels) into a smaller set of top visual patterns."><code>PCA</code></a> (64-D) + One-vs-Rest <a class="vk-term vk-code-term" href="../glossary.html#term-ridge" title="Ridge Regression (L2 Regularization): Linear regression with a gentle penalty (alpha) on huge weights so correlated features don&#x27;t make the model overfit." data-term="Ridge" data-full="Ridge Regression (L2 Regularization)" data-desc="Linear regression with a gentle penalty (alpha) on huge weights so correlated features don&#x27;t make the model overfit."><code>Ridge</code></a></strong> (compressing 2,000-D down to 64-D)</li>
+<li><strong><a class="vk-term vk-code-term" href="../glossary.html#term-tf-idf" title="Term Frequency - Inverse Document Frequency: A classic formula that turns text into a vector by boosting distinctive topic words and down-weighting common filler words like &#x27;the&#x27; and &#x27;said&#x27;." data-term="TF-IDF" data-full="Term Frequency - Inverse Document Frequency" data-desc="A classic formula that turns text into a vector by boosting distinctive topic words and down-weighting common filler words like &#x27;the&#x27; and &#x27;said&#x27;."><code>TF-IDF</code></a> (2,000-D) + One-vs-Rest <a class="vk-term" href="../glossary.html#term-gpu" title="Graphics Processing Unit: A chip with thousands of tiny parallel cores originally built for 3D graphics, now ideal for doing millions of matrix and math operations at once." data-term="GPU" data-full="Graphics Processing Unit" data-desc="A chip with thousands of tiny parallel cores originally built for 3D graphics, now ideal for doing millions of matrix and math operations at once.">GPU</a> <a class="vk-term vk-code-term" href="../glossary.html#term-ridge" title="Ridge Regression (L2 Regularization): Linear regression with a gentle penalty (alpha) on huge weights so correlated features don&#x27;t make the model overfit." data-term="Ridge" data-full="Ridge Regression (L2 Regularization)" data-desc="Linear regression with a gentle penalty (alpha) on huge weights so correlated features don&#x27;t make the model overfit."><code>Ridge</code></a></strong> (linear hyperplane per news section)</li>
 </ol>
 </div>
 </div>
@@ -8580,7 +8565,7 @@ Top RAG passage (cos=0.496, [Entertainment], chunk #1):
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <hr/>
-<h3 id="Step-5-%C2%B7-Hitting-the-Classic-Synonym-Wall-(Why-Deep-NLP-Needs-Learned-Embeddings)">Step 5 · Hitting the Classic <strong>Synonym Wall</strong> (Why Deep NLP Needs Learned Embeddings)<a class="anchor-link" href="#Step-5-%C2%B7-Hitting-the-Classic-Synonym-Wall-(Why-Deep-NLP-Needs-Learned-Embeddings)">¶</a></h3><p><a class="vk-term vk-code-term" href="../glossary.html#term-tf-idf" title="Term Frequency - Inverse Document Frequency: A classic formula that turns text into a vector by boosting distinctive topic words and down-weighting common filler words like &#x27;the&#x27; and &#x27;said&#x27;." data-term="TF-IDF" data-full="Term Frequency - Inverse Document Frequency" data-desc="A classic formula that turns text into a vector by boosting distinctive topic words and down-weighting common filler words like &#x27;the&#x27; and &#x27;said&#x27;."><code>TF-IDF</code></a> got an impressive <strong><code>97.30%</code></strong> on long BBC articles where topics repeat lots of overlapping keywords. <strong>So why did modern <a class="vk-term" href="../glossary.html#term-ai" title="Artificial Intelligence: The broad field of building computer programs that can learn patterns, make decisions, or generate text and images." data-term="AI" data-full="Artificial Intelligence" data-desc="The broad field of building computer programs that can learn patterns, make decisions, or generate text and images.">AI</a> switch to neural embeddings?</strong></p>
+<h3 id="Step-5-%C2%B7-Hitting-the-Classic-Synonym-Wall-(Why-Deep-NLP-Needs-Learned-Embeddings)">Step 5 · Hitting the Classic <strong>Synonym Wall</strong> (Why Deep NLP Needs Learned Embeddings)<a class="anchor-link" href="#Step-5-%C2%B7-Hitting-the-Classic-Synonym-Wall-(Why-Deep-NLP-Needs-Learned-Embeddings)">¶</a></h3><p><a class="vk-term vk-code-term" href="../glossary.html#term-tf-idf" title="Term Frequency - Inverse Document Frequency: A classic formula that turns text into a vector by boosting distinctive topic words and down-weighting common filler words like &#x27;the&#x27; and &#x27;said&#x27;." data-term="TF-IDF" data-full="Term Frequency - Inverse Document Frequency" data-desc="A classic formula that turns text into a vector by boosting distinctive topic words and down-weighting common filler words like &#x27;the&#x27; and &#x27;said&#x27;."><code>TF-IDF</code></a> got an impressive <strong><code>97.30%</code></strong> on long BBC articles where topics repeat lots of overlapping keywords. <strong>So why did modern search systems switch to neural embeddings?</strong></p>
 <p>Watch what happens when two short queries mean the <strong>exact same thing</strong> using <strong>different words</strong> (zero shared vocabulary):</p>
 </div>
 </div>
@@ -8630,7 +8615,7 @@ Every single synonym pair scores 0.000! In Chapter 6, we train a vktorch Neural 
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=312b92f9">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=ee2e73e9">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -8638,9 +8623,9 @@ Every single synonym pair scores 0.000! In Chapter 6, we train a vktorch Neural 
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <hr/>
 <h3 id="Vector-&amp;-Text-Part-1-Takeaways">Vector &amp; Text Part 1 Takeaways<a class="anchor-link" href="#Vector-&amp;-Text-Part-1-Takeaways">¶</a></h3><ul>
-<li><strong>Text → Vectors (<a class="vk-term vk-code-term" href="../glossary.html#term-tf-idf" title="Term Frequency - Inverse Document Frequency: A classic formula that turns text into a vector by boosting distinctive topic words and down-weighting common filler words like &#x27;the&#x27; and &#x27;said&#x27;." data-term="TF-IDF" data-full="Term Frequency - Inverse Document Frequency" data-desc="A classic formula that turns text into a vector by boosting distinctive topic words and down-weighting common filler words like &#x27;the&#x27; and &#x27;said&#x27;."><code>TF-IDF</code></a>):</strong> Turning 2,225 full-length BBC articles into <a class="vk-term" href="../glossary.html#term-gpu" title="Graphics Processing Unit: A chip with thousands of tiny parallel cores originally built for 3D graphics, now ideal for doing millions of AI math operations at once." data-term="GPU" data-full="Graphics Processing Unit" data-desc="A chip with thousands of tiny parallel cores originally built for 3D graphics, now ideal for doing millions of AI math operations at once.">GPU</a> vectors let <code>vkvec.VectorIndex</code> search &amp; filter in milliseconds and pushed Classical <a class="vk-term" href="../glossary.html#term-nlp" title="Natural Language Processing: The branch of AI focused on helping computers read, search, classify, and generate human language — from TF-IDF keyword vectors to neural embeddings and LLMs." data-term="NLP" data-full="Natural Language Processing" data-desc="The branch of AI focused on helping computers read, search, classify, and generate human language — from TF-IDF keyword vectors to neural embeddings and LLMs.">NLP</a> classification to <strong><code>97.30%</code></strong>.</li>
+<li><strong>Text → Vectors (<a class="vk-term vk-code-term" href="../glossary.html#term-tf-idf" title="Term Frequency - Inverse Document Frequency: A classic formula that turns text into a vector by boosting distinctive topic words and down-weighting common filler words like &#x27;the&#x27; and &#x27;said&#x27;." data-term="TF-IDF" data-full="Term Frequency - Inverse Document Frequency" data-desc="A classic formula that turns text into a vector by boosting distinctive topic words and down-weighting common filler words like &#x27;the&#x27; and &#x27;said&#x27;."><code>TF-IDF</code></a>):</strong> Turning 2,225 full-length BBC articles into <a class="vk-term" href="../glossary.html#term-gpu" title="Graphics Processing Unit: A chip with thousands of tiny parallel cores originally built for 3D graphics, now ideal for doing millions of matrix and math operations at once." data-term="GPU" data-full="Graphics Processing Unit" data-desc="A chip with thousands of tiny parallel cores originally built for 3D graphics, now ideal for doing millions of matrix and math operations at once.">GPU</a> vectors let <code>vkvec.VectorIndex</code> search &amp; filter in milliseconds and pushed Classical <a class="vk-term" href="../glossary.html#term-nlp" title="Natural Language Processing: The branch of computer science focused on helping computers read, search, classify, and generate human language — from TF-IDF keyword vectors to neural embeddings and LLMs." data-term="NLP" data-full="Natural Language Processing" data-desc="The branch of computer science focused on helping computers read, search, classify, and generate human language — from TF-IDF keyword vectors to neural embeddings and LLMs.">NLP</a> classification to <strong><code>97.30%</code></strong>.</li>
 <li><strong>The Synonym Wall (<code>0.000</code>):</strong> Exact keyword vectors fail completely when two sentences mean the same thing using different words (e.g., <em>"smartphone"</em> vs. <em>"mobile handset"</em>).</li>
-<li><strong>Next Up → <a href="06_vector_embeddings_neural_net.html">Vector &amp; Text · Part 2</a>:</strong> Train a <code>vktorch</code> Neural Text Encoder to compress articles into dense <strong>64-D meaning vectors</strong> (<code>31×</code> smaller), shatter the Synonym Wall, fuse <strong><a class="vk-term" href="../glossary.html#term-bm25" title="Best Matching 25 (Okapi BM25): The gold-standard full-text keyword search algorithm used by Elasticsearch and Lucene — scores exact word matches while balancing term frequency and document length." data-term="BM25" data-full="Best Matching 25 (Okapi BM25)" data-desc="The gold-standard full-text keyword search algorithm used by Elasticsearch and Lucene — scores exact word matches while balancing term frequency and document length.">BM25</a> + Neural Search</strong> (<code>HybridIndex</code>), and scale with <a class="vk-term" href="../glossary.html#term-gpu" title="Graphics Processing Unit: A chip with thousands of tiny parallel cores originally built for 3D graphics, now ideal for doing millions of AI math operations at once." data-term="GPU" data-full="Graphics Processing Unit" data-desc="A chip with thousands of tiny parallel cores originally built for 3D graphics, now ideal for doing millions of AI math operations at once.">GPU</a> Voronoi <strong><code>IVFIndex</code></strong>!</li>
+<li><strong>Next Up → <a href="06_vector_embeddings_neural_net.html">Vector &amp; Text · Part 2</a>:</strong> Train a <code>vktorch</code> Neural Text Encoder to compress articles into dense <strong>64-D meaning vectors</strong> (<code>31×</code> smaller), shatter the Synonym Wall, fuse <strong><a class="vk-term" href="../glossary.html#term-bm25" title="Best Matching 25 (Okapi BM25): The gold-standard full-text keyword search algorithm used by Elasticsearch and Lucene — scores exact word matches while balancing term frequency and document length." data-term="BM25" data-full="Best Matching 25 (Okapi BM25)" data-desc="The gold-standard full-text keyword search algorithm used by Elasticsearch and Lucene — scores exact word matches while balancing term frequency and document length.">BM25</a> + Neural Search</strong> (<code>HybridIndex</code>), and scale with <a class="vk-term" href="../glossary.html#term-gpu" title="Graphics Processing Unit: A chip with thousands of tiny parallel cores originally built for 3D graphics, now ideal for doing millions of matrix and math operations at once." data-term="GPU" data-full="Graphics Processing Unit" data-desc="A chip with thousands of tiny parallel cores originally built for 3D graphics, now ideal for doing millions of matrix and math operations at once.">GPU</a> Voronoi <strong><code>IVFIndex</code></strong>!</li>
 </ul>
 </div>
 </div>

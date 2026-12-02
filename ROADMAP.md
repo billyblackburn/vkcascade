@@ -4,9 +4,9 @@ This roadmap tracks what is complete and where to pick up next for both the **in
 
 ---
 
-## Pick Up Here Next · Scientific Computing & AI for Science Track
+## Pick Up Here Next · Scientific Computing & Scientific ML Track
 
-Each Science domain is a self-contained **2-chapter pair** (*Part 1: Classical GPU Science → Part 2: AI for Science*), mirroring NVIDIA's **CUDA-X Science** stack in pure Vulkan SPIR-V:
+Each Science domain is a self-contained **2-chapter pair** (*Part 1: Classical GPU Science → Part 2: Scientific ML*), mirroring NVIDIA's **CUDA-X Science** stack in pure Vulkan SPIR-V:
 
 - [x] **Science 1 · Genomics & Bioinformatics (`vkbio` · Clara Parabricks / `cuAlign`):** GPU *k*-mer spectra (`cub.radix_sort` + `run_length_encode`), zero-copy batched Smith-Waterman alignment (`3.08 ms` for 6,380 pairs, `0.00 MB` H2D/D2H), and DeepBind 1D-CNN motif discovery (`vktorch.nn.Conv1d`, **`95.30%`** peak accuracy on real UCI primate splice-junction DNA). *(Chapters 15–16 live!)*
 - [x] **Science 2 · Quantum Computing (`vkquantum` · `cuQuantum` / `cuStateVec`):** Complex64 SPIR-V statevector simulator (up to 22+ qubits in VRAM, `0.00 MB` host transfers during circuits), QFT, 14-qubit Grover's Search (`99.99%` in 100 steps), and **VQE** solving the $H_2$ molecular dissociation curve to chemical accuracy (`< 1.6 mHa`) + **Foundations Part C** (Qubits & Percentage Gates). *(Foundations C + Chapters 17–18 live!)*
@@ -34,7 +34,7 @@ Each Science domain is a self-contained **2-chapter pair** (*Part 1: Classical G
   - *Ch. 9–10 · Graph & Network (Karate Club & Cora Citations):* `100%` Karate Club, `85.50%` Cora Label Prop vs. **`87.35%` 2-Layer `GCN`** (`1.6s` on GPU).
   - *Ch. 11–12 · Geospatial (Real USGS Earthquakes):* `77.90%` → `83.29%` Spherical + GPU `DBSCAN` + GBDT vs. **`84.42%` Fourier `GeoSeismicNet`**.
   - *Ch. 13–14 · Sequence & Language (BBC News & Mini-Llama):* `7.67` Trigram Perplexity vs. **`5.14` `BBCMiniLlama`** (`RoPE`, `SwiGLU`, `KVCache`, **`0.00 MB/step`** H2D/D2H!).
-- **Track · Scientific Computing & AI for Science:** *Ch. 15–16 · Genomics & Bioinformatics* (`vkbio` + `Conv1d`) and *Ch. 17–18 · Quantum Computing* (`vkquantum` + `VQE`).
+- **Track · Scientific Computing & Scientific ML:** *Ch. 15–16 · Genomics & Bioinformatics* (`vkbio` + `Conv1d`) and *Ch. 17–18 · Quantum Computing* (`vkquantum` + `VQE`).
 - **Bonus Labs & Benchmarks:** Vulkan VRAM Profiling & OOM (`vpd.scan_csv` streaming at `2M rows/s`), **Open Vulkan vs. NVIDIA CUDA (15 W) Benchmarks** (`614–807 GFLOPS`, `43 GB/s`, `153k samp/s`), and Vulkan GPU Puzzles (`@vnp.kernel`).
 
 ### Pure-Vulkan GPU Toolkit (19 Packages · 144/144 Tests Passing)

@@ -8138,7 +8138,7 @@ a.anchor-link {
 
 </head>
 <body class="jp-Notebook" data-jp-theme-light="true" data-jp-theme-name="JupyterLab Light">
-<div class="vkbook-nav"><span style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;"><a href="../index.html">&larr; Home</a><a class="gloss-btn" href="../glossary.html">Glossary</a><a class="gloss-btn" href="../reference.html">API Docs</a><button type="button" class="code-all-btn" id="vk-toggle-all-code">Show All Code</button><button type="button" class="font-btn" id="vk-font-dec" title="Decrease font size">A&minus;</button><button type="button" class="font-btn" id="vk-font-inc" title="Increase font size">A+</button></span><span class="title">Sequence &amp; Language &middot; Part 1: N-Grams &amp; Perplexity</span><span style="display:flex;gap:6px;"><a href="12_geospatial_neural_net.html">&larr; Prev</a><a href="14_sequence_transformer_deep_learning.html">Next &rarr;</a></span></div><div class="vk-reader-banner"><strong>Reader Mode:</strong> Modern AI coding assistants can write and run this code for you &mdash; so Python cells start collapsed to keep the book easy to read. Tap any <code>&lt;/&gt; Show Code</code> bar (or <strong>Show All Code</strong> above) whenever you want to peek under the hood and see how it works.</div>
+<div class="vkbook-nav"><span style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;"><a href="../index.html">&larr; Home</a><a class="gloss-btn" href="../glossary.html">Glossary</a><a class="gloss-btn" href="../reference.html">API Docs</a><button type="button" class="code-all-btn" id="vk-toggle-all-code">Show All Code</button><button type="button" class="font-btn" id="vk-font-dec" title="Decrease font size">A&minus;</button><button type="button" class="font-btn" id="vk-font-inc" title="Increase font size">A+</button></span><span class="title">Sequence &amp; Language &middot; Part 1: N-Grams &amp; Perplexity</span><span style="display:flex;gap:6px;"><a href="12_geospatial_neural_net.html">&larr; Prev</a><a href="14_sequence_transformer_deep_learning.html">Next &rarr;</a></span></div><div class="vk-reader-banner"><strong>Reader Mode:</strong> Modern coding assistants can write and run this code for you &mdash; so Python cells start collapsed to keep the book easy to read. Tap any <code>&lt;/&gt; Show Code</code> bar (or <strong>Show All Code</strong> above) whenever you want to peek under the hood and see how it works.</div>
 
 <main>
 <div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=b062ad2b">
@@ -8147,7 +8147,7 @@ a.anchor-link {
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h1 id="Sequence-&amp;-Language-Data-%C2%B7-Part-1:-Full-Length-BBC-News-%E2%80%94-Word-Order,-N-Gram-Language-Models-&amp;-Perplexity">Sequence &amp; Language Data · Part 1: Full-Length BBC News — Word Order, N-Gram Language Models &amp; Perplexity<a class="anchor-link" href="#Sequence-&amp;-Language-Data-%C2%B7-Part-1:-Full-Length-BBC-News-%E2%80%94-Word-Order,-N-Gram-Language-Models-&amp;-Perplexity">¶</a></h1><p>In the previous section (<strong>Vector &amp; Text Data</strong>), we loaded 2,225 full-length <strong>BBC News</strong> articles, turned every article into a single vector (<a class="vk-term vk-code-term" href="../glossary.html#term-tf-idf" title="Term Frequency - Inverse Document Frequency: A classic formula that turns text into a vector by boosting distinctive topic words and down-weighting common filler words like &#x27;the&#x27; and &#x27;said&#x27;." data-term="TF-IDF" data-full="Term Frequency - Inverse Document Frequency" data-desc="A classic formula that turns text into a vector by boosting distinctive topic words and down-weighting common filler words like &#x27;the&#x27; and &#x27;said&#x27;."><code>TF-IDF</code></a> and <code>64-D</code> neural embeddings), and built a <a class="vk-term" href="../glossary.html#term-gpu" title="Graphics Processing Unit: A chip with thousands of tiny parallel cores originally built for 3D graphics, now ideal for doing millions of AI math operations at once." data-term="GPU" data-full="Graphics Processing Unit" data-desc="A chip with thousands of tiny parallel cores originally built for 3D graphics, now ideal for doing millions of AI math operations at once.">GPU</a> search engine + topic classifier reaching <strong><code>97.53%</code></strong> accuracy.</p>
+<h1 id="Sequence-&amp;-Language-Data-%C2%B7-Part-1:-Full-Length-BBC-News-%E2%80%94-Word-Order,-N-Gram-Language-Models-&amp;-Perplexity">Sequence &amp; Language Data · Part 1: Full-Length BBC News — Word Order, N-Gram Language Models &amp; Perplexity<a class="anchor-link" href="#Sequence-&amp;-Language-Data-%C2%B7-Part-1:-Full-Length-BBC-News-%E2%80%94-Word-Order,-N-Gram-Language-Models-&amp;-Perplexity">¶</a></h1><p>In the previous section (<strong>Vector &amp; Text Data</strong>), we loaded 2,225 full-length <strong>BBC News</strong> articles, turned every article into a single vector (<a class="vk-term vk-code-term" href="../glossary.html#term-tf-idf" title="Term Frequency - Inverse Document Frequency: A classic formula that turns text into a vector by boosting distinctive topic words and down-weighting common filler words like &#x27;the&#x27; and &#x27;said&#x27;." data-term="TF-IDF" data-full="Term Frequency - Inverse Document Frequency" data-desc="A classic formula that turns text into a vector by boosting distinctive topic words and down-weighting common filler words like &#x27;the&#x27; and &#x27;said&#x27;."><code>TF-IDF</code></a> and <code>64-D</code> neural embeddings), and built a <a class="vk-term" href="../glossary.html#term-gpu" title="Graphics Processing Unit: A chip with thousands of tiny parallel cores originally built for 3D graphics, now ideal for doing millions of matrix and math operations at once." data-term="GPU" data-full="Graphics Processing Unit" data-desc="A chip with thousands of tiny parallel cores originally built for 3D graphics, now ideal for doing millions of matrix and math operations at once.">GPU</a> search engine + topic classifier reaching <strong><code>97.53%</code></strong> accuracy.</p>
 <p><strong>Wait — aren't Vector &amp; Text and Sequence &amp; Language the same thing?</strong></p>
 <p><strong>No!</strong> They use the exact same raw words, but they ask fundamentally different questions:</p>
 <table>
@@ -8194,7 +8194,7 @@ a.anchor-link {
 <p>In this chapter, we keep the <strong>exact same 2,225 BBC News articles and exact same 80/20 split (<code>random_state=42</code>)</strong> so you can compare Vector vs. Sequence directly on the same data:</p>
 <ol>
 <li><strong>Hit the Order Wall:</strong> Prove mathematically that <a class="vk-term vk-code-term" href="../glossary.html#term-tf-idf" title="Term Frequency - Inverse Document Frequency: A classic formula that turns text into a vector by boosting distinctive topic words and down-weighting common filler words like &#x27;the&#x27; and &#x27;said&#x27;." data-term="TF-IDF" data-full="Term Frequency - Inverse Document Frequency" data-desc="A classic formula that turns text into a vector by boosting distinctive topic words and down-weighting common filler words like &#x27;the&#x27; and &#x27;said&#x27;."><code>TF-IDF</code></a> vectors give <strong><code>1.000</code> cosine similarity</strong> to opposite headlines like <em>"england beat france"</em> vs. <em>"france beat england"</em>.</li>
-<li><strong>Explore Zipf's Law on <a class="vk-term" href="../glossary.html#term-gpu" title="Graphics Processing Unit: A chip with thousands of tiny parallel cores originally built for 3D graphics, now ideal for doing millions of AI math operations at once." data-term="GPU" data-full="Graphics Processing Unit" data-desc="A chip with thousands of tiny parallel cores originally built for 3D graphics, now ideal for doing millions of AI math operations at once.">GPU</a> (<code>vknumpy</code>):</strong> Measure how a compact <strong><code>2,000</code>-word vocabulary</strong> covers ~80% of all 920,000+ running words in BBC News.</li>
+<li><strong>Explore Zipf's Law on <a class="vk-term" href="../glossary.html#term-gpu" title="Graphics Processing Unit: A chip with thousands of tiny parallel cores originally built for 3D graphics, now ideal for doing millions of matrix and math operations at once." data-term="GPU" data-full="Graphics Processing Unit" data-desc="A chip with thousands of tiny parallel cores originally built for 3D graphics, now ideal for doing millions of matrix and math operations at once.">GPU</a> (<code>vknumpy</code>):</strong> Measure how a compact <strong><code>2,000</code>-word vocabulary</strong> covers ~80% of all 920,000+ running words in BBC News.</li>
 <li><strong>Build Classical <a class="vk-term vk-code-term" href="../glossary.html#term-n-gram" title="Contiguous Sequence of N Tokens: A classical sequence model that predicts the next token by counting how often exact (n-1)-token histories were followed by each token in training (Unigram=1, Bigram=2, Trigram=3)." data-term="N-Gram" data-full="Contiguous Sequence of N Tokens" data-desc="A classical sequence model that predicts the next token by counting how often exact (n-1)-token histories were followed by each token in training (Unigram=1, Bigram=2, Trigram=3)."><code>N-Gram</code></a> Language Models (Unigram → Bigram → Interpolated Trigram):</strong> Measure <strong><a class="vk-term" href="../glossary.html#term-perplexity" title="Language Model Uncertainty (PPL = exp(loss)): The standard score for language models: the average number of equally likely next tokens the model is torn between. Random guessing over V tokens has perplexity V; lower is better." data-term="Perplexity" data-full="Language Model Uncertainty (PPL = exp(loss))" data-desc="The standard score for language models: the average number of equally likely next tokens the model is torn between. Random guessing over V tokens has perplexity V; lower is better.">Perplexity</a></strong> on the exact 445 held-out test articles (zero leakage!) and race them head-to-head.</li>
 <li><strong>Generate BBC Headlines &amp; Hit the Sparsity Wall:</strong> Watch a Markov chain write BBC-style prose — and then plot the <strong>Sparsity Cliff</strong> showing why Classical N-Grams collapse beyond 3 words of context (setting up our <code>vktorch</code> <strong>Transformer</strong> in Part 2!).</li>
 </ol>
@@ -8206,7 +8206,7 @@ a.anchor-link {
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [1]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [5]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">sys</span><span class="o">,</span><span class="w"> </span><span class="nn">re</span><span class="o">,</span><span class="w"> </span><span class="nn">time</span><span class="o">,</span><span class="w"> </span><span class="nn">math</span><span class="o">,</span><span class="w"> </span><span class="nn">collections</span>
@@ -8263,23 +8263,9 @@ a.anchor-link {
 <div class="jp-OutputArea jp-Cell-outputArea">
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
-<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="application/vnd.jupyter.stderr" tabindex="0">
-<pre>ggml_vulkan: Found 1 Vulkan devices:
-ggml_vulkan: 0 = AMD Custom GPU 0405 (RADV VANGOGH) (radv) | uma: 1 | rebar: 1 | fp16: 0 | bf16: 0 | fp4: 0 | warp size: 32 | shared memory: 65536 | int dot: 1 | matrix cores: none
-</pre>
-</div>
-</div>
-<div class="jp-OutputArea-child">
-<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
 <pre>Vulkan GPU ready: AMD Custom GPU 0405 (RADV VANGOGH)
-</pre>
-</div>
-</div>
-<div class="jp-OutputArea-child">
-<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
-<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>Same 80/20 BBC split: 1,780 train articles (733,814 tokens) | 445 test articles (186,246 tokens)
+Same 80/20 BBC split: 1,780 train articles (733,814 tokens) | 445 test articles (186,246 tokens)
 Sample token stream (first 24 tokens of article 0):
   ['franz', 'man', 'seeks', 'government', 'help', 'franz', 'ferdinand', 'frontman', 'alex', 'kapranos', 'has', 'called', 'for', 'more', 'government', 'help', 'for', 'musicians', 'while', 'taking', 'part', 'in', 'an', 'edinburgh']
 </pre>
@@ -8305,7 +8291,7 @@ Sample token stream (first 24 tokens of article 0):
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [2]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [6]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="n">vec</span> <span class="o">=</span> <span class="n">vkvec</span><span class="o">.</span><span class="n">TfidfVectorizer</span><span class="p">(</span><span class="n">max_features</span><span class="o">=</span><span class="mi">2000</span><span class="p">,</span> <span class="n">use_idf</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">sublinear_tf</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">l2_normalize</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
@@ -8370,7 +8356,7 @@ Sample token stream (first 24 tokens of article 0):
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [3]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [7]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="n">word_counts</span> <span class="o">=</span> <span class="n">collections</span><span class="o">.</span><span class="n">Counter</span><span class="p">(</span><span class="n">w</span> <span class="k">for</span> <span class="n">doc</span> <span class="ow">in</span> <span class="n">tokens_tr</span> <span class="k">for</span> <span class="n">w</span> <span class="ow">in</span> <span class="n">doc</span><span class="p">)</span>
@@ -8487,7 +8473,7 @@ In plain English, <strong><a class="vk-term vk-code-term" href="../glossary.html
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [4]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [8]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="n">t0</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">perf_counter</span><span class="p">()</span>
@@ -8577,32 +8563,14 @@ In plain English, <strong><a class="vk-term vk-code-term" href="../glossary.html
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>Counted 111,511 unique bigrams and 346,779 unique trigrams in 1.72s
+<pre>Counted 111,511 unique bigrams and 346,779 unique trigrams in 2.10s
 
 Classical Sequence Model (445 Held-Out BBC Articles · V=2,000) | Test Loss | Perplexity
 ----------------------------------------------------------------------------------
 1. Random Guessing (uniform 1/V)                         |    7.6009 |    2000.00
-</pre>
-</div>
-</div>
-<div class="jp-OutputArea-child">
-<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
-<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>2. Unigram LM (n=1, ignores word order)                  |    5.3092 |     202.19
-</pre>
-</div>
-</div>
-<div class="jp-OutputArea-child">
-<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
-<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>3. Interpolated Bigram LM (n=2, 1-word ctx)              |    4.3723 |      79.23
-</pre>
-</div>
-</div>
-<div class="jp-OutputArea-child">
-<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
-<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>4. Interpolated Trigram LM (n=3, 2-word ctx)             |    4.1191 |      61.50
+2. Unigram LM (n=1, ignores word order)                  |    5.3092 |     202.19
+3. Interpolated Bigram LM (n=2, 1-word ctx)              |    4.3723 |      79.23
+4. Interpolated Trigram LM (n=3, 2-word ctx)             |    4.1191 |      61.50
 </pre>
 </div>
 </div>
@@ -8699,7 +8667,7 @@ Classical Sequence Model (445 Held-Out BBC Articles · V=2,000) | Test Loss | Pe
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [6]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [9]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="c1"># Pre-index trigram &amp; bigram continuations for fast Markov text generation</span>
@@ -8781,7 +8749,7 @@ Classical Sequence Model (445 Held-Out BBC Articles · V=2,000) | Test Loss | Pe
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [7]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [10]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="n">ns</span> <span class="o">=</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">5</span><span class="p">]</span>
@@ -8826,34 +8794,10 @@ Classical Sequence Model (445 Held-Out BBC Articles · V=2,000) | Test Loss | Pe
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
 <pre>  1-grams:     2,000 unique seen in train |   0.00% of held-out BBC test 1-grams NEVER appeared in training!
-</pre>
-</div>
-</div>
-<div class="jp-OutputArea-child">
-<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
-<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>  2-grams:   111,511 unique seen in train |   8.16% of held-out BBC test 2-grams NEVER appeared in training!
-</pre>
-</div>
-</div>
-<div class="jp-OutputArea-child">
-<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
-<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>  3-grams:   346,779 unique seen in train |  34.35% of held-out BBC test 3-grams NEVER appeared in training!
-</pre>
-</div>
-</div>
-<div class="jp-OutputArea-child">
-<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
-<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>  4-grams:   535,122 unique seen in train |  60.61% of held-out BBC test 4-grams NEVER appeared in training!
-</pre>
-</div>
-</div>
-<div class="jp-OutputArea-child">
-<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
-<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>  5-grams:   626,362 unique seen in train |  75.64% of held-out BBC test 5-grams NEVER appeared in training!
+  2-grams:   111,511 unique seen in train |   8.16% of held-out BBC test 2-grams NEVER appeared in training!
+  3-grams:   346,779 unique seen in train |  34.35% of held-out BBC test 3-grams NEVER appeared in training!
+  4-grams:   535,122 unique seen in train |  60.61% of held-out BBC test 4-grams NEVER appeared in training!
+  5-grams:   626,362 unique seen in train |  75.64% of held-out BBC test 5-grams NEVER appeared in training!
 </pre>
 </div>
 </div>

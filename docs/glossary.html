@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Acronym Glossary &amp; Index &mdash; Hands-On AI, ML &amp; GPU Computing (vkdata)</title>
+  <title>Acronym Glossary &amp; Index &mdash; Hands-On ML, Deep Learning &amp; GPU Computing (vkdata)</title>
   <style>
     :root {
       --bg: #0d0f12; --card: #14171c; --border: #262b33;
@@ -66,7 +66,7 @@
 <body>
   <div class="nav">
     <button onclick="if (history.length > 1) history.back(); else location.href='index.html';">&larr; Back</button>
-    <span class="title">Acronym Glossary (100 Terms)</span>
+    <span class="title">Acronym Glossary (99 Terms)</span>
     <span style="display:flex;gap:6px;flex-wrap:wrap;">
       <a href="reference.html" style="color:var(--mint);border-color:rgba(114,241,184,0.45);">&#128218; API Docs</a>
       <a href="index.html">Book Home</a>
@@ -92,14 +92,6 @@
         </div>
         <div class="term-full">Adam with Decoupled Weight Decay</div>
         <p class="term-desc">The go-to modern neural network optimizer: adapts the learning rate for every weight individually and gently shrinks large weights to prevent overfitting.</p>
-      </div>
-      <div class="term-card" id="term-ai" data-search="ai artificial intelligence general the broad field of building computer programs that can learn patterns, make decisions, or generate text and images.">
-        <div class="term-head">
-          <span class="term-abbr">AI</span>
-          <span class="term-cat">General</span>
-        </div>
-        <div class="term-full">Artificial Intelligence</div>
-        <p class="term-desc">The broad field of building computer programs that can learn patterns, make decisions, or generate text and images.</p>
       </div>
       <div class="term-card" id="term-apu" data-search="apu accelerated processing unit hardware &amp; vulkan a single chip combining a cpu and gpu that share unified memory — like the amd chip inside the steam deck.">
         <div class="term-head">
@@ -205,13 +197,13 @@
         <div class="term-full">2D Convolution Layer</div>
         <p class="term-desc">Slides small learned 2D filters (like 3x3 patches) across an image to detect edges, shapes, and textures anywhere in the picture.</p>
       </div>
-      <div class="term-card" id="term-cora" data-search="cora cora citation network benchmark graph &amp; network the &#x27;mnist of graph ml&#x27; (mccallum et al., 2000): 2,708 real ai research papers linked by 5,429 citation edges, grouped into 7 subfields (neural networks, reinforcement learning, genetic algorithms, etc.), each described by 1,433 bag-of-words features.">
+      <div class="term-card" id="term-cora" data-search="cora cora citation network benchmark graph &amp; network the &#x27;mnist of graph ml&#x27; (mccallum et al., 2000): 2,708 real ml research papers linked by 5,429 citation edges, grouped into 7 subfields (neural networks, reinforcement learning, genetic algorithms, etc.), each described by 1,433 bag-of-words features.">
         <div class="term-head">
           <span class="term-abbr">Cora</span>
           <span class="term-cat">Graph &amp; Network</span>
         </div>
         <div class="term-full">Cora Citation Network Benchmark</div>
-        <p class="term-desc">The &#x27;MNIST of Graph ML&#x27; (McCallum et al., 2000): 2,708 real AI research papers linked by 5,429 citation edges, grouped into 7 subfields (Neural Networks, Reinforcement Learning, Genetic Algorithms, etc.), each described by 1,433 bag-of-words features.</p>
+        <p class="term-desc">The &#x27;MNIST of Graph ML&#x27; (McCallum et al., 2000): 2,708 real ML research papers linked by 5,429 citation edges, grouped into 7 subfields (Neural Networks, Reinforcement Learning, Genetic Algorithms, etc.), each described by 1,433 bag-of-words features.</p>
       </div>
       <div class="term-card" id="term-cosine-similarity" data-search="cosine similarity angle-based vector similarity vector &amp; text measures how closely two vectors point in the same direction (1.0 = identical direction, 0.0 = unrelated). for unit-length vectors, it&#x27;s just one dot product!">
         <div class="term-head">
@@ -245,13 +237,13 @@
         <div class="term-full">GPU Parallel Primitives (vknumpy.cub)</div>
         <p class="term-desc">NVIDIA&#x27;s foundational GPU building blocks: prefix scan, LSD radix sort, stream compaction, run-length encoding, and reduce-by-key. In vkdata, vknumpy.cub implements them in portable GLSL 450 SPIR-V.</p>
       </div>
-      <div class="term-card" id="term-cuda" data-search="cuda compute unified device architecture hardware &amp; vulkan nvidia&#x27;s proprietary gpu programming platform. most ai libraries require it — vkdata uses open vulkan instead so you don&#x27;t need an nvidia card!">
+      <div class="term-card" id="term-cuda" data-search="cuda compute unified device architecture hardware &amp; vulkan nvidia&#x27;s proprietary gpu programming platform. most ml and deep learning libraries require it — vkdata uses open vulkan instead so you don&#x27;t need an nvidia card!">
         <div class="term-head">
           <span class="term-abbr">CUDA</span>
           <span class="term-cat">Hardware &amp; Vulkan</span>
         </div>
         <div class="term-full">Compute Unified Device Architecture</div>
-        <p class="term-desc">NVIDIA&#x27;s proprietary GPU programming platform. Most AI libraries require it — vkdata uses open Vulkan instead so you don&#x27;t need an NVIDIA card!</p>
+        <p class="term-desc">NVIDIA&#x27;s proprietary GPU programming platform. Most ML and deep learning libraries require it — vkdata uses open Vulkan instead so you don&#x27;t need an NVIDIA card!</p>
       </div>
       <div class="term-card" id="term-cusolver" data-search="cusolver gpu dense linear algebra solvers (vknumpy.linalg) hardware &amp; vulkan nvidia&#x27;s dense matrix factorization library (cholesky, qr, lu, eigensolvers, svd). in vkdata, vknumpy.linalg implements the same blocked level-3 blas + spir-v panel algorithms in pure vulkan vram.">
         <div class="term-head">
@@ -365,13 +357,13 @@
         <div class="term-full">Graph Neural Network</div>
         <p class="term-desc">A neural network that learns directly on graphs by passing messages between connected nodes so every node learns from both its own features and its neighbors.</p>
       </div>
-      <div class="term-card" id="term-gpu" data-search="gpu graphics processing unit hardware &amp; vulkan a chip with thousands of tiny parallel cores originally built for 3d graphics, now ideal for doing millions of ai math operations at once.">
+      <div class="term-card" id="term-gpu" data-search="gpu graphics processing unit hardware &amp; vulkan a chip with thousands of tiny parallel cores originally built for 3d graphics, now ideal for doing millions of matrix and math operations at once.">
         <div class="term-head">
           <span class="term-abbr">GPU</span>
           <span class="term-cat">Hardware &amp; Vulkan</span>
         </div>
         <div class="term-full">Graphics Processing Unit</div>
-        <p class="term-desc">A chip with thousands of tiny parallel cores originally built for 3D graphics, now ideal for doing millions of AI math operations at once.</p>
+        <p class="term-desc">A chip with thousands of tiny parallel cores originally built for 3D graphics, now ideal for doing millions of matrix and math operations at once.</p>
       </div>
       <div class="term-card" id="term-graphrag" data-search="graphrag graph-augmented retrieval graph &amp; network combines a knowledge graph with rag: after finding a relevant node, traverses 1-hop or 2-hop graph edges to pull connected context before answering.">
         <div class="term-head">
@@ -557,13 +549,13 @@
         <div class="term-full">Not-AND</div>
         <p class="term-desc">Outputs 0 ONLY when both inputs are 1 (and 1 otherwise). Every digital computer chip can be built purely from NAND gates!</p>
       </div>
-      <div class="term-card" id="term-nlp" data-search="nlp natural language processing vector &amp; text the branch of ai focused on helping computers read, search, classify, and generate human language — from tf-idf keyword vectors to neural embeddings and llms.">
+      <div class="term-card" id="term-nlp" data-search="nlp natural language processing vector &amp; text the branch of computer science focused on helping computers read, search, classify, and generate human language — from tf-idf keyword vectors to neural embeddings and llms.">
         <div class="term-head">
           <span class="term-abbr">NLP</span>
           <span class="term-cat">Vector &amp; Text</span>
         </div>
         <div class="term-full">Natural Language Processing</div>
-        <p class="term-desc">The branch of AI focused on helping computers read, search, classify, and generate human language — from TF-IDF keyword vectors to neural embeddings and LLMs.</p>
+        <p class="term-desc">The branch of computer science focused on helping computers read, search, classify, and generate human language — from TF-IDF keyword vectors to neural embeddings and LLMs.</p>
       </div>
       <div class="term-card" id="term-nn" data-search="nn neural network deep learning a network of interconnected artificial neurons organized in layers that learn weights from data via backpropagation.">
         <div class="term-head">

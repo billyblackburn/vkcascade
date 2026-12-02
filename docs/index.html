@@ -6,7 +6,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-  <title>Hands-On AI, ML &amp; GPU Computing — Without CUDA or ROCm (vkdata)</title>
+  <title>Hands-On ML, Deep Learning &amp; GPU Computing — Without CUDA or ROCm (vkdata)</title>
   <style>
     :root {
       --bg: #0d0f12; --card: #14171c; --border: #262b33;
@@ -180,25 +180,25 @@
   <div class="wrap">
     <div class="top-bar">
       <span class="badge">Interactive Follow-Along Book &middot; Pure Vulkan GPU</span>
-      <a class="gloss-pill" href="glossary.html">&#128214; Acronym Glossary (100 Terms)</a>
+      <a class="gloss-pill" href="glossary.html">&#128214; Acronym Glossary (99 Terms)</a>
       <a class="gloss-pill" href="reference.html" style="color:var(--mint);border-color:rgba(114,241,184,0.55);background:rgba(114,241,184,0.10);">&#128218; vkdata API Reference (19 Packages)</a>
     </div>
-    <h1>Hands-On AI, Machine Learning &amp; GPU Computing &mdash; Without CUDA or ROCm</h1>
+    <h1>Hands-On Machine Learning, Deep Learning &amp; GPU Computing &mdash; Without CUDA or ROCm</h1>
     <p class="sub">
-      Learn how AI actually works on the Vulkan GPU you already own (Steam Deck, AMD APU, Intel iGPU/Arc, older Radeon/NVIDIA, or Apple MoltenVK) &mdash; powered by the bundled <code>vkdata</code> toolkit.
-      <strong>Modern AI coding assistants can handle writing the code for you</strong>, so code cells start collapsed inside every chapter for distraction-free reading &mdash; tap any <code>&lt;/&gt; Show Code</code> bar anytime to see exactly how it works under the hood.
+      Learn how machine learning and neural networks actually work on the Vulkan GPU you already own (Steam Deck, AMD APU, Intel iGPU/Arc, older Radeon/NVIDIA, or Apple MoltenVK) &mdash; powered by the bundled <code>vkdata</code> toolkit.
+      <strong>Modern coding assistants can handle writing the code for you</strong>, so code cells start collapsed inside every chapter for distraction-free reading &mdash; tap any <code>&lt;/&gt; Show Code</code> bar anytime to see exactly how it works under the hood.
       <em>Tip: Tap any <span style="border-bottom:1px dotted #8ab4f8;color:#e6ebf2;">dotted acronym</span> for its plain-English definition!</em>
     </p>
 
     <h2>Table of Contents &middot; Tap Any Section to Open</h2>
-    <p style="color:var(--muted);font-size:14px;margin:-6px 0 14px;">Start with <strong>AI Foundations</strong>, then open a track &mdash; inside <strong>Learn by Data Type</strong>, click any data type to open its <strong>Classical ML</strong> and <strong>Deep Learning (<code>vktorch</code>)</strong> chapters.</p>
+    <p style="color:var(--muted);font-size:14px;margin:-6px 0 14px;">Start with <strong>ML Foundations</strong>, then open a track &mdash; inside <strong>Learn by Data Type</strong>, click any data type to open its <strong>Classical ML</strong> and <strong>Deep Learning (<code>vktorch</code>)</strong> chapters.</p>
 
     <div class="grid">
       <details class="dt-box dt-foundations">
         <summary>
           <div class="dt-sum-top">
             <div class="dt-sum-left">
-              <span class="dt-sum-title">AI Foundations &middot; Neurons, MLPs &amp; Qubits</span>
+              <span class="dt-sum-title">ML Foundations &middot; Neurons, MLPs &amp; Qubits</span>
             </div>
             <div style="display:flex;align-items:center;gap:6px;">
               <span class="pill">Yes/No Gates &rarr; MLPs &rarr; Percentage Qubits</span>
@@ -359,18 +359,18 @@
               <span class="dt-chev">&#9662;</span>
             </div>
           </div>
-          <p class="dt-sum-sub">Zachary&rsquo;s Karate Club social graph &amp; the <strong>Cora Citation Network</strong> (2,708 AI research papers linked by 5,429 citations): GPU <code>PageRank</code>, <code>GraphRAG</code>, and Label Propagation vs. a 2-Layer Graph Convolutional Network.</p>
+          <p class="dt-sum-sub">Zachary&rsquo;s Karate Club social graph &amp; the <strong>Cora Citation Network</strong> (2,708 ML research papers linked by 5,429 citations): GPU <code>PageRank</code>, <code>GraphRAG</code>, and Label Propagation vs. a 2-Layer Graph Convolutional Network.</p>
         </summary>
         <div class="dt-parts">
           <a class="dt-part" href="chapters/09_graph_classical_ml.html">
             <div class="dt-part-tag"><span>Part 1 &middot; Classical Graph ML</span><span>85.5% Label Prop</span></div>
             <h4>Karate Club, Cora Citations, <code>PageRank</code> &amp; <code>GraphRAG</code></h4>
-            <p>100% faction recovery on Karate Club, then scale to 2,708 Cora AI papers with GPU <code>PageRank</code>, <code>BFS</code>, k-hop retrieval, and Label Propagation.</p>
+            <p>100% faction recovery on Karate Club, then scale to 2,708 Cora ML papers with GPU <code>PageRank</code>, <code>BFS</code>, k-hop retrieval, and Label Propagation.</p>
           </a>
           <a class="dt-part" href="chapters/10_graph_neural_network_gcn.html">
             <div class="dt-part-tag"><span>Part 2 &middot; Deep Learning</span><span>87.35% &middot; 1.6s GPU</span></div>
             <h4>Building a 2-Layer <code>GCN</code> in <code>vktorch</code></h4>
-            <p>Add one matrix multiply (<code>A_hat @ H @ W</code>) to jump +13.5 pts over a plain MLP, map 7 AI topic islands with <code>vkvis.UMAP</code>, and save checkpoints.</p>
+            <p>Add one matrix multiply (<code>A_hat @ H @ W</code>) to jump +13.5 pts over a plain MLP, map 7 ML topic islands with <code>vkvis.UMAP</code>, and save checkpoints.</p>
           </a>
         </div>
       </details>
@@ -395,7 +395,7 @@
             <p>Solve the &plusmn;180&deg; Pacific wrap with Haversine &amp; 3D sphere coordinates, trace 7 tectonic belts with GPU <code>DBSCAN</code>, and climb to 83.29% with <code>GradientBoostingClassifier</code>.</p>
           </a>
           <a class="dt-part" href="chapters/12_geospatial_neural_net.html">
-            <div class="dt-part-tag"><span>Part 2 &middot; Deep Geo-AI</span><span>84.42% Acc</span></div>
+            <div class="dt-part-tag"><span>Part 2 &middot; Deep Geo-ML</span><span>84.42% Acc</span></div>
             <h4>Fourier Spatial Encodings &amp; <code>GeoSeismicNet</code></h4>
             <p>Wrap 3D unit-sphere coordinates in multi-scale <code>sin/cos</code> Fourier waves (like Google SatCLIP &amp; Space2Vec) to beat every classical Geo-ML model.</p>
           </a>
@@ -435,14 +435,14 @@
         <summary>
           <div class="dt-sum-top">
             <div class="dt-sum-left">
-              <span class="dt-sum-title">Track &middot; Scientific Computing &amp; AI for Science</span>
+              <span class="dt-sum-title">Track &middot; Scientific Computing &amp; Scientific ML</span>
             </div>
             <div style="display:flex;align-items:center;gap:6px;">
               <span class="pill">2 Chapters per Science Domain</span>
               <span class="dt-chev">&#9662;</span>
             </div>
           </div>
-          <p class="dt-sum-sub">Open Vulkan counterparts to NVIDIA CUDA-X Science (Clara Parabricks, cuQuantum, OpenMM, cuFFT/cuDSS) &mdash; each domain is a self-contained 2-chapter pair (Classical GPU Science &rarr; AI for Science).</p>
+          <p class="dt-sum-sub">Open Vulkan counterparts to NVIDIA CUDA-X Science (Clara Parabricks, cuQuantum, OpenMM, cuFFT/cuDSS) &mdash; each domain is a self-contained 2-chapter pair (Classical GPU Science &rarr; Scientific ML).</p>
         </summary>
         <div class="dt-track-inner">
       <details class="dt-box dt-vector">
@@ -465,7 +465,7 @@
             <p>Count 175k+ DNA 6-mers via CUB radix sort + RLE, align 3,190 primate sequences with zero-copy SPIR-V Smith-Waterman, and train GPU <code>XGBClassifier</code>.</p>
           </a>
           <a class="dt-part" href="chapters/16_genomics_motif_cnn_deep_learning.html">
-            <div class="dt-part-tag"><span>Part 2 &middot; AI for Science</span><span>95.30% &middot; Conv1d</span></div>
+            <div class="dt-part-tag"><span>Part 2 &middot; Scientific ML</span><span>95.30% &middot; Conv1d</span></div>
             <h4>DeepBind 1D-CNN &amp; Autonomous DNA Motif Discovery</h4>
             <p>Feed raw one-hot <code>ACGT</code> tensors into <code>vktorch.nn.Conv1d</code> to beat classical <em>k</em>-mers and autonomously rediscover biological <code>GT</code>/<code>AG</code> splice motifs.</p>
           </a>
@@ -492,7 +492,7 @@
             <p>Simulate 1,048,576 quantum states in Vulkan VRAM with zero host copies, run GPU QFT, and find 1 item in 16,384 in just 100 Grover steps.</p>
           </a>
           <a class="dt-part" href="chapters/18_quantum_vqe_chemistry.html">
-            <div class="dt-part-tag"><span>Part 2 &middot; Quantum AI</span><span>&lt;1.6 mHa Chemical Accuracy</span></div>
+            <div class="dt-part-tag"><span>Part 2 &middot; Variational Quantum</span><span>&lt;1.6 mHa Chemical Accuracy</span></div>
             <h4>Solving the H&#8322; Molecule with VQE &amp; Parameter-Shift Adam</h4>
             <p>Optimize a 4-angle quantum circuit on Vulkan GPU to match exact <code>vknumpy.linalg.eigh</code> quantum chemistry across the entire H&#8322; dissociation curve.</p>
           </a>
@@ -502,7 +502,7 @@
       </details>
     </div>
 
-    <h2>Real-World AI Data Types at a Glance</h2>
+    <h2>Real-World ML Data Types at a Glance</h2>
     <div class="rw-wrap">
       <table class="rw-table">
         <thead>
@@ -517,7 +517,7 @@
           <tr><td class="rw-type" style="color:#f7768e;">Geospatial</td><td>Haversine, Morton Z-Order / H3, DBSCAN, GBDT, Fourier Geo-Nets (SatCLIP)</td><td>Uber, Google Maps, DoorDash, USGS, NOAA</td></tr>
           <tr><td class="rw-type" style="color:#c099ff;">Sequence / Language</td><td>N-Grams, Perplexity, Causal Self-Attention, RoPE, SwiGLU, Llama / GPT Transformers</td><td>Google Gemini, Anthropic Claude, OpenAI, Meta Llama</td></tr>
           <tr><td class="rw-type" style="color:#72f1b8;">Genomics / DNA</td><td>k-mer Spectra, Smith-Waterman Alignment, DeepBind 1D-CNNs, AlphaGenome / Evo</td><td>Illumina, Broad Institute, Google DeepMind, NVIDIA Parabricks</td></tr>
-          <tr><td class="rw-type" style="color:#fede5d;">Quantum / Hilbert State</td><td>Statevectors, QFT, Grover&rsquo;s Search, VQE, QAOA, Quantum Error Correction</td><td>Google Quantum AI, IBM Quantum, Quantinuum, IonQ, NVIDIA cuQuantum</td></tr>
+          <tr><td class="rw-type" style="color:#fede5d;">Quantum / Hilbert State</td><td>Statevectors, QFT, Grover&rsquo;s Search, VQE, QAOA, Quantum Error Correction</td><td>Google Quantum, IBM Quantum, Quantinuum, IonQ, NVIDIA cuQuantum</td></tr>
         </tbody>
       </table>
     </div>
@@ -559,10 +559,10 @@
 
       <a class="card dt-foundations" href="glossary.html">
         <div class="card-head">
-          <span class="ch">Glossary &middot; 100 Plain-English Terms</span>
+          <span class="ch">Glossary &middot; 99 Plain-English Terms</span>
           <span class="pill">Tap-to-Explain in Every Chapter</span>
         </div>
-        <h3>Plain-English AI, ML &amp; Vulkan Acronym Glossary</h3>
+        <h3>Plain-English ML, Deep Learning &amp; Vulkan Acronym Glossary</h3>
         <p>Instant definitions for every acronym and layer name in the book &mdash; from <code>MLP</code>, <code>GELU</code>, and <code>Conv2d</code> to <code>SPIR-V</code>, <code>TF-IDF</code>, <code>BM25</code>, <code>RRF</code>, and <code>RoPE</code>.</p>
       </a>
     </div>
