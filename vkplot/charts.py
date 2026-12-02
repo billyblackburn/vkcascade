@@ -205,7 +205,7 @@ def pred_vs_actual(
     y_pred: Any,
     *,
     title: str = "Predicted vs. Actual",
-    cmap: str = "fire",
+    cmap: str = "antigravity",
     lim: Optional[Tuple[float, float]] = None,
     width: int = 380,
     height: int = 340,

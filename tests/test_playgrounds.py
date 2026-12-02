@@ -51,6 +51,7 @@ def test_domain_playgrounds_render_valid_html():
         vkpn.interact_timeseries(),
         vkpn.interact_gcn(),
         vkpn.interact_dna_motif(),
+        vkpn.interact_pointcloud(),
     ]
     for w in widgets:
         h = w._repr_html_()

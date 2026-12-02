@@ -9,6 +9,9 @@ from .palettes import (
 )
 
 # Expose top colormaps as direct module attributes (matching `import colorcet as cc; cc.fire, cc.bmy, ...`)
+antigravity = palette["antigravity"]
+antigravity_r = palette["antigravity_r"]
+antigravity_violet = palette["antigravity_violet"]
 fire = palette["fire"]
 fire_r = palette["fire_r"]
 bmy = palette["bmy"]
@@ -39,6 +42,7 @@ glasbey_dark = palette["glasbey_dark"]
 category10 = palette["category10"]
 
 __all__ = [
+    "antigravity", "antigravity_r", "antigravity_violet",
     "bgy", "bgyw", "bkr", "blues", "bmw", "bmy", "bwr", "category10", "coolwarm",
     "fire", "fire_r", "get_lut_gpu", "get_lut_u32", "get_rgb_lut", "glasbey", "glasbey_dark",
     "gray", "greens", "hsv", "hsv_r", "inferno", "kb", "kbc", "kg", "kr", "magma",

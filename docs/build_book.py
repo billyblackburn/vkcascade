@@ -27,6 +27,7 @@ CHAPTERS = [
     ("examples/08_genomics_and_bioinformatics/02_dna_motif_cnn_deep_learning.ipynb", "16_genomics_motif_cnn_deep_learning.html", "Genomics &amp; Bioinformatics &middot; Part 2: DeepBind 1D-CNN"),
     ("examples/09_quantum_computing/01_quantum_circuits_and_grover.ipynb", "17_quantum_circuits_and_grover.html", "Quantum Computing &middot; Part 1: Statevectors, QFT &amp; Grover"),
     ("examples/09_quantum_computing/02_vqe_quantum_chemistry.ipynb",     "18_quantum_vqe_chemistry.html",     "Quantum Computing &middot; Part 2: VQE &amp; H2 Chemistry"),
+    ("examples/10_point_clouds/01_pointclouds_classical_ml.ipynb",       "19_pointclouds_classical_ml.html",  "3D Point Clouds &middot; Part 1: Classical 3D ML"),
     ("examples/bonus_labs/vram_profiling_and_oom.ipynb",                 "bonus_vram_profiling.html",           "Bonus &middot; Vulkan VRAM Profiling &amp; OOM"),
     ("examples/bonus_labs/gpu_benchmarks_vs_nvidia.ipynb",               "bonus_gpu_benchmarks.html",           "Benchmarking &middot; Vulkan vs. NVIDIA (15 W)"),
 ]
@@ -1402,6 +1403,24 @@ index_html = f"""<!DOCTYPE html>
           </a>
         </div>
       </details>
+
+      <!-- Track 10: 3D Point Clouds & Sky Catalogs -->
+      <details class="dt-group">
+        <summary class="dt-sum dt-geo">
+          <div class="dt-sum-top">
+            <span class="dt-sum-title"><span class="dt-badge">Track 10 &middot; 3D Point Clouds</span> 3D Point Clouds &amp; Sky Catalogs</span>
+            <span class="dt-sum-pill">vkastro &middot; 3D k-NN &middot; Eigen-Shapes &middot; DBSCAN</span>
+          </div>
+          <p class="dt-sum-sub">Unordered 3D coordinate sets in <code>vkastro</code> &amp; <code>vkshader</code>: spherical-to-Cartesian GPU transforms, 3D k-NN covariance shape descriptors (linearity, planarity, sphericity), and 3D cluster discovery.</p>
+        </summary>
+        <div class="dt-parts">
+          <a class="dt-part" href="chapters/19_pointclouds_classical_ml.html">
+            <div class="dt-part-tag"><span>Part 1 &middot; Classical 3D ML</span><span>12k 3D Stars &middot; Eigen-Shapes</span></div>
+            <h4>3D Point Clouds: GPU Coordinates, 3D k-NN &amp; Classical ML</h4>
+            <p>Convert Gaia-style spherical catalogs to 3D Cartesian point clouds on Vulkan GPU, engineer 3D k-NN covariance descriptors, classify structures, and discover clusters with 3D DBSCAN.</p>
+          </a>
+        </div>
+      </details>
         </div>
       </details>
     </div>
@@ -1422,6 +1441,7 @@ index_html = f"""<!DOCTYPE html>
           <tr><td class="rw-type" style="color:#c099ff;">Sequence / Language</td><td>N-Grams, Perplexity, Causal Self-Attention, RoPE, SwiGLU, Llama / GPT Transformers</td><td>Google Gemini, Anthropic Claude, OpenAI, Meta Llama</td></tr>
           <tr><td class="rw-type" style="color:#72f1b8;">Genomics / DNA</td><td>k-mer Spectra, Smith-Waterman Alignment, DeepBind 1D-CNNs, AlphaGenome / Evo</td><td>Illumina, Broad Institute, Google DeepMind, NVIDIA Parabricks</td></tr>
           <tr><td class="rw-type" style="color:#fede5d;">Quantum / Hilbert State</td><td>Statevectors, QFT, Grover&rsquo;s Search, VQE, QAOA, Quantum Error Correction</td><td>Google Quantum, IBM Quantum, Quantinuum, IonQ, NVIDIA cuQuantum</td></tr>
+          <tr><td class="rw-type" style="color:#8ab4f8;">3D Point Clouds / LiDAR</td><td>3D Voxel Grids, k-NN Eigen-Shapes, RANSAC, 3D DBSCAN, PointNet / PointNet++</td><td>Waymo, Tesla FSD, Apple Vision Pro, NASA, ESA Gaia</td></tr>
         </tbody>
       </table>
     </div>

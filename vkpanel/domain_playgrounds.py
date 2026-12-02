@@ -663,3 +663,158 @@ def interact_dna_motif(
 ) -> DNAMotifPlayground:
     """Create an interactive 1D-CNN DNA motif scanner playground."""
     return DNAMotifPlayground(motif=motif, width=width, height=height, title=title)
+
+
+# ---------------------------------------------------------------------------
+# 6. 3D Point Clouds: Interactive Orbitable 3D Point-Cloud & Voxel Playground
+# ---------------------------------------------------------------------------
+class PointCloudPlayground(_BasePlayground):
+    """Drag to orbit a 3D point cloud, toggle 3D voxel grid & local k-NN neighborhood."""
+
+    def __init__(
+        self,
+        width: int = 660,
+        height: int = 340,
+        title: str = "Interactive 3D Point Cloud Explorer (Drag to Orbit)",
+    ):
+        super().__init__(width, height, title)
+
+    def to_html(self) -> str:
+        uid = _uid("pc3d")
+        t_esc = _html.escape(self.title)
+        return f"""
+<div id="{uid}_card" style="background:#14171c;border:1px solid #262b35;border-left:3px solid #8ab4f8;border-radius:10px;padding:14px 16px;margin:12px 0;max-width:740px;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#e8eaed;box-sizing:border-box;">
+  <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+    <div style="font-size:14.5px;font-weight:700;color:#e8eaed;">{t_esc}</div>
+    <div style="font-size:11.5px;color:#8b949e;">Drag to rotate 3D camera · Inspect clusters, voxels &amp; k-NN</div>
+  </div>
+  <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:10px;font-size:12px;color:#c9d1d9;">
+    <label>Color:
+      <select id="{uid}_col" style="background:#1c2128;color:#e8eaed;border:1px solid #30363d;border-radius:6px;padding:3px 8px;">
+        <option value="class" selected>3D Population Class</option>
+        <option value="antigravity">Antigravity Depth (Z)</option>
+      </select>
+    </label>
+    <label style="display:flex;align-items:center;gap:5px;cursor:pointer;">
+      <input id="{uid}_vox" type="checkbox" checked style="accent-color:#8ab4f8;" /> 3D Voxel Box
+    </label>
+    <label style="display:flex;align-items:center;gap:5px;cursor:pointer;">
+      <input id="{uid}_knn" type="checkbox" checked style="accent-color:#72f1b8;" /> Local k-NN Links
+    </label>
+    <span id="{uid}_stat" style="margin-left:auto;font-size:11.5px;color:#8b949e;"></span>
+  </div>
+  <div style="background:#0f1115;border:1px solid #262b35;border-radius:8px;overflow:hidden;">
+    <canvas id="{uid}_cv" style="display:block;width:100%;height:auto;cursor:grab;"></canvas>
+  </div>
+</div>
+<script>(function(){{
+  const cv=document.getElementById('{uid}_cv');
+  const colSel=document.getElementById('{uid}_col');
+  const voxChk=document.getElementById('{uid}_vox');
+  const knnChk=document.getElementById('{uid}_knn');
+  const stat=document.getElementById('{uid}_stat');
+  if(!cv) return;
+  const ctx=cv.getContext('2d');
+  const W={self.width}, H={self.height}, dpr=Math.min(window.devicePixelRatio||1,2);
+  cv.width=W*dpr; cv.height=H*dpr; cv.style.aspectRatio=W+'/'+H;
+  // Deterministic PRNG
+  let seed=42;
+  function rand(){{ seed=(seed*1664525+1013904223)%4294967296; return seed/4294967296; }}
+  function gauss(){{ return Math.sqrt(-2*Math.log(Math.max(1e-6,rand())))*Math.cos(2*Math.PI*rand()); }}
+  const pts=[];
+  // 0: Spiral Disk (planar)
+  for(let i=0;i<160;i++){{
+    const a=rand()*Math.PI*2, r=0.25+rand()*1.05;
+    pts.push([r*Math.cos(a), r*Math.sin(a), gauss()*0.09, 0]);
+  }}
+  // 1: Globular Cluster (spherical core)
+  for(let i=0;i<85;i++){{
+    pts.push([0.65+gauss()*0.18, 0.45+gauss()*0.18, 0.55+gauss()*0.18, 1]);
+  }}
+  // 2: Tidal Halo Stream (linear filament)
+  for(let i=0;i<75;i++){{
+    const t=-1.0+2.0*rand();
+    pts.push([-0.6+t*0.75+gauss()*0.06, -0.35+t*0.45+gauss()*0.06, -0.55+t*0.65+gauss()*0.06, 2]);
+  }}
+  const clsCols=['#8ab4f8','#72f1b8','#c099ff'];
+  const clsNames=['Disk (Planar)','Cluster (Spherical)','Stream (Linear)'];
+  // Precompute 12 nearest neighbors for a probe point in the globular cluster
+  const probe=175;
+  const nbrs=pts.map((p,i)=>{{
+    const dx=p[0]-pts[probe][0], dy=p[1]-pts[probe][1], dz=p[2]-pts[probe][2];
+    return [i, dx*dx+dy*dy+dz*dz];
+  }}).sort((a,b)=>a[1]-b[1]).slice(1,13).map(x=>x[0]);
+  let yaw=0.55, pitch=0.38, dragging=false, lx=0, ly=0;
+  function proj(x,y,z){{
+    const cy=Math.cos(yaw), sy=Math.sin(yaw);
+    const x1=x*cy-y*sy, y1=x*sy+y*cy;
+    const cp=Math.cos(pitch), sp=Math.sin(pitch);
+    const z2=z*cp-y1*sp, y2=z*sp+y1*cp;
+    const scale=220/(3.4-y2);
+    return [W/2+x1*scale, H/2-z2*scale, y2, scale];
+  }}
+  function agColor(t){{
+    const u=Math.max(0,Math.min(1,t));
+    if(u<0.5){{ const k=u*2; return 'rgb('+Math.round(34+k*104)+','+Math.round(48+k*132)+','+Math.round(82+k*166)+')'; }}
+    const k=(u-0.5)*2; return 'rgb('+Math.round(138+k*116)+','+Math.round(180+k*42)+','+Math.round(248-k*155)+')';
+  }}
+  function draw(){{
+    ctx.save(); ctx.scale(dpr,dpr);
+    ctx.fillStyle='#0f1115'; ctx.fillRect(0,0,W,H);
+    // Optional 3D Voxel Bounding Cube
+    if(voxChk.checked){{
+      const c=[[-1,-1,-1],[1,-1,-1],[1,1,-1],[-1,1,-1],[-1,-1,1],[1,-1,1],[1,1,1],[-1,1,1]].map(v=>proj(v[0]*1.15,v[1]*1.15,v[2]*0.95));
+      const edges=[[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7]];
+      ctx.strokeStyle='#262b35'; ctx.lineWidth=1;
+      edges.forEach(([a,b])=>{{ ctx.beginPath(); ctx.moveTo(c[a][0],c[a][1]); ctx.lineTo(c[b][0],c[b][1]); ctx.stroke(); }});
+    }}
+    // Optional k-NN neighborhood links
+    if(knnChk.checked){{
+      const pp=proj(pts[probe][0],pts[probe][1],pts[probe][2]);
+      ctx.strokeStyle='rgba(254,222,93,0.65)'; ctx.lineWidth=1.3;
+      nbrs.forEach(idx=>{{
+        const np=proj(pts[idx][0],pts[idx][1],pts[idx][2]);
+        ctx.beginPath(); ctx.moveTo(pp[0],pp[1]); ctx.lineTo(np[0],np[1]); ctx.stroke();
+      }});
+    }}
+    // Depth-sorted 3D points
+    const mode=colSel.value;
+    const mapped=pts.map((p,i)=>{{ const q=proj(p[0],p[1],p[2]); return {{x:q[0],y:q[1],d:q[2],c:p[3],z:p[2],i}}; }});
+    mapped.sort((a,b)=>a.d-b.d);
+    mapped.forEach(m=>{{
+      const r=Math.max(1.8, Math.min(4.8, 2.8+m.d*0.9));
+      ctx.fillStyle=m.i===probe&&knnChk.checked?'#fede5d':(mode==='class'?clsCols[m.c]:agColor((m.z+1.0)/2.0));
+      ctx.globalAlpha=Math.max(0.35, Math.min(1.0, 0.72+m.d*0.22));
+      ctx.beginPath(); ctx.arc(m.x,m.y,m.i===probe&&knnChk.checked?5.5:r,0,Math.PI*2); ctx.fill();
+    }});
+    ctx.globalAlpha=1;
+    // Legend
+    ctx.font='11px system-ui,sans-serif'; ctx.textAlign='left';
+    clsNames.forEach((nm,i)=>{{
+      ctx.fillStyle=clsCols[i]; ctx.fillText('● '+nm, 14+i*145, H-12);
+    }});
+    stat.textContent=pts.length+' 3D pts · yaw '+Math.round(yaw*57.3)%360+'°';
+    ctx.restore();
+  }}
+  cv.addEventListener('mousedown', e=>{{ dragging=true; lx=e.clientX; ly=e.clientY; }});
+  window.addEventListener('mousemove', e=>{{
+    if(!dragging) return;
+    yaw+=(e.clientX-lx)*0.01; pitch=Math.max(-1.4,Math.min(1.4,pitch+(e.clientY-ly)*0.01));
+    lx=e.clientX; ly=e.clientY; draw();
+  }});
+  window.addEventListener('mouseup', ()=>{{ dragging=false; }});
+  colSel.addEventListener('change', draw);
+  voxChk.addEventListener('change', draw);
+  knnChk.addEventListener('change', draw);
+  draw();
+}})();</script>
+"""
+
+
+def interact_pointcloud(
+    width: int = 660,
+    height: int = 340,
+    title: str = "Interactive 3D Point Cloud Explorer (Drag to Orbit)",
+) -> PointCloudPlayground:
+    """Create an interactive drag-to-orbit 3D point cloud, voxel & k-NN explorer."""
+    return PointCloudPlayground(width=width, height=height, title=title)
