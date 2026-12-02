@@ -69,6 +69,14 @@ class Viewable:
         from .render import interact_viewable
         return interact_viewable(self, **kwargs)
 
+    def to_html(self) -> str:
+        """Render this Viewable as an interactive Antigravity-Dark HTML5 Canvas card."""
+        from .html_render import render_viewable_html
+        return render_viewable_html(self)
+
+    def _repr_html_(self) -> str:
+        return self.to_html()
+
     def _repr_png_(self) -> bytes:
         buf = io.BytesIO()
         self.render().save(buf, format="PNG", compress_level=1)

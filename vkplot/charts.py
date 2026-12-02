@@ -10,9 +10,18 @@ from PIL import Image, ImageDraw
 import vkcolorcet as vkc
 import vkpandas as vpd
 import vkshader as vks
+from .html_render import (
+    ChartImage,
+    render_barh_chart_html,
+    render_confusion_matrix_html,
+    render_line_chart_html,
+    render_pred_vs_actual_html,
+    render_raster_card,
+    render_side_by_side_html,
+)
 
 
-_DEFAULT_COLORS = ["#36f9f6", "#ff7edb", "#ff9e64", "#72f1b8", "#fede5d", "#b6b1d6"]
+_DEFAULT_COLORS = ["#8ab4f8", "#72f1b8", "#c099ff", "#fede5d", "#ff7edb", "#ff9e64"]
 
 
 def _to_np(x: Any) -> np.ndarray:
@@ -25,18 +34,18 @@ def _to_np(x: Any) -> np.ndarray:
     return np.asarray(x, dtype=np.float32)
 
 
-def side_by_side(*images: Image.Image, pad: int = 16, bg: str = "#1b1728") -> Image.Image:
-    """Compose two or more PIL images horizontally onto a clean SynthWave '84 card."""
-    imgs = [im.convert("RGB") for im in images]
-    total_w = sum(im.width for im in imgs) + pad * (len(imgs) + 1)
-    max_h = max(im.height for im in imgs) + pad * 2
+def side_by_side(*images: Image.Image, pad: int = 16, bg: str = "#14171c") -> Image.Image:
+    """Compose two or more PIL images (or ChartImages) horizontally onto an Antigravity-Dark card."""
+    raw_imgs = [(im._img if isinstance(im, ChartImage) else im).convert("RGB") for im in images]
+    total_w = sum(im.width for im in raw_imgs) + pad * (len(raw_imgs) + 1)
+    max_h = max(im.height for im in raw_imgs) + pad * 2
     canvas = Image.new("RGB", (total_w, max_h), bg)
     x = pad
-    for im in imgs:
+    for im in raw_imgs:
         y = pad + (max_h - 2 * pad - im.height) // 2
         canvas.paste(im, (x, y))
         x += im.width + pad
-    return canvas
+    return ChartImage(canvas, render_side_by_side_html(images))
 
 
 def line_chart(
@@ -138,7 +147,11 @@ def line_chart(
         lx -= len(lbl) * 6 + 22
         d.rectangle([lx, 14, lx + 10, 22], fill=col)
         d.text((lx + 14, 12), lbl, fill="#f4eee4")
-    return img
+    html_str = render_line_chart_html(
+        parsed, title=title, x_label=x_label, y_label=y_label,
+        vline=vline, hlines=hlines, width=width, height=height, y_min=y_min,
+    )
+    return ChartImage(img, html_str)
 
 
 def barh_chart(
@@ -180,7 +193,11 @@ def barh_chart(
         dr.rectangle([min(x_zero, x1), y0 + 2, max(x_zero, x1), y0 + 17], fill=col)
         tx = max(x_zero, x1) + 6 if v >= 0 else min(x_zero, x1) - 48
         dr.text((tx, y0 + 2), f"{v:+.3f}" if has_neg else f"{v:.3f}", fill="#f4eee4")
-    return img
+    html_str = render_barh_chart_html(
+        lbls, vals, title=title, positive_color=positive_color,
+        negative_color=negative_color, width=width, height=height,
+    )
+    return ChartImage(img, html_str)
 
 
 def pred_vs_actual(
@@ -208,11 +225,12 @@ def pred_vs_actual(
         y0 = height - 1 - int(step * height / min(width, height))
         dr.ellipse((x0 - 1, y0 - 1, x0 + 1, y0 + 1), fill="#36f9f6")
 
-    card = Image.new("RGB", (width + 16, height + 40), "#1b1728")
+    card = Image.new("RGB", (width + 16, height + 40), "#14171c")
     card.paste(im, (8, 32))
     cdr = ImageDraw.Draw(card)
     cdr.text((12, 10), title, fill="#f4eee4")
-    return card
+    html_str = render_pred_vs_actual_html(im, lo=lo, hi=hi, title=title, n_points=len(yt))
+    return ChartImage(card, html_str)
 
 
 def confusion_matrix(
@@ -252,7 +270,8 @@ def confusion_matrix(
             dr.rectangle([x0 + 1, y0 + 1, x0 + cell_px - 2, y0 + cell_px - 2], fill=rgb)
             txt_col = "#1b1728" if norm > 0.62 else "#f4eee4"
             dr.text((x0 + 8, y0 + cell_px // 3), str(v), fill=txt_col)
-    return img
+    html_str = render_confusion_matrix_html(cm, class_names, title=title)
+    return ChartImage(img, html_str)
 
 
 def image_grid(
@@ -301,7 +320,7 @@ def image_grid(
         canvas.paste(tile, (x0, y0))
         if titles is not None and i < len(titles):
             dr.text((x0, y0 + ch + 3), str(titles[i])[:14], fill="#ded7ee")
-    return canvas
+    return ChartImage(canvas, render_raster_card(canvas, title or "", "GPU Image Grid"))
 
 
 def decision_boundaries(
@@ -339,7 +358,7 @@ def decision_boundaries(
         x0 = 12 + i * (pw + 12)
         strip.paste(im, (x0, 34))
         dr_s.text((x0 + 6, 10), str(ttl), fill=(244, 238, 228))
-    return strip
+    return ChartImage(strip, render_raster_card(strip, "Decision Boundaries", "Vulkan GPU Probability Maps"))
 
 
 def class_gallery(
@@ -380,7 +399,7 @@ def class_gallery(
             rgb = np.stack([(m_u8 * 0.35).astype(np.uint8), m_u8, m_u8], axis=-1)
             im_m = Image.fromarray(rgb, mode="RGB").resize((tile_w, tile_h), Image.Resampling.NEAREST)
             canvas.paste(im_m, (left_lbl + n_samples * (tile_w + pad) + 8, y0))
-    return canvas
+    return ChartImage(canvas, render_raster_card(canvas, "", "Class Gallery & GPU Prototypes"))
 
 
 def filter_grid(
@@ -413,7 +432,7 @@ def filter_grid(
         )
         t_im = Image.fromarray(rgb, mode="RGB").resize((tile, tile), Image.Resampling.NEAREST)
         canvas.paste(t_im, (10 + col * (tile + pad), 40 + r * (tile + pad)))
-    return canvas
+    return ChartImage(canvas, render_raster_card(canvas, "", "Learned Filter Weights"))
 
 
 def feature_maps(
@@ -448,4 +467,4 @@ def feature_maps(
                 Image.fromarray(rgb, mode="RGB").resize((tile, tile), Image.Resampling.NEAREST),
                 (96 + (k + 1) * (tile + 4) + 6, y0),
             )
-    return canvas
+    return ChartImage(canvas, render_raster_card(canvas, "", "CNN Feature Maps"))
