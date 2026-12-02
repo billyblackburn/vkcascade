@@ -692,7 +692,7 @@ class PointCloudPlayground(_BasePlayground):
     <label>Color:
       <select id="{uid}_col" style="background:#1c2128;color:#e8eaed;border:1px solid #30363d;border-radius:6px;padding:3px 8px;">
         <option value="class" selected>3D Population Class</option>
-        <option value="antigravity">Antigravity Depth (Z)</option>
+        <option value="antigravity">Elevation / Depth (Z)</option>
       </select>
     </label>
     <label style="display:flex;align-items:center;gap:5px;cursor:pointer;">
