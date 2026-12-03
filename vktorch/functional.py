@@ -320,36 +320,38 @@ def conv2d(
     stride: int = 1,
     padding: int = 0,
 ) -> Tensor:
-    """2D Convolution via 100% VRAM SPIR-V ``im2col``/``col2im`` + Vulkan GPU GEMM."""
-    from ._kernels import fused_col2im, fused_im2col
+    """2D Convolution via 100% VRAM SPIR-V ``im2col``/``col2im`` + direct SPIR-V GEMM (zero ggml flush)."""
+    from ._kernels import (
+        fused_col2im,
+        fused_gemm_spv,
+        fused_im2col,
+        fused_nchw_to_nhwc,
+        fused_nhwc_to_nchw,
+        fused_sum_rows,
+    )
 
     n, c_in, h, w = x.shape
     c_out, c_in_w, kh, kw = weight.shape
     assert c_in == c_in_w, f"Expected {c_in_w} input channels, got {c_in}"
 
-    cols_gpu, oh, ow = fused_im2col(x.data, kh, kw, stride, padding)  # (N*oh*ow, C_in*kh*kw) in VRAM!
+    cols_gpu, oh, ow = fused_im2col(x.data, kh, kw, stride, padding)  # (N*oh*ow, C_in*kh*kw)
     w_mat = weight.data.contiguous().reshape(c_out, c_in * kh * kw)   # (C_out, K)
 
-    out_2d = cols_gpu @ w_mat.T.contiguous()  # (N*oh*ow, C_out) on Vulkan GPU!
-    if bias is not None:
-        out_2d = out_2d + bias.data.reshape(1, c_out)
-
-    # (N, oh, ow, C_out) -> (N, C_out, oh, ow)
-    out_4d = out_2d.reshape(n, oh, ow, c_out).transpose((0, 3, 1, 2)).contiguous()
+    out_2d = fused_gemm_spv(cols_gpu, w_mat, trans_a=False, trans_b=True, bias=bias.data if bias is not None else None)
+    out_4d = fused_nhwc_to_nchw(out_2d, n, c_out, oh, ow)
     req = is_grad_enabled() and (x.requires_grad or weight.requires_grad or (bias is not None and bias.requires_grad))
 
     parents = [x, weight] + ([bias] if bias is not None else [])
 
     def _bw(g: vnp.ndarray) -> None:
-        # g: (N, C_out, oh, ow) -> (N*oh*ow, C_out)
-        g2d = g.transpose((0, 2, 3, 1)).contiguous().reshape(n * oh * ow, c_out)
+        g2d = fused_nchw_to_nhwc(g, n, c_out, oh, ow)
         if bias is not None and bias.requires_grad:
-            bias._accum_grad(vnp.sum(g2d, axis=0))
+            bias._accum_grad(fused_sum_rows(g2d))
         if weight.requires_grad:
-            dw = (g2d.T.contiguous() @ cols_gpu).reshape(c_out, c_in, kh, kw)
+            dw = fused_gemm_spv(g2d, cols_gpu, trans_a=True, trans_b=False).reshape(c_out, c_in, kh, kw)
             weight._accum_grad(dw)
         if x.requires_grad:
-            dcols_gpu = g2d @ w_mat
+            dcols_gpu = fused_gemm_spv(g2d, w_mat, trans_a=False, trans_b=False)
             dx_gpu = fused_col2im(dcols_gpu, (n, c_in, h, w), kh, kw, stride, padding, oh, ow)
             x._accum_grad(dx_gpu)
 
@@ -364,8 +366,15 @@ def conv1d(
     stride: int = 1,
     padding: int = 0,
 ) -> Tensor:
-    """1D Convolution ``(N, C_in, L) -> (N, C_out, L_out)`` in 100% Vulkan VRAM via SPIR-V im2col + GEMM."""
-    from ._kernels import fused_col2im, fused_im2col
+    """1D Convolution ``(N, C_in, L) -> (N, C_out, L_out)`` in 100% Vulkan SPIR-V (zero ggml flush)."""
+    from ._kernels import (
+        fused_col2im,
+        fused_gemm_spv,
+        fused_im2col,
+        fused_nchw_to_nhwc,
+        fused_nhwc_to_nchw,
+        fused_sum_rows,
+    )
 
     n, c_in, length = x.shape
     c_out, c_in_w, k = weight.shape
@@ -380,23 +389,20 @@ def conv1d(
     cols_gpu, oh, ow = fused_im2col(x_4d, 1, k, st, 0)  # oh == 1, ow == L_out
     w_mat = weight.data.contiguous().reshape(c_out, c_in * k)
 
-    out_2d = cols_gpu @ w_mat.T.contiguous()
-    if bias is not None:
-        out_2d = out_2d + bias.data.reshape(1, c_out)
-
-    out_3d = out_2d.reshape(n, ow, c_out).transpose((0, 2, 1)).contiguous()
+    out_2d = fused_gemm_spv(cols_gpu, w_mat, trans_a=False, trans_b=True, bias=bias.data if bias is not None else None)
+    out_3d = fused_nhwc_to_nchw(out_2d, n, c_out, 1, ow).reshape(n, c_out, ow)
     req = is_grad_enabled() and (x.requires_grad or weight.requires_grad or (bias is not None and bias.requires_grad))
     parents = [x, weight] + ([bias] if bias is not None else [])
 
     def _bw(g: vnp.ndarray) -> None:
-        g2d = g.transpose((0, 2, 1)).contiguous().reshape(n * ow, c_out)
+        g2d = fused_nchw_to_nhwc(g.contiguous().reshape(n, c_out, 1, ow), n, c_out, 1, ow)
         if bias is not None and bias.requires_grad:
-            bias._accum_grad(vnp.sum(g2d, axis=0))
+            bias._accum_grad(fused_sum_rows(g2d))
         if weight.requires_grad:
-            dw = (g2d.T.contiguous() @ cols_gpu).reshape(c_out, c_in, k)
+            dw = fused_gemm_spv(g2d, cols_gpu, trans_a=True, trans_b=False).reshape(c_out, c_in, k)
             weight._accum_grad(dw)
         if x.requires_grad:
-            dcols_gpu = g2d @ w_mat
+            dcols_gpu = fused_gemm_spv(g2d, w_mat, trans_a=False, trans_b=False)
             dx_4d = fused_col2im(dcols_gpu, (n, c_in, 1, l_pad), 1, k, st, 0, oh, ow)
             dx_3d = dx_4d.reshape(n, c_in, l_pad)
             if pad > 0:

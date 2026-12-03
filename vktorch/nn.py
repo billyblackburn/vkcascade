@@ -29,7 +29,8 @@ class Module:
         raise NotImplementedError
 
     def __call__(self, *args, **kwargs):
-        return self.forward(*args, **kwargs)
+        with vnp.batch():
+            return self.forward(*args, **kwargs)
 
     def _iter_children(self) -> Iterator[Tuple[str, object]]:
         for name, val in self.__dict__.items():

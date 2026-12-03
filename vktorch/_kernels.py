@@ -1638,3 +1638,65 @@ def fused_gemm_spv(
     elif M > 0 and N > 0:
         out = vnp.zeros((M, N), dtype=_np.float32)
     return out
+
+
+# ---------------------------------------------------------------------------
+# Direct SPIR-V NHWC <-> NCHW Layout Transforms (keeps Conv2d/Conv1d on spv_cmd_buf)
+# ---------------------------------------------------------------------------
+_GLSL_NHWC_TO_NCHW = """#version 450
+layout(local_size_x = 256) in;
+layout(set = 0, binding = 0) readonly buffer In  { float src[]; };
+layout(set = 0, binding = 1) writeonly buffer Out { float dst[]; };
+layout(push_constant) uniform PC { int N; int HW; int C; };
+void main() {
+    int idx = int(gl_GlobalInvocationID.x);
+    int total = N * HW * C;
+    if (idx >= total) return;
+    int c = idx % C;
+    int t = idx / C;
+    int hw = t % HW;
+    int n = t / HW;
+    dst[(n * C + c) * HW + hw] = src[idx];
+}
+"""
+
+_GLSL_NCHW_TO_NHWC = """#version 450
+layout(local_size_x = 256) in;
+layout(set = 0, binding = 0) readonly buffer In  { float src[]; };
+layout(set = 0, binding = 1) writeonly buffer Out { float dst[]; };
+layout(push_constant) uniform PC { int N; int HW; int C; };
+void main() {
+    int idx = int(gl_GlobalInvocationID.x);
+    int total = N * HW * C;
+    if (idx >= total) return;
+    int hw = idx % HW;
+    int t = idx / HW;
+    int c = t % C;
+    int n = t / C;
+    dst[(n * HW + hw) * C + c] = src[idx];
+}
+"""
+
+
+def fused_nhwc_to_nchw(x_2d: vnp.ndarray, n: int, c: int, h: int, w: int) -> vnp.ndarray:
+    """Convert ``(N*H*W, C)`` -> ``(N, C, H, W)`` in a single SPIR-V dispatch."""
+    xc = x_2d.contiguous()
+    hw = h * w
+    out = vnp.ndarray._empty_uninit((n, c, h, w), _np.float32)
+    total = n * hw * c
+    if total > 0:
+        spv = _get_spv("nhwc_to_nchw", _GLSL_NHWC_TO_NCHW)
+        dispatch_spv_gpu(spv, [xc, out], struct.pack("<iii", n, hw, c), ((total + 255) // 256, 1, 1))
+    return out
+
+
+def fused_nchw_to_nhwc(x_4d: vnp.ndarray, n: int, c: int, h: int, w: int) -> vnp.ndarray:
+    """Convert ``(N, C, H, W)`` -> ``(N*H*W, C)`` in a single SPIR-V dispatch."""
+    xc = x_4d.contiguous()
+    hw = h * w
+    out = vnp.ndarray._empty_uninit((n * hw, c), _np.float32)
+    total = n * hw * c
+    if total > 0:
+        spv = _get_spv("nchw_to_nhwc", _GLSL_NCHW_TO_NHWC)
+        dispatch_spv_gpu(spv, [xc, out], struct.pack("<iii", n, hw, c), ((total + 255) // 256, 1, 1))
+    return out
