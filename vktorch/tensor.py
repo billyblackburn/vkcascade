@@ -10,6 +10,7 @@ import numpy as _np
 import vknumpy as vnp
 
 _GRAD_ENABLED: bool = True
+_UNIT_SCALAR_F32: Optional[vnp.ndarray] = None
 
 
 def is_grad_enabled() -> bool:
@@ -165,7 +166,13 @@ class Tensor:
         if grad is None:
             if self.size != 1:
                 raise RuntimeError("grad must be specified for non-scalar Tensor.backward()")
-            g0 = vnp.ones(self.shape, dtype=_np.float32)
+            global _UNIT_SCALAR_F32
+            if _UNIT_SCALAR_F32 is None or self.shape != ():
+                g0 = vnp.ones(self.shape, dtype=_np.float32)
+                if self.shape == ():
+                    _UNIT_SCALAR_F32 = g0
+            else:
+                g0 = _UNIT_SCALAR_F32
         else:
             g0 = _to_vnp(grad, dtype=_np.float32)
 

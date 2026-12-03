@@ -143,7 +143,11 @@ def embedding(indices, weight: Tensor) -> Tensor:
         idx_gpu = vnp.array(idx_np.ravel(), dtype=_np.int32)
 
     out_shape = idx_shape + (weight.shape[1],)
-    out_data = vnp.take(weight.data, idx_gpu, axis=0).reshape(out_shape)
+    if vnp.is_vulkan_available() and weight.data.dtype == _np.float32:
+        from ._kernels import fused_embedding_forward
+        out_data = fused_embedding_forward(weight.data, idx_gpu, out_shape)
+    else:
+        out_data = vnp.take(weight.data, idx_gpu, axis=0).reshape(out_shape)
 
     req = is_grad_enabled() and weight.requires_grad
 
@@ -219,6 +223,8 @@ def cross_entropy(logits: Tensor, targets) -> Tensor:
 
     if isinstance(targets, vnp.ndarray) and targets.dtype == _np.int32:
         tgt_gpu = targets.ravel().contiguous()
+    elif isinstance(targets, Tensor) and targets.data.dtype == _np.int32:
+        tgt_gpu = targets.data.ravel().contiguous()
     else:
         tgt_np = _np.asarray(
             targets.to_numpy() if isinstance(targets, (Tensor, vnp.ndarray)) else targets,
@@ -231,7 +237,11 @@ def cross_entropy(logits: Tensor, targets) -> Tensor:
 
     def _bw(g: vnp.ndarray) -> None:
         assert dlogits is not None
-        logits._accum_grad(dlogits * g)
+        from .tensor import _UNIT_SCALAR_F32
+        if g is _UNIT_SCALAR_F32:
+            logits._accum_grad(dlogits)
+        else:
+            logits._accum_grad(dlogits * g)
 
     return Tensor(loss_val, requires_grad=req, dtype=None, _parents=(logits,) if req else (), _backward=_bw if req else None)
 

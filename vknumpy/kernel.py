@@ -388,7 +388,7 @@ def _compile_glsl_to_spirv(glsl_src: str) -> bytes:
         spv_p = Path(td) / "kernel.spv"
         src_p.write_text(glsl_src, encoding="utf-8")
         proc = subprocess.run(
-            [compiler, "-V", "-S", "comp", str(src_p), "-o", str(spv_p)],
+            [compiler, "-V", "--target-env", "vulkan1.1", "-S", "comp", str(src_p), "-o", str(spv_p)],
             capture_output=True,
             text=True,
         )

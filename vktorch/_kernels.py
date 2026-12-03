@@ -968,7 +968,9 @@ def fused_cross_entropy(
         spv = _get_spv("cross_entropy", _GLSL_CROSS_ENTROPY)
         pc = struct.pack("<iii", n_rows, c_dim, 1 if compute_grad else 0)
         dispatch_spv_gpu(spv, [lc, tc, losses, dlogits], pc, (n_rows, 1, 1))
-    loss_val = vnp.mean(losses)
+        loss_val = fused_mean_scalar_f32(losses)
+    else:
+        loss_val = vnp.zeros((), dtype=_np.float32)
     return loss_val, (dlogits if compute_grad else None)
 
 
@@ -2026,8 +2028,11 @@ def fused_sdpa_fwd(
     out = vnp.ndarray._empty_uninit((B, H, Tq, D), _np.float32)
     lse = vnp.ndarray._empty_uninit((BH, Tq), _np.float32)
     if BH > 0 and Tq > 0 and Tk > 0 and D > 0:
-        spv = _get_spv("sdpa_fwd", _GLSL_SDPA_FWD)
         pc = struct.pack("<iiiifi", BH, Tq, Tk, D, scale, 1 if is_causal else 0)
+        if D <= 64:
+            spv = _get_spv("sdpa_fwd_w32", _GLSL_SDPA_FWD_W32)
+        else:
+            spv = _get_spv("sdpa_fwd", _GLSL_SDPA_FWD)
         dispatch_spv_gpu(spv, [qc, kc, vc, out, lse], pc, (Tq, BH, 1))
     return out, lse
 
@@ -2055,8 +2060,262 @@ def fused_sdpa_bwd(
     di = vnp.ndarray._empty_uninit((BH, Tq), _np.float32)
     if BH > 0 and Tq > 0 and Tk > 0 and D > 0:
         pc = struct.pack("<iiiifi", BH, Tq, Tk, D, scale, 1 if is_causal else 0)
-        spv_dq = _get_spv("sdpa_bwd_dq", _GLSL_SDPA_BWD_DQ)
+        if D <= 64:
+            spv_dq = _get_spv("sdpa_bwd_dq_w32", _GLSL_SDPA_BWD_DQ_W32)
+            spv_dkv = _get_spv("sdpa_bwd_dkv_w32", _GLSL_SDPA_BWD_DKV_W32)
+        else:
+            spv_dq = _get_spv("sdpa_bwd_dq", _GLSL_SDPA_BWD_DQ)
+            spv_dkv = _get_spv("sdpa_bwd_dkv", _GLSL_SDPA_BWD_DKV)
         dispatch_spv_gpu(spv_dq, [qc, kc, vc, oc, lse, doc, dq, di], pc, (Tq, BH, 1))
-        spv_dkv = _get_spv("sdpa_bwd_dkv", _GLSL_SDPA_BWD_DKV)
         dispatch_spv_gpu(spv_dkv, [qc, kc, vc, lse, di, doc, dk, dv], pc, (Tk, BH, 1))
     return dq, dk, dv
+
+
+# ---------------------------------------------------------------------------
+# Direct SPIR-V Mean Scalar, Embedding Forward, and Wave32 Subgroup FlashAttention
+# ---------------------------------------------------------------------------
+_GLSL_MEAN_SCALAR = """#version 450
+layout(local_size_x = 256) in;
+layout(set = 0, binding = 0) readonly buffer In  { float x[]; };
+layout(set = 0, binding = 1) writeonly buffer Out { float y[]; };
+layout(push_constant) uniform PC { int n; };
+shared float sdata[256];
+void main() {
+    int tid = int(gl_LocalInvocationID.x);
+    float acc = 0.0;
+    for (int i = tid; i < n; i += 256) acc += x[i];
+    sdata[tid] = acc;
+    barrier();
+    for (int s = 128; s > 0; s >>= 1) {
+        if (tid < s) sdata[tid] += sdata[tid + s];
+        barrier();
+    }
+    if (tid == 0) y[0] = (n > 0) ? (sdata[0] / float(n)) : 0.0;
+}
+"""
+
+_GLSL_EMBEDDING_FW = """#version 450
+layout(local_size_x = 256) in;
+layout(set = 0, binding = 0) readonly buffer W   { float w[]; };
+layout(set = 0, binding = 1) readonly buffer Idx { int idx[]; };
+layout(set = 0, binding = 2) writeonly buffer Out { float out_buf[]; };
+layout(push_constant) uniform PC { int n_tokens; int dim; int vocab; };
+void main() {
+    int i = int(gl_GlobalInvocationID.x);
+    int total = n_tokens * dim;
+    if (i >= total) return;
+    int tok = i / dim;
+    int col = i - tok * dim;
+    int row = idx[tok];
+    if (row < 0) row += vocab;
+    out_buf[i] = (row >= 0 && row < vocab) ? w[row * dim + col] : 0.0;
+}
+"""
+
+# Wave32 Subgroup FlashAttention (zero barrier() inside inner loop! For D <= 64)
+_GLSL_SDPA_FWD_W32 = """#version 450
+#extension GL_KHR_shader_subgroup_arithmetic : require
+layout(local_size_x = 32) in;
+layout(set = 0, binding = 0) readonly buffer BufQ   { float Q[]; };
+layout(set = 0, binding = 1) readonly buffer BufK   { float K[]; };
+layout(set = 0, binding = 2) readonly buffer BufV   { float V[]; };
+layout(set = 0, binding = 3) writeonly buffer BufO  { float O[]; };
+layout(set = 0, binding = 4) writeonly buffer BufL  { float LSE[]; };
+layout(push_constant) uniform PC {
+    int BH;
+    int Tq;
+    int Tk;
+    int D;
+    float scale;
+    int isCausal;
+};
+
+void main() {
+    int i = int(gl_WorkGroupID.x);
+    int bh = int(gl_WorkGroupID.y);
+    int tid = int(gl_LocalInvocationID.x);
+    if (i >= Tq || bh >= BH) return;
+
+    int qBase = (bh * Tq + i) * D;
+    int kvHeadBase = bh * Tk * D;
+
+    float q0 = (tid < D) ? Q[qBase + tid] : 0.0;
+    float q1 = (tid + 32 < D) ? Q[qBase + tid + 32] : 0.0;
+    float acc0 = 0.0;
+    float acc1 = 0.0;
+
+    float m = -1e30;
+    float l = 0.0;
+    int jMax = (isCausal != 0) ? min(Tk - 1, i + (Tk - Tq)) : (Tk - 1);
+
+    for (int j = 0; j <= jMax; ++j) {
+        int kBase = kvHeadBase + j * D;
+        float prod = 0.0;
+        if (tid < D) prod += q0 * K[kBase + tid];
+        if (tid + 32 < D) prod += q1 * K[kBase + tid + 32];
+        float score = subgroupAdd(prod) * scale;
+        float mNew = max(m, score);
+        float alpha = exp(m - mNew);
+        float p = exp(score - mNew);
+        l = l * alpha + p;
+        m = mNew;
+        if (tid < D) acc0 = acc0 * alpha + p * V[kBase + tid];
+        if (tid + 32 < D) acc1 = acc1 * alpha + p * V[kBase + tid + 32];
+    }
+
+    float invL = (l > 0.0) ? (1.0 / l) : 0.0;
+    if (tid < D) O[qBase + tid] = acc0 * invL;
+    if (tid + 32 < D) O[qBase + tid + 32] = acc1 * invL;
+    if (tid == 0) LSE[bh * Tq + i] = m + log(max(l, 1e-30));
+}
+"""
+
+_GLSL_SDPA_BWD_DQ_W32 = """#version 450
+#extension GL_KHR_shader_subgroup_arithmetic : require
+layout(local_size_x = 32) in;
+layout(set = 0, binding = 0) readonly buffer BufQ   { float Q[]; };
+layout(set = 0, binding = 1) readonly buffer BufK   { float K[]; };
+layout(set = 0, binding = 2) readonly buffer BufV   { float V[]; };
+layout(set = 0, binding = 3) readonly buffer BufO   { float O[]; };
+layout(set = 0, binding = 4) readonly buffer BufL   { float LSE[]; };
+layout(set = 0, binding = 5) readonly buffer BufDO  { float DO[]; };
+layout(set = 0, binding = 6) writeonly buffer BufDQ { float DQ[]; };
+layout(set = 0, binding = 7) writeonly buffer BufDi { float Di[]; };
+layout(push_constant) uniform PC {
+    int BH;
+    int Tq;
+    int Tk;
+    int D;
+    float scale;
+    int isCausal;
+};
+
+void main() {
+    int i = int(gl_WorkGroupID.x);
+    int bh = int(gl_WorkGroupID.y);
+    int tid = int(gl_LocalInvocationID.x);
+    if (i >= Tq || bh >= BH) return;
+
+    int qBase = (bh * Tq + i) * D;
+    int kvHeadBase = bh * Tk * D;
+
+    float q0 = (tid < D) ? Q[qBase + tid] : 0.0;
+    float q1 = (tid + 32 < D) ? Q[qBase + tid + 32] : 0.0;
+    float do0 = (tid < D) ? DO[qBase + tid] : 0.0;
+    float do1 = (tid + 32 < D) ? DO[qBase + tid + 32] : 0.0;
+    float o0 = (tid < D) ? O[qBase + tid] : 0.0;
+    float o1 = (tid + 32 < D) ? O[qBase + tid + 32] : 0.0;
+
+    float diVal = subgroupAdd(do0 * o0 + do1 * o1);
+    if (tid == 0) Di[bh * Tq + i] = diVal;
+    float lseVal = LSE[bh * Tq + i];
+
+    float dq0 = 0.0, dq1 = 0.0;
+    int jMax = (isCausal != 0) ? min(Tk - 1, i + (Tk - Tq)) : (Tk - 1);
+
+    for (int j = 0; j <= jMax; ++j) {
+        int kBase = kvHeadBase + j * D;
+        float k0 = (tid < D) ? K[kBase + tid] : 0.0;
+        float k1 = (tid + 32 < D) ? K[kBase + tid + 32] : 0.0;
+        float v0 = (tid < D) ? V[kBase + tid] : 0.0;
+        float v1 = (tid + 32 < D) ? V[kBase + tid + 32] : 0.0;
+        float dotQK = subgroupAdd(q0 * k0 + q1 * k1);
+        float dotDOV = subgroupAdd(do0 * v0 + do1 * v1);
+        float p = exp(dotQK * scale - lseVal);
+        float ds = p * (dotDOV - diVal) * scale;
+        dq0 += ds * k0;
+        dq1 += ds * k1;
+    }
+
+    if (tid < D) DQ[qBase + tid] = dq0;
+    if (tid + 32 < D) DQ[qBase + tid + 32] = dq1;
+}
+"""
+
+_GLSL_SDPA_BWD_DKV_W32 = """#version 450
+#extension GL_KHR_shader_subgroup_arithmetic : require
+layout(local_size_x = 32) in;
+layout(set = 0, binding = 0) readonly buffer BufQ   { float Q[]; };
+layout(set = 0, binding = 1) readonly buffer BufK   { float K[]; };
+layout(set = 0, binding = 2) readonly buffer BufV   { float V[]; };
+layout(set = 0, binding = 3) readonly buffer BufL   { float LSE[]; };
+layout(set = 0, binding = 4) readonly buffer BufDi  { float Di[]; };
+layout(set = 0, binding = 5) readonly buffer BufDO  { float DO[]; };
+layout(set = 0, binding = 6) writeonly buffer BufDK { float DK[]; };
+layout(set = 0, binding = 7) writeonly buffer BufDV { float DV[]; };
+layout(push_constant) uniform PC {
+    int BH;
+    int Tq;
+    int Tk;
+    int D;
+    float scale;
+    int isCausal;
+};
+
+void main() {
+    int j = int(gl_WorkGroupID.x);
+    int bh = int(gl_WorkGroupID.y);
+    int tid = int(gl_LocalInvocationID.x);
+    if (j >= Tk || bh >= BH) return;
+
+    int kBase = (bh * Tk + j) * D;
+    int qHeadBase = bh * Tq * D;
+
+    float k0 = (tid < D) ? K[kBase + tid] : 0.0;
+    float k1 = (tid + 32 < D) ? K[kBase + tid + 32] : 0.0;
+    float v0 = (tid < D) ? V[kBase + tid] : 0.0;
+    float v1 = (tid + 32 < D) ? V[kBase + tid + 32] : 0.0;
+
+    float dk0 = 0.0, dk1 = 0.0;
+    float dv0 = 0.0, dv1 = 0.0;
+    int iStart = (isCausal != 0) ? max(0, j - (Tk - Tq)) : 0;
+
+    for (int i = iStart; i < Tq; ++i) {
+        int qBase = qHeadBase + i * D;
+        float q0 = (tid < D) ? Q[qBase + tid] : 0.0;
+        float q1 = (tid + 32 < D) ? Q[qBase + tid + 32] : 0.0;
+        float do0 = (tid < D) ? DO[qBase + tid] : 0.0;
+        float do1 = (tid + 32 < D) ? DO[qBase + tid + 32] : 0.0;
+        float dotQK = subgroupAdd(q0 * k0 + q1 * k1);
+        float dotDOV = subgroupAdd(do0 * v0 + do1 * v1);
+        float lseVal = LSE[bh * Tq + i];
+        float diVal = Di[bh * Tq + i];
+        float p = exp(dotQK * scale - lseVal);
+        float ds = p * (dotDOV - diVal) * scale;
+        dv0 += p * do0;
+        dv1 += p * do1;
+        dk0 += ds * q0;
+        dk1 += ds * q1;
+    }
+
+    if (tid < D) { DK[kBase + tid] = dk0; DV[kBase + tid] = dv0; }
+    if (tid + 32 < D) { DK[kBase + tid + 32] = dk1; DV[kBase + tid + 32] = dv1; }
+}
+"""
+
+
+def fused_mean_scalar_f32(x: vnp.ndarray) -> vnp.ndarray:
+    """Single-dispatch SPIR-V mean reduction returning a 0D float32 scalar in VRAM."""
+    xc = x.contiguous()
+    out = vnp.ndarray._empty_uninit((), _np.float32)
+    n = int(xc.size)
+    if n > 0:
+        spv = _get_spv("mean_scalar_f32", _GLSL_MEAN_SCALAR)
+        dispatch_spv_gpu(spv, [xc, out], struct.pack("<i", n), (1, 1, 1))
+    else:
+        out = vnp.zeros((), dtype=_np.float32)
+    return out
+
+
+def fused_embedding_forward(weight: vnp.ndarray, idx_i32: vnp.ndarray, out_shape: Tuple[int, ...]) -> vnp.ndarray:
+    """Single-dispatch SPIR-V embedding gather (zero ggml flush)."""
+    wc = weight.contiguous()
+    ic = idx_i32.contiguous()
+    vocab, dim = int(wc.shape[0]), int(wc.shape[1])
+    n_tokens = int(ic.size)
+    out = vnp.ndarray._empty_uninit(out_shape, _np.float32)
+    total = n_tokens * dim
+    if total > 0:
+        spv = _get_spv("embedding_fw", _GLSL_EMBEDDING_FW)
+        dispatch_spv_gpu(spv, [wc, ic, out], struct.pack("<iii", n_tokens, dim, vocab), ((total + 255) // 256, 1, 1))
+    return out
