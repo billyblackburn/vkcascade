@@ -87,11 +87,45 @@ jobs:
       - name: Setup MSVC x64 Developer Environment
         uses: ilammy/msvc-dev-cmd@v1
 
-      - name: Install LunarG Vulkan SDK (loader, headers & glslangValidator)
-        uses: humbletim/install-vulkan-sdk@v1.1.1
+      - name: Resolve latest LunarG Vulkan SDK version
+        shell: pwsh
+        run: |
+          $version = (Invoke-RestMethod -Uri "https://vulkan.lunarg.com/sdk/latest/windows.txt").Trim()
+          if (-not $version) { throw "Failed to resolve latest Vulkan SDK version" }
+          Write-Host "Resolved LunarG Vulkan SDK version: $version"
+          Add-Content -Path $env:GITHUB_ENV -Value "VULKAN_SDK_VERSION=$version"
+          Add-Content -Path $env:GITHUB_ENV -Value "VULKAN_SDK=C:\VulkanSDK\$version"
+          Add-Content -Path $env:GITHUB_PATH -Value "C:\VulkanSDK\$version\Bin"
+
+      - name: Cache LunarG Vulkan SDK
+        id: vulkan-sdk-cache
+        uses: actions/cache@v4
         with:
-          version: latest
-          cache: true
+          path: ${{ env.VULKAN_SDK }}
+          key: windows-x64-vulkan-sdk-${{ env.VULKAN_SDK_VERSION }}
+
+      - name: Install LunarG Vulkan SDK (loader, headers & glslangValidator)
+        if: steps.vulkan-sdk-cache.outputs.cache-hit != 'true'
+        shell: pwsh
+        run: |
+          $version = $env:VULKAN_SDK_VERSION
+          $installer = "$env:RUNNER_TEMP\vulkansdk-windows-X64-$version.exe"
+          curl.exe -fSL -o $installer "https://sdk.lunarg.com/sdk/download/$version/windows/vulkansdk-windows-X64-$version.exe"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $proc = Start-Process -FilePath $installer `
+            -ArgumentList "--root", $env:VULKAN_SDK, "--accept-licenses", "--default-answer", "--confirm-command", "install" `
+            -Wait -PassThru -NoNewWindow
+          if ($proc.ExitCode -ne 0) { exit $proc.ExitCode }
+          Remove-Item -Force $installer
+
+      - name: Verify Vulkan SDK installation
+        shell: pwsh
+        run: |
+          & "$env:VULKAN_SDK\Bin\glslangValidator.exe" --version
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          foreach ($p in @("$env:VULKAN_SDK\Include\vulkan\vulkan.h", "$env:VULKAN_SDK\Lib\vulkan-1.lib")) {
+            if (-not (Test-Path $p)) { throw "Missing expected Vulkan SDK file: $p" }
+          }
 
       - name: Install Python build dependencies
         shell: bash
