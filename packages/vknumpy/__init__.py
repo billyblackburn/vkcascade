@@ -26,6 +26,7 @@ newaxis = None
 from .ndarray import ndarray
 from . import linalg
 from . import cub
+from . import random
 from .device import (
     device_info,
     device_name,
@@ -54,7 +55,6 @@ from .creation import (
     linspace,
     ones,
     ones_like,
-    random,
     tril,
     triu,
     zeros,

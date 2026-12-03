@@ -117,3 +117,74 @@ def test_hist_gradient_boosting_aliases_and_accel():
         assert reg.score(X, y_reg) > 0.95
     finally:
         vkl.accel.uninstall()
+
+
+
+def test_gpu_histogram_kernel_parity_with_cpu():
+    from vklearn._hist_gpu import build_node_histograms, prebin_features
+    from vklearn.xgb import _xgb_bin_edges
+
+    rng = np.random.default_rng(123)
+    n, d, max_bins = 4096, 12, 64
+    X = rng.normal(size=(n, d)).astype(np.float32)
+    X[rng.random(X.shape) < 0.10] = np.nan
+    g_np = rng.normal(size=(n,)).astype(np.float64)
+    h_np = rng.uniform(0.05, 1.0, size=(n,)).astype(np.float64)
+
+    edges = _xgb_bin_edges(X, max_bins)
+    B_np = prebin_features(X, edges, max_bins)
+    B_gpu = vnp.array(B_np, dtype=np.int32)
+    g_gpu = vnp.array(g_np.astype(np.float32), dtype=np.float32)
+    h_gpu = vnp.array(h_np.astype(np.float32), dtype=np.float32)
+
+    node_idx = rng.choice(n, size=3000, replace=False).astype(np.int32)
+    feats = np.array([0, 2, 5, 7, 11], dtype=np.int32)
+
+    G_gpu, H_gpu = build_node_histograms(B_gpu, B_np, g_gpu, h_gpu, g_np, h_np, node_idx, feats, max_bins, use_gpu=True)
+    G_cpu, H_cpu = build_node_histograms(None, B_np, None, None, g_np, h_np, node_idx, feats, max_bins, use_gpu=False)
+
+    assert G_gpu.shape == G_cpu.shape == (5, max_bins + 1)
+    np.testing.assert_allclose(G_gpu, G_cpu, atol=1e-3, rtol=1e-3)
+    np.testing.assert_allclose(H_gpu, H_cpu, atol=1e-3, rtol=1e-3)
+
+
+def test_hist_gbdt_sklearn_api_gpu_and_leafwise():
+    rng = np.random.default_rng(99)
+    n, d = 2000, 8
+    X_np = rng.uniform(-2.5, 2.5, size=(n, d)).astype(np.float32)
+    y_reg = (2.0 * np.sin(X_np[:, 0]) + 0.8 * X_np[:, 1] ** 2 - 1.5 * X_np[:, 2]).astype(np.float32)
+    X_reg = X_np.copy()
+    X_reg[rng.random(X_reg.shape) < 0.08] = np.nan
+
+    reg = vkl.ensemble.HistGradientBoostingRegressor(
+        max_iter=60,
+        learning_rate=0.12,
+        max_depth=None,
+        max_leaf_nodes=15,
+        min_samples_leaf=5,
+        l2_regularization=1.0,
+        max_bins=64,
+        early_stopping=True,
+        validation_fraction=0.1,
+        n_iter_no_change=10,
+        random_state=42,
+    ).fit(X_reg[:1600], y_reg[:1600])
+
+    assert 1 <= reg.n_iter_ <= 60
+    r2 = reg.score(X_reg[1600:], y_reg[1600:])
+    assert r2 > 0.82, f"Expected GPU HistGBDT leaf-wise R² > 0.82, got {r2:.4f}"
+
+    logits_true = 1.8 * X_np[:, 0] - 1.2 * X_np[:, 1] ** 2 + 0.9 * X_np[:, 2]
+    y_cls = (logits_true > 0.0).astype(np.int32)
+    clf = vkl.ensemble.HistGradientBoostingClassifier(
+        max_iter=50,
+        learning_rate=0.12,
+        max_leaf_nodes=15,
+        min_samples_leaf=5,
+        l2_regularization=1.0,
+        early_stopping=True,
+        random_state=42,
+    ).fit(X_reg[:1600], y_cls[:1600])
+
+    acc = clf.score(X_reg[1600:], y_cls[1600:])
+    assert acc > 0.86, f"Expected GPU HistGBDT classifier acc > 0.86, got {acc:.4f}"
