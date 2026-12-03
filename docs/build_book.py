@@ -28,6 +28,7 @@ CHAPTERS = [
     ("examples/09_quantum_computing/01_quantum_circuits_and_grover.ipynb", "17_quantum_circuits_and_grover.html", "Quantum Computing &middot; Part 1: Statevectors, QFT &amp; Grover"),
     ("examples/09_quantum_computing/02_vqe_quantum_chemistry.ipynb",     "18_quantum_vqe_chemistry.html",     "Quantum Computing &middot; Part 2: VQE &amp; H2 Chemistry"),
     ("examples/10_point_clouds/01_pointclouds_classical_ml.ipynb",       "19_pointclouds_classical_ml.html",  "3D Point Clouds &middot; Part 1: Classical 3D ML"),
+    ("examples/10_point_clouds/02_pointclouds_pointnet_deep_learning.ipynb", "20_pointclouds_pointnet_deep_learning.html", "3D Point Clouds &middot; Part 2: PointNet Deep Learning"),
     ("examples/bonus_labs/vram_profiling_and_oom.ipynb",                 "bonus_vram_profiling.html",           "Bonus &middot; Vulkan VRAM Profiling &amp; OOM"),
     ("examples/bonus_labs/gpu_benchmarks_vs_nvidia.ipynb",               "bonus_gpu_benchmarks.html",           "Benchmarking &middot; Vulkan vs. NVIDIA (15 W)"),
 ]
@@ -1352,6 +1353,11 @@ index_html = f"""<!DOCTYPE html>
             <div class="dt-part-tag"><span>Part 1 &middot; Classical 3D ML</span><span>12k 3D Stars &middot; Eigen-Shapes</span></div>
             <h4>3D Point Clouds: GPU Coordinates, 3D k-NN &amp; Classical ML</h4>
             <p>Convert Gaia-style spherical catalogs to 3D Cartesian point clouds on Vulkan GPU, engineer 3D k-NN covariance descriptors, classify structures, and discover clusters with 3D DBSCAN.</p>
+          </a>
+          <a class="dt-part" href="chapters/20_pointclouds_pointnet_deep_learning.html">
+            <div class="dt-part-tag"><span>Part 2 &middot; Deep 3D Learning</span><span>PointNet &middot; Permutation-Invariant</span></div>
+            <h4>PointNet: End-to-End Deep Learning on Raw 3D Point Sets</h4>
+            <p>Build a permutation-invariant <code>PointNet</code> in <code>vktorch</code> (shared per-point MLP + symmetric max-pooling) that classifies raw unordered $(x, y, z)$ clouds with zero hand-crafted features.</p>
           </a>
         </div>
       </details>
