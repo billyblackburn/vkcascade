@@ -50,9 +50,12 @@ set(VKNUMPY_SOURCES
     ${VKN_SPV_HEADERS}
 )
 
+find_package(Vulkan REQUIRED)
+
 set(VKNUMPY_LIBS
     ggml
     ggml-vulkan
+    Vulkan::Vulkan
 )
 
 add_library(vknumpy SHARED ${VKNUMPY_SOURCES})
@@ -77,7 +80,6 @@ set_target_properties(vknumpy PROPERTIES
 )
 
 # Build libvkshader.so (zero-copy GPU shading & basemap compositing on vknumpy's VkDevice)
-find_package(Vulkan REQUIRED)
 set(VKS_SPV_HEADERS
     "${CMAKE_CURRENT_BINARY_DIR}/vks_spv_shade_stats.h"
     "${CMAKE_CURRENT_BINARY_DIR}/vks_spv_shade_cdf.h"
