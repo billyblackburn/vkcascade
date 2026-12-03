@@ -1700,3 +1700,363 @@ def fused_nchw_to_nhwc(x_4d: vnp.ndarray, n: int, c: int, h: int, w: int) -> vnp
         spv = _get_spv("nchw_to_nhwc", _GLSL_NCHW_TO_NHWC)
         dispatch_spv_gpu(spv, [xc, out], struct.pack("<iii", n, hw, c), ((total + 255) // 256, 1, 1))
     return out
+
+
+# ---------------------------------------------------------------------------
+# Direct SPIR-V FlashAttention (O(1) attention VRAM), Head Transpose & Add
+# Keeps entire LlamaBlock forward + backward on spv_cmd_buf (zero ggml flush!)
+# ---------------------------------------------------------------------------
+_GLSL_ADD_F32 = """#version 450
+layout(local_size_x = 256) in;
+layout(set = 0, binding = 0) readonly buffer InA { float a[]; };
+layout(set = 0, binding = 1) readonly buffer InB { float b[]; };
+layout(set = 0, binding = 2) writeonly buffer Out { float y[]; };
+layout(push_constant) uniform PC { int n; };
+void main() {
+    int i = int(gl_GlobalInvocationID.x);
+    if (i < n) y[i] = a[i] + b[i];
+}
+"""
+
+_GLSL_BTHD_TO_BHTD = """#version 450
+layout(local_size_x = 256) in;
+layout(set = 0, binding = 0) readonly buffer In  { float src[]; };
+layout(set = 0, binding = 1) writeonly buffer Out { float dst[]; };
+layout(push_constant) uniform PC { int B; int T; int H; int D; };
+void main() {
+    int idx = int(gl_GlobalInvocationID.x);
+    int total = B * T * H * D;
+    if (idx >= total) return;
+    int d = idx % D;
+    int r = idx / D;
+    int h = r % H;
+    r /= H;
+    int t = r % T;
+    int b = r / T;
+    dst[((b * H + h) * T + t) * D + d] = src[idx];
+}
+"""
+
+_GLSL_BHTD_TO_BTHD = """#version 450
+layout(local_size_x = 256) in;
+layout(set = 0, binding = 0) readonly buffer In  { float src[]; };
+layout(set = 0, binding = 1) writeonly buffer Out { float dst[]; };
+layout(push_constant) uniform PC { int B; int T; int H; int D; };
+void main() {
+    int idx = int(gl_GlobalInvocationID.x);
+    int total = B * T * H * D;
+    if (idx >= total) return;
+    int d = idx % D;
+    int r = idx / D;
+    int t = r % T;
+    r /= T;
+    int h = r % H;
+    int b = r / H;
+    dst[((b * T + t) * H + h) * D + d] = src[idx];
+}
+"""
+
+_GLSL_SDPA_FWD = """#version 450
+layout(local_size_x = 64) in;
+layout(set = 0, binding = 0) readonly buffer BufQ   { float Q[]; };
+layout(set = 0, binding = 1) readonly buffer BufK   { float K[]; };
+layout(set = 0, binding = 2) readonly buffer BufV   { float V[]; };
+layout(set = 0, binding = 3) writeonly buffer BufO  { float O[]; };
+layout(set = 0, binding = 4) writeonly buffer BufL  { float LSE[]; };
+layout(push_constant) uniform PC {
+    int BH;
+    int Tq;
+    int Tk;
+    int D;
+    float scale;
+    int isCausal;
+};
+
+shared float red[64];
+
+void main() {
+    int i = int(gl_WorkGroupID.x);
+    int bh = int(gl_WorkGroupID.y);
+    int tid = int(gl_LocalInvocationID.x);
+    if (i >= Tq || bh >= BH) return;
+
+    int qBase = (bh * Tq + i) * D;
+    int kvHeadBase = bh * Tk * D;
+
+    float q0 = (tid < D) ? Q[qBase + tid] : 0.0;
+    float q1 = (tid + 64 < D) ? Q[qBase + tid + 64] : 0.0;
+    float acc0 = 0.0;
+    float acc1 = 0.0;
+
+    float m = -1e30;
+    float l = 0.0;
+    int jMax = (isCausal != 0) ? min(Tk - 1, i + (Tk - Tq)) : (Tk - 1);
+
+    for (int j = 0; j <= jMax; ++j) {
+        int kBase = kvHeadBase + j * D;
+        float prod = 0.0;
+        if (tid < D) prod += q0 * K[kBase + tid];
+        if (tid + 64 < D) prod += q1 * K[kBase + tid + 64];
+        red[tid] = prod;
+        barrier();
+        for (int s = 32; s > 0; s >>= 1) {
+            if (tid < s) red[tid] += red[tid + s];
+            barrier();
+        }
+        float score = red[0] * scale;
+        float mNew = max(m, score);
+        float alpha = exp(m - mNew);
+        float p = exp(score - mNew);
+        l = l * alpha + p;
+        m = mNew;
+        if (tid < D) acc0 = acc0 * alpha + p * V[kBase + tid];
+        if (tid + 64 < D) acc1 = acc1 * alpha + p * V[kBase + tid + 64];
+        barrier();
+    }
+
+    float invL = (l > 0.0) ? (1.0 / l) : 0.0;
+    if (tid < D) O[qBase + tid] = acc0 * invL;
+    if (tid + 64 < D) O[qBase + tid + 64] = acc1 * invL;
+    if (tid == 0) LSE[bh * Tq + i] = m + log(max(l, 1e-30));
+}
+"""
+
+_GLSL_SDPA_BWD_DQ = """#version 450
+layout(local_size_x = 64) in;
+layout(set = 0, binding = 0) readonly buffer BufQ   { float Q[]; };
+layout(set = 0, binding = 1) readonly buffer BufK   { float K[]; };
+layout(set = 0, binding = 2) readonly buffer BufV   { float V[]; };
+layout(set = 0, binding = 3) readonly buffer BufO   { float O[]; };
+layout(set = 0, binding = 4) readonly buffer BufL   { float LSE[]; };
+layout(set = 0, binding = 5) readonly buffer BufDO  { float DO[]; };
+layout(set = 0, binding = 6) writeonly buffer BufDQ { float DQ[]; };
+layout(set = 0, binding = 7) writeonly buffer BufDi { float Di[]; };
+layout(push_constant) uniform PC {
+    int BH;
+    int Tq;
+    int Tk;
+    int D;
+    float scale;
+    int isCausal;
+};
+
+shared float red1[64];
+shared float red2[64];
+
+void main() {
+    int i = int(gl_WorkGroupID.x);
+    int bh = int(gl_WorkGroupID.y);
+    int tid = int(gl_LocalInvocationID.x);
+    if (i >= Tq || bh >= BH) return;
+
+    int qBase = (bh * Tq + i) * D;
+    int kvHeadBase = bh * Tk * D;
+
+    float q0 = (tid < D) ? Q[qBase + tid] : 0.0;
+    float q1 = (tid + 64 < D) ? Q[qBase + tid + 64] : 0.0;
+    float do0 = (tid < D) ? DO[qBase + tid] : 0.0;
+    float do1 = (tid + 64 < D) ? DO[qBase + tid + 64] : 0.0;
+    float o0 = (tid < D) ? O[qBase + tid] : 0.0;
+    float o1 = (tid + 64 < D) ? O[qBase + tid + 64] : 0.0;
+
+    red1[tid] = do0 * o0 + do1 * o1;
+    barrier();
+    for (int s = 32; s > 0; s >>= 1) {
+        if (tid < s) red1[tid] += red1[tid + s];
+        barrier();
+    }
+    float diVal = red1[0];
+    if (tid == 0) Di[bh * Tq + i] = diVal;
+    float lseVal = LSE[bh * Tq + i];
+
+    float dq0 = 0.0;
+    float dq1 = 0.0;
+    int jMax = (isCausal != 0) ? min(Tk - 1, i + (Tk - Tq)) : (Tk - 1);
+
+    for (int j = 0; j <= jMax; ++j) {
+        int kBase = kvHeadBase + j * D;
+        float k0 = (tid < D) ? K[kBase + tid] : 0.0;
+        float k1 = (tid + 64 < D) ? K[kBase + tid + 64] : 0.0;
+        float v0 = (tid < D) ? V[kBase + tid] : 0.0;
+        float v1 = (tid + 64 < D) ? V[kBase + tid + 64] : 0.0;
+        red1[tid] = q0 * k0 + q1 * k1;
+        red2[tid] = do0 * v0 + do1 * v1;
+        barrier();
+        for (int s = 32; s > 0; s >>= 1) {
+            if (tid < s) {
+                red1[tid] += red1[tid + s];
+                red2[tid] += red2[tid + s];
+            }
+            barrier();
+        }
+        float p = exp(red1[0] * scale - lseVal);
+        float ds = p * (red2[0] - diVal) * scale;
+        dq0 += ds * k0;
+        dq1 += ds * k1;
+        barrier();
+    }
+
+    if (tid < D) DQ[qBase + tid] = dq0;
+    if (tid + 64 < D) DQ[qBase + tid + 64] = dq1;
+}
+"""
+
+_GLSL_SDPA_BWD_DKV = """#version 450
+layout(local_size_x = 64) in;
+layout(set = 0, binding = 0) readonly buffer BufQ   { float Q[]; };
+layout(set = 0, binding = 1) readonly buffer BufK   { float K[]; };
+layout(set = 0, binding = 2) readonly buffer BufV   { float V[]; };
+layout(set = 0, binding = 3) readonly buffer BufL   { float LSE[]; };
+layout(set = 0, binding = 4) readonly buffer BufDi  { float Di[]; };
+layout(set = 0, binding = 5) readonly buffer BufDO  { float DO[]; };
+layout(set = 0, binding = 6) writeonly buffer BufDK { float DK[]; };
+layout(set = 0, binding = 7) writeonly buffer BufDV { float DV[]; };
+layout(push_constant) uniform PC {
+    int BH;
+    int Tq;
+    int Tk;
+    int D;
+    float scale;
+    int isCausal;
+};
+
+shared float red1[64];
+shared float red2[64];
+
+void main() {
+    int j = int(gl_WorkGroupID.x);
+    int bh = int(gl_WorkGroupID.y);
+    int tid = int(gl_LocalInvocationID.x);
+    if (j >= Tk || bh >= BH) return;
+
+    int kBase = (bh * Tk + j) * D;
+    int qHeadBase = bh * Tq * D;
+
+    float k0 = (tid < D) ? K[kBase + tid] : 0.0;
+    float k1 = (tid + 64 < D) ? K[kBase + tid + 64] : 0.0;
+    float v0 = (tid < D) ? V[kBase + tid] : 0.0;
+    float v1 = (tid + 64 < D) ? V[kBase + tid + 64] : 0.0;
+
+    float dk0 = 0.0, dk1 = 0.0;
+    float dv0 = 0.0, dv1 = 0.0;
+    int iStart = (isCausal != 0) ? max(0, j - (Tk - Tq)) : 0;
+
+    for (int i = iStart; i < Tq; ++i) {
+        int qBase = qHeadBase + i * D;
+        float q0 = (tid < D) ? Q[qBase + tid] : 0.0;
+        float q1 = (tid + 64 < D) ? Q[qBase + tid + 64] : 0.0;
+        float do0 = (tid < D) ? DO[qBase + tid] : 0.0;
+        float do1 = (tid + 64 < D) ? DO[qBase + tid + 64] : 0.0;
+        red1[tid] = q0 * k0 + q1 * k1;
+        red2[tid] = do0 * v0 + do1 * v1;
+        barrier();
+        for (int s = 32; s > 0; s >>= 1) {
+            if (tid < s) {
+                red1[tid] += red1[tid + s];
+                red2[tid] += red2[tid + s];
+            }
+            barrier();
+        }
+        float lseVal = LSE[bh * Tq + i];
+        float diVal = Di[bh * Tq + i];
+        float p = exp(red1[0] * scale - lseVal);
+        float ds = p * (red2[0] - diVal) * scale;
+        dv0 += p * do0;
+        dv1 += p * do1;
+        dk0 += ds * q0;
+        dk1 += ds * q1;
+        barrier();
+    }
+
+    if (tid < D) { DK[kBase + tid] = dk0; DV[kBase + tid] = dv0; }
+    if (tid + 64 < D) { DK[kBase + tid + 64] = dk1; DV[kBase + tid + 64] = dv1; }
+}
+"""
+
+
+def fused_add_f32(a: vnp.ndarray, b: vnp.ndarray) -> vnp.ndarray:
+    """Single-dispatch SPIR-V elementwise add for same-shape float32 tensors."""
+    ac = a.contiguous()
+    bc = b.contiguous()
+    out = vnp.ndarray._empty_uninit(ac.shape, _np.float32)
+    n = int(ac.size)
+    if n > 0:
+        spv = _get_spv("add_f32", _GLSL_ADD_F32)
+        dispatch_spv_gpu(spv, [ac, bc, out], struct.pack("<i", n), ((n + 255) // 256, 1, 1))
+    return out
+
+
+def fused_bthd_to_bhtd(x: vnp.ndarray, b: int, t: int, h: int, d: int) -> vnp.ndarray:
+    """SPIR-V transpose ``(B, T, H, D) -> (B, H, T, D)`` without ggml flush."""
+    xc = x.contiguous()
+    out = vnp.ndarray._empty_uninit((b, h, t, d), _np.float32)
+    total = b * t * h * d
+    if total > 0:
+        spv = _get_spv("bthd_to_bhtd", _GLSL_BTHD_TO_BHTD)
+        dispatch_spv_gpu(spv, [xc, out], struct.pack("<iiii", b, t, h, d), ((total + 255) // 256, 1, 1))
+    return out
+
+
+def fused_bhtd_to_bthd(x: vnp.ndarray, b: int, t: int, h: int, d: int) -> vnp.ndarray:
+    """SPIR-V transpose ``(B, H, T, D) -> (B, T, H, D)`` without ggml flush."""
+    xc = x.contiguous()
+    out = vnp.ndarray._empty_uninit((b, t, h, d), _np.float32)
+    total = b * t * h * d
+    if total > 0:
+        spv = _get_spv("bhtd_to_bthd", _GLSL_BHTD_TO_BTHD)
+        dispatch_spv_gpu(spv, [xc, out], struct.pack("<iiii", b, t, h, d), ((total + 255) // 256, 1, 1))
+    return out
+
+
+def fused_sdpa_fwd(
+    q: vnp.ndarray,
+    k: vnp.ndarray,
+    v: vnp.ndarray,
+    *,
+    is_causal: bool = False,
+) -> Tuple[vnp.ndarray, vnp.ndarray]:
+    """Online-softmax FlashAttention forward in SPIR-V for ``(B, H, Tq, D)``, ``D <= 128``."""
+    qc = q.contiguous()
+    kc = k.contiguous()
+    vc = v.contiguous()
+    B, H, Tq, D = (int(s) for s in qc.shape)
+    Tk = int(kc.shape[2])
+    BH = B * H
+    scale = float(D) ** -0.5
+    out = vnp.ndarray._empty_uninit((B, H, Tq, D), _np.float32)
+    lse = vnp.ndarray._empty_uninit((BH, Tq), _np.float32)
+    if BH > 0 and Tq > 0 and Tk > 0 and D > 0:
+        spv = _get_spv("sdpa_fwd", _GLSL_SDPA_FWD)
+        pc = struct.pack("<iiiifi", BH, Tq, Tk, D, scale, 1 if is_causal else 0)
+        dispatch_spv_gpu(spv, [qc, kc, vc, out, lse], pc, (Tq, BH, 1))
+    return out, lse
+
+
+def fused_sdpa_bwd(
+    q: vnp.ndarray,
+    k: vnp.ndarray,
+    v: vnp.ndarray,
+    out: vnp.ndarray,
+    lse: vnp.ndarray,
+    d_out: vnp.ndarray,
+    *,
+    is_causal: bool = False,
+) -> Tuple[vnp.ndarray, vnp.ndarray, vnp.ndarray]:
+    """FlashAttention backward in SPIR-V (zero O(T^2) VRAM, zero atomics)."""
+    qc, kc, vc = q.contiguous(), k.contiguous(), v.contiguous()
+    oc, doc = out.contiguous(), d_out.contiguous()
+    B, H, Tq, D = (int(s) for s in qc.shape)
+    Tk = int(kc.shape[2])
+    BH = B * H
+    scale = float(D) ** -0.5
+    dq = vnp.ndarray._empty_uninit((B, H, Tq, D), _np.float32)
+    dk = vnp.ndarray._empty_uninit((B, H, Tk, D), _np.float32)
+    dv = vnp.ndarray._empty_uninit((B, H, Tk, D), _np.float32)
+    di = vnp.ndarray._empty_uninit((BH, Tq), _np.float32)
+    if BH > 0 and Tq > 0 and Tk > 0 and D > 0:
+        pc = struct.pack("<iiiifi", BH, Tq, Tk, D, scale, 1 if is_causal else 0)
+        spv_dq = _get_spv("sdpa_bwd_dq", _GLSL_SDPA_BWD_DQ)
+        dispatch_spv_gpu(spv_dq, [qc, kc, vc, oc, lse, doc, dq, di], pc, (Tq, BH, 1))
+        spv_dkv = _get_spv("sdpa_bwd_dkv", _GLSL_SDPA_BWD_DKV)
+        dispatch_spv_gpu(spv_dkv, [qc, kc, vc, lse, di, doc, dk, dv], pc, (Tk, BH, 1))
+    return dq, dk, dv

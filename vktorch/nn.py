@@ -518,9 +518,28 @@ class MultiheadAttention(Module):
         H, D = self.num_heads, self.head_dim
         pos = (kv_cache.seq_len if kv_cache is not None else 0) if start_pos is None else int(start_pos)
 
-        q = self.q_proj(x).reshape(B, T, H, D).transpose(1, 2)  # (B, H, T, D)
-        k = self.k_proj(x).reshape(B, T, H, D).transpose(1, 2)
-        v = self.v_proj(x).reshape(B, T, H, D).transpose(1, 2)
+        q_lin = self.q_proj(x)
+        k_lin = self.k_proj(x)
+        v_lin = self.v_proj(x)
+
+        if x.data.dtype == _np.float32:
+            from ._kernels import fused_bhtd_to_bthd, fused_bthd_to_bhtd
+            from .tensor import is_grad_enabled
+
+            def _to_bhtd(t_in: Tensor) -> Tensor:
+                out_d = fused_bthd_to_bhtd(t_in.data, B, T, H, D)
+                req_t = is_grad_enabled() and t_in.requires_grad
+                def _bw_t(g: vnp.ndarray) -> None:
+                    t_in._accum_grad(fused_bhtd_to_bthd(g, B, T, H, D).reshape(B, T, C))
+                return Tensor(out_d, requires_grad=req_t, dtype=None, _parents=(t_in,) if req_t else (), _backward=_bw_t if req_t else None)
+
+            q = _to_bhtd(q_lin)
+            k = _to_bhtd(k_lin)
+            v = _to_bhtd(v_lin)
+        else:
+            q = q_lin.reshape(B, T, H, D).transpose(1, 2)  # (B, H, T, D)
+            k = k_lin.reshape(B, T, H, D).transpose(1, 2)
+            v = v_lin.reshape(B, T, H, D).transpose(1, 2)
 
         if self.use_rope:
             q = F.apply_rotary_pos_emb(q, start_pos=pos, theta=self.rope_theta)
@@ -530,8 +549,18 @@ class MultiheadAttention(Module):
             k, v = kv_cache.update(k, v)
 
         causal = self.is_causal if is_causal is None else bool(is_causal)
-        ctx = F.scaled_dot_product_attention(q, k, v, is_causal=causal)
-        ctx = ctx.transpose(1, 2).reshape(B, T, C)
+        ctx_4d = F.scaled_dot_product_attention(q, k, v, is_causal=causal)
+        if x.data.dtype == _np.float32:
+            from ._kernels import fused_bhtd_to_bthd, fused_bthd_to_bhtd
+            from .tensor import is_grad_enabled
+
+            out_c = fused_bhtd_to_bthd(ctx_4d.data, B, T, H, D).reshape(B, T, C)
+            req_c = is_grad_enabled() and ctx_4d.requires_grad
+            def _bw_c(g: vnp.ndarray) -> None:
+                ctx_4d._accum_grad(fused_bthd_to_bhtd(g, B, T, H, D))
+            ctx = Tensor(out_c, requires_grad=req_c, dtype=None, _parents=(ctx_4d,) if req_c else (), _backward=_bw_c if req_c else None)
+        else:
+            ctx = ctx_4d.transpose(1, 2).reshape(B, T, C)
         return self.drop(self.out_proj(ctx))
 
 

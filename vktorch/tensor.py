@@ -130,7 +130,13 @@ class Tensor:
         if not self.requires_grad:
             return
         g = _unbroadcast(g, self.shape)
-        self.grad = g if self.grad is None else (self.grad + g)
+        if self.grad is None:
+            self.grad = g
+        elif self.grad.dtype == _np.float32 and g.dtype == _np.float32 and self.grad.shape == g.shape:
+            from ._kernels import fused_add_f32
+            self.grad = fused_add_f32(self.grad, g)
+        else:
+            self.grad = self.grad + g
 
     def __repr__(self) -> str:
         rg = ", requires_grad=True" if self.requires_grad else ""
@@ -177,7 +183,11 @@ class Tensor:
 
     def __add__(self, other) -> "Tensor":
         other_t = self._wrap(other)
-        out_data = self.data + other_t.data
+        if self.data.dtype == _np.float32 and other_t.data.dtype == _np.float32 and self.shape == other_t.shape:
+            from ._kernels import fused_add_f32
+            out_data = fused_add_f32(self.data, other_t.data)
+        else:
+            out_data = self.data + other_t.data
         req = _GRAD_ENABLED and (self.requires_grad or other_t.requires_grad)
 
         def _bw(g: vnp.ndarray) -> None:

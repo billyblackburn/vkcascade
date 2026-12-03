@@ -259,7 +259,46 @@ def scaled_dot_product_attention(
     *,
     is_causal: bool = False,
 ) -> Tensor:
-    """Scaled dot-product attention ``softmax((Q @ K^T) / sqrt(d_k)) @ V`` on Vulkan GPU."""
+    """Scaled dot-product attention ``softmax((Q @ K^T) / sqrt(d_k)) @ V`` on Vulkan GPU.
+
+    Uses direct SPIR-V FlashAttention (O(1) attention VRAM, zero ggml flush) for 4D
+    float32 ``(B, H, T, D)`` with ``D <= 128``.
+    """
+    if (
+        q.ndim == 4
+        and k.ndim == 4
+        and v.ndim == 4
+        and q.data.dtype == _np.float32
+        and k.data.dtype == _np.float32
+        and v.data.dtype == _np.float32
+        and q.shape[-1] <= 128
+    ):
+        from ._kernels import fused_sdpa_bwd, fused_sdpa_fwd
+
+        out_data, lse = fused_sdpa_fwd(q.data, k.data, v.data, is_causal=is_causal)
+        req = is_grad_enabled() and (q.requires_grad or k.requires_grad or v.requires_grad)
+        parents = []
+        if req:
+            if q.requires_grad:
+                parents.append(q)
+            if k.requires_grad:
+                parents.append(k)
+            if v.requires_grad:
+                parents.append(v)
+
+        def _bw(g: vnp.ndarray) -> None:
+            dq, dk, dv = fused_sdpa_bwd(
+                q.data, k.data, v.data, out_data, lse, g, is_causal=is_causal
+            )
+            if q.requires_grad:
+                q._accum_grad(dq)
+            if k.requires_grad:
+                k._accum_grad(dk)
+            if v.requires_grad:
+                v._accum_grad(dv)
+
+        return Tensor(out_data, requires_grad=req, dtype=None, _parents=tuple(parents), _backward=_bw if req else None)
+
     d_k = q.shape[-1]
     scale = 1.0 / math.sqrt(float(d_k))
     scores = (q @ k.transpose(-2, -1)) * scale
