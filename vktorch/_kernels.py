@@ -833,7 +833,7 @@ def fused_rmsnorm_fwd(
     y = vnp.ndarray._empty_uninit(xc.shape, _np.float32)
     inv_rms = vnp.ndarray._empty_uninit((n_rows,), _np.float32)
     if n_rows > 0 and d > 0:
-        spv = _get_spv("rmsnorm_fwd", _GLSL_RMSNORM_FWD)
+        spv = _get_spv("rmsnorm_fwd_w32", _GLSL_RMSNORM_FWD_W32)
         pc = struct.pack("<iif", n_rows, d, float(eps))
         dispatch_spv_gpu(spv, [xc, wc, y, inv_rms], pc, (n_rows, 1, 1))
     return y, inv_rms
@@ -859,7 +859,7 @@ def fused_rmsnorm_bwd(
         pc = struct.pack("<ii", n_rows, d)
         if need_dx:
             dx = vnp.ndarray._empty_uninit(xc.shape, _np.float32)
-            spv_dx = _get_spv("rmsnorm_bwd_dx", _GLSL_RMSNORM_BWD_DX)
+            spv_dx = _get_spv("rmsnorm_bwd_dx_w32", _GLSL_RMSNORM_BWD_DX_W32)
             dispatch_spv_gpu(spv_dx, [xc, wc, inv_rms, gc, dx], pc, (n_rows, 1, 1))
         if need_dw:
             dw = vnp.ndarray._empty_uninit((d,), _np.float32)
@@ -965,7 +965,7 @@ def fused_cross_entropy(
     losses = vnp.ndarray._empty_uninit((n_rows,), _np.float32)
     dlogits = vnp.ndarray._empty_uninit(lc.shape, _np.float32) if compute_grad else _dummy_f32()
     if n_rows > 0 and c_dim > 0:
-        spv = _get_spv("cross_entropy", _GLSL_CROSS_ENTROPY)
+        spv = _get_spv("cross_entropy_w32", _GLSL_CROSS_ENTROPY_W32)
         pc = struct.pack("<iii", n_rows, c_dim, 1 if compute_grad else 0)
         dispatch_spv_gpu(spv, [lc, tc, losses, dlogits], pc, (n_rows, 1, 1))
         loss_val = fused_mean_scalar_f32(losses)
@@ -2319,3 +2319,105 @@ def fused_embedding_forward(weight: vnp.ndarray, idx_i32: vnp.ndarray, out_shape
         spv = _get_spv("embedding_fw", _GLSL_EMBEDDING_FW)
         dispatch_spv_gpu(spv, [wc, ic, out], struct.pack("<iii", n_tokens, dim, vocab), ((total + 255) // 256, 1, 1))
     return out
+
+
+# ---------------------------------------------------------------------------
+# Wave32 Subgroup CrossEntropy & RMSNorm (zero barrier() reductions!)
+# ---------------------------------------------------------------------------
+_GLSL_CROSS_ENTROPY_W32 = """#version 450
+#extension GL_KHR_shader_subgroup_arithmetic : require
+layout(local_size_x = 32) in;
+layout(set = 0, binding = 0) readonly buffer Logits   { float logits[]; };
+layout(set = 0, binding = 1) readonly buffer Targets  { int targets[]; };
+layout(set = 0, binding = 2) writeonly buffer Losses  { float losses[]; };
+layout(set = 0, binding = 3) writeonly buffer DLogits { float dlogits[]; };
+layout(push_constant) uniform PC { int n_rows; int c_dim; int compute_grad; };
+void main() {
+    int r = int(gl_WorkGroupID.x);
+    int tid = int(gl_LocalInvocationID.x);
+    if (r >= n_rows) return;
+    int base = r * c_dim;
+    int tgt = targets[r];
+    if (tgt < 0) tgt += c_dim;
+
+    float mx = -1e30;
+    for (int c = tid; c < c_dim; c += 32) {
+        mx = max(mx, logits[base + c]);
+    }
+    mx = subgroupMax(mx);
+
+    float sum_e = 0.0;
+    for (int c = tid; c < c_dim; c += 32) {
+        sum_e += exp(logits[base + c] - mx);
+    }
+    sum_e = subgroupAdd(sum_e);
+
+    if (tid == 0) {
+        float tval = (tgt >= 0 && tgt < c_dim) ? logits[base + tgt] : mx;
+        losses[r] = (mx + log(max(sum_e, 1e-30))) - tval;
+    }
+    if (compute_grad != 0) {
+        float inv_s = 1.0 / max(sum_e, 1e-30);
+        float inv_n = 1.0 / float(n_rows);
+        for (int c = tid; c < c_dim; c += 32) {
+            float p = exp(logits[base + c] - mx) * inv_s;
+            if (c == tgt) p -= 1.0;
+            dlogits[base + c] = p * inv_n;
+        }
+    }
+}
+"""
+
+_GLSL_RMSNORM_FWD_W32 = """#version 450
+#extension GL_KHR_shader_subgroup_arithmetic : require
+layout(local_size_x = 32) in;
+layout(set = 0, binding = 0) readonly buffer InX    { float x[]; };
+layout(set = 0, binding = 1) readonly buffer InW    { float w[]; };
+layout(set = 0, binding = 2) writeonly buffer OutY  { float y[]; };
+layout(set = 0, binding = 3) writeonly buffer OutR  { float inv_rms[]; };
+layout(push_constant) uniform PC { int n_rows; int d; float eps; };
+void main() {
+    int r = int(gl_WorkGroupID.x);
+    int tid = int(gl_LocalInvocationID.x);
+    if (r >= n_rows) return;
+    int base = r * d;
+    float ss = 0.0;
+    for (int c = tid; c < d; c += 32) {
+        float v = x[base + c];
+        ss += v * v;
+    }
+    ss = subgroupAdd(ss);
+    float ir = inversesqrt(ss / float(d) + eps);
+    if (tid == 0) inv_rms[r] = ir;
+    for (int c = tid; c < d; c += 32) {
+        y[base + c] = x[base + c] * ir * w[c];
+    }
+}
+"""
+
+_GLSL_RMSNORM_BWD_DX_W32 = """#version 450
+#extension GL_KHR_shader_subgroup_arithmetic : require
+layout(local_size_x = 32) in;
+layout(set = 0, binding = 0) readonly buffer InX    { float x[]; };
+layout(set = 0, binding = 1) readonly buffer InW    { float w[]; };
+layout(set = 0, binding = 2) readonly buffer InR    { float inv_rms[]; };
+layout(set = 0, binding = 3) readonly buffer InG    { float g[]; };
+layout(set = 0, binding = 4) writeonly buffer OutDX { float dx[]; };
+layout(push_constant) uniform PC { int n_rows; int d; };
+void main() {
+    int r = int(gl_WorkGroupID.x);
+    int tid = int(gl_LocalInvocationID.x);
+    if (r >= n_rows) return;
+    int base = r * d;
+    float ir = inv_rms[r];
+    float dot_gwx = 0.0;
+    for (int c = tid; c < d; c += 32) {
+        dot_gwx += g[base + c] * w[c] * x[base + c];
+    }
+    dot_gwx = subgroupAdd(dot_gwx);
+    float coeff = (dot_gwx * ir * ir) / float(d);
+    for (int c = tid; c < d; c += 32) {
+        dx[base + c] = (g[base + c] * w[c] - x[base + c] * coeff) * ir;
+    }
+}
+"""

@@ -62,7 +62,7 @@ struct DirectState {
     VkDescriptorPool desc_pool      = VK_NULL_HANDLE;
     VkDescriptorPool batch_pool     = VK_NULL_HANDLE;
 
-    bool             batch_mode     = false;
+    bool             batch_mode     = true;
     int              batch_pending  = 0;
     std::vector<VknBuffer*> deferred_frees;
 
@@ -678,7 +678,6 @@ int vkn_spv_end_batch(void) {
     int rc = 0;
     {
         std::lock_guard<std::mutex> lock(g_direct_mutex);
-        g_state.batch_mode = false;
         rc = flush_spv_locked();
         to_free.swap(g_state.deferred_frees);
     }
