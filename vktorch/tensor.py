@@ -164,9 +164,10 @@ class Tensor:
             g0 = _to_vnp(grad, dtype=_np.float32)
 
         self.grad = g0
-        for node in reversed(topo):
-            if node.grad is not None and node._backward_fn is not None:
-                node._backward_fn(node.grad)
+        with vnp.batch():
+            for node in reversed(topo):
+                if node.grad is not None and node._backward_fn is not None:
+                    node._backward_fn(node.grad)
 
     # --- Arithmetic ops ---
     def _wrap(self, other) -> "Tensor":

@@ -146,15 +146,16 @@ class Linear(Module):
             self.bias = None
 
     def forward(self, x: Tensor) -> Tensor:
-        if x.data.dtype == _np.float32 and self.weight.data.dtype == _np.float32:
-            from ._kernels import fused_bias_add_inplace, fused_sum_rows
+        if x.data.dtype == _np.float32 and self.weight.data.dtype == _np.float32 and x.ndim >= 2:
+            from ._kernels import fused_gemm_spv, fused_sum_rows
             from .tensor import is_grad_enabled
 
             w_data = self.weight.data
-            out_data = x.data @ w_data.T
             b_t = self.bias
-            if b_t is not None:
-                out_data = fused_bias_add_inplace(out_data, b_t.data)
+            x_shape = x.shape
+            x2 = x.data if x.ndim == 2 else x.data.reshape((-1, x_shape[-1]))
+            out2 = fused_gemm_spv(x2, w_data, trans_a=False, trans_b=True, bias=b_t.data if b_t is not None else None)
+            out_data = out2 if x.ndim == 2 else out2.reshape(x_shape[:-1] + (w_data.shape[0],))
 
             parents = []
             if is_grad_enabled():
@@ -167,15 +168,14 @@ class Linear(Module):
             req = len(parents) > 0
 
             def _bw(g: vnp.ndarray) -> None:
+                g2 = g if g.ndim == 2 else g.reshape((-1, g.shape[-1]))
                 if x.requires_grad:
-                    x._accum_grad(g @ w_data)
-                if self.weight.requires_grad or (b_t is not None and b_t.requires_grad):
-                    g2 = g if g.ndim == 2 else g.reshape((-1, g.shape[-1]))
-                    if self.weight.requires_grad:
-                        x2 = x.data if x.data.ndim == 2 else x.data.reshape((-1, x.data.shape[-1]))
-                        self.weight._accum_grad(g2.T @ x2)
-                    if b_t is not None and b_t.requires_grad:
-                        b_t._accum_grad(fused_sum_rows(g2))
+                    dx2 = fused_gemm_spv(g2, w_data, trans_a=False, trans_b=False)
+                    x._accum_grad(dx2 if x.ndim == 2 else dx2.reshape(x_shape))
+                if self.weight.requires_grad:
+                    self.weight._accum_grad(fused_gemm_spv(g2, x2, trans_a=True, trans_b=False))
+                if b_t is not None and b_t.requires_grad:
+                    b_t._accum_grad(fused_sum_rows(g2))
 
             return Tensor(out_data, requires_grad=req, dtype=None, _parents=tuple(parents), _backward=_bw if req else None)
 

@@ -1493,3 +1493,148 @@ def fused_sum_rows(g: vnp.ndarray) -> vnp.ndarray:
     elif cols > 0:
         out = vnp.zeros((cols,), dtype=_np.float32)
     return out
+
+
+# ---------------------------------------------------------------------------
+# Direct SPIR-V 64x64 Register-Tiled FP32 GEMM (zero-copy transA/transB + bias)
+# Runs on the same spv_cmd_buf as ReLU/CrossEntropy/Adam -> zero ggml flushes!
+# ---------------------------------------------------------------------------
+_GLSL_GEMM_64X64 = """#version 450
+layout(local_size_x = 16, local_size_y = 16) in;
+layout(set = 0, binding = 0) readonly buffer BufA { float A[]; };
+layout(set = 0, binding = 1) readonly buffer BufB { float B[]; };
+layout(set = 0, binding = 2) readonly buffer BufBias { float bias[]; };
+layout(set = 0, binding = 3) writeonly buffer BufC { float C[]; };
+layout(push_constant) uniform PC {
+    int M;
+    int N;
+    int K;
+    int transA;
+    int transB;
+    int hasBias;
+};
+
+shared float As[16][65];
+shared float Bs[16][65];
+
+void main() {
+    int tx = int(gl_LocalInvocationID.x);
+    int ty = int(gl_LocalInvocationID.y);
+    int bx = int(gl_WorkGroupID.x);
+    int by = int(gl_WorkGroupID.y);
+    int tid = ty * 16 + tx;
+
+    float acc[4][4];
+    for (int i = 0; i < 4; ++i) {
+        for (int j = 0; j < 4; ++j) {
+            acc[i][j] = 0.0;
+        }
+    }
+
+    int rowBlock = by * 64;
+    int colBlock = bx * 64;
+
+    for (int k0 = 0; k0 < K; k0 += 16) {
+        if (transA == 0) {
+            for (int p = 0; p < 4; ++p) {
+                int idx = tid + p * 256;
+                int lk = idx & 15;
+                int lm = idx >> 4;
+                int gm = rowBlock + lm;
+                int gk = k0 + lk;
+                As[lk][lm] = (gm < M && gk < K) ? A[gm * K + gk] : 0.0;
+            }
+        } else {
+            for (int p = 0; p < 4; ++p) {
+                int idx = tid + p * 256;
+                int lm = idx & 63;
+                int lk = idx >> 6;
+                int gm = rowBlock + lm;
+                int gk = k0 + lk;
+                As[lk][lm] = (gm < M && gk < K) ? A[gk * M + gm] : 0.0;
+            }
+        }
+        if (transB == 0) {
+            for (int p = 0; p < 4; ++p) {
+                int idx = tid + p * 256;
+                int ln = idx & 63;
+                int lk = idx >> 6;
+                int gn = colBlock + ln;
+                int gk = k0 + lk;
+                Bs[lk][ln] = (gk < K && gn < N) ? B[gk * N + gn] : 0.0;
+            }
+        } else {
+            for (int p = 0; p < 4; ++p) {
+                int idx = tid + p * 256;
+                int lk = idx & 15;
+                int ln = idx >> 4;
+                int gn = colBlock + ln;
+                int gk = k0 + lk;
+                Bs[lk][ln] = (gk < K && gn < N) ? B[gn * K + gk] : 0.0;
+            }
+        }
+        barrier();
+
+        int rOff = ty * 4;
+        int cOff = tx * 4;
+        for (int k = 0; k < 16; ++k) {
+            float a0 = As[k][rOff + 0];
+            float a1 = As[k][rOff + 1];
+            float a2 = As[k][rOff + 2];
+            float a3 = As[k][rOff + 3];
+            float b0 = Bs[k][cOff + 0];
+            float b1 = Bs[k][cOff + 1];
+            float b2 = Bs[k][cOff + 2];
+            float b3 = Bs[k][cOff + 3];
+            acc[0][0] += a0 * b0; acc[0][1] += a0 * b1; acc[0][2] += a0 * b2; acc[0][3] += a0 * b3;
+            acc[1][0] += a1 * b0; acc[1][1] += a1 * b1; acc[1][2] += a1 * b2; acc[1][3] += a1 * b3;
+            acc[2][0] += a2 * b0; acc[2][1] += a2 * b1; acc[2][2] += a2 * b2; acc[2][3] += a2 * b3;
+            acc[3][0] += a3 * b0; acc[3][1] += a3 * b1; acc[3][2] += a3 * b2; acc[3][3] += a3 * b3;
+        }
+        barrier();
+    }
+
+    int rBase = rowBlock + ty * 4;
+    int cBase = colBlock + tx * 4;
+    for (int i = 0; i < 4; ++i) {
+        int r = rBase + i;
+        if (r >= M) continue;
+        for (int j = 0; j < 4; ++j) {
+            int c = cBase + j;
+            if (c >= N) continue;
+            float v = acc[i][j];
+            if (hasBias != 0) v += bias[c];
+            C[r * N + c] = v;
+        }
+    }
+}
+"""
+
+
+def fused_gemm_spv(
+    a: vnp.ndarray,
+    b: vnp.ndarray,
+    *,
+    trans_a: bool = False,
+    trans_b: bool = False,
+    bias: Optional[vnp.ndarray] = None,
+) -> vnp.ndarray:
+    """Direct SPIR-V 64x64 tiled FP32 GEMM with zero-copy transA/transB and optional bias.
+
+    Executes on the direct SPIR-V command buffer so Linear -> ReLU -> Loss -> Backward -> Adam
+    can batch into a single Vulkan submission without ggml<->spv fence flushes.
+    """
+    ac = a.contiguous()
+    bc = b.contiguous()
+    M = int(ac.shape[1] if trans_a else ac.shape[0])
+    K = int(ac.shape[0] if trans_a else ac.shape[1])
+    N = int(bc.shape[0] if trans_b else bc.shape[1])
+    out = vnp.ndarray._empty_uninit((M, N), _np.float32)
+    if M > 0 and N > 0 and K > 0:
+        spv = _get_spv("gemm_64x64_f32", _GLSL_GEMM_64X64)
+        b_buf = bias.contiguous() if bias is not None else _dummy_f32()
+        pc = struct.pack("<iiiiii", M, N, K, 1 if trans_a else 0, 1 if trans_b else 0, 1 if bias is not None else 0)
+        dispatch_spv_gpu(spv, [ac, bc, b_buf, out], pc, ((N + 63) // 64, (M + 63) // 64, 1))
+    elif M > 0 and N > 0:
+        out = vnp.zeros((M, N), dtype=_np.float32)
+    return out
