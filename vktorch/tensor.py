@@ -350,6 +350,15 @@ class Tensor:
 
     # --- Elementwise activations & math ---
     def relu(self) -> "Tensor":
+        if self.data.dtype == _np.float32:
+            from ._kernels import fused_relu_bwd, fused_relu_fwd
+            out_data = fused_relu_fwd(self.data)
+            req = _GRAD_ENABLED and self.requires_grad
+
+            def _bw(g: vnp.ndarray) -> None:
+                self._accum_grad(fused_relu_bwd(self.data, g))
+
+            return Tensor(out_data, requires_grad=req, dtype=None, _parents=(self,) if req else (), _backward=_bw if req else None)
         out_data = vnp.maximum(self.data, 0.0)
         req = _GRAD_ENABLED and self.requires_grad
 

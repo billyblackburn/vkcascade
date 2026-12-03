@@ -1376,3 +1376,120 @@ def fused_embedding_backward(
         pc = struct.pack("<iii", n_tokens, int(dim), int(vocab_size))
         dispatch_spv_gpu(spv, [gc, ic, dw], pc, ((total + 255) // 256, 1, 1))
     return dw
+
+
+# ---------------------------------------------------------------------------
+# Fused ReLU (fwd/bwd), In-Place Bias Add, and Row-Sum Reduction (Linear bwd)
+# ---------------------------------------------------------------------------
+_GLSL_RELU_FWD = """#version 450
+layout(local_size_x = 256) in;
+layout(set = 0, binding = 0) readonly buffer In  { float x[]; };
+layout(set = 0, binding = 1) writeonly buffer Out { float y[]; };
+layout(push_constant) uniform PC { int n; };
+void main() {
+    int i = int(gl_GlobalInvocationID.x);
+    if (i < n) {
+        float v = x[i];
+        y[i] = v > 0.0 ? v : 0.0;
+    }
+}
+"""
+
+_GLSL_RELU_BWD = """#version 450
+layout(local_size_x = 256) in;
+layout(set = 0, binding = 0) readonly buffer InX  { float x[]; };
+layout(set = 0, binding = 1) readonly buffer InG  { float g[]; };
+layout(set = 0, binding = 2) writeonly buffer Out { float gi[]; };
+layout(push_constant) uniform PC { int n; };
+void main() {
+    int i = int(gl_GlobalInvocationID.x);
+    if (i < n) {
+        gi[i] = x[i] > 0.0 ? g[i] : 0.0;
+    }
+}
+"""
+
+_GLSL_BIAS_ADD_INPLACE = """#version 450
+layout(local_size_x = 256) in;
+layout(set = 0, binding = 0) buffer InOut { float y[]; };
+layout(set = 0, binding = 1) readonly buffer Bias { float b[]; };
+layout(push_constant) uniform PC { int total; int cols; };
+void main() {
+    int i = int(gl_GlobalInvocationID.x);
+    if (i < total) {
+        y[i] += b[i % cols];
+    }
+}
+"""
+
+_GLSL_SUM_ROWS = """#version 450
+layout(local_size_x = 128) in;
+layout(set = 0, binding = 0) readonly buffer InG  { float g[]; };
+layout(set = 0, binding = 1) writeonly buffer Out { float db[]; };
+layout(push_constant) uniform PC { int rows; int cols; };
+shared float sdata[128];
+void main() {
+    int c = int(gl_WorkGroupID.x);
+    int tid = int(gl_LocalInvocationID.x);
+    if (c >= cols) return;
+    float acc = 0.0;
+    for (int r = tid; r < rows; r += 128) {
+        acc += g[r * cols + c];
+    }
+    sdata[tid] = acc;
+    barrier();
+    for (int s = 64; s > 0; s >>= 1) {
+        if (tid < s) sdata[tid] += sdata[tid + s];
+        barrier();
+    }
+    if (tid == 0) db[c] = sdata[0];
+}
+"""
+
+
+def fused_relu_fwd(x: vnp.ndarray) -> vnp.ndarray:
+    """Single-dispatch Vulkan SPIR-V ReLU forward."""
+    xc = x.contiguous()
+    out = vnp.ndarray._empty_uninit(xc.shape, _np.float32)
+    n = int(xc.size)
+    if n > 0:
+        spv = _get_spv("relu_fwd", _GLSL_RELU_FWD)
+        dispatch_spv_gpu(spv, [xc, out], struct.pack("<i", n), ((n + 255) // 256, 1, 1))
+    return out
+
+
+def fused_relu_bwd(x: vnp.ndarray, g_out: vnp.ndarray) -> vnp.ndarray:
+    """Single-dispatch Vulkan SPIR-V ReLU backward: ``g_in = (x > 0) ? g_out : 0``."""
+    xc = x.contiguous()
+    gc = g_out.contiguous()
+    g_in = vnp.ndarray._empty_uninit(xc.shape, _np.float32)
+    n = int(xc.size)
+    if n > 0:
+        spv = _get_spv("relu_bwd", _GLSL_RELU_BWD)
+        dispatch_spv_gpu(spv, [xc, gc, g_in], struct.pack("<i", n), ((n + 255) // 256, 1, 1))
+    return g_in
+
+
+def fused_bias_add_inplace(y: vnp.ndarray, bias: vnp.ndarray) -> vnp.ndarray:
+    """In-place Vulkan SPIR-V bias broadcast add along the last dimension."""
+    yc = y.contiguous()
+    bc = bias.contiguous()
+    total = int(yc.size)
+    cols = int(bc.size)
+    if total > 0 and cols > 0:
+        spv = _get_spv("bias_add_inplace", _GLSL_BIAS_ADD_INPLACE)
+        dispatch_spv_gpu(spv, [yc, bc], struct.pack("<ii", total, cols), ((total + 255) // 256, 1, 1))
+    return yc
+
+
+def fused_sum_rows(g: vnp.ndarray) -> vnp.ndarray:
+    """Single-dispatch Vulkan SPIR-V reduction summing a 2D ``(rows, cols)`` tensor along axis 0."""
+    gc = g.contiguous()
+    rows, cols = int(gc.shape[0]), int(gc.shape[1])
+    out = vnp.ndarray._empty_uninit((cols,), _np.float32)
+    if rows > 0 and cols > 0:
+        spv = _get_spv("sum_rows", _GLSL_SUM_ROWS)
+        dispatch_spv_gpu(spv, [gc, out], struct.pack("<ii", rows, cols), (cols, 1, 1))
+    elif cols > 0:
+        out = vnp.zeros((cols,), dtype=_np.float32)
+    return out

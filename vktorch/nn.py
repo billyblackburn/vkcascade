@@ -146,6 +146,39 @@ class Linear(Module):
             self.bias = None
 
     def forward(self, x: Tensor) -> Tensor:
+        if x.data.dtype == _np.float32 and self.weight.data.dtype == _np.float32:
+            from ._kernels import fused_bias_add_inplace, fused_sum_rows
+            from .tensor import is_grad_enabled
+
+            w_data = self.weight.data
+            out_data = x.data @ w_data.T
+            b_t = self.bias
+            if b_t is not None:
+                out_data = fused_bias_add_inplace(out_data, b_t.data)
+
+            parents = []
+            if is_grad_enabled():
+                if x.requires_grad:
+                    parents.append(x)
+                if self.weight.requires_grad:
+                    parents.append(self.weight)
+                if b_t is not None and b_t.requires_grad:
+                    parents.append(b_t)
+            req = len(parents) > 0
+
+            def _bw(g: vnp.ndarray) -> None:
+                if x.requires_grad:
+                    x._accum_grad(g @ w_data)
+                if self.weight.requires_grad or (b_t is not None and b_t.requires_grad):
+                    g2 = g if g.ndim == 2 else g.reshape((-1, g.shape[-1]))
+                    if self.weight.requires_grad:
+                        x2 = x.data if x.data.ndim == 2 else x.data.reshape((-1, x.data.shape[-1]))
+                        self.weight._accum_grad(g2.T @ x2)
+                    if b_t is not None and b_t.requires_grad:
+                        b_t._accum_grad(fused_sum_rows(g2))
+
+            return Tensor(out_data, requires_grad=req, dtype=None, _parents=tuple(parents), _backward=_bw if req else None)
+
         out = x @ self.weight.T
         if self.bias is not None:
             out = out + self.bias
