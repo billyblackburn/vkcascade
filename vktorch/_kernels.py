@@ -1361,6 +1361,17 @@ void main() {
 """
 
 
+_GLSL_ZERO_F32 = """#version 450
+layout(local_size_x = 256) in;
+layout(set = 0, binding = 0) writeonly buffer Out { float y[]; };
+layout(push_constant) uniform PC { int n; };
+void main() {
+    int i = int(gl_GlobalInvocationID.x);
+    if (i < n) y[i] = 0.0;
+}
+"""
+
+
 def fused_embedding_backward(
     grad_out: vnp.ndarray,
     idx_i32: vnp.ndarray,
@@ -1370,7 +1381,11 @@ def fused_embedding_backward(
     """Zero-copy Vulkan SPIR-V scatter-add backward pass for ``nn.Embedding`` (portable float32 CAS)."""
     gc = grad_out.contiguous()
     ic = idx_i32.contiguous()
-    dw = vnp.zeros((vocab_size, dim), dtype=_np.float32)
+    dw = vnp.ndarray._empty_uninit((vocab_size, dim), _np.float32)
+    dw_n = int(vocab_size) * int(dim)
+    if dw_n > 0:
+        spv_z = _get_spv("zero_f32", _GLSL_ZERO_F32)
+        dispatch_spv_gpu(spv_z, [dw], struct.pack("<i", dw_n), ((dw_n + 255) // 256, 1, 1))
     n_tokens = int(ic.size)
     total = n_tokens * dim
     if total > 0:

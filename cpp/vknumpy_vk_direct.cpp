@@ -783,8 +783,18 @@ int vkn_dispatch_spv(
         return -5;
     }
 
-    std::vector<VkDescriptorBufferInfo> infos(num_bufs);
-    std::vector<VkWriteDescriptorSet> writes(num_bufs);
+    VkDescriptorBufferInfo stack_infos[16];
+    VkWriteDescriptorSet stack_writes[16];
+    std::vector<VkDescriptorBufferInfo> heap_infos;
+    std::vector<VkWriteDescriptorSet> heap_writes;
+    VkDescriptorBufferInfo* infos = stack_infos;
+    VkWriteDescriptorSet* writes = stack_writes;
+    if (num_bufs > 16) {
+        heap_infos.resize(num_bufs);
+        heap_writes.resize(num_bufs);
+        infos = heap_infos.data();
+        writes = heap_writes.data();
+    }
     for (uint32_t i = 0; i < num_bufs; ++i) {
         VkBuffer vkb = get_vk_buffer(bufs[i]);
         if (vkb == VK_NULL_HANDLE) return -6;
@@ -798,7 +808,7 @@ int vkn_dispatch_spv(
         writes[i].pBufferInfo = &infos[i];
     }
     if (num_bufs > 0) {
-        vkUpdateDescriptorSets(g_state.dev, num_bufs, writes.data(), 0, nullptr);
+        vkUpdateDescriptorSets(g_state.dev, num_bufs, writes, 0, nullptr);
     }
 
     vkCmdBindPipeline(g_state.spv_cmd_buf, VK_PIPELINE_BIND_POINT_COMPUTE, pipe.pipeline);
