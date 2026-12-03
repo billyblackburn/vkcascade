@@ -12,6 +12,7 @@
 #include <mutex>
 #include <string>
 #include <vector>
+#include <unordered_map>
 
 struct VknBuffer {
     ggml_backend_buffer_t buf;
