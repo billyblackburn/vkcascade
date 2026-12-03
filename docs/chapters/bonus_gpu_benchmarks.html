@@ -8614,7 +8614,7 @@ Fused MSE    (16.7M f32, vnp.fuse):   2.49 ms -&gt;  53.9 GB/s | allocs = 2 (tin
 <li><strong><code>vt.compile(model)</code> / <code>vnp.Graph</code></strong> lowers entire neural networks into 1 persistent <code>ggml_cgraph</code> (over <strong>150,000 samples/sec</strong> — <code>1.5×</code> faster on top of the accelerated <strong><code>2.57 ms</code> / ~100k samples/sec</strong> eager <code>vktorch</code> baseline!).</li>
 </ol>
 </li>
-<li><strong>Run this benchmark on your own <a class="vk-term" href="../glossary.html#term-gpu" title="Graphics Processing Unit: A chip with thousands of tiny parallel cores originally built for 3D graphics, now ideal for doing millions of matrix and math operations at once." data-term="GPU" data-full="Graphics Processing Unit" data-desc="A chip with thousands of tiny parallel cores originally built for 3D graphics, now ideal for doing millions of matrix and math operations at once.">GPU</a> anytime:</strong> <code>PYTHONPATH=. pixi run python benchmarks/bench_vs_nvidia_15w.py</code></li>
+<li><strong>Run this benchmark on your own <a class="vk-term" href="../glossary.html#term-gpu" title="Graphics Processing Unit: A chip with thousands of tiny parallel cores originally built for 3D graphics, now ideal for doing millions of matrix and math operations at once." data-term="GPU" data-full="Graphics Processing Unit" data-desc="A chip with thousands of tiny parallel cores originally built for 3D graphics, now ideal for doing millions of matrix and math operations at once.">GPU</a> anytime:</strong> <code>PYTHONPATH=packages pixi run python benchmarks/bench_vs_nvidia_15w.py</code></li>
 </ul>
 </div>
 </div>

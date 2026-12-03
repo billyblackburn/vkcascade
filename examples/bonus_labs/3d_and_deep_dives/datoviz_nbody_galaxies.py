@@ -6,10 +6,10 @@ Combines:
 - Distinct galactic morphologies: Barred 4-Arm Spiral vs. Cartwheel Ring Galaxy (plus 3-Way Merger & Polar Ring presets!)
 
 Run interactively (60+ FPS native Vulkan window):
-    PYTHONPATH=. pixi run python examples/datoviz/datoviz_nbody_galaxies.py
+    PYTHONPATH=packages pixi run python examples/datoviz/datoviz_nbody_galaxies.py
 
 Run offscreen screenshot test:
-    PYTHONPATH=. pixi run python examples/datoviz/datoviz_nbody_galaxies.py --offscreen /tmp/dvz_galaxies.png --steps 140
+    PYTHONPATH=packages pixi run python examples/datoviz/datoviz_nbody_galaxies.py --offscreen /tmp/dvz_galaxies.png --steps 140
 """
 
 from __future__ import annotations
@@ -20,9 +20,10 @@ import math
 import sys
 from pathlib import Path
 
-_root = next((p for p in [Path.cwd(), *Path.cwd().parents] if (p / "vknumpy").is_dir()), Path.cwd())
-if str(_root) not in sys.path:
-    sys.path.insert(0, str(_root))
+_root = next((p for p in [Path.cwd(), *Path.cwd().parents] if (p / "packages" / "vknumpy").is_dir()), Path.cwd())
+_pkgs = _root / "packages"
+if _pkgs.is_dir() and str(_pkgs) not in sys.path:
+    sys.path.insert(0, str(_pkgs))
 
 import datoviz as dvz
 import numpy as np

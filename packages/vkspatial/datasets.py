@@ -20,7 +20,7 @@ def load_earthquakes(data_dir: str | Path | None = None):
     import vkpandas as vpd
 
     if data_dir is None:
-        repo_cache = Path(__file__).resolve().parent.parent / "examples" / "data"
+        repo_cache = Path(__file__).resolve().parent.parent.parent / "examples" / "data"
         cache_dir = repo_cache if repo_cache.exists() else Path("data")
     else:
         cache_dir = Path(data_dir)

@@ -1,6 +1,6 @@
 """Benchmark: vknumpy.cub (CUB/Thrust) + vkscipy.sparse (cuSPARSE/cuDSS) on Vulkan vs NumPy CPU.
 
-Run: PYTHONPATH=. pixi run python benchmarks/bench_cub_sparse.py
+Run: PYTHONPATH=packages pixi run python benchmarks/bench_cub_sparse.py
 """
 
 import time

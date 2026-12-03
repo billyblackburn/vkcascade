@@ -83,7 +83,7 @@ def load_fashion_mnist(
     """
     if data_dir is None:
         repo_cache = (
-            Path(__file__).resolve().parent.parent
+            Path(__file__).resolve().parent.parent.parent
             / "examples"
             / "data"
             / "fashion_mnist"
@@ -133,7 +133,7 @@ def load_california_housing(data_dir: str | Path | None = None):
 
     if data_dir is None:
         repo_cache = (
-            Path(__file__).resolve().parent.parent / "examples" / "data"
+            Path(__file__).resolve().parent.parent.parent / "examples" / "data"
         )
         cache_dir = repo_cache if repo_cache.exists() else Path("data")
     else:

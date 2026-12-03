@@ -699,4 +699,9 @@ def build_reference() -> Tuple[int, int]:
 
 
 if __name__ == "__main__":
+    import sys
+
+    pkgs_dir = Path(__file__).resolve().parent.parent / "packages"
+    if pkgs_dir.is_dir() and str(pkgs_dir) not in sys.path:
+        sys.path.insert(0, str(pkgs_dir))
     build_reference()

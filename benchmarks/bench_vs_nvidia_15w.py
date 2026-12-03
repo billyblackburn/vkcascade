@@ -1,7 +1,7 @@
 """Repeatable Vulkan GPU benchmark comparing vkdata vs. NVIDIA Jetson Orin Nano 8GB (15W CUDA).
 
 Run with:
-    PYTHONPATH=. pixi run python benchmarks/bench_vs_nvidia_15w.py
+    PYTHONPATH=packages pixi run python benchmarks/bench_vs_nvidia_15w.py
 """
 
 from __future__ import annotations

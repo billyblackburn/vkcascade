@@ -1517,6 +1517,7 @@ print("Styled SynthWave '84 -> docs/index.html")
 # Also regenerate the searchable 16-package vkdata API reference
 import sys
 sys.path.insert(0, str(Path.cwd()))
+sys.path.insert(0, str(Path.cwd() / "packages"))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from build_reference import build_reference
 build_reference()

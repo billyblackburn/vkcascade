@@ -45,7 +45,7 @@ Each Science domain is a self-contained **2-chapter pair** (*Part 1: Classical G
   - **`cuSOLVER` (`vknumpy.linalg`):** Blocked Level-3 BLAS + SPIR-V panel shaders for `cholesky`, `cholesky_solve`, `qr`, `lu_factor`, `solve`, `inv`, `det`, `slogdet`, arbitrary-`N` `solve_triangular`, Cyclic Jacobi `eigh`, `trace`, and randomized `svd_lowrank`.
   - **`CUB` / `Thrust` (`vknumpy.cub`):** Exact `int32`/`float32` `inclusive_scan`/`exclusive_scan`, stable 4-bit LSD `radix_sort`/`sort_pairs`/`argsort` (`16.5×` faster than NumPy CPU on 4M floats), `select_flagged`, `run_length_encode`, `reduce_by_key`, adaptive `segmented_reduce`, and `histogram_even`.
   - **`cuSPARSE` / `cuDSS` (`vkscipy.sparse` & `vkscipy.sparse.linalg`):** GPU `csr_matrix` (COO→CSR radix sort + duplicate merge), adaptive CSR-vector SpMV (`33.6 GB/s` on 1M-row Poisson), SpMM, ESC SpGEMM, and batched zero-host-sync `cg` / Jacobi `pcg` / `bicgstab` / `spsolve`.
-- [x] **Deep Learning & Classical ML (`vktorch` & `vklearn`):** Fused SPIR-V `Conv1d`, `Conv2d`, `MaxPool2d`, `LayerNorm`, `RMSNorm`, `SwiGLU`, `RoPE`, `Softmax`, `CrossEntropy`, `embedding_backward`, `KVCache`, `LoRALinear`, plus `XGBRegressor` / `XGBClassifier` (`vklearn/xgb.py`).
+- [x] **Deep Learning & Classical ML (`vktorch` & `vklearn`):** Fused SPIR-V `Conv1d`, `Conv2d`, `MaxPool2d`, `LayerNorm`, `RMSNorm`, `SwiGLU`, `RoPE`, `Softmax`, `CrossEntropy`, `embedding_backward`, `KVCache`, `LoRALinear`, plus `XGBRegressor` / `XGBClassifier` (`packages/vklearn/xgb.py`).
 - [x] **Databases & Science Toolkits:** `vkpandas`, `vkvec`, `vkgraph`, `vktime`, `vkspatial` (`BarnesHut3D`), `vkvis`, `vkastro`, `vkbio`, `vkquantum`, `vkshader`, `vkcolorcet`, `vkholoviews`, `vkgeoviews`, `vkplot`, `vkpanel`.
 
 ---

@@ -7,7 +7,7 @@ Vulkan 1.3+ GPU (Steam Deck, AMD APU, Intel iGPU/Arc, older Radeon/NVIDIA, Molte
 Usage:
     pixi run gpu-specs
     # or:
-    PYTHONPATH=. python scripts/gpu_specs.py
+    PYTHONPATH=packages python scripts/gpu_specs.py
 """
 
 from __future__ import annotations
@@ -21,10 +21,10 @@ import time
 from pathlib import Path
 from typing import Dict
 
-# Ensure repo root is importable when invoked directly
-_ROOT = Path(__file__).resolve().parent.parent
-if str(_ROOT) not in sys.path:
-    sys.path.insert(0, str(_ROOT))
+# Ensure packages/ is importable when invoked directly
+_PKGS = Path(__file__).resolve().parent.parent / "packages"
+if str(_PKGS) not in sys.path:
+    sys.path.insert(0, str(_PKGS))
 
 import numpy as np
 import vknumpy as vnp

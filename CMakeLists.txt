@@ -68,12 +68,12 @@ target_include_directories(vknumpy PRIVATE
 
 target_link_libraries(vknumpy PRIVATE ${VKNUMPY_LIBS})
 
-# Output libvknumpy.so / vknumpy.dll directly into vknumpy/_lib/ for immediate Python import
+# Output libvknumpy.so / vknumpy.dll directly into packages/vknumpy/_lib/ for immediate Python import
 set_target_properties(vknumpy PROPERTIES
-    LIBRARY_OUTPUT_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/vknumpy/_lib"
-    RUNTIME_OUTPUT_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/vknumpy/_lib"
-    LIBRARY_OUTPUT_DIRECTORY_RELEASE "${CMAKE_CURRENT_SOURCE_DIR}/vknumpy/_lib"
-    RUNTIME_OUTPUT_DIRECTORY_RELEASE "${CMAKE_CURRENT_SOURCE_DIR}/vknumpy/_lib"
+    LIBRARY_OUTPUT_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/packages/vknumpy/_lib"
+    RUNTIME_OUTPUT_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/packages/vknumpy/_lib"
+    LIBRARY_OUTPUT_DIRECTORY_RELEASE "${CMAKE_CURRENT_SOURCE_DIR}/packages/vknumpy/_lib"
+    RUNTIME_OUTPUT_DIRECTORY_RELEASE "${CMAKE_CURRENT_SOURCE_DIR}/packages/vknumpy/_lib"
 )
 
 # Build libvkshader.so (zero-copy GPU shading & basemap compositing on vknumpy's VkDevice)
@@ -114,10 +114,10 @@ target_include_directories(vkshader PRIVATE
 target_link_libraries(vkshader PRIVATE Vulkan::Vulkan)
 
 set_target_properties(vkshader PROPERTIES
-    LIBRARY_OUTPUT_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/vkshader/_lib"
-    RUNTIME_OUTPUT_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/vkshader/_lib"
-    LIBRARY_OUTPUT_DIRECTORY_RELEASE "${CMAKE_CURRENT_SOURCE_DIR}/vkshader/_lib"
-    RUNTIME_OUTPUT_DIRECTORY_RELEASE "${CMAKE_CURRENT_SOURCE_DIR}/vkshader/_lib"
+    LIBRARY_OUTPUT_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/packages/vkshader/_lib"
+    RUNTIME_OUTPUT_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/packages/vkshader/_lib"
+    LIBRARY_OUTPUT_DIRECTORY_RELEASE "${CMAKE_CURRENT_SOURCE_DIR}/packages/vkshader/_lib"
+    RUNTIME_OUTPUT_DIRECTORY_RELEASE "${CMAKE_CURRENT_SOURCE_DIR}/packages/vkshader/_lib"
 )
 
 # Build libvkspatial.so (zero-copy GPU 2D Morton Z-order & point-in-polygon on vknumpy's VkDevice)
@@ -151,10 +151,10 @@ target_include_directories(vkspatial PRIVATE
 target_link_libraries(vkspatial PRIVATE Vulkan::Vulkan)
 
 set_target_properties(vkspatial PROPERTIES
-    LIBRARY_OUTPUT_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/vkspatial/_lib"
-    RUNTIME_OUTPUT_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/vkspatial/_lib"
-    LIBRARY_OUTPUT_DIRECTORY_RELEASE "${CMAKE_CURRENT_SOURCE_DIR}/vkspatial/_lib"
-    RUNTIME_OUTPUT_DIRECTORY_RELEASE "${CMAKE_CURRENT_SOURCE_DIR}/vkspatial/_lib"
+    LIBRARY_OUTPUT_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/packages/vkspatial/_lib"
+    RUNTIME_OUTPUT_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/packages/vkspatial/_lib"
+    LIBRARY_OUTPUT_DIRECTORY_RELEASE "${CMAKE_CURRENT_SOURCE_DIR}/packages/vkspatial/_lib"
+    RUNTIME_OUTPUT_DIRECTORY_RELEASE "${CMAKE_CURRENT_SOURCE_DIR}/packages/vkspatial/_lib"
 )
 
 # Install rules for scikit-build-core wheel packaging (only our shared libs, not static ggml/ncnn archives)

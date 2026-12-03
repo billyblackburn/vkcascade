@@ -17,7 +17,7 @@ def load_bbc_news(data_dir: str | Path | None = None):
 
     if data_dir is None:
         repo_cache = (
-            Path(__file__).resolve().parent.parent
+            Path(__file__).resolve().parent.parent.parent
             / "examples"
             / "data"
             / "bbc_news"

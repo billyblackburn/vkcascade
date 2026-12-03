@@ -97,11 +97,15 @@ NATIVE_DTYPES = (_np.dtype(_np.float32), _np.dtype(_np.float16), _np.dtype(_np.i
 
 def _find_library() -> Path:
     pkg_dir = Path(__file__).resolve().parent
+    repo_root = pkg_dir.parent.parent
     candidates = [
         pkg_dir / "_lib" / "libvknumpy.so",
         pkg_dir / "_lib" / "vknumpy.dll",
         pkg_dir / "_lib" / "libvknumpy.dll",
         pkg_dir / "_lib" / "libvknumpy.dylib",
+        repo_root / "build" / "libvknumpy.so",
+        repo_root / "build" / "vknumpy.dll",
+        repo_root / "build" / "Release" / "vknumpy.dll",
         pkg_dir.parent / "build" / "libvknumpy.so",
         pkg_dir.parent / "build" / "vknumpy.dll",
         pkg_dir.parent / "build" / "Release" / "vknumpy.dll",
