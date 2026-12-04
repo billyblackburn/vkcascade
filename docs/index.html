@@ -364,26 +364,26 @@
         <summary>
           <div class="dt-sum-top">
             <div class="dt-sum-left">
-              <span class="dt-sum-title">Graph &amp; Network Data &middot; Karate Club &amp; Cora</span>
+              <span class="dt-sum-title">Graph &amp; Network Data &middot; Karate Club, Cora &amp; 1M Grid</span>
             </div>
             <div style="display:flex;align-items:center;gap:6px;">
-              <span class="pill">Zero-Copy CSR &middot; GraphBLAS &middot; 86.89% Sparse GCN</span>
+              <span class="pill">Zero-Copy CSR &middot; 1M-Node OOM Wall &middot; 87.17% Sparse GCN</span>
               <span class="dt-chev">&#9662;</span>
             </div>
           </div>
-          <p class="dt-sum-sub">Zero-copy <code>vkpandas</code> &rarr; <code>vksparse</code> &rarr; <code>vkgraph</code> CSR pipeline on Zachary&rsquo;s Karate Club &amp; Cora (2,708 papers, 5,429 citations): GraphBLAS semirings (<code>PageRank</code>, <code>BFS</code>, tropical <code>SSSP</code>, Connected Components), <code>Louvain</code>, Triangle Count, and a sparse 2-Layer <code>GCN</code>.</p>
+          <p class="dt-sum-sub">From Zachary&rsquo;s Karate Club (&ldquo;Glass Box&rdquo; <code>rowptr</code>/<code>col</code>/<code>val</code> + manual <code>spmv</code> trace) to Cora&rsquo;s dense-vs-sparse <code>SpMV</code>/<code>SpMM</code> benchmarks, a 1,000,000-node 2D Heat-Diffusion &ldquo;OOM Wall&rdquo; grid (4.00 TB dense &rarr; 42 MiB CSR), and a fully sparse 2-Layer <code>GCN</code>.</p>
         </summary>
-        <div class="dt-meta"><span><strong>Popular Algorithms:</strong> CSR Semirings (PageRank, BFS, SSSP, CC), Louvain, Triangles, Sparse GCN / GraphRAG</span><span><strong>Used by:</strong> Google Search, LinkedIn, Pinterest PinSage, PayPal, Uber Eats</span></div>
+        <div class="dt-meta"><span><strong>Popular Algorithms:</strong> CSR Semirings (PageRank, BFS, SSSP, CC), Louvain, Conjugate Gradient SpMV, Sparse GCN (X_csr + A_csr)</span><span><strong>Used by:</strong> Google Search, LinkedIn, Pinterest PinSage, ANSYS / PDE Solvers, Uber Eats</span></div>
         <div class="dt-parts">
           <a class="dt-part" href="chapters/09_graph_classical_ml.html">
-            <div class="dt-part-tag"><span>Part 1 &middot; Classical Graph ML</span><span>85.5% Label Prop &middot; Louvain</span></div>
-            <h4>Zero-Copy CSR, GraphBLAS Semirings, Karate Club &amp; Cora</h4>
-            <p>Share <code>VkBuffer</code>s zero-copy from <code>vkpandas</code> into <code>vksparse</code> CSR (251&times; smaller on Cora), run subgroup <code>PageRank</code>, <code>BFS</code>, tropical <code>SSSP</code>, Connected Components, Triangles, <code>Louvain</code>, and Label Propagation.</p>
+            <div class="dt-part-tag"><span>Part 1 &middot; Classical &amp; PDE Graphs</span><span>93 KB Cora &middot; 42 MiB / 1M Grid</span></div>
+            <h4>Karate &ldquo;Glass Box&rdquo;, Cora Benchmark &amp; 1M-Node Heat Grid</h4>
+            <p>Inspect raw <code>rowptr</code>/<code>col</code> arrays, race Cora sparse <code>SpMV</code>/<code>SpMM</code> (6.7&times;&ndash;19.2&times; faster than dense), and dodge a 4.00 TB OOM crash on a 1,000&times;1,000 Poisson grid using 42 MiB CSR + GPU <code>cg</code>.</p>
           </a>
           <a class="dt-part" href="chapters/10_graph_neural_network_gcn.html">
-            <div class="dt-part-tag"><span>Part 2 &middot; Deep Learning</span><span>86.89% &middot; 0.65s Sparse GPU</span></div>
-            <h4>Building a 2-Layer Sparse <code>GCN</code> via <code>vksparse</code> + <code>vktorch</code></h4>
-            <p>Replace the 28 MB dense matrix with a 114 KB sparse CSR <code>SpMM</code> pass (<code>A_csr @ H @ W</code>), map 7 ML topics with <code>vkvis.UMAP</code>, and save checkpoints.</p>
+            <div class="dt-part-tag"><span>Part 2 &middot; Fully Sparse Deep Learning</span><span>87.17% &middot; 0.56s Sparse GPU</span></div>
+            <h4>Dual-Sparse 2-Layer <code>GCN</code> (<code>X_csr @ W</code> + <code>A_csr @ H</code>)</h4>
+            <p>Compress both Cora&rsquo;s adjacency (114 KB vs. 28 MB) and 1,433-word features (395 KB vs. 14.8 MB) into CSR <code>SpMM</code> passes (17.8&times; / 7.2&times; faster), train in 0.56s, and map topics with <code>vkvis.UMAP</code>.</p>
           </a>
         </div>
       </details>

@@ -271,3 +271,40 @@ def test_csc_matrix_and_zero_copy_transpose_views():
     x_sol, info = sla.cg(P_csc, vnp.asarray(b), rtol=1e-5)
     assert info == 0
     np.testing.assert_allclose(P_csc.toarray().to_numpy() @ x_sol.to_numpy(), b, atol=1e-3)
+
+
+def test_vktorch_linear_sparse_csr_autograd():
+    rng = np.random.default_rng(7)
+    X_np = rng.standard_normal((12, 16)).astype(np.float32)
+    X_np[np.abs(X_np) < 0.8] = 0.0
+    W_target = rng.standard_normal((12, 5)).astype(np.float32)
+
+    X_csr = vksparse.csr_matrix(vnp.asarray(X_np))
+    X_t = vktorch.Tensor(X_np, requires_grad=False)
+
+    lin_sp = vktorch.nn.Linear(16, 5, bias=True, seed=42)
+    lin_dn = vktorch.nn.Linear(16, 5, bias=True, seed=42)
+
+    out_sp = lin_sp(X_csr)
+    out_dn = lin_dn(X_t)
+    np.testing.assert_allclose(out_sp.data.to_numpy(), out_dn.data.to_numpy(), rtol=1e-4, atol=1e-4)
+
+    w_t = vktorch.Tensor(W_target, requires_grad=False)
+    loss_sp = (out_sp * w_t).sum()
+    loss_dn = (out_dn * w_t).sum()
+    loss_sp.backward()
+    loss_dn.backward()
+
+    np.testing.assert_allclose(lin_sp.weight.grad, lin_dn.weight.grad, rtol=1e-4, atol=1e-4)
+    np.testing.assert_allclose(lin_sp.bias.grad, lin_dn.bias.grad, rtol=1e-4, atol=1e-4)
+
+    # Also test bias=False and CSC input
+    lin_nb_sp = vktorch.nn.Linear(16, 5, bias=False, seed=9)
+    lin_nb_dn = vktorch.nn.Linear(16, 5, bias=False, seed=9)
+    out_csc = lin_nb_sp(X_csr.tocsc())
+    out_nb_dn = lin_nb_dn(X_t)
+    np.testing.assert_allclose(out_csc.data.to_numpy(), out_nb_dn.data.to_numpy(), rtol=1e-4, atol=1e-4)
+    (out_csc * w_t).sum().backward()
+    (out_nb_dn * w_t).sum().backward()
+    np.testing.assert_allclose(lin_nb_sp.weight.grad, lin_nb_dn.weight.grad, rtol=1e-4, atol=1e-4)
+

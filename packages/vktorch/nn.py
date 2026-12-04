@@ -146,6 +146,9 @@ class Linear(Module):
             self.bias = None
 
     def forward(self, x: Tensor) -> Tensor:
+        if hasattr(x, "format") and getattr(x, "format", None) in ("csr", "csc"):
+            out = x @ self.weight.T
+            return out + self.bias if self.bias is not None else out
         if x.data.dtype == _np.float32 and self.weight.data.dtype == _np.float32 and x.ndim >= 2:
             from ._kernels import fused_gemm_spv, fused_sum_rows
             from .tensor import is_grad_enabled
