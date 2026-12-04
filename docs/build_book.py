@@ -750,6 +750,64 @@ POPOVER_JS = """
 </script>
 """
 
+CHAPTER_DOMAINS = {
+    "00_the_perceptron.html": "foundations",
+    "00b_multi_layer_perceptron.html": "foundations",
+    "00c_qubits_and_quantum_gates.html": "quantum",
+    "01_housing_classical_ml.html": "tabular",
+    "02_housing_neural_network.html": "tabular",
+    "03_fashion_classical_ml.html": "image",
+    "04_fashion_cnn_deep_learning.html": "image",
+    "05_vector_search_classical_ml.html": "vector",
+    "06_vector_embeddings_neural_net.html": "vector",
+    "07_solar_timeseries_classical_ml.html": "timeseries",
+    "08_solar_timeseries_neural_net.html": "timeseries",
+    "09_graph_classical_ml.html": "graph",
+    "10_graph_neural_network_gcn.html": "graph",
+    "11_geospatial_classical_ml.html": "geo",
+    "12_geospatial_neural_net.html": "geo",
+    "13_sequence_ngrams_classical_ml.html": "seq",
+    "14_sequence_transformer_deep_learning.html": "seq",
+    "15_genomics_kmer_alignment_classical_ml.html": "genomics",
+    "16_genomics_motif_cnn_deep_learning.html": "genomics",
+    "17_quantum_circuits_and_grover.html": "quantum",
+    "18_quantum_vqe_chemistry.html": "quantum",
+    "19_pointclouds_classical_ml.html": "pointcloud",
+    "20_pointclouds_pointnet_deep_learning.html": "pointcloud",
+    "bonus_vram_profiling.html": "bonus",
+    "bonus_gpu_benchmarks.html": "bench",
+}
+
+SHARED_CHAPTER_HEAD = (
+    '<!-- vkbook-shared-start -->\n'
+    '  <link rel="preconnect" href="https://fonts.googleapis.com">\n'
+    '  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n'
+    '  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..600&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">\n'
+    '  <link rel="stylesheet" href="../book.css">\n'
+    '  <script src="../book.js"></script>\n'
+    '<!-- vkbook-shared-end -->'
+)
+
+
+def _apply_shared_chapter_theme(html_text: str, fname: str) -> str:
+    domain = CHAPTER_DOMAINS.get(fname, "tabular")
+    html_text = re.sub(
+        r'<html\b[^>]*>',
+        f'<html lang="en" data-theme="vivid" data-domain="{domain}">',
+        html_text,
+        count=1,
+    )
+    if "<!-- vkbook-shared-start -->" in html_text:
+        return re.sub(
+            r'<!-- vkbook-shared-start -->.*?<!-- vkbook-shared-end -->',
+            SHARED_CHAPTER_HEAD,
+            html_text,
+            count=1,
+            flags=re.S,
+        )
+    return html_text.replace("</head>", SHARED_CHAPTER_HEAD + "\n</head>", 1)
+
+
 chap_dir = Path("docs/chapters")
 for idx, (_, fname, title) in enumerate(CHAPTERS):
     fp = chap_dir / fname
@@ -775,12 +833,14 @@ for idx, (_, fname, title) in enumerate(CHAPTERS):
         f'(or <strong>Show All Code</strong> above) whenever you want to peek under the hood and see how it works.'
         f'</div>'
     )
+    prev_footer = prev_link or '<a href="../index.html">&larr; Book Home</a>'
+    next_footer = next_link or '<a href="../index.html">Back to Table of Contents &rarr;</a>'
     footer_html = (
         f'<div class="vkbook-footer">'
-        f'{prev_link or "<a href=\"../index.html\">&larr; Book Home</a>"}'
+        f'{prev_footer}'
         f'<a href="../glossary.html">Acronym Glossary</a>'
         f'<a href="../reference.html">vkdata API Docs</a>'
-        f'{next_link or "<a href=\"../index.html\">Back to Table of Contents &rarr;</a>"}'
+        f'{next_footer}'
         f'</div>'
     )
     if "vkbook-nav" in html:
@@ -797,11 +857,13 @@ for idx, (_, fname, title) in enumerate(CHAPTERS):
         )
         html = re.sub(r'<div class="vkbook-footer">.*?</div>', lambda _m: footer_html, html, count=1, flags=re.S)
         html = re.sub(r'<div id="vk-tip-box".*?</script>', lambda _m: POPOVER_JS.strip(), html, count=1, flags=re.S)
+        html = _apply_shared_chapter_theme(html, fname)
         fp.write_text(html, encoding="utf-8")
         print("Refreshed CSS, Nav & Collapsible Code ->", fp)
         continue
     html = link_acronyms_in_markdown(html)
     html = html.replace("</head>", SYNTHWAVE84_CSS + "\n</head>", 1)
+    html = _apply_shared_chapter_theme(html, fname)
     bi = html.find(">", html.find("<body")) + 1
     html = html[:bi] + "\n" + nav_html + "\n" + html[bi:]
     html = html.replace("</body>", "\n" + footer_html + POPOVER_JS + "\n</body>", 1)

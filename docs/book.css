@@ -1,0 +1,759 @@
+/* ==========================================================================
+   vkdata Interactive Book — Shared Design System (docs/book.css)
+   Supports 3 persisted themes:
+     - data-theme="vivid" (Default: Vulkan Vivid — rich, colorful dark slate)
+     - data-theme="dark"  (Antigravity Dark — classic graphite dark)
+     - data-theme="light" (Editorial Light — crisp daylight textbook)
+   ========================================================================== */
+
+:root,
+html[data-theme="vivid"] {
+  --vk-bg: #0b1020;
+  --vk-bg-elev: #11182d;
+  --vk-surface: #141c33;
+  --vk-surface-2: #1a2442;
+  --vk-surface-hover: #1e2a4c;
+  --vk-border: rgba(148, 177, 255, 0.16);
+  --vk-border-strong: rgba(148, 177, 255, 0.30);
+  --vk-text: #edf2ff;
+  --vk-text-strong: #ffffff;
+  --vk-muted: #9eb0d1;
+  --vk-faint: #6f82a8;
+  --vk-nav-bg: rgba(11, 16, 32, 0.86);
+  --vk-code-bg: #0d1326;
+  --vk-code-border: rgba(148, 177, 255, 0.18);
+  --vk-inline-code-bg: rgba(125, 211, 252, 0.12);
+  --vk-inline-code-fg: #7dd3fc;
+  --vk-shadow: 0 10px 30px rgba(3, 6, 18, 0.45);
+  --vk-hero-grad:
+    radial-gradient(900px 420px at 8% -10%, rgba(56, 189, 248, 0.22), transparent 62%),
+    radial-gradient(760px 380px at 92% 0%, rgba(192, 132, 252, 0.22), transparent 60%),
+    radial-gradient(620px 320px at 52% 100%, rgba(52, 211, 153, 0.12), transparent 64%);
+
+  /* Domain & semantic accents */
+  --vk-accent: #38bdf8;
+  --vk-accent-2: #c084fc;
+  --vk-accent-tint: rgba(56, 189, 248, 0.10);
+  --vk-accent-border: rgba(56, 189, 248, 0.34);
+
+  --dom-foundations: #f59e0b;
+  --dom-tabular: #38bdf8;
+  --dom-image: #c084fc;
+  --dom-vector: #34d399;
+  --dom-timeseries: #fb923c;
+  --dom-graph: #22d3ee;
+  --dom-geo: #fb7185;
+  --dom-seq: #a78bfa;
+  --dom-pointcloud: #2dd4bf;
+  --dom-genomics: #4ade80;
+  --dom-quantum: #e879f9;
+  --dom-bonus: #fbbf24;
+  --dom-bench: #60a5fa;
+
+  /* Syntax highlighting (Vivid) */
+  --syn-comment: #7688ad;
+  --syn-kw: #f472b6;
+  --syn-op: #93c5fd;
+  --syn-name: #e2e8f0;
+  --syn-fn: #38bdf8;
+  --syn-cls: #c084fc;
+  --syn-str: #4ade80;
+  --syn-num: #fbbf24;
+  --syn-punct: #94a3b8;
+}
+
+html[data-theme="dark"] {
+  --vk-bg: #0d0f12;
+  --vk-bg-elev: #12151a;
+  --vk-surface: #14171c;
+  --vk-surface-2: #1b2029;
+  --vk-surface-hover: #212733;
+  --vk-border: #262b33;
+  --vk-border-strong: #39414f;
+  --vk-text: #e6ebf2;
+  --vk-text-strong: #ffffff;
+  --vk-muted: #9aa4b2;
+  --vk-faint: #6e7787;
+  --vk-nav-bg: rgba(18, 21, 26, 0.90);
+  --vk-code-bg: #111419;
+  --vk-code-border: #262b33;
+  --vk-inline-code-bg: #1e232b;
+  --vk-inline-code-fg: #93b4f8;
+  --vk-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  --vk-hero-grad:
+    radial-gradient(840px 360px at 10% -10%, rgba(138, 180, 248, 0.12), transparent 62%),
+    radial-gradient(680px 320px at 90% 0%, rgba(192, 153, 255, 0.11), transparent 62%);
+
+  --vk-accent: #8ab4f8;
+  --vk-accent-2: #c099ff;
+  --vk-accent-tint: rgba(138, 180, 248, 0.08);
+  --vk-accent-border: rgba(138, 180, 248, 0.30);
+
+  --dom-foundations: #e0af68;
+  --dom-tabular: #8ab4f8;
+  --dom-image: #d2a8ff;
+  --dom-vector: #a8db8f;
+  --dom-timeseries: #f2a679;
+  --dom-graph: #7dcfff;
+  --dom-geo: #f7768e;
+  --dom-seq: #c099ff;
+  --dom-pointcloud: #73daca;
+  --dom-genomics: #9ece6a;
+  --dom-quantum: #e879f9;
+  --dom-bonus: #e0af68;
+  --dom-bench: #8ab4f8;
+
+  --syn-comment: #6e7787;
+  --syn-kw: #7dcfff;
+  --syn-op: #9aa4b2;
+  --syn-name: #e6ebf2;
+  --syn-fn: #8ab4f8;
+  --syn-cls: #c099ff;
+  --syn-str: #a8db8f;
+  --syn-num: #e0af68;
+  --syn-punct: #9aa4b2;
+}
+
+html[data-theme="light"] {
+  --vk-bg: #f6f8fc;
+  --vk-bg-elev: #eef2f9;
+  --vk-surface: #ffffff;
+  --vk-surface-2: #f1f5fb;
+  --vk-surface-hover: #eaf0fa;
+  --vk-border: #dce4f0;
+  --vk-border-strong: #bcc8dc;
+  --vk-text: #1e293b;
+  --vk-text-strong: #0f172a;
+  --vk-muted: #475569;
+  --vk-faint: #64748b;
+  --vk-nav-bg: rgba(255, 255, 255, 0.90);
+  --vk-code-bg: #f8fafc;
+  --vk-code-border: #dbe3ef;
+  --vk-inline-code-bg: rgba(2, 132, 199, 0.09);
+  --vk-inline-code-fg: #0369a1;
+  --vk-shadow: 0 8px 24px rgba(15, 23, 42, 0.07);
+  --vk-hero-grad:
+    radial-gradient(880px 420px at 8% -10%, rgba(14, 165, 233, 0.14), transparent 62%),
+    radial-gradient(760px 380px at 92% 0%, rgba(168, 85, 247, 0.13), transparent 62%),
+    radial-gradient(640px 320px at 50% 100%, rgba(16, 185, 129, 0.09), transparent 65%);
+
+  --vk-accent: #0284c7;
+  --vk-accent-2: #7c3aed;
+  --vk-accent-tint: rgba(2, 132, 199, 0.07);
+  --vk-accent-border: rgba(2, 132, 199, 0.28);
+
+  --dom-foundations: #b45309;
+  --dom-tabular: #0284c7;
+  --dom-image: #7c3aed;
+  --dom-vector: #059669;
+  --dom-timeseries: #c2410c;
+  --dom-graph: #0e7490;
+  --dom-geo: #be123c;
+  --dom-seq: #6d28d9;
+  --dom-pointcloud: #0f766e;
+  --dom-genomics: #15803d;
+  --dom-quantum: #a21caf;
+  --dom-bonus: #b45309;
+  --dom-bench: #1d4ed8;
+
+  --syn-comment: #64748b;
+  --syn-kw: #be185d;
+  --syn-op: #475569;
+  --syn-name: #0f172a;
+  --syn-fn: #0369a1;
+  --syn-cls: #6d28d9;
+  --syn-str: #15803d;
+  --syn-num: #b45309;
+  --syn-punct: #64748b;
+}
+
+/* Per-chapter domain accent bindings */
+html[data-domain="foundations"] { --vk-accent: var(--dom-foundations); }
+html[data-domain="tabular"]     { --vk-accent: var(--dom-tabular); }
+html[data-domain="image"]       { --vk-accent: var(--dom-image); }
+html[data-domain="vector"]      { --vk-accent: var(--dom-vector); }
+html[data-domain="timeseries"]  { --vk-accent: var(--dom-timeseries); }
+html[data-domain="graph"]       { --vk-accent: var(--dom-graph); }
+html[data-domain="geo"]         { --vk-accent: var(--dom-geo); }
+html[data-domain="seq"]         { --vk-accent: var(--dom-seq); }
+html[data-domain="pointcloud"]  { --vk-accent: var(--dom-pointcloud); }
+html[data-domain="genomics"]    { --vk-accent: var(--dom-genomics); }
+html[data-domain="quantum"]     { --vk-accent: var(--dom-quantum); }
+html[data-domain="bonus"]       { --vk-accent: var(--dom-bonus); }
+html[data-domain="bench"]       { --vk-accent: var(--dom-bench); }
+
+/* ==========================================================================
+   Global Typography & Base Resets
+   ========================================================================== */
+
+:root {
+  --vk-font-display: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --vk-font-body: 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --vk-font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+* { box-sizing: border-box; }
+
+html {
+  scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
+
+body {
+  margin: 0;
+  background-color: var(--vk-bg);
+  color: var(--vk-text);
+  font-family: var(--vk-font-body);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  transition: background-color 180ms cubic-bezier(0.16, 1, 0.3, 1), color 180ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+h1, h2, h3, h4 {
+  font-family: var(--vk-font-display);
+  text-wrap: balance;
+}
+
+code, pre, .tabular {
+  font-family: var(--vk-font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+:focus-visible {
+  outline: 2px solid var(--vk-accent);
+  outline-offset: 2px;
+}
+
+/* ==========================================================================
+   Reading Progress Bar (Top of Viewport — Compositor-Only scaleX)
+   ========================================================================== */
+
+#vk-read-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 3px;
+  z-index: 2500;
+  pointer-events: none;
+  transform-origin: 0 50%;
+  transform: scaleX(0);
+  background: linear-gradient(90deg, var(--vk-accent), var(--vk-accent-2));
+  will-change: transform;
+}
+
+/* ==========================================================================
+   Shared Theme Segmented Switcher
+   ========================================================================== */
+
+.vk-theme-switcher {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 3px;
+  border-radius: 10px;
+  background: var(--vk-surface);
+  border: 1px solid var(--vk-border);
+}
+
+.vk-theme-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--vk-muted);
+  font-family: var(--vk-font-body);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: background-color 160ms ease, color 160ms ease, transform 160ms ease;
+}
+
+.vk-theme-btn:hover {
+  color: var(--vk-text-strong);
+  background: var(--vk-surface-2);
+}
+
+.vk-theme-btn[aria-pressed="true"] {
+  background: var(--vk-accent);
+  color: #0b1020;
+}
+
+html[data-theme="light"] .vk-theme-btn[aria-pressed="true"] {
+  color: #ffffff;
+}
+
+.vk-theme-swatch {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+}
+
+.vk-theme-btn[aria-pressed="true"] .vk-theme-swatch {
+  border-color: rgba(11, 16, 32, 0.65);
+  background: #0b1020 !important;
+}
+
+html[data-theme="light"] .vk-theme-btn[aria-pressed="true"] .vk-theme-swatch {
+  border-color: rgba(255, 255, 255, 0.85);
+  background: #ffffff !important;
+}
+
+/* Compact cycle button for chapter sticky nav */
+.vk-theme-cycle {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--vk-text) !important;
+  background: var(--vk-surface-2) !important;
+  border: 1px solid var(--vk-border-strong) !important;
+  border-radius: 7px;
+  padding: 4px 9px;
+  font-family: var(--vk-font-body);
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: border-color 150ms ease, background-color 150ms ease;
+}
+
+.vk-theme-cycle:hover {
+  border-color: var(--vk-accent) !important;
+  background: var(--vk-surface-hover) !important;
+}
+
+/* ==========================================================================
+   Copy Code Button (Injected into Chapter Code & API Reference Examples)
+   ========================================================================== */
+
+.vk-copy-wrap {
+  position: relative;
+}
+
+.vk-copy-btn {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 5;
+  padding: 4px 10px;
+  border-radius: 6px;
+  border: 1px solid var(--vk-border-strong);
+  background: var(--vk-surface-2);
+  color: var(--vk-text);
+  font-family: var(--vk-font-body);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  opacity: 0.85;
+  transition: opacity 150ms ease, border-color 150ms ease, background-color 150ms ease, color 150ms ease;
+}
+
+.vk-copy-btn:hover {
+  opacity: 1;
+  border-color: var(--vk-accent);
+  color: var(--vk-text-strong);
+}
+
+.vk-copy-btn.copied {
+  border-color: var(--dom-vector);
+  color: var(--dom-vector);
+  opacity: 1;
+}
+
+/* ==========================================================================
+   Chapter Pages (JupyterLab nbconvert Overrides — All 25 Chapters)
+   ========================================================================== */
+
+body.jp-Notebook {
+  background-color: var(--vk-bg) !important;
+  background-image: radial-gradient(960px 320px at 50% 0%, color-mix(in srgb, var(--vk-accent) 13%, transparent), transparent 70%) !important;
+  background-repeat: no-repeat !important;
+  color: var(--vk-text) !important;
+  font-family: var(--vk-font-body) !important;
+}
+
+.jp-Notebook,
+.jp-Cell,
+.jp-OutputArea,
+.jp-OutputArea-output {
+  background: transparent !important;
+  color: var(--vk-text) !important;
+}
+
+.jp-Notebook {
+  max-width: 960px !important;
+  margin: 0 auto !important;
+  padding: 16px 24px 72px !important;
+}
+
+.jp-RenderedMarkdown {
+  font-family: var(--vk-font-body) !important;
+  font-size: calc(clamp(16px, 0.3vw + 15px, 17px) * var(--vk-font-scale, 1)) !important;
+  line-height: 1.72 !important;
+  color: var(--vk-text) !important;
+}
+
+.jp-RenderedMarkdown h1 {
+  font-family: var(--vk-font-display) !important;
+  color: var(--vk-text-strong) !important;
+  border-bottom: 1px solid color-mix(in srgb, var(--vk-accent) 32%, var(--vk-border)) !important;
+  padding-bottom: 12px !important;
+  margin: 14px 0 18px !important;
+  font-size: calc(clamp(26px, 2.6vw, 34px) * var(--vk-font-scale, 1)) !important;
+  letter-spacing: -0.02em !important;
+}
+
+.jp-RenderedMarkdown h2 {
+  font-family: var(--vk-font-display) !important;
+  color: var(--vk-accent) !important;
+  margin-top: 32px !important;
+  margin-bottom: 12px !important;
+  font-size: calc(clamp(20px, 1.5vw, 24px) * var(--vk-font-scale, 1)) !important;
+  letter-spacing: -0.015em !important;
+}
+
+.jp-RenderedMarkdown h3,
+.jp-RenderedMarkdown h4 {
+  font-family: var(--vk-font-display) !important;
+  color: var(--vk-text-strong) !important;
+}
+
+.jp-RenderedMarkdown strong {
+  color: var(--vk-text-strong) !important;
+  font-weight: 600 !important;
+}
+
+.jp-RenderedMarkdown a:not(.vk-term) {
+  color: var(--vk-accent) !important;
+  text-decoration: underline !important;
+  text-underline-offset: 3px;
+}
+
+.jp-RenderedMarkdown a.vk-term {
+  color: var(--vk-accent) !important;
+  text-decoration: none !important;
+  border-bottom: 1.5px dotted color-mix(in srgb, var(--vk-accent) 70%, transparent) !important;
+  font-weight: 600 !important;
+  padding: 0 1px !important;
+  transition: background-color 140ms ease, color 140ms ease;
+}
+
+.jp-RenderedMarkdown a.vk-term:hover {
+  background: color-mix(in srgb, var(--vk-accent) 16%, transparent) !important;
+  border-radius: 4px;
+}
+
+.jp-RenderedMarkdown blockquote {
+  border-left: none !important;
+  border: 1px solid color-mix(in srgb, var(--vk-accent) 30%, var(--vk-border)) !important;
+  background: color-mix(in srgb, var(--vk-accent) 8%, var(--vk-surface)) !important;
+  color: var(--vk-text) !important;
+  padding: 14px 18px !important;
+  border-radius: 12px !important;
+  margin: 18px 0 !important;
+}
+
+.jp-RenderedMarkdown code {
+  background: var(--vk-inline-code-bg) !important;
+  color: var(--vk-inline-code-fg) !important;
+  font-family: var(--vk-font-mono) !important;
+  padding: 2px 6px !important;
+  border-radius: 5px !important;
+  font-size: 0.88em !important;
+}
+
+.jp-RenderedMarkdown hr {
+  border: 0 !important;
+  height: 1px !important;
+  background: var(--vk-border) !important;
+  margin: 28px 0 !important;
+}
+
+/* Code cells & outputs */
+.jp-InputArea-editor,
+.jp-CodeMirrorEditor,
+.highlight {
+  background: var(--vk-code-bg) !important;
+  border: 1px solid var(--vk-code-border) !important;
+  border-radius: 10px !important;
+}
+
+.jp-InputArea-editor pre,
+.highlight pre {
+  background: transparent !important;
+  color: var(--syn-name) !important;
+  font-family: var(--vk-font-mono) !important;
+  font-size: calc(14px * var(--vk-font-scale, 1)) !important;
+  line-height: 1.58 !important;
+  padding: 14px 72px 14px 16px !important;
+  overflow-x: auto !important;
+}
+
+.jp-OutputArea-output pre {
+  background: var(--vk-surface) !important;
+  border: 1px solid var(--vk-border) !important;
+  border-radius: 10px !important;
+  color: var(--vk-text) !important;
+  font-family: var(--vk-font-mono) !important;
+  font-size: calc(13.8px * var(--vk-font-scale, 1)) !important;
+  padding: 12px 15px !important;
+  overflow-x: auto !important;
+}
+
+.jp-InputPrompt,
+.jp-OutputPrompt {
+  color: var(--vk-faint) !important;
+  font-family: var(--vk-font-mono) !important;
+  font-size: 12px !important;
+  flex: 0 0 68px !important;
+  min-width: 68px !important;
+  text-overflow: clip !important;
+  padding-right: 10px !important;
+}
+
+/* Vivid, theme-aware syntax colors */
+.highlight .c, .highlight .c1, .highlight .cm, .highlight .ch, .highlight .cs { color: var(--syn-comment) !important; font-style: italic; }
+.highlight .k, .highlight .kn, .highlight .kd, .highlight .kc, .highlight .ow, .highlight .kp, .highlight .kr, .highlight .kt { color: var(--syn-kw) !important; font-weight: 600; }
+.highlight .o { color: var(--syn-op) !important; }
+.highlight .nn, .highlight .nc, .highlight .nb, .highlight .bp { color: var(--syn-cls) !important; font-weight: 600; }
+.highlight .nf, .highlight .fm, .highlight .nd { color: var(--syn-fn) !important; font-weight: 600; }
+.highlight .s, .highlight .s1, .highlight .s2, .highlight .sa, .highlight .sb, .highlight .sc, .highlight .sd, .highlight .se, .highlight .si { color: var(--syn-str) !important; }
+.highlight .m, .highlight .mi, .highlight .mf, .highlight .mh, .highlight .mo, .highlight .mb, .highlight .il { color: var(--syn-num) !important; }
+.highlight .n { color: var(--syn-name) !important; }
+.highlight .p { color: var(--syn-punct) !important; }
+
+/* Chapter Sticky Top Navigation */
+.vkbook-nav {
+  position: sticky !important;
+  top: 0 !important;
+  z-index: 1000 !important;
+  background: var(--vk-nav-bg) !important;
+  backdrop-filter: blur(12px) !important;
+  -webkit-backdrop-filter: blur(12px) !important;
+  color: var(--vk-text) !important;
+  border-bottom: 1px solid color-mix(in srgb, var(--vk-accent) 26%, var(--vk-border)) !important;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.18) !important;
+  padding: 9px 16px !important;
+  display: flex !important;
+  flex-wrap: nowrap !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 10px !important;
+  font-family: var(--vk-font-body) !important;
+  font-size: 13px !important;
+}
+
+.vkbook-nav > span:first-child,
+.vkbook-nav > span:last-child {
+  flex-shrink: 0 !important;
+  flex-wrap: nowrap !important;
+}
+
+.vkbook-nav a,
+.vkbook-nav button.code-all-btn,
+.vkbook-nav button.font-btn {
+  color: var(--vk-text) !important;
+  background: var(--vk-surface-2) !important;
+  border: 1px solid var(--vk-border-strong) !important;
+  border-radius: 7px !important;
+  padding: 4px 9px !important;
+  font-weight: 600 !important;
+  font-size: 12.5px !important;
+  white-space: nowrap !important;
+  text-decoration: none !important;
+  transition: border-color 150ms ease, background-color 150ms ease, color 150ms ease !important;
+}
+
+.vkbook-nav a.gloss-btn {
+  color: var(--vk-accent) !important;
+}
+
+.vkbook-nav button.code-all-btn {
+  color: var(--dom-vector) !important;
+}
+
+.vkbook-nav a:hover,
+.vkbook-nav button.code-all-btn:hover,
+.vkbook-nav button.font-btn:hover {
+  border-color: var(--vk-accent) !important;
+  background: var(--vk-surface-hover) !important;
+  color: var(--vk-text-strong) !important;
+}
+
+.vkbook-nav .title {
+  font-family: var(--vk-font-display) !important;
+  color: var(--vk-text-strong) !important;
+  font-weight: 700 !important;
+  letter-spacing: -0.01em !important;
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  white-space: nowrap !important;
+  text-align: center !important;
+  padding: 0 6px !important;
+}
+
+/* Reader Mode Banner (Domain Tinted, Clean All-Around Border — No Thick Left Bar) */
+.vk-reader-banner {
+  max-width: 960px !important;
+  margin: 18px auto 6px !important;
+  padding: 14px 18px !important;
+  background: color-mix(in srgb, var(--vk-accent) 9%, var(--vk-surface)) !important;
+  border: 1px solid color-mix(in srgb, var(--vk-accent) 30%, var(--vk-border)) !important;
+  border-left: 1px solid color-mix(in srgb, var(--vk-accent) 30%, var(--vk-border)) !important;
+  border-radius: 12px !important;
+  color: var(--vk-muted) !important;
+  font-family: var(--vk-font-body) !important;
+  font-size: calc(14.8px * var(--vk-font-scale, 1)) !important;
+  line-height: 1.6 !important;
+}
+
+.vk-reader-banner strong {
+  color: var(--vk-text-strong) !important;
+}
+
+.vk-reader-banner code {
+  background: var(--vk-inline-code-bg) !important;
+  color: var(--vk-accent) !important;
+  padding: 2px 6px !important;
+  border-radius: 5px !important;
+}
+
+/* Collapsible Code Toggle Bar */
+.vk-code-toggle {
+  background: var(--vk-surface) !important;
+  color: var(--vk-muted) !important;
+  border: 1px solid var(--vk-border) !important;
+  border-radius: 9px !important;
+  padding: 8px 14px !important;
+  font-family: var(--vk-font-body) !important;
+}
+
+.vk-code-toggle:hover {
+  border-color: var(--vk-accent) !important;
+  background: var(--vk-surface-hover) !important;
+  color: var(--vk-text-strong) !important;
+}
+
+.vk-code-toggle .vk-code-tag {
+  color: var(--vk-accent) !important;
+  font-family: var(--vk-font-mono) !important;
+}
+
+/* Chapter Tables (Theme-aware in Vivid, Dark, and Light) */
+.jp-RenderedHTMLCommon table {
+  background: var(--vk-surface) !important;
+  color: var(--vk-text) !important;
+  border: 1px solid var(--vk-border) !important;
+  border-radius: 10px !important;
+  overflow: hidden;
+  font-family: var(--vk-font-mono) !important;
+}
+
+.jp-RenderedHTMLCommon thead tr,
+.jp-RenderedHTMLCommon thead th {
+  background: color-mix(in srgb, var(--vk-accent) 12%, var(--vk-surface-2)) !important;
+  color: var(--vk-text-strong) !important;
+  border-bottom: 2px solid var(--vk-accent) !important;
+}
+
+.jp-RenderedHTMLCommon tbody tr:nth-child(odd) {
+  background: var(--vk-surface) !important;
+  color: var(--vk-text) !important;
+}
+
+.jp-RenderedHTMLCommon tbody tr:nth-child(even) {
+  background: var(--vk-surface-2) !important;
+  color: var(--vk-text) !important;
+}
+
+.jp-RenderedHTMLCommon tbody tr:hover {
+  background: var(--vk-surface-hover) !important;
+}
+
+.jp-RenderedHTMLCommon th,
+.jp-RenderedHTMLCommon td {
+  color: var(--vk-text) !important;
+  border-color: var(--vk-border) !important;
+}
+
+/* Chapter Footer & Glossary Popover */
+.vkbook-footer {
+  max-width: 960px !important;
+  margin: 36px auto 28px !important;
+  padding: 18px 24px !important;
+  border-top: 1px solid var(--vk-border) !important;
+}
+
+.vkbook-footer a {
+  color: var(--vk-accent) !important;
+  background: var(--vk-surface) !important;
+  border: 1px solid var(--vk-border) !important;
+  border-radius: 9px !important;
+  padding: 9px 15px !important;
+  font-weight: 600 !important;
+}
+
+.vkbook-footer a:hover {
+  background: var(--vk-surface-hover) !important;
+  border-color: var(--vk-accent) !important;
+}
+
+#vk-tip-box {
+  background: var(--vk-surface) !important;
+  color: var(--vk-text) !important;
+  border: 1px solid var(--vk-border-strong) !important;
+  box-shadow: var(--vk-shadow) !important;
+  font-family: var(--vk-font-body) !important;
+}
+
+#vk-tip-box .vk-tip-term { color: var(--vk-text-strong) !important; font-family: var(--vk-font-display) !important; }
+#vk-tip-box .vk-tip-full { color: var(--vk-accent) !important; }
+#vk-tip-box .vk-tip-desc { color: var(--vk-muted) !important; }
+#vk-tip-box button {
+  background: var(--vk-surface-2) !important;
+  color: var(--vk-text) !important;
+  border: 1px solid var(--vk-border-strong) !important;
+}
+#vk-tip-box a { color: var(--vk-accent) !important; }
+
+/* Charts in Light mode keep clean border */
+.jp-RenderedImage img {
+  border-radius: 10px;
+  border: 1px solid var(--vk-border);
+}
+
+@media (max-width: 1024px) {
+  .vkbook-nav {
+    flex-wrap: wrap !important;
+    padding: 8px 12px !important;
+    gap: 6px !important;
+  }
+  .vkbook-nav > span:first-child,
+  .vkbook-nav > span:last-child {
+    flex-wrap: wrap !important;
+  }
+  .vkbook-nav .title {
+    display: none !important;
+  }
+  .vk-reader-banner {
+    margin: 12px 12px 4px !important;
+  }
+}

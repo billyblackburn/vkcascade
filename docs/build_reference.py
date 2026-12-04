@@ -546,157 +546,199 @@ def build_reference() -> Tuple[int, int]:
         )
 
     page = f"""<!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="vivid">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..600&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
   <title>vkdata API Reference ({len(PACKAGES)} Vulkan GPU Packages)</title>
+  <link rel="stylesheet" href="book.css" />
+  <script src="book.js"></script>
   <style>
-    :root {{
-      --bg: #0d0f12; --card: #14171c; --border: #262b33;
-      --text: #e6ebf2; --muted: #9aa4b2;
-      --pink: #8ab4f8; --cyan: #8ab4f8; --yellow: #e0af68; --mint: #a8db8f; --peach: #f2a679;
-    }}
-    * {{ box-sizing: border-box; }}
-    body {{
-      margin: 0; background-color: var(--bg); color: var(--text);
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      line-height: 1.55; min-height: 100vh;
-    }}
     .top-nav {{
       position: sticky; top: 0; z-index: 100;
-      background: #14171c;
-      border-bottom: 1px solid var(--border);
-      box-shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
-      padding: 10px 16px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+      background: var(--vk-nav-bg);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--vk-border);
+      padding: 11px 20px;
     }}
-    .top-nav a {{
-      color: var(--text); text-decoration: none; font-weight: 500; font-size: 13.5px;
-      padding: 5px 11px; border-radius: 7px; background: #1e232b;
-      border: 1px solid #2e3541;
+    .nav-inner {{
+      max-width: 1120px; margin: 0 auto;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
     }}
-    .top-nav a.gloss {{ color: #93b4f8; border-color: #2e3541; }}
-    .top-nav a:hover {{ border-color: #8ab4f8; background: #262d38; color: #ffffff; }}
-    .wrap {{ max-width: 1040px; margin: 0 auto; padding: 24px 16px 64px; }}
-    h1 {{
-      margin: 0 0 8px; font-size: clamp(24px, 4.5vw, 34px);
-      color: #ffffff;
+    .nav-group {{ display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }}
+    .top-nav a, .top-nav button {{
+      color: var(--vk-text); text-decoration: none; font-weight: 600; font-size: 13.5px;
+      padding: 6px 12px; border-radius: 8px; background: var(--vk-surface-2);
+      border: 1px solid var(--vk-border-strong); cursor: pointer;
+      white-space: nowrap; flex-shrink: 0;
     }}
-    .sub {{ color: var(--muted); margin: 0 0 18px; font-size: 15px; }}
+    .top-nav a.gloss {{ color: var(--dom-image); }}
+    .top-nav a:hover, .top-nav button:hover {{
+      border-color: var(--vk-accent); background: var(--vk-surface-hover); color: var(--vk-text-strong);
+    }}
+    .nav-title {{ font-family: var(--vk-font-display); color: var(--vk-text-strong); font-weight: 700; font-size: 15px; }}
+    .wrap {{ max-width: 1120px; margin: 0 auto; padding: 28px 20px 68px; }}
+    .ref-hero {{
+      border-radius: 18px; border: 1px solid var(--vk-border);
+      background-color: var(--vk-surface); background-image: var(--vk-hero-grad);
+      padding: 28px 30px; margin-bottom: 22px;
+    }}
+    .ref-hero h1 {{ margin: 0 0 8px; font-size: clamp(24px, 3.2vw, 35px); color: var(--vk-text-strong); letter-spacing: -0.025em; }}
+    .ref-hero h1 code {{ color: var(--vk-accent); background: none; padding: 0; }}
+    .sub {{ color: var(--vk-muted); margin: 0; font-size: 15px; max-width: 76ch; line-height: 1.6; }}
+    .sub strong {{ color: var(--vk-text-strong); }}
     #search {{
-      width: 100%; padding: 12px 15px; font-size: 15px; border-radius: 10px;
-      background: #14171c; color: var(--text); border: 1px solid #2e3541;
+      width: 100%; padding: 12px 16px; font-size: 15px; border-radius: 11px;
+      background: var(--vk-surface); color: var(--vk-text-strong);
+      border: 1px solid var(--vk-border-strong); font-family: var(--vk-font-body);
       outline: none; margin-bottom: 14px;
     }}
-    #search:focus {{ border-color: #8ab4f8; }}
-    .pill-bar {{ display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 24px; }}
+    #search:focus {{ border-color: var(--vk-accent); }}
+    .group-bar {{ display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }}
+    .grp-btn {{
+      padding: 6px 13px; border-radius: 8px; background: var(--vk-surface);
+      border: 1px solid var(--vk-border-strong); color: var(--vk-text);
+      font-family: var(--vk-font-body); font-size: 13px; font-weight: 600;
+      cursor: pointer; white-space: nowrap; flex-shrink: 0;
+    }}
+    .grp-btn[aria-pressed="true"] {{ background: var(--vk-accent); border-color: var(--vk-accent); color: #0b1020; }}
+    html[data-theme="light"] .grp-btn[aria-pressed="true"] {{ color: #ffffff; }}
+    .pill-bar {{ display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 26px; }}
     .pkg-pill {{
       text-decoration: none; display: inline-flex; align-items: center; gap: 6px;
-      padding: 4px 10px; border-radius: 999px; font-size: 12.5px; font-weight: 600;
-      background: #14171c; border: 1px solid #2e3541; color: var(--accent);
-      transition: transform 0.12s, background 0.12s, border-color 0.12s;
+      padding: 5px 11px; border-radius: 8px; font-size: 12.8px; font-weight: 600;
+      background: var(--vk-surface); border: 1px solid color-mix(in srgb, var(--accent) 34%, var(--vk-border));
+      color: var(--vk-text-strong);
     }}
-    .pkg-pill:hover {{ transform: translateY(-1px); background: #1e232b; border-color: var(--accent); }}
-    .pkg-pill code {{ background: none; padding: 0; color: inherit; font-size: 12.5px; }}
-    .pkg-pill .cnt {{
-      font-size: 11px; color: #0d0f12; background: var(--accent);
-      padding: 0 6px; border-radius: 999px; font-weight: 700;
-    }}
+    .pkg-pill code {{ background: none; padding: 0; color: var(--accent); font-size: 12.8px; }}
+    html[data-theme="light"] .pkg-pill code {{ color: var(--vk-text-strong); }}
+    .pkg-pill .cnt {{ font-size: 11.5px; color: var(--vk-muted); font-weight: 600; font-variant-numeric: tabular-nums; }}
     .pkg-sec {{
-      margin-bottom: 34px; background: #14171c;
-      border: 1px solid var(--border); border-top: 3px solid var(--accent);
-      border-radius: 12px; padding: 18px 18px 20px;
+      margin-bottom: 30px; background-color: var(--vk-surface);
+      background-image: linear-gradient(180deg, color-mix(in srgb, var(--accent) 10%, transparent) 0%, transparent 110px);
+      border: 1px solid color-mix(in srgb, var(--accent) 26%, var(--vk-border));
+      border-radius: 16px; padding: 22px 24px 24px; scroll-margin-top: 78px;
     }}
-    .pkg-head {{
-      display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; flex-wrap: wrap;
-    }}
-    .pkg-cat {{
-      font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em;
-      color: var(--accent);
-    }}
-    .pkg-sec h2 {{ margin: 2px 0 6px; font-size: 22px; color: #fff; }}
-    .pkg-sec h2 code {{ color: var(--accent); background: none; padding: 0; font-size: 22px; }}
-    .pkg-eq {{ font-size: 14px; font-weight: 500; color: var(--muted); }}
-    .pkg-count {{
-      font-size: 12px; font-weight: 600; color: var(--accent);
-      border: 1px solid #2e3541; background: #1a1f28;
-      padding: 3px 10px; border-radius: 999px;
-    }}
-    .pkg-sum {{ margin: 0 0 12px; color: #cfd7e3; font-size: 14.5px; }}
+    .pkg-head {{ display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap; }}
+    .pkg-cat {{ font-size: 12.5px; font-weight: 700; color: var(--accent); }}
+    html[data-theme="light"] .pkg-cat {{ color: var(--vk-accent); }}
+    .pkg-sec h2 {{ margin: 4px 0 8px; font-size: 23px; color: var(--vk-text-strong); }}
+    .pkg-sec h2 code {{ color: var(--accent); background: none; padding: 0; font-size: 23px; }}
+    html[data-theme="light"] .pkg-sec h2 code {{ color: var(--vk-accent); }}
+    .pkg-eq {{ font-size: 14px; font-weight: 500; color: var(--vk-muted); }}
+    .pkg-count {{ font-size: 13px; font-weight: 600; color: var(--vk-muted); font-variant-numeric: tabular-nums; }}
+    .pkg-sum {{ margin: 0 0 14px; color: var(--vk-muted); font-size: 14.5px; line-height: 1.58; }}
     .pkg-ex {{
-      margin: 0 0 16px; padding: 11px 14px; border-radius: 9px; overflow-x: auto;
-      background: #0d0f12; border: 1px solid #22272f;
-      color: #a8db8f; font-size: 13px; line-height: 1.45;
+      margin: 0 0 18px; padding: 14px 72px 14px 16px; border-radius: 11px; overflow-x: auto;
+      background: var(--vk-code-bg); border: 1px solid var(--vk-code-border);
+      color: var(--syn-str); font-size: 13.2px; line-height: 1.52;
     }}
-    .api-grid {{ display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 10px; }}
-    .api-item {{
-      background: #111418; border: 1px solid #22272f;
-      border-left: 3px solid var(--accent); border-radius: 8px; padding: 10px 12px;
-    }}
-    .api-head {{ display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px; margin-bottom: 4px; }}
-    .kind-badge {{
-      font-size: 10px; font-weight: 700; padding: 1px 6px; border-radius: 4px; letter-spacing: 0.04em;
-    }}
-    .kind-cls {{ background: rgba(224, 175, 104, 0.14); color: var(--yellow); border: 1px solid rgba(224, 175, 104, 0.35); }}
-    .kind-fn  {{ background: rgba(138, 180, 248, 0.13); color: var(--cyan); border: 1px solid rgba(138, 180, 248, 0.35); }}
-    .api-name {{ color: #ffffff; font-weight: 600; font-size: 13.5px; word-break: break-word; }}
-    .api-sig {{ color: #93b4f8; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11.5px; word-break: break-word; }}
-    .api-doc {{ margin: 0; color: var(--muted); font-size: 13px; }}
-    .m-box {{ margin-top: 8px; border-top: 1px dashed #262b33; padding-top: 6px; }}
-    .m-box summary {{ cursor: pointer; color: var(--pink); font-size: 12px; font-weight: 700; }}
-    .m-list {{ margin-top: 6px; display: flex; flex-direction: column; gap: 5px; }}
-    .m-row {{ background: #171422; border-radius: 6px; padding: 5px 8px; }}
-    .m-name {{ color: var(--mint); font-weight: 700; font-size: 12px; }}
-    .m-sig {{ color: #ff9e64; font-family: ui-monospace, monospace; font-size: 11px; margin-left: 4px; }}
-    .m-doc {{ color: var(--muted); font-size: 12px; margin-top: 2px; }}
-    .match-status {{ color: var(--yellow); font-size: 13px; margin: -6px 0 14px; font-weight: 600; }}
+    .api-grid {{ display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: 11px; }}
+    .api-item {{ background: var(--vk-surface-2); border: 1px solid var(--vk-border); border-radius: 10px; padding: 12px 14px; }}
+    .api-head {{ display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px; margin-bottom: 5px; }}
+    .kind-badge {{ font-size: 11px; font-weight: 700; letter-spacing: 0.03em; }}
+    .kind-cls {{ color: var(--dom-foundations); }}
+    .kind-fn  {{ color: var(--dom-tabular); }}
+    .api-name {{ color: var(--vk-text-strong); font-weight: 700; font-size: 13.8px; word-break: break-word; }}
+    .api-sig {{ color: var(--vk-accent); font-family: var(--vk-font-mono); font-size: 11.8px; word-break: break-word; }}
+    .api-doc {{ margin: 0; color: var(--vk-muted); font-size: 13.2px; line-height: 1.5; }}
+    .m-box {{ margin-top: 9px; border-top: 1px solid var(--vk-border); padding-top: 7px; }}
+    .m-box summary {{ cursor: pointer; color: var(--vk-accent); font-size: 12.5px; font-weight: 600; }}
+    .m-list {{ margin-top: 7px; display: flex; flex-direction: column; gap: 6px; }}
+    .m-row {{ background: var(--vk-surface); border: 1px solid var(--vk-border); border-radius: 8px; padding: 7px 10px; }}
+    .m-name {{ color: var(--dom-vector); font-weight: 700; font-size: 12.5px; }}
+    .m-sig {{ color: var(--dom-timeseries); font-family: var(--vk-font-mono); font-size: 11.5px; margin-left: 4px; }}
+    .m-doc {{ color: var(--vk-muted); font-size: 12.2px; margin-top: 2px; }}
+    .match-status {{ color: var(--dom-foundations); font-size: 13.5px; margin: -6px 0 14px; font-weight: 600; }}
   </style>
 </head>
 <body>
   <nav class="top-nav">
-    <div style="display:flex;gap:8px;flex-wrap:wrap;">
-      <a href="index.html">&larr; Book Home</a>
-      <a class="gloss" href="glossary.html">&#128214; Acronym Glossary</a>
+    <div class="nav-inner">
+      <div class="nav-group">
+        <a href="index.html">&larr; Book Home</a>
+        <a class="gloss" href="glossary.html">Acronym Glossary</a>
+      </div>
+      <span class="nav-title">vkdata API Reference &middot; {len(PACKAGES)} Packages</span>
+      <div class="nav-group">
+        <button type="button" class="vk-theme-cycle">Theme: Vivid</button>
+      </div>
     </div>
-    <span style="color:#ff7edb;font-weight:700;font-size:13.5px;">vkdata API Reference &middot; {len(PACKAGES)} Packages</span>
   </nav>
 
-  <div class="wrap">
-    <h1><code>vkdata</code> Toolset API Reference</h1>
-    <p class="sub">
-      Auto-generated directly from the live code across all <strong>{len(PACKAGES)} pure-Vulkan GPU packages</strong>
-      ({total_entries} top-level classes &amp; functions + {total_methods} class methods).
-      Type any keyword below to filter instantly, or click a package pill to jump right to it.
-    </p>
+  <main class="wrap">
+    <section class="ref-hero">
+      <h1><code>vkdata</code> Toolset API Reference</h1>
+      <p class="sub">
+        Auto-generated directly from live source across all <strong>{len(PACKAGES)} pure-Vulkan GPU packages</strong>
+        ({total_entries} top-level classes &amp; functions + {total_methods} class methods).
+        Filter by package group or search below, and click <strong>Copy</strong> on any quick-start snippet.
+      </p>
+    </section>
 
     <input id="search" type="search" placeholder="Search functions, classes, or topics (e.g. cosine, bm25, rolling, conv2d, umap, haversine, groupby)..." autocomplete="off" />
     <div id="status" class="match-status"></div>
 
+    <div class="group-bar" role="group" aria-label="Filter packages by category">
+      <button type="button" class="grp-btn" data-grp="all" aria-pressed="true">All {len(PACKAGES)} Packages</button>
+      <button type="button" class="grp-btn" data-grp="core" aria-pressed="false">Core Compute (4)</button>
+      <button type="button" class="grp-btn" data-grp="ml" aria-pressed="false">ML, Search &amp; Graph (6)</button>
+      <button type="button" class="grp-btn" data-grp="viz" aria-pressed="false">Visualization (6)</button>
+      <button type="button" class="grp-btn" data-grp="science" aria-pressed="false">Spatial &amp; Science (4)</button>
+    </div>
+
     <div class="pill-bar">{"".join(jump_pills)}</div>
 
     {"".join(pkg_blocks)}
-  </div>
+  </main>
 
   <script>
-    const input = document.getElementById('search');
-    const status = document.getElementById('status');
-    const sections = Array.from(document.querySelectorAll('.pkg-sec'));
-
-    input.addEventListener('input', () => {{
-      const q = input.value.trim().toLowerCase();
-      let shown = 0;
-      sections.forEach(sec => {{
-        const items = Array.from(sec.querySelectorAll('.api-item'));
-        let secHits = 0;
-        items.forEach(item => {{
-          const ok = !q || item.dataset.search.includes(q);
-          item.style.display = ok ? '' : 'none';
-          if (ok) {{ secHits++; shown++; }}
+    (function initReference() {{
+      const input = document.getElementById('search');
+      const status = document.getElementById('status');
+      const sections = Array.from(document.querySelectorAll('.pkg-sec'));
+      const grpBtns = Array.from(document.querySelectorAll('.grp-btn'));
+      const pills = Array.from(document.querySelectorAll('.pkg-pill'));
+      const GROUP_MAP = {{
+        'pkg-vknumpy': 'core', 'pkg-vkpandas': 'core', 'pkg-vksparse': 'core', 'pkg-vkscipy': 'core',
+        'pkg-vklearn': 'ml', 'pkg-vktorch': 'ml', 'pkg-vkvec': 'ml', 'pkg-vktime': 'ml', 'pkg-vkgraph': 'ml', 'pkg-vkvis': 'ml',
+        'pkg-vkshader': 'viz', 'pkg-vkcolorcet': 'viz', 'pkg-vkholoviews': 'viz', 'pkg-vkgeoviews': 'viz', 'pkg-vkplot': 'viz', 'pkg-vkpanel': 'viz',
+        'pkg-vkspatial': 'science', 'pkg-vkastro': 'science', 'pkg-vkbio': 'science', 'pkg-vkquantum': 'science',
+      }};
+      let activeGrp = 'all';
+      function applyFilter() {{
+        const q = input.value.trim().toLowerCase();
+        let shown = 0;
+        sections.forEach(sec => {{
+          const inGrp = activeGrp === 'all' || GROUP_MAP[sec.id] === activeGrp;
+          const items = Array.from(sec.querySelectorAll('.api-item'));
+          let secHits = 0;
+          items.forEach(item => {{
+            const ok = inGrp && (!q || item.dataset.search.includes(q));
+            item.style.display = ok ? '' : 'none';
+            if (ok) {{ secHits++; shown++; }}
+          }});
+          sec.style.display = (inGrp && (!q || secHits > 0)) ? '' : 'none';
         }});
-        sec.style.display = (!q || secHits > 0) ? '' : 'none';
+        pills.forEach(pill => {{
+          const targetId = (pill.getAttribute('href') || '').replace('#', '');
+          pill.style.display = (activeGrp === 'all' || GROUP_MAP[targetId] === activeGrp) ? '' : 'none';
+        }});
+        status.textContent = q ? `Showing ${{shown}} matching APIs for "${{input.value.trim()}}"` : '';
+      }}
+      input.addEventListener('input', applyFilter);
+      grpBtns.forEach(btn => {{
+        btn.addEventListener('click', () => {{
+          activeGrp = btn.dataset.grp;
+          grpBtns.forEach(b => b.setAttribute('aria-pressed', b === btn ? 'true' : 'false'));
+          applyFilter();
+        }});
       }});
-      status.textContent = q ? `Showing ${{shown}} matching APIs for "${{input.value.trim()}}"` : '';
-    }});
+    }})();
   </script>
 </body>
 </html>
