@@ -94,6 +94,126 @@ VKN_TO_NP_DTYPE = {
 NATIVE_FLOAT_DTYPES = (_np.dtype(_np.float32), _np.dtype(_np.float16))
 NATIVE_DTYPES = (_np.dtype(_np.float32), _np.dtype(_np.float16), _np.dtype(_np.int32))
 
+VKN_MAX_COOPMAT_SHAPES = 32
+
+
+class VknVmaStatsC(ctypes.Structure):
+    _fields_ = [
+        ("active", ctypes.c_int32),
+        ("block_count", ctypes.c_uint32),
+        ("allocation_count", ctypes.c_uint32),
+        ("_pad", ctypes.c_uint32),
+        ("block_bytes", ctypes.c_uint64),
+        ("allocation_bytes", ctypes.c_uint64),
+        ("total_allocs", ctypes.c_uint64),
+        ("total_frees", ctypes.c_uint64),
+    ]
+
+
+class VknCoopMatShapeC(ctypes.Structure):
+    _fields_ = [
+        ("m", ctypes.c_uint32),
+        ("n", ctypes.c_uint32),
+        ("k", ctypes.c_uint32),
+        ("a_type", ctypes.c_uint32),
+        ("b_type", ctypes.c_uint32),
+        ("c_type", ctypes.c_uint32),
+        ("result_type", ctypes.c_uint32),
+        ("saturating", ctypes.c_int32),
+        ("scope", ctypes.c_int32),
+    ]
+
+
+class VknDeviceCapabilitiesC(ctypes.Structure):
+    _fields_ = [
+        ("vendor_id", ctypes.c_uint32),
+        ("device_id", ctypes.c_uint32),
+        ("device_type", ctypes.c_uint32),
+        ("api_version", ctypes.c_uint32),
+        ("driver_id", ctypes.c_uint32),
+        ("driver_version", ctypes.c_uint32),
+        ("vendor_name", ctypes.c_char * 32),
+        ("driver_name", ctypes.c_char * 256),
+        ("driver_info", ctypes.c_char * 256),
+        ("architecture", ctypes.c_char * 64),
+        ("subgroup_size", ctypes.c_uint32),
+        ("min_subgroup_size", ctypes.c_uint32),
+        ("max_subgroup_size", ctypes.c_uint32),
+        ("max_compute_shared_memory_size", ctypes.c_uint32),
+        ("max_compute_workgroup_invocations", ctypes.c_uint32),
+        ("max_push_constants_size", ctypes.c_uint32),
+        ("uma", ctypes.c_int32),
+        ("rebar", ctypes.c_int32),
+        ("buffer_device_address", ctypes.c_int32),
+        ("vma_active", ctypes.c_int32),
+        ("fp16_compute", ctypes.c_int32),
+        ("int8_compute", ctypes.c_int32),
+        ("bf16_compute", ctypes.c_int32),
+        ("coopmat_ext", ctypes.c_int32),
+        ("coopmat_supported", ctypes.c_int32),
+        ("coopmat_enabled", ctypes.c_int32),
+        ("coopmat2_ext", ctypes.c_int32),
+        ("coopmat_fp16_f32", ctypes.c_int32),
+        ("coopmat_fp16_f16", ctypes.c_int32),
+        ("coopmat_bf16_f32", ctypes.c_int32),
+        ("coopmat_int8_int32", ctypes.c_int32),
+        ("coopmat_shape_count", ctypes.c_uint32),
+        ("coopmat_shapes", VknCoopMatShapeC * VKN_MAX_COOPMAT_SHAPES),
+        ("dp4a_ext", ctypes.c_int32),
+        ("dp4a_feature", ctypes.c_int32),
+        ("dp4a_supported", ctypes.c_int32),
+        ("dp4a_signed", ctypes.c_int32),
+        ("dp4a_unsigned", ctypes.c_int32),
+        ("dp4a_mixed", ctypes.c_int32),
+        ("dp4a_8bit_signed", ctypes.c_int32),
+        ("dp4a_8bit_unsigned", ctypes.c_int32),
+        ("dp4a_enabled", ctypes.c_int32),
+    ]
+
+
+class VknRawCapProbeC(ctypes.Structure):
+    _fields_ = [
+        ("vendor_id", ctypes.c_uint32),
+        ("device_id", ctypes.c_uint32),
+        ("device_type", ctypes.c_uint32),
+        ("api_version", ctypes.c_uint32),
+        ("driver_id", ctypes.c_uint32),
+        ("driver_version", ctypes.c_uint32),
+        ("driver_name", ctypes.c_char * 256),
+        ("driver_info", ctypes.c_char * 256),
+        ("subgroup_size", ctypes.c_uint32),
+        ("min_subgroup_size", ctypes.c_uint32),
+        ("max_subgroup_size", ctypes.c_uint32),
+        ("max_compute_shared_memory_size", ctypes.c_uint32),
+        ("max_compute_workgroup_invocations", ctypes.c_uint32),
+        ("max_push_constants_size", ctypes.c_uint32),
+        ("amd_wavefronts_per_simd", ctypes.c_uint32),
+        ("nv_shader_warps_per_sm", ctypes.c_uint32),
+        ("ext_shader_float8", ctypes.c_int32),
+        ("uma", ctypes.c_int32),
+        ("rebar", ctypes.c_int32),
+        ("buffer_device_address", ctypes.c_int32),
+        ("vma_active", ctypes.c_int32),
+        ("fp16_compute", ctypes.c_int32),
+        ("int8_compute", ctypes.c_int32),
+        ("bf16_compute", ctypes.c_int32),
+        ("ext_coopmat", ctypes.c_int32),
+        ("feat_coopmat", ctypes.c_int32),
+        ("coopmat_supported_stages", ctypes.c_uint32),
+        ("ext_coopmat2", ctypes.c_int32),
+        ("coopmat_enabled", ctypes.c_int32),
+        ("raw_shape_count", ctypes.c_uint32),
+        ("raw_shapes", VknCoopMatShapeC * VKN_MAX_COOPMAT_SHAPES),
+        ("ext_integer_dot_product", ctypes.c_int32),
+        ("feat_integer_dot_product", ctypes.c_int32),
+        ("accel_4x8_signed", ctypes.c_int32),
+        ("accel_4x8_unsigned", ctypes.c_int32),
+        ("accel_4x8_mixed", ctypes.c_int32),
+        ("accel_8_signed", ctypes.c_int32),
+        ("accel_8_unsigned", ctypes.c_int32),
+        ("dp4a_enabled", ctypes.c_int32),
+    ]
+
 
 def _find_library() -> Path:
     pkg_dir = Path(__file__).resolve().parent
@@ -216,6 +336,18 @@ class _LibHandle:
 
         lib.vkn_last_error.argtypes = []
         lib.vkn_last_error.restype = c_char_p
+
+        lib.vkn_vma_stats.argtypes = [ctypes.POINTER(VknVmaStatsC)]
+        lib.vkn_vma_stats.restype = c_int
+
+        lib.vkn_device_capabilities.argtypes = [ctypes.POINTER(VknDeviceCapabilitiesC)]
+        lib.vkn_device_capabilities.restype = c_int
+
+        lib.vkn_eval_device_capabilities.argtypes = [
+            ctypes.POINTER(VknRawCapProbeC),
+            ctypes.POINTER(VknDeviceCapabilitiesC),
+        ]
+        lib.vkn_eval_device_capabilities.restype = None
 
         lib.vkn_buf_alloc.argtypes = [c_size_t]
         lib.vkn_buf_alloc.restype = c_void_p

@@ -109,37 +109,81 @@ def _quick_benchmarks() -> Dict[str, float]:
 
 def main() -> None:
     dev = vnp.device_info()
-    vk = _parse_vulkaninfo()
+    vk = _parse_vulkaninfo() if "api_version" not in dev else {}
     bench = _quick_benchmarks()
 
-    total_gb = dev.get("total_memory_mb", 0.0) / 1024.0
-    free_gb = dev.get("free_memory_mb", 0.0) / 1024.0
-    shared_kb = int(vk["shared_mem_bytes"]) / 1024.0 if "shared_mem_bytes" in vk else 64.0
-    subgroup = int(vk.get("subgroup_size", 32))
+    total_gb = float(dev.get("total_memory_mb", 0.0)) / 1024.0
+    free_gb = float(dev.get("free_memory_mb", 0.0)) / 1024.0
+    shared_bytes = int(dev.get("shared_memory_bytes") or vk.get("shared_mem_bytes") or 65536)
+    shared_kb = shared_bytes / 1024.0
+    subgroup = int(dev.get("subgroup_size") or vk.get("subgroup_size") or 32)
+    min_sg = int(dev.get("min_subgroup_size") or subgroup)
+    max_sg = int(dev.get("max_subgroup_size") or subgroup)
+    max_wg = dev.get("max_workgroup_invocations") or vk.get("max_wg_invocations")
+    max_pc = dev.get("max_push_constants_size") or vk.get("max_push_const")
+
+    caps = dev.get("capabilities", {}) if isinstance(dev.get("capabilities"), dict) else {}
+    cm = caps.get("VK_KHR_cooperative_matrix", {})
+    dp4a = caps.get("dp4a", {})
+    vma = dev.get("vma", {}) if isinstance(dev.get("vma"), dict) else {}
 
     line = "=" * 66
     print(f"\n{line}")
     print("  vkdata · Vulkan GPU Hardware & Performance Specs")
     print(line)
     print(f"  Device Name         : {dev.get('name', 'Unknown')}")
+    if "vendor" in dev:
+        print(f"  Vendor / Arch       : {dev['vendor']} · {dev.get('architecture', 'Unknown')} ({dev.get('vendor_id', '')})")
     print(f"  Backend             : {dev.get('backend', 'ggml-vulkan')} (Vulkan 1.3+)")
-    if "device_type" in vk:
-        print(f"  Device Type         : {vk['device_type']}")
-    if "api_version" in vk:
-        print(f"  Vulkan API Version  : {vk['api_version']}")
-    if "driver_name" in vk:
-        drv = vk["driver_name"] + (f" ({vk['driver_info']})" if "driver_info" in vk else "")
+    dev_type = dev.get("device_type") or vk.get("device_type")
+    if dev_type:
+        print(f"  Device Type         : {str(dev_type).upper()}")
+    api_ver = dev.get("api_version") or vk.get("api_version")
+    if api_ver:
+        print(f"  Vulkan API Version  : {api_ver}")
+    drv_name = dev.get("driver_name") or vk.get("driver_name")
+    drv_info = dev.get("driver_info") or vk.get("driver_info")
+    if drv_name:
+        drv = f"{drv_name} ({drv_info})" if drv_info else str(drv_name)
         print(f"  Driver              : {drv}")
+    if dev.get("allocator") == "vma":
+        vma_mb = float(vma.get("block_bytes", 0)) / (1024.0 * 1024.0)
+        print(
+            f"  VRAM Allocator      : AMD VMA ({vma.get('block_count', 0)} blocks, "
+            f"{vma.get('allocation_count', 0)} allocs, {vma_mb:.2f} MB committed)"
+        )
+    else:
+        print(f"  VRAM Allocator      : {dev.get('allocator', 'ggml')}")
     print(f"  Host OS / Arch      : {platform.system()} {platform.release()} ({platform.machine()})")
-    print(f"  GPU Memory (VRAM)   : {total_gb:.2f} GB total  |  {free_gb:.2f} GB free")
+    print(f"  GPU Memory (VRAM)   : {total_gb:.2f} GB total  |  {free_gb:.2f} GB free  (UMA={dev.get('uma', False)}, ReBAR={dev.get('rebar', False)})")
+    print("-" * 66)
+    print("  Hardware Matrix & Dot-Product Capabilities (NVIDIA / AMD / Intel)")
+    if cm.get("supported"):
+        shapes = cm.get("shapes", [])
+        shape_tags = []
+        for s in shapes[:4]:
+            shape_tags.append(f"{s['m']}x{s['n']}x{s['k']}({s['a']}->{s['result']})")
+        extra = f" +{len(shapes) - 4} more" if len(shapes) > 4 else ""
+        rt_state = "active" if cm.get("enabled") else "FP32 parity mode (VKNUMPY_FAST_FP16=0)"
+        print(f"  Cooperative Matrix  : YES [{', '.join(shape_tags)}{extra}] ({rt_state})")
+    else:
+        ext_tag = "ext present, not HW-accelerated" if cm.get("extension") else "not supported"
+        print(f"  Cooperative Matrix  : NO ({ext_tag})")
+    if dp4a.get("supported"):
+        modes = [k for k, flag in (("s8x4", "signed_4x8"), ("u8x4", "unsigned_4x8"), ("mixed8x4", "mixed_4x8")) if dp4a.get(flag)]
+        print(f"  DP4a (Int8 DotProd) : YES [{', '.join(modes)}]")
+    else:
+        print("  DP4a (Int8 DotProd) : NO")
+    print(f"  Precision Support   : FP16={dev.get('fp16_compute', False)}, INT8={dev.get('int8_compute', False)}, BF16={dev.get('bf16_compute', False)}")
     print("-" * 66)
     print("  Compute & Workgroup Limits (used in Part II GPU Puzzles & vktorch)")
-    print(f"  Wavefront / Subgroup: {subgroup} threads")
+    sg_range = f" (min={min_sg}, max={max_sg})" if min_sg != max_sg else ""
+    print(f"  Wavefront / Subgroup: {subgroup} threads{sg_range}")
     print(f"  Shared Memory / WG  : {shared_kb:.0f} KB  (fast on-chip 'cutting board')")
-    if "max_wg_invocations" in vk:
-        print(f"  Max Threads / WG    : {vk['max_wg_invocations']}")
-    if "max_push_const" in vk:
-        print(f"  Max Push Constants  : {vk['max_push_const']} bytes")
+    if max_wg:
+        print(f"  Max Threads / WG    : {max_wg}")
+    if max_pc:
+        print(f"  Max Push Constants  : {max_pc} bytes")
     print("-" * 66)
     print("  Live 1-Second Vulkan GPU Sanity Benchmark")
     print(f"  FP32 GEMM (1024x1024): {bench['gemm_ms']:6.2f} ms  ->  {bench['gemm_gflops']:7.1f} GFLOPS")

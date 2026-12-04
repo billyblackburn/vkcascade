@@ -2,14 +2,151 @@
 
 from __future__ import annotations
 
+import ctypes
 import gc
 import time
 from contextlib import contextmanager
 from typing import Iterator
 
-from ._backend import _mem_tracker, lib
+from ._backend import (
+    VknDeviceCapabilitiesC,
+    VknVmaStatsC,
+    _mem_tracker,
+    lib,
+)
 
 _MB = 1024 * 1024
+
+_DEVICE_TYPE_MAP = {
+    0: "other",
+    1: "integrated",
+    2: "discrete",
+    3: "virtual",
+    4: "cpu",
+}
+
+_COMPONENT_TYPE_MAP = {
+    0: "fp16",
+    1: "fp32",
+    2: "fp64",
+    3: "int8",
+    4: "int16",
+    5: "int32",
+    6: "int64",
+    7: "uint8",
+    8: "uint16",
+    9: "uint32",
+    10: "uint64",
+    1000141000: "bf16",
+    1000491002: "fp8_e4m3",
+    1000491003: "fp8_e5m2",
+    1000672000: "fp6_e2m3",
+    1000672001: "fp6_e3m2",
+    1000672002: "fp4_e2m1",
+    1000672003: "fp8_e8m0",
+    1000672004: "mxint8",
+}
+
+
+def _decode_vk_version(ver: int) -> str:
+    if not ver:
+        return "0.0.0"
+    major = (ver >> 22) & 0x7F
+    minor = (ver >> 12) & 0x3FF
+    patch = ver & 0xFFF
+    return f"{major}.{minor}.{patch}"
+
+
+def _format_component_type(comp_id: int) -> str:
+    return _COMPONENT_TYPE_MAP.get(int(comp_id), f"type_{int(comp_id)}")
+
+
+def _format_device_capabilities(
+    caps: VknDeviceCapabilitiesC,
+    vma: VknVmaStatsC | None = None,
+) -> dict[str, object]:
+    """Decode C VknDeviceCapabilities and VknVmaStats structs into Python dicts."""
+    shapes = []
+    n_shapes = min(int(caps.coopmat_shape_count), len(caps.coopmat_shapes))
+    for i in range(n_shapes):
+        s = caps.coopmat_shapes[i]
+        shapes.append(
+            {
+                "m": int(s.m),
+                "n": int(s.n),
+                "k": int(s.k),
+                "a": _format_component_type(s.a_type),
+                "b": _format_component_type(s.b_type),
+                "c": _format_component_type(s.c_type),
+                "result": _format_component_type(s.result_type),
+                "saturating": bool(s.saturating),
+            }
+        )
+
+    vma_active = bool(vma.active) if vma is not None else bool(caps.vma_active)
+    vma_dict: dict[str, object] = {
+        "active": vma_active,
+        "block_count": int(vma.block_count) if vma is not None else 0,
+        "allocation_count": int(vma.allocation_count) if vma is not None else 0,
+        "block_bytes": int(vma.block_bytes) if vma is not None else 0,
+        "allocation_bytes": int(vma.allocation_bytes) if vma is not None else 0,
+        "total_allocs": int(vma.total_allocs) if vma is not None else 0,
+        "total_frees": int(vma.total_frees) if vma is not None else 0,
+    }
+
+    coopmat_supported = bool(caps.coopmat_supported)
+    dp4a_supported = bool(caps.dp4a_supported)
+
+    return {
+        "vendor": caps.vendor_name.decode("utf-8", errors="replace"),
+        "vendor_id": f"0x{int(caps.vendor_id):04x}",
+        "device_id": f"0x{int(caps.device_id):04x}",
+        "device_type": _DEVICE_TYPE_MAP.get(int(caps.device_type), "other"),
+        "architecture": caps.architecture.decode("utf-8", errors="replace"),
+        "api_version": _decode_vk_version(int(caps.api_version)),
+        "driver_name": caps.driver_name.decode("utf-8", errors="replace"),
+        "driver_info": caps.driver_info.decode("utf-8", errors="replace"),
+        "subgroup_size": int(caps.subgroup_size),
+        "min_subgroup_size": int(caps.min_subgroup_size),
+        "max_subgroup_size": int(caps.max_subgroup_size),
+        "shared_memory_bytes": int(caps.max_compute_shared_memory_size),
+        "max_workgroup_invocations": int(caps.max_compute_workgroup_invocations),
+        "max_push_constants_size": int(caps.max_push_constants_size),
+        "uma": bool(caps.uma),
+        "rebar": bool(caps.rebar),
+        "buffer_device_address": bool(caps.buffer_device_address),
+        "allocator": "vma" if vma_active else "ggml",
+        "vma": vma_dict,
+        "fp16_compute": bool(caps.fp16_compute),
+        "int8_compute": bool(caps.int8_compute),
+        "bf16_compute": bool(caps.bf16_compute),
+        "cooperative_matrix": coopmat_supported,
+        "dp4a": dp4a_supported,
+        "capabilities": {
+            "VK_KHR_cooperative_matrix": {
+                "supported": coopmat_supported,
+                "extension": bool(caps.coopmat_ext),
+                "enabled": bool(caps.coopmat_enabled),
+                "coopmat2": bool(caps.coopmat2_ext),
+                "fp16_f32": bool(caps.coopmat_fp16_f32),
+                "fp16_f16": bool(caps.coopmat_fp16_f16),
+                "bf16_f32": bool(caps.coopmat_bf16_f32),
+                "int8_int32": bool(caps.coopmat_int8_int32),
+                "shapes": shapes,
+            },
+            "dp4a": {
+                "supported": dp4a_supported,
+                "extension": bool(caps.dp4a_ext),
+                "feature": bool(caps.dp4a_feature),
+                "enabled": bool(caps.dp4a_enabled),
+                "signed_4x8": bool(caps.dp4a_signed),
+                "unsigned_4x8": bool(caps.dp4a_unsigned),
+                "mixed_4x8": bool(caps.dp4a_mixed),
+                "signed_8": bool(caps.dp4a_8bit_signed),
+                "unsigned_8": bool(caps.dp4a_8bit_unsigned),
+            },
+        },
+    }
 
 
 def is_vulkan_available() -> bool:
@@ -22,11 +159,13 @@ def device_name() -> str:
     return lib().vkn_device_name().decode("utf-8", errors="replace")
 
 
-def memory_info() -> dict[str, int | float]:
+def memory_info() -> dict[str, int | float | str]:
     """Return device VRAM and live Vulkan buffer allocation diagnostics."""
     l = lib()
     free = int(l.vkn_device_free_memory())
     total = int(l.vkn_device_total_memory())
+    vma = VknVmaStatsC()
+    l.vkn_vma_stats(ctypes.byref(vma))
     snap = _mem_tracker.snapshot()
     return {
         "free": free,
@@ -42,6 +181,11 @@ def memory_info() -> dict[str, int | float]:
         "peak_mb": round(snap["peak"] / _MB, 3),
         "free_mb": round(free / _MB, 2),
         "total_mb": round(total / _MB, 2),
+        "allocator": "vma" if vma.active else "ggml",
+        "vma_blocks": int(vma.block_count),
+        "vma_allocations": int(vma.allocation_count),
+        "vma_block_bytes": int(vma.block_bytes),
+        "vma_allocation_bytes": int(vma.allocation_bytes),
     }
 
 
@@ -71,8 +215,15 @@ def empty_cache() -> int:
 def memory_summary() -> str:
     """Return a formatted Vulkan VRAM summary table (like torch.cuda.memory_summary)."""
     m = memory_info()
+    alloc_str = (
+        f"AMD VMA ({m['vma_blocks']} blocks, {m['vma_allocations']:,} allocs, "
+        f"{int(m['vma_block_bytes']) / _MB:.2f} MB reserved)"
+        if m["allocator"] == "vma"
+        else "ggml-vulkan"
+    )
     lines = [
         f"=== Vulkan VRAM Summary ({device_name()}) ===",
+        f"  Allocator      : {alloc_str}",
         f"  Live Allocated : {m['allocated_mb']:8.3f} MB ({m['live_buffers']:,} buffers)",
         f"  Peak Allocated : {m['peak_mb']:8.3f} MB",
         f"  Device Free    : {m['free_mb']:8.2f} MB / {m['total_mb']:.2f} MB",
@@ -123,9 +274,15 @@ def profile_memory(label: str = "", *, verbose: bool = False) -> Iterator[dict[s
 
 
 def device_info() -> dict[str, object]:
-    """Return a summary dictionary of the active vknumpy backend device."""
+    """Return a summary dictionary of the active vknumpy backend device and hardware capabilities."""
+    l = lib()
     mem = memory_info()
-    return {
+    caps = VknDeviceCapabilitiesC()
+    vma = VknVmaStatsC()
+    rc = l.vkn_device_capabilities(ctypes.byref(caps))
+    l.vkn_vma_stats(ctypes.byref(vma))
+
+    info: dict[str, object] = {
         "backend": "ggml-vulkan" if is_vulkan_available() else "ggml-cpu",
         "vulkan": is_vulkan_available(),
         "name": device_name(),
@@ -134,3 +291,6 @@ def device_info() -> dict[str, object]:
         "allocated_memory_mb": mem["allocated_mb"],
         "peak_memory_mb": mem["peak_mb"],
     }
+    if rc == 0:
+        info.update(_format_device_capabilities(caps, vma))
+    return info

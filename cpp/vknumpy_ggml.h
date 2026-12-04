@@ -70,6 +70,133 @@ size_t      vkn_device_free_memory(void);
 size_t      vkn_device_total_memory(void);
 const char* vkn_last_error(void);
 
+#define VKN_MAX_COOPMAT_SHAPES 32
+
+typedef struct {
+    int32_t  active;
+    uint32_t block_count;
+    uint32_t allocation_count;
+    uint32_t _pad;
+    uint64_t block_bytes;
+    uint64_t allocation_bytes;
+    uint64_t total_allocs;
+    uint64_t total_frees;
+} VknVmaStats;
+
+typedef struct {
+    uint32_t m;
+    uint32_t n;
+    uint32_t k;
+    uint32_t a_type;
+    uint32_t b_type;
+    uint32_t c_type;
+    uint32_t result_type;
+    int32_t  saturating;
+    int32_t  scope;
+} VknCoopMatShape;
+
+typedef struct {
+    uint32_t vendor_id;
+    uint32_t device_id;
+    uint32_t device_type;
+    uint32_t api_version;
+    uint32_t driver_id;
+    uint32_t driver_version;
+
+    char     vendor_name[32];
+    char     driver_name[256];
+    char     driver_info[256];
+    char     architecture[64];
+
+    uint32_t subgroup_size;
+    uint32_t min_subgroup_size;
+    uint32_t max_subgroup_size;
+    uint32_t max_compute_shared_memory_size;
+    uint32_t max_compute_workgroup_invocations;
+    uint32_t max_push_constants_size;
+
+    int32_t  uma;
+    int32_t  rebar;
+    int32_t  buffer_device_address;
+    int32_t  vma_active;
+
+    int32_t  fp16_compute;
+    int32_t  int8_compute;
+    int32_t  bf16_compute;
+
+    int32_t  coopmat_ext;
+    int32_t  coopmat_supported;
+    int32_t  coopmat_enabled;
+    int32_t  coopmat2_ext;
+    int32_t  coopmat_fp16_f32;
+    int32_t  coopmat_fp16_f16;
+    int32_t  coopmat_bf16_f32;
+    int32_t  coopmat_int8_int32;
+    uint32_t coopmat_shape_count;
+    VknCoopMatShape coopmat_shapes[VKN_MAX_COOPMAT_SHAPES];
+
+    int32_t  dp4a_ext;
+    int32_t  dp4a_feature;
+    int32_t  dp4a_supported;
+    int32_t  dp4a_signed;
+    int32_t  dp4a_unsigned;
+    int32_t  dp4a_mixed;
+    int32_t  dp4a_8bit_signed;
+    int32_t  dp4a_8bit_unsigned;
+    int32_t  dp4a_enabled;
+} VknDeviceCapabilities;
+
+typedef struct {
+    uint32_t vendor_id;
+    uint32_t device_id;
+    uint32_t device_type;
+    uint32_t api_version;
+    uint32_t driver_id;
+    uint32_t driver_version;
+    char     driver_name[256];
+    char     driver_info[256];
+
+    uint32_t subgroup_size;
+    uint32_t min_subgroup_size;
+    uint32_t max_subgroup_size;
+    uint32_t max_compute_shared_memory_size;
+    uint32_t max_compute_workgroup_invocations;
+    uint32_t max_push_constants_size;
+
+    uint32_t amd_wavefronts_per_simd;
+    uint32_t nv_shader_warps_per_sm;
+    int32_t  ext_shader_float8;
+
+    int32_t  uma;
+    int32_t  rebar;
+    int32_t  buffer_device_address;
+    int32_t  vma_active;
+    int32_t  fp16_compute;
+    int32_t  int8_compute;
+    int32_t  bf16_compute;
+
+    int32_t  ext_coopmat;
+    int32_t  feat_coopmat;
+    uint32_t coopmat_supported_stages;
+    int32_t  ext_coopmat2;
+    int32_t  coopmat_enabled;
+    uint32_t raw_shape_count;
+    VknCoopMatShape raw_shapes[VKN_MAX_COOPMAT_SHAPES];
+
+    int32_t  ext_integer_dot_product;
+    int32_t  feat_integer_dot_product;
+    int32_t  accel_4x8_signed;
+    int32_t  accel_4x8_unsigned;
+    int32_t  accel_4x8_mixed;
+    int32_t  accel_8_signed;
+    int32_t  accel_8_unsigned;
+    int32_t  dp4a_enabled;
+} VknRawCapProbe;
+
+int  vkn_vma_stats(VknVmaStats* out);
+int  vkn_device_capabilities(VknDeviceCapabilities* out);
+void vkn_eval_device_capabilities(const VknRawCapProbe* probe, VknDeviceCapabilities* out);
+
 /* Buffer management */
 VknBuffer*  vkn_buf_alloc(size_t nbytes);
 void        vkn_buf_free(VknBuffer* buf);

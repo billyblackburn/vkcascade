@@ -1,4 +1,5 @@
 #include "vknumpy_ggml.h"
+#include "vknumpy_vma.h"
 
 #include "ggml.h"
 #include "ggml-alloc.h"
@@ -11,8 +12,8 @@
 #include <exception>
 #include <mutex>
 #include <string>
+#include <unordered_set>
 #include <vector>
-#include <unordered_map>
 
 struct VknBuffer {
     ggml_backend_buffer_t buf;
@@ -29,6 +30,7 @@ bool g_is_vulkan = false;
 bool g_init_failed = false;
 std::string g_device_name = "uninitialized";
 std::string g_last_error;
+std::unordered_set<VknBuffer*> g_live_buffers;
 
 const char* const k_no_gpu_error =
     "No Vulkan GPU available on this machine. "
@@ -142,6 +144,9 @@ int ensure_init_locked() {
         set_error("Failed to create ggml_gallocr");
         return -1;
     }
+    if (g_is_vulkan) {
+        vkn_vma_init(g_backend);
+    }
     return 0;
 }
 
@@ -156,16 +161,30 @@ int vkn_init(void) {
 
 void vkn_shutdown(void) {
     std::lock_guard<std::mutex> lock(g_mutex);
+    vkn_internal_flush_spv_gmutex_held();
+    if (g_backend) {
+        ggml_backend_synchronize(g_backend);
+    }
+    for (VknBuffer* b : g_live_buffers) {
+        if (b && b->buf) {
+            ggml_backend_buffer_free(b->buf);
+            b->buf = nullptr;
+        }
+    }
+    g_live_buffers.clear();
     if (g_galloc) {
         ggml_gallocr_free(g_galloc);
         g_galloc = nullptr;
     }
+    vkn_vma_shutdown();
+    vkn_caps_reset();
     if (g_backend) {
         ggml_backend_free(g_backend);
         g_backend = nullptr;
     }
     g_buft = nullptr;
     g_is_vulkan = false;
+    g_init_failed = false;
     g_device_name = "uninitialized";
 }
 
@@ -204,46 +223,25 @@ const char* vkn_last_error(void) {
     return g_last_error.c_str();
 }
 
-static std::unordered_map<size_t, std::vector<ggml_backend_buffer_t>> g_buf_pool;
-static size_t g_pool_bytes = 0;
-static constexpr size_t kMaxPoolBytes = 256ULL * 1024ULL * 1024ULL;
-static constexpr size_t kMaxPoolBufBytes = 32ULL * 1024ULL * 1024ULL;
-static constexpr size_t kMaxPoolPerBucket = 64;
-
-static void drain_buf_pool_locked() {
-    for (auto& kv : g_buf_pool) {
-        for (ggml_backend_buffer_t b : kv.second) {
-            if (b) ggml_backend_buffer_free(b);
-        }
-    }
-    g_buf_pool.clear();
-    g_pool_bytes = 0;
-}
-
 VknBuffer* vkn_buf_alloc(size_t nbytes) {
     std::lock_guard<std::mutex> lock(g_mutex);
     if (ensure_init_locked() != 0) return nullptr;
 
     // ggml-vulkan requires non-zero allocation size; align minimum to 64 bytes
     size_t alloc_size = nbytes > 0 ? nbytes : 64;
-    auto it = g_buf_pool.find(alloc_size);
-    if (it != g_buf_pool.end() && !it->second.empty()) {
-        ggml_backend_buffer_t buf = it->second.back();
-        it->second.pop_back();
-        g_pool_bytes = (g_pool_bytes >= alloc_size) ? (g_pool_bytes - alloc_size) : 0;
-        return new VknBuffer{buf, nbytes};
-    }
-
-    ggml_backend_buffer_t buf = ggml_backend_buft_alloc_buffer(g_buft, alloc_size);
-    if (!buf && g_pool_bytes > 0) {
-        drain_buf_pool_locked();
+    ggml_backend_buffer_t buf = nullptr;
+    std::string vma_err;
+    if (vkn_vma_is_active()) {
+        buf = vkn_vma_alloc_buffer(alloc_size, vma_err);
+    } else {
         buf = ggml_backend_buft_alloc_buffer(g_buft, alloc_size);
     }
     if (!buf) {
-        set_error("ggml_backend_buft_alloc_buffer failed");
+        set_error(vma_err.empty() ? "ggml_backend_buft_alloc_buffer failed" : vma_err);
         return nullptr;
     }
     auto* handle = new VknBuffer{buf, nbytes};
+    g_live_buffers.insert(handle);
     return handle;
 }
 
@@ -251,17 +249,10 @@ int vkn_internal_defer_free_if_batching(VknBuffer* buf);
 
 void vkn_internal_free_buffer_unlocked(VknBuffer* buf) {
     if (!buf) return;
+    g_live_buffers.erase(buf);
     if (buf->buf) {
-        size_t alloc_size = buf->size > 0 ? buf->size : 64;
-        auto& bucket = g_buf_pool[alloc_size];
-        if (alloc_size <= kMaxPoolBufBytes &&
-            bucket.size() < kMaxPoolPerBucket &&
-            g_pool_bytes + alloc_size <= kMaxPoolBytes) {
-            bucket.push_back(buf->buf);
-            g_pool_bytes += alloc_size;
-        } else {
-            ggml_backend_buffer_free(buf->buf);
-        }
+        ggml_backend_buffer_free(buf->buf);
+        buf->buf = nullptr;
     }
     delete buf;
 }

@@ -47,6 +47,8 @@ set(VKNUMPY_SOURCES
     cpp/vknumpy_ggml.cpp
     cpp/vknumpy_ncnn.cpp
     cpp/vknumpy_vk_direct.cpp
+    cpp/vknumpy_vma.cpp
+    cpp/vknumpy_caps.cpp
     ${VKN_SPV_HEADERS}
 )
 
@@ -62,6 +64,7 @@ add_library(vknumpy SHARED ${VKNUMPY_SOURCES})
 
 target_include_directories(vknumpy PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/cpp/vendor
     ${CMAKE_CURRENT_BINARY_DIR}
     ${CMAKE_CURRENT_SOURCE_DIR}/third_party/llama.cpp/ggml/include
     ${CMAKE_CURRENT_SOURCE_DIR}/third_party/llama.cpp/ggml/src
