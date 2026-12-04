@@ -1,0 +1,24 @@
+#version 450
+
+layout(local_size_x = 256) in;
+
+layout(std430, set = 0, binding = 0) readonly buffer Cand { float cand[]; };
+layout(std430, set = 0, binding = 1) buffer Dist          { float dist[]; };
+layout(std430, set = 0, binding = 2) buffer Changed       { int changed[]; };
+
+layout(push_constant) uniform Params {
+    uint num_nodes;
+} pc;
+
+void main() {
+    uint blk = gl_WorkGroupID.y * gl_NumWorkGroups.x + gl_WorkGroupID.x;
+    uint v = blk * 256u + gl_LocalInvocationID.x;
+    if (v >= pc.num_nodes) return;
+
+    float c = cand[v];
+    float d = dist[v];
+    if (c < d) {
+        dist[v] = c;
+        atomicOr(changed[0], 1);
+    }
+}

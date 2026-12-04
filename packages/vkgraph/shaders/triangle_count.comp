@@ -1,0 +1,74 @@
+#version 450
+
+layout(local_size_x = 256) in;
+
+layout(std430, set = 0, binding = 0) readonly buffer RowPtr { uint rowptr[]; };
+layout(std430, set = 0, binding = 1) readonly buffer ColIdx { uint col[]; };
+layout(std430, set = 0, binding = 2) buffer TriNode         { uint tri_node[]; };
+layout(std430, set = 0, binding = 3) buffer TriTotal        { uint tri_total[]; };
+
+layout(push_constant) uniform Params {
+    uint num_nodes;
+    uint nnz;
+} pc;
+
+void main() {
+    uint blk = gl_WorkGroupID.y * gl_NumWorkGroups.x + gl_WorkGroupID.x;
+    uint e = blk * 256u + gl_LocalInvocationID.x;
+    if (e >= pc.nnz) return;
+
+    // Binary search rowptr for owner node u such that rowptr[u] <= e < rowptr[u + 1]
+    uint lo = 0u;
+    uint hi = pc.num_nodes;
+    while (lo + 1u < hi) {
+        uint mid = (lo + hi) >> 1u;
+        if (rowptr[mid] <= e) {
+            lo = mid;
+        } else {
+            hi = mid;
+        }
+    }
+    uint u = lo;
+    uint v = col[e];
+    if (u >= v) return;
+
+    uint u_end = rowptr[u + 1u];
+    uint p1 = e + 1u;
+    if (p1 >= u_end) return;
+
+    // Binary search row v for the first neighbor > v
+    uint lo2 = rowptr[v];
+    uint hi2 = rowptr[v + 1u];
+    uint v_end = hi2;
+    while (lo2 < hi2) {
+        uint mid = (lo2 + hi2) >> 1u;
+        if (col[mid] <= v) {
+            lo2 = mid + 1u;
+        } else {
+            hi2 = mid;
+        }
+    }
+    uint p2 = lo2;
+
+    uint local_cnt = 0u;
+    while (p1 < u_end && p2 < v_end) {
+        uint w1 = col[p1];
+        uint w2 = col[p2];
+        if (w1 == w2) {
+            atomicAdd(tri_node[w1], 1u);
+            local_cnt += 1u;
+            p1 += 1u;
+            p2 += 1u;
+        } else if (w1 < w2) {
+            p1 += 1u;
+        } else {
+            p2 += 1u;
+        }
+    }
+
+    if (local_cnt > 0u) {
+        atomicAdd(tri_node[u], local_cnt);
+        atomicAdd(tri_node[v], local_cnt);
+        atomicAdd(tri_total[0], local_cnt);
+    }
+}

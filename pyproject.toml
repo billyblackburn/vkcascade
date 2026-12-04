@@ -43,6 +43,7 @@ install.components = ["vkdata"]
 wheel.packages = [
     "packages/vknumpy",
     "packages/vkpandas",
+    "packages/vksparse",
     "packages/vkshader",
     "packages/vkholoviews",
     "packages/vkgeoviews",

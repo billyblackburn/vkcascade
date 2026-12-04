@@ -1,0 +1,26 @@
+#version 450
+
+layout(local_size_x = 256) in;
+
+layout(std430, set = 0, binding = 0) readonly buffer NbrMin  { int nbr_min[]; };
+layout(std430, set = 0, binding = 1) readonly buffer LblIn   { int lbl_in[]; };
+layout(std430, set = 0, binding = 2) writeonly buffer LblOut { int lbl_out[]; };
+layout(std430, set = 0, binding = 3) buffer Changed          { int changed[]; };
+
+layout(push_constant) uniform Params {
+    uint num_nodes;
+    uint mode;
+} pc;
+
+void main() {
+    uint blk = gl_WorkGroupID.y * gl_NumWorkGroups.x + gl_WorkGroupID.x;
+    uint v = blk * 256u + gl_LocalInvocationID.x;
+    if (v >= pc.num_nodes) return;
+
+    int cur = lbl_in[v];
+    int nxt = (pc.mode == 0u) ? min(cur, nbr_min[v]) : min(cur, lbl_in[cur]);
+    lbl_out[v] = nxt;
+    if (nxt < cur) {
+        atomicOr(changed[0], 1);
+    }
+}

@@ -1,0 +1,76 @@
+#version 450
+#extension GL_KHR_shader_subgroup_basic : enable
+#extension GL_KHR_shader_subgroup_arithmetic : enable
+
+layout(local_size_x = 64) in;
+
+layout(std430, set = 0, binding = 0) readonly buffer RowPtr { uint rowptr[]; };
+layout(std430, set = 0, binding = 1) readonly buffer ColIdx { uint col[]; };
+layout(std430, set = 0, binding = 2) readonly buffer Values { float val[]; };
+layout(std430, set = 0, binding = 3) readonly buffer VecX   { float x[]; };
+layout(std430, set = 0, binding = 4) writeonly buffer VecY  { float y[]; };
+
+layout(push_constant) uniform Params {
+    uint num_rows;
+    uint mode;
+} pc;
+
+void main() {
+    uint blk = gl_WorkGroupID.y * gl_NumWorkGroups.x + gl_WorkGroupID.x;
+    uint row = blk * gl_NumSubgroups + gl_SubgroupID;
+    if (row >= pc.num_rows) return;
+
+    uint start = rowptr[row];
+    uint end   = rowptr[row + 1u];
+    uint stride = min(gl_SubgroupSize, 64u);
+    const float INF = uintBitsToFloat(0x7f800000u);
+    const float NINF = uintBitsToFloat(0xff800000u);
+
+    float res = 0.0;
+    if (pc.mode == 0u) {
+        // (*, +) standard arithmetic
+        float partial = 0.0;
+        for (uint k = start + gl_SubgroupInvocationID; k < end; k += stride) {
+            partial += val[k] * x[col[k]];
+        }
+        res = subgroupAdd(partial);
+    } else if (pc.mode == 1u) {
+        // (+, min) tropical semiring
+        float partial = INF;
+        for (uint k = start + gl_SubgroupInvocationID; k < end; k += stride) {
+            float xv = x[col[k]];
+            if (xv < INF) {
+                partial = min(partial, val[k] + xv);
+            }
+        }
+        res = subgroupMin(partial);
+    } else if (pc.mode == 2u) {
+        // (+, max) max-plus semiring
+        float partial = NINF;
+        for (uint k = start + gl_SubgroupInvocationID; k < end; k += stride) {
+            float xv = x[col[k]];
+            if (xv > NINF) {
+                partial = max(partial, val[k] + xv);
+            }
+        }
+        res = subgroupMax(partial);
+    } else if (pc.mode == 3u) {
+        // (*, min)
+        float partial = INF;
+        for (uint k = start + gl_SubgroupInvocationID; k < end; k += stride) {
+            partial = min(partial, val[k] * x[col[k]]);
+        }
+        res = subgroupMin(partial);
+    } else {
+        // (*, max)
+        float partial = NINF;
+        for (uint k = start + gl_SubgroupInvocationID; k < end; k += stride) {
+            partial = max(partial, val[k] * x[col[k]]);
+        }
+        res = subgroupMax(partial);
+    }
+
+    if (subgroupElect()) {
+        y[row] = res;
+    }
+}

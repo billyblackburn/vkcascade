@@ -1,0 +1,36 @@
+#version 450
+
+layout(local_size_x = 256) in;
+
+layout(std430, set = 0, binding = 0) readonly buffer Reached { int reached[]; };
+layout(std430, set = 0, binding = 1) buffer Visited          { int visited[]; };
+layout(std430, set = 0, binding = 2) buffer Dist             { int dist[]; };
+layout(std430, set = 0, binding = 3) buffer Parent           { int parent[]; };
+layout(std430, set = 0, binding = 4) writeonly buffer NextF  { int next_f[]; };
+layout(std430, set = 0, binding = 5) buffer Changed          { int changed[]; };
+
+layout(push_constant) uniform Params {
+    uint num_nodes;
+    int level;
+    uint has_parent;
+} pc;
+
+void main() {
+    uint blk = gl_WorkGroupID.y * gl_NumWorkGroups.x + gl_WorkGroupID.x;
+    uint v = blk * 256u + gl_LocalInvocationID.x;
+    if (v >= pc.num_nodes) return;
+
+    int r = reached[v];
+    bool hit = (pc.has_parent != 0u) ? (r < 0x7fffffff) : (r != 0);
+    if (hit && visited[v] == 0) {
+        visited[v] = 1;
+        dist[v] = pc.level;
+        if (pc.has_parent != 0u) {
+            parent[v] = r;
+        }
+        next_f[v] = 1;
+        atomicOr(changed[0], 1);
+    } else {
+        next_f[v] = 0;
+    }
+}

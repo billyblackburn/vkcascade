@@ -164,7 +164,9 @@ class _Workspace:
 
 
 def _as_op(A: Any) -> Tuple[Callable[[ndarray], ndarray], int]:
-    from . import csr_matrix
+    from . import csc_matrix, csr_matrix
+    if isinstance(A, csc_matrix):
+        A = A.tocsr()
     if isinstance(A, csr_matrix):
         return A._spmv, A.shape[0]
     if callable(A):
@@ -175,8 +177,8 @@ def _as_op(A: Any) -> Tuple[Callable[[ndarray], ndarray], int]:
 
 def jacobi_preconditioner(A: Any) -> ndarray:
     """Inverse diagonal ``1 / diag(A)`` on GPU (zeros -> 1)."""
-    from . import csr_matrix
-    d = A.diagonal() if isinstance(A, csr_matrix) else csr_matrix(A).diagonal()
+    from . import csr_matrix, issparse
+    d = A.diagonal() if issparse(A) else csr_matrix(A).diagonal()
     d = d.contiguous()
     out = ndarray._empty_uninit((d.size,), _np.float32)
     _launch("sl_invdiag", _GLSL_INV_DIAG, [d, out], struct.pack("<I", d.size), _groups(d.size))
@@ -193,7 +195,9 @@ def _resolve_M(M: Any, A: Any, n: int) -> Optional[Callable[[ndarray, ndarray], 
     elif isinstance(M, ndarray) and M.ndim == 1:
         dinv = M.contiguous()
     else:
-        from . import csr_matrix
+        from . import csc_matrix, csr_matrix
+        if isinstance(M, csc_matrix):
+            M = M.tocsr()
         if isinstance(M, csr_matrix):
             def apply(src: ndarray, dst: ndarray, _M=M) -> None:
                 z = _M._spmv(src)
@@ -382,13 +386,13 @@ def spsolve(A: Any, b: Any, *, dense_threshold: int = 4096, rtol: float = 1e-6) 
     ``vknumpy.linalg.solve`` (exact direct solve). Larger systems use
     Jacobi-preconditioned BiCGSTAB (falls back to CG if BiCGSTAB breaks down).
     """
-    from . import csr_matrix
+    from . import issparse
     n = A.shape[0]
     if A.shape[0] != A.shape[1]:
         raise ValueError("spsolve requires a square matrix")
     bb = vnp.asarray(b, dtype=_np.float32)
     if n <= dense_threshold:
-        D = A.toarray() if isinstance(A, csr_matrix) else vnp.asarray(A, dtype=_np.float32)
+        D = A.toarray() if issparse(A) else vnp.asarray(A, dtype=_np.float32)
         return vnp.linalg.solve(D, bb)
     x, info = bicgstab(A, bb, rtol=rtol, M="jacobi")
     if info != 0:
@@ -401,14 +405,14 @@ def spsolve(A: Any, b: Any, *, dense_threshold: int = 4096, rtol: float = 1e-6) 
 
 def norm(A: Any, ord: Union[None, str, int, float] = None) -> float:
     """Sparse matrix norm: Frobenius (default), 1 (max col sum), inf (max row sum)."""
-    from . import csr_matrix
-    if not isinstance(A, csr_matrix):
-        raise TypeError("norm expects a csr_matrix")
+    from . import issparse
+    if not issparse(A):
+        raise TypeError("norm expects a sparse matrix")
     if ord in (None, "fro"):
-        return float(vnp.sqrt(vnp.sum(vnp.square(A.data))).item())
-    absA = csr_matrix((vnp.abs(A.data), A.indices, A.indptr), shape=A.shape)
+        return float(vnp.sqrt(vnp.sum(vnp.square(A.data))).item()) if A.nnz else 0.0
+    absA = type(A)((vnp.abs(A.data), A.indices, A.indptr), shape=A.shape)
     if ord in (_np.inf, float("inf")):
-        return float(vnp.max(absA.sum(axis=1)).item())
+        return float(vnp.max(absA.sum(axis=1)).item()) if A.shape[0] else 0.0
     if ord == 1:
-        return float(vnp.max(absA.sum(axis=0)).item())
+        return float(vnp.max(absA.sum(axis=0)).item()) if A.shape[1] else 0.0
     raise ValueError(f"unsupported norm ord={ord}")

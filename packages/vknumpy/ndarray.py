@@ -426,6 +426,8 @@ class ndarray:
     # Operators
     # ------------------------------------------------------------------
     def __matmul__(self, other: Any) -> "ndarray":
+        if getattr(other, "__array_priority__", 0.0) > 0.0 and hasattr(other, "__rmatmul__"):
+            return NotImplemented
         from .ops import matmul
         return matmul(self, other)
 
@@ -434,6 +436,8 @@ class ndarray:
         return matmul(other, self)
 
     def __add__(self, other: Any) -> "ndarray":
+        if getattr(other, "__array_priority__", 0.0) > 0.0 and hasattr(other, "__radd__"):
+            return NotImplemented
         from .ops import add
         return add(self, other)
 
@@ -442,6 +446,8 @@ class ndarray:
         return add(other, self)
 
     def __sub__(self, other: Any) -> "ndarray":
+        if getattr(other, "__array_priority__", 0.0) > 0.0 and hasattr(other, "__rsub__"):
+            return NotImplemented
         from .ops import subtract
         return subtract(self, other)
 
@@ -450,6 +456,8 @@ class ndarray:
         return subtract(other, self)
 
     def __mul__(self, other: Any) -> "ndarray":
+        if getattr(other, "__array_priority__", 0.0) > 0.0 and hasattr(other, "__rmul__"):
+            return NotImplemented
         from .ops import multiply
         return multiply(self, other)
 
@@ -458,6 +466,8 @@ class ndarray:
         return multiply(other, self)
 
     def __truediv__(self, other: Any) -> "ndarray":
+        if getattr(other, "__array_priority__", 0.0) > 0.0 and hasattr(other, "__rtruediv__"):
+            return NotImplemented
         from .ops import divide
         return divide(self, other)
 

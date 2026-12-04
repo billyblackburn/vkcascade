@@ -248,6 +248,64 @@ class DataFrame:
     def groupby(self, by: str) -> GroupBy:
         return GroupBy(self, by)
 
+    def to_csr(
+        self,
+        src: str = "src",
+        dst: str = "dst",
+        weight: Optional[str] = None,
+        *,
+        shape: Optional[Tuple[int, int]] = None,
+        num_nodes: Optional[int] = None,
+        directed: bool = True,
+        already_sorted: bool = False,
+        sum_duplicates: bool = False,
+    ) -> Any:
+        """Hand off GPU edge columns zero-copy to a ``vksparse.csr_matrix``."""
+        import vksparse
+
+        return vksparse.from_vkpandas(
+            self,
+            src=src,
+            dst=dst,
+            weight=weight,
+            shape=shape,
+            num_nodes=num_nodes,
+            directed=directed,
+            already_sorted=already_sorted,
+            sum_duplicates=sum_duplicates,
+        )
+
+    def to_graph(
+        self,
+        *,
+        src_col: str = "src",
+        dst_col: str = "dst",
+        weight_col: Optional[str] = None,
+        nodes_df: Optional["DataFrame"] = None,
+        id_col: str = "id",
+        feature_cols: Optional[Sequence[str]] = None,
+        num_nodes: Optional[int] = None,
+        directed: bool = False,
+        already_sorted: bool = False,
+        name: str = "graph",
+    ) -> Any:
+        """Build a GPU ``vkgraph.Graph`` zero-copy from this edge DataFrame."""
+        import vkgraph
+
+        return vkgraph.Graph.from_vkpandas(
+            self,
+            src_col=src_col,
+            dst_col=dst_col,
+            weight_col=weight_col,
+            nodes_df=nodes_df,
+            id_col=id_col,
+            feature_cols=feature_cols,
+            num_nodes=num_nodes,
+            directed=directed,
+            already_sorted=already_sorted,
+            name=name,
+        )
+
     def merge(
         self,
         right: "DataFrame",

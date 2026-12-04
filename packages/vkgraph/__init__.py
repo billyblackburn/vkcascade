@@ -1,11 +1,29 @@
-"""vkgraph: Pure-Vulkan GPU Graph Database, PageRank, Shortest Path, Label Propagation & GNN Tools."""
+"""vkgraph: Zero-copy Pure-Vulkan GraphBLAS & GPU Graph Analytics on vksparse CSR."""
 
 from .datasets import karate_club, load_cora
-from .graph import Graph
+from .graph import (
+    Graph,
+    bfs,
+    connected_components,
+    from_csr,
+    from_vkpandas,
+    louvain,
+    pagerank,
+    sssp,
+    triangle_count,
+)
 from .viz import render_graph, spring_layout
 
 __all__ = [
     "Graph",
+    "from_vkpandas",
+    "from_csr",
+    "pagerank",
+    "bfs",
+    "sssp",
+    "connected_components",
+    "louvain",
+    "triangle_count",
     "karate_club",
     "load_cora",
     "render_graph",

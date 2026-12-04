@@ -1,0 +1,75 @@
+#version 450
+
+layout(local_size_x = 256) in;
+
+layout(std430, set = 0, binding = 0) readonly buffer SegPtr   { int seg_ptr[]; };
+layout(std430, set = 0, binding = 1) readonly buffer CandComm { int cand_comm[]; };
+layout(std430, set = 0, binding = 2) readonly buffer CandW    { float cand_w[]; };
+layout(std430, set = 0, binding = 3) readonly buffer Comm     { int comm[]; };
+layout(std430, set = 0, binding = 4) readonly buffer Deg      { float deg[]; };
+layout(std430, set = 0, binding = 5) readonly buffer SigmaTot { float sigma_tot[]; };
+layout(std430, set = 0, binding = 6) writeonly buffer NewComm { int new_comm[]; };
+layout(std430, set = 0, binding = 7) buffer Changed           { int changed[]; };
+
+layout(push_constant) uniform Params {
+    uint num_nodes;
+    float inv_two_m;
+    float resolution;
+    uint direction;
+} pc;
+
+void main() {
+    uint blk = gl_WorkGroupID.y * gl_NumWorkGroups.x + gl_WorkGroupID.x;
+    uint u = blk * 256u + gl_LocalInvocationID.x;
+    if (u >= pc.num_nodes) return;
+
+    int c0 = comm[u];
+    float ku = deg[u];
+    int beg = seg_ptr[u];
+    int end = seg_ptr[u + 1u];
+
+    float k_in_c0 = 0.0;
+    for (int j = beg; j < end; ++j) {
+        if (cand_comm[j] == c0) {
+            k_in_c0 = cand_w[j];
+            break;
+        }
+    }
+
+    float sigma_c0_minus = max(0.0, sigma_tot[c0] - ku);
+    float base_score = k_in_c0 - pc.resolution * ku * sigma_c0_minus * pc.inv_two_m;
+
+    int best_c = c0;
+    float best_gain = 1e-6;
+    bool has_best = false;
+    for (int j = beg; j < end; ++j) {
+        int c = cand_comm[j];
+        if (c == c0) continue;
+        float gain = (cand_w[j] - pc.resolution * ku * sigma_tot[c] * pc.inv_two_m) - base_score;
+        if (gain > 1e-6) {
+            if (!has_best || gain > best_gain + 1e-7 || (abs(gain - best_gain) <= 1e-7 && c < best_c)) {
+                has_best = true;
+                best_gain = gain;
+                best_c = c;
+            }
+        }
+    }
+
+    bool accept = false;
+    if (has_best && best_c != c0) {
+        if (pc.direction == 0u) {
+            accept = (best_c < c0);
+        } else if (pc.direction == 1u) {
+            accept = (best_c > c0);
+        } else {
+            accept = true;
+        }
+    }
+
+    if (accept) {
+        new_comm[u] = best_c;
+        atomicOr(changed[0], 1);
+    } else {
+        new_comm[u] = c0;
+    }
+}

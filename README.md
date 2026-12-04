@@ -3,9 +3,9 @@
 [![CI](https://github.com/billyblackburn/vkdata/actions/workflows/ci.yml/badge.svg)](https://github.com/billyblackburn/vkdata/actions/workflows/ci.yml)
 
 > **Read the Interactive Online Book:** **[https://billyblackburn.github.io/vkdata/](https://billyblackburn.github.io/vkdata/)**  
-> **[API Reference (19 Packages)](https://billyblackburn.github.io/vkdata/reference.html)** &nbsp;|&nbsp; **[Interactive Glossary](https://billyblackburn.github.io/vkdata/glossary.html)** &nbsp;|&nbsp; **[GPU Benchmarks vs. NVIDIA](https://billyblackburn.github.io/vkdata/chapters/bonus_gpu_benchmarks.html)** &nbsp;|&nbsp; **[Roadmap](ROADMAP.md)**
+> **[API Reference (20 Packages)](https://billyblackburn.github.io/vkdata/reference.html)** &nbsp;|&nbsp; **[Interactive Glossary](https://billyblackburn.github.io/vkdata/glossary.html)** &nbsp;|&nbsp; **[GPU Benchmarks vs. NVIDIA](https://billyblackburn.github.io/vkdata/chapters/bonus_gpu_benchmarks.html)** &nbsp;|&nbsp; **[Roadmap](ROADMAP.md)**
 
-`vkdata` is a **pure-Vulkan 1.3+** GPU computing toolkit (**19 packages**, zero CUDA, zero ROCm) paired with an interactive, follow-along online book. Everything runs live on the Vulkan GPU you already own — **Steam Deck, AMD APUs/Radeon, Intel Arc/iGPU, NVIDIA, or Apple Silicon (MoltenVK)**.
+`vkdata` is a **pure-Vulkan 1.3+** GPU computing toolkit (**20 packages**, zero CUDA, zero ROCm) paired with an interactive, follow-along online book. Everything runs live on the Vulkan GPU you already own — **Steam Deck, AMD APUs/Radeon, Intel Arc/iGPU, NVIDIA, or Apple Silicon (MoltenVK)**.
 
 ---
 
@@ -27,7 +27,7 @@ pip install "vkdata[all] @ https://github.com/billyblackburn/vkdata/releases/dow
 pixi run setup      # Clone third_party/llama.cpp and apply Vulkan accessor patch
 pixi run build      # Build native Vulkan backends (libvknumpy, libvkshader, libvkspatial)
 pixi run gpu-specs  # Inspect your Vulkan GPU specs & run a 1-second bandwidth check
-pixi run test       # Run the full test suite (144 tests across all 19 packages)
+pixi run test       # Run the full test suite (176 tests across all 20 packages)
 pixi run lab        # Launch JupyterLab to run any book chapter locally
 ```
 
@@ -36,9 +36,25 @@ pixi run lab        # Launch JupyterLab to run any book chapter locally
 ## What's Inside
 
 - **Interactive Online Book ([`billyblackburn.github.io/vkdata`](https://billyblackburn.github.io/vkdata/)):** Start with ML Foundations (Perceptron, MLPs, & Qubits), then pick any **2-chapter track** (Classical ML / Science → Deep Learning / Variational Quantum) across Tabular, Image, Vector/Text, Time-Series, Graph, Geospatial, Sequence/Language, and Scientific Computing (Genomics & Quantum Computing).
-- **19 Pure-Vulkan Packages ([`packages/`](packages/) · [API Docs](https://billyblackburn.github.io/vkdata/reference.html)):** `vknumpy` (`@vnp.kernel`, `vnp.fuse()`, `vnp.batch()`, `vnp.Graph`, `cuSOLVER`-style `linalg`, `CUB`/`Thrust`-style `cub`), `vkpandas`, `vkscipy` (incl. `cuSPARSE`/`cuDSS`-style `sparse`), `vklearn`, `vktorch`, `vkvec`, `vktime`, `vkgraph`, `vkspatial`, `vkvis`, `vkshader`, `vkcolorcet`, `vkholoviews`, `vkgeoviews`, `vkplot`, `vkpanel`, `vkastro`, `vkbio`, and `vkquantum`.
+- **20 Pure-Vulkan Packages ([`packages/`](packages/) · [API Docs](https://billyblackburn.github.io/vkdata/reference.html)):** `vknumpy` (`@vnp.kernel`, `vnp.fuse()`, `vnp.batch()`, `vnp.Graph`, `cuSOLVER`-style `linalg`, `CUB`/`Thrust`-style `cub`), `vkpandas`, `vksparse`, `vkscipy` (incl. `cuSPARSE`/`cuDSS`-style `sparse`), `vklearn`, `vktorch`, `vkvec`, `vktime`, `vkgraph`, `vkspatial`, `vkvis`, `vkshader`, `vkcolorcet`, `vkholoviews`, `vkgeoviews`, `vkplot`, `vkpanel`, `vkastro`, `vkbio`, and `vkquantum`.
 - **Notebooks & Bonus Labs ([`examples/`](examples/)):** Every book chapter notebook, Vulkan GPU compute puzzles (`examples/00_vulkan_gpu_puzzles/`), VRAM/OOM streaming lab, and 3D GPU showcases.
 - **Benchmarks ([`benchmarks/`](benchmarks/)):** Reproducible Vulkan vs. NVIDIA CUDA (15 W) and CPU benchmarks for GEMM, bandwidth, `vnp.Graph`, `vknumpy.cub`, and `vkscipy.sparse`.
+
+---
+
+## Zero-Template Architecture
+
+**Why doesn't `vkdata` balloon into hundreds of thousands of lines of C++ like PyTorch (ATen), NVIDIA RAPIDS (`cuDF`), or AMD `rocPRIM`?**
+
+Traditional GPU stacks rely heavily on **C++ template metaprogramming**: every data type, iterator, functor, and memory layout generates a fresh tree of compiled C++ templates across each layer — inflating compile times, binary sizes, and C++ ABI complexity.
+
+`vkdata` takes the opposite path with a **zero-template C core** (~6,300 lines across `libvknumpy`, `libvkshader`, and `libvkspatial`). One thin `extern "C"` runtime handles Vulkan device setup, AMD VMA `VkBuffer` suballocation, and SPIR-V compute dispatch (`vkn_dispatch_spv`). Every higher layer — `vkpandas`, `vksparse`, `vkgraph`, `vktorch`, `vkscipy`, `vkbio`, and `vkquantum` — lives in Python and tiny GLSL/SPIR-V compute shaders sharing the exact same GPU `VkBuffer` handles **zero-copy**.
+
+| Design Axis | Traditional Stacks (PyTorch, `cuDF`, `rocPRIM`) | `vkdata` (Flat C ABI + SPIR-V) |
+|---|---|---|
+| **Native Footprint & Builds** | Large C++/CUDA/HIP template hierarchies instantiated at compile time | Flat `extern "C"` Vulkan runtime (~6.3k lines); fast native rebuilds |
+| **Adding New Capabilities** | Requires new C++ wrappers, custom allocators, or recompiling extensions | Pure Python + small cached `.comp` SPIR-V shaders (`vksparse` & `vkgraph` added with 0 C++ changes) |
+| **Cross-Layer Buffer Sharing** | Separate C++ array/table objects bridged across extension boundaries | All 20 packages wrap the same `vknumpy` `VkBuffer` handles zero-copy in VRAM |
 
 ---
 

@@ -1,0 +1,54 @@
+#version 450
+
+layout(local_size_x = 256) in;
+
+layout(std430, set = 0, binding = 0) readonly buffer RowPtr { uint rowptr[]; };
+layout(std430, set = 0, binding = 1) readonly buffer ColIdx { uint col[]; };
+layout(std430, set = 0, binding = 2) readonly buffer Values { float val[]; };
+layout(std430, set = 0, binding = 3) readonly buffer Dist   { float dist[]; };
+layout(std430, set = 0, binding = 4) writeonly buffer Pred  { int pred[]; };
+
+layout(push_constant) uniform Params {
+    uint num_nodes;
+    uint source;
+} pc;
+
+void main() {
+    uint blk = gl_WorkGroupID.y * gl_NumWorkGroups.x + gl_WorkGroupID.x;
+    uint v = blk * 256u + gl_LocalInvocationID.x;
+    if (v >= pc.num_nodes) return;
+
+    if (v == pc.source) {
+        pred[v] = int(pc.source);
+        return;
+    }
+
+    const float INF = uintBitsToFloat(0x7f800000u);
+    float dv = dist[v];
+    if (dv >= INF) {
+        pred[v] = -1;
+        return;
+    }
+
+    int best_u = -1;
+    float best_err = 1e30;
+    float tol = 1e-4 * max(1.0, abs(dv));
+    uint start = rowptr[v];
+    uint end = rowptr[v + 1u];
+    for (uint k = start; k < end; ++k) {
+        uint u = col[k];
+        if (u == v) continue;
+        float du = dist[u];
+        if (du < INF) {
+            float err = abs((du + val[k]) - dv);
+            if (err <= tol) {
+                int iu = int(u);
+                if (best_u < 0 || err < best_err - 1e-6 || (abs(err - best_err) <= 1e-6 && iu < best_u)) {
+                    best_u = iu;
+                    best_err = err;
+                }
+            }
+        }
+    }
+    pred[v] = best_u;
+}

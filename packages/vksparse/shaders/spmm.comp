@@ -1,0 +1,30 @@
+#version 450
+
+layout(local_size_x = 256) in;
+
+layout(std430, set = 0, binding = 0) readonly buffer RowPtr { uint rowptr[]; };
+layout(std430, set = 0, binding = 1) readonly buffer ColIdx { uint col[]; };
+layout(std430, set = 0, binding = 2) readonly buffer Values { float val[]; };
+layout(std430, set = 0, binding = 3) readonly buffer MatX   { float X[]; };
+layout(std430, set = 0, binding = 4) writeonly buffer MatY  { float Y[]; };
+
+layout(push_constant) uniform Params {
+    uint num_rows;
+    uint k;
+} pc;
+
+void main() {
+    uint blk = gl_WorkGroupID.y * gl_NumWorkGroups.x + gl_WorkGroupID.x;
+    uint t = blk * 256u + gl_LocalInvocationID.x;
+    if (t >= pc.num_rows * pc.k) return;
+
+    uint row = t / pc.k;
+    uint f = t - row * pc.k;
+    uint start = rowptr[row];
+    uint end = rowptr[row + 1u];
+    float acc = 0.0;
+    for (uint j = start; j < end; ++j) {
+        acc += val[j] * X[col[j] * pc.k + f];
+    }
+    Y[t] = acc;
+}

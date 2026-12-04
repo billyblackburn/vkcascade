@@ -66,7 +66,7 @@
 <body>
   <div class="nav">
     <button onclick="if (history.length > 1) history.back(); else location.href='index.html';">&larr; Back</button>
-    <span class="title">Acronym Glossary (99 Terms)</span>
+    <span class="title">Acronym Glossary (106 Terms)</span>
     <span style="display:flex;gap:6px;flex-wrap:wrap;">
       <a href="reference.html" style="color:var(--mint);border-color:rgba(114,241,184,0.45);">&#128218; API Docs</a>
       <a href="index.html">Book Home</a>
@@ -74,7 +74,7 @@
   </div>
   <div class="wrap">
     <h1>Plain-English Acronym Glossary</h1>
-    <p class="sub">Every acronym in the book is clickable (dotted cyan underline) and links straight here. Looking for Python functions &amp; signatures across all 16 packages? Jump to the <a href="reference.html" style="color:var(--mint);font-weight:700;text-decoration:none;border-bottom:1px dotted var(--mint);">vkdata API Reference &rarr;</a></p>
+    <p class="sub">Every acronym in the book is clickable (dotted cyan underline) and links straight here. Looking for Python functions &amp; signatures across all 20 packages? Jump to the <a href="reference.html" style="color:var(--mint);font-weight:700;text-decoration:none;border-bottom:1px dotted var(--mint);">vkdata API Reference &rarr;</a></p>
     <input class="search" id="q" type="search" placeholder="Filter acronyms (e.g. MLP, RMSE, SPIR-V, GELU, PCA)..." autofocus>
     <div class="grid" id="list">
       <div class="term-card" id="term-acf" data-search="acf autocorrelation function time-series measures how strongly a time series correlates with a shifted copy of itself at lag k — peaks reveal repeating cycles like the 11-year solar cycle or 24-hour daily demand.">
@@ -181,6 +181,14 @@
         <div class="term-full">Convolutional Neural Network</div>
         <p class="term-desc">A neural network designed for images that slides small learned 2D filters (like 3x3 patches) across pixels to detect edges, shapes, and textures.</p>
       </div>
+      <div class="term-card" id="term-connected-components" data-search="connected components graph reachability clusters (vkgraph.graph.connected_components) graph &amp; network identifies disconnected subgraphs on gpu by propagating minimum node ids across edges via the (first, min) semiring and pointer jumping.">
+        <div class="term-head">
+          <span class="term-abbr">Connected Components</span>
+          <span class="term-cat">Graph &amp; Network</span>
+        </div>
+        <div class="term-full">Graph Reachability Clusters (vkgraph.Graph.connected_components)</div>
+        <p class="term-desc">Identifies disconnected subgraphs on GPU by propagating minimum node IDs across edges via the (first, min) semiring and pointer jumping.</p>
+      </div>
       <div class="term-card" id="term-conv1d" data-search="conv1d 1d convolutional layer (vktorch.nn.conv1d) deep learning slides learned 1d motif filters across a sequence (dna, audio, or time-series). on one-hot dna, each conv1d filter acts as a learned position weight matrix (pwm) motif scanner.">
         <div class="term-head">
           <span class="term-abbr">Conv1d</span>
@@ -213,13 +221,13 @@
         <div class="term-full">Angle-Based Vector Similarity</div>
         <p class="term-desc">Measures how closely two vectors point in the same direction (1.0 = identical direction, 0.0 = unrelated). For unit-length vectors, it&#x27;s just one dot product!</p>
       </div>
-      <div class="term-card" id="term-csr" data-search="csr compressed sparse row matrix (vkscipy.sparse.csr_matrix) data &amp; ml a memory-efficient sparse matrix format storing only non-zero values (data), their column indices (indices), and row boundaries (indptr) — enabling million-row matrices in a few megabytes of vram.">
+      <div class="term-card" id="term-csr" data-search="csr compressed sparse row matrix (vksparse.csr_matrix) data &amp; ml a zero-copy sparse matrix format storing only three 1d gpu arrays — val (non-zeros), col (column indices), and rowptr (row boundaries) — shared seamlessly across vkpandas edge tables, vksparse, vkgraph, and vktorch (shrinking cora&#x27;s adjacency matrix 251x from 28 mb to 114 kb).">
         <div class="term-head">
           <span class="term-abbr">CSR</span>
           <span class="term-cat">Data &amp; ML</span>
         </div>
-        <div class="term-full">Compressed Sparse Row Matrix (vkscipy.sparse.csr_matrix)</div>
-        <p class="term-desc">A memory-efficient sparse matrix format storing only non-zero values (data), their column indices (indices), and row boundaries (indptr) — enabling million-row matrices in a few megabytes of VRAM.</p>
+        <div class="term-full">Compressed Sparse Row Matrix (vksparse.csr_matrix)</div>
+        <p class="term-desc">A zero-copy sparse matrix format storing only three 1D GPU arrays — val (non-zeros), col (column indices), and rowptr (row boundaries) — shared seamlessly across vkpandas edge tables, vksparse, vkgraph, and vktorch (shrinking Cora&#x27;s adjacency matrix 251x from 28 MB to 114 KB).</p>
       </div>
       <div class="term-card" id="term-csv" data-search="csv comma-separated values data &amp; ml a plain-text table format where each line is a row and columns are separated by commas.">
         <div class="term-head">
@@ -365,6 +373,14 @@
         <div class="term-full">Graphics Processing Unit</div>
         <p class="term-desc">A chip with thousands of tiny parallel cores originally built for 3D graphics, now ideal for doing millions of matrix and math operations at once.</p>
       </div>
+      <div class="term-card" id="term-graphblas" data-search="graphblas graph algorithms as sparse semiring linear algebra graph &amp; network the mathematical unifying insight behind vkgraph and cugraph: replacing (*, +) in sparse matrix-vector multiply with alternate semirings executes pagerank, bfs, sssp, and connected components on the exact same 3-buffer csr.">
+        <div class="term-head">
+          <span class="term-abbr">GraphBLAS</span>
+          <span class="term-cat">Graph &amp; Network</span>
+        </div>
+        <div class="term-full">Graph Algorithms as Sparse Semiring Linear Algebra</div>
+        <p class="term-desc">The mathematical unifying insight behind vkgraph and cuGraph: replacing (*, +) in sparse matrix-vector multiply with alternate semirings executes PageRank, BFS, SSSP, and Connected Components on the exact same 3-buffer CSR.</p>
+      </div>
       <div class="term-card" id="term-graphrag" data-search="graphrag graph-augmented retrieval graph &amp; network combines a knowledge graph with rag: after finding a relevant node, traverses 1-hop or 2-hop graph edges to pull connected context before answering.">
         <div class="term-head">
           <span class="term-abbr">GraphRAG</span>
@@ -476,6 +492,14 @@
         </div>
         <div class="term-full">Low-Rank Adaptation</div>
         <p class="term-desc">Fine-tunes a frozen pretrained model by adding two tiny trainable matrices (A and B) alongside a Linear layer — then merges them back with zero inference overhead.</p>
+      </div>
+      <div class="term-card" id="term-louvain" data-search="louvain modularity community detection (vkgraph.graph.louvain) graph &amp; network an unsupervised multi-level graph clustering algorithm that discovers tightly knit communities by maximizing modularity q directly on gpu csr graphs.">
+        <div class="term-head">
+          <span class="term-abbr">Louvain</span>
+          <span class="term-cat">Graph &amp; Network</span>
+        </div>
+        <div class="term-full">Modularity Community Detection (vkgraph.Graph.louvain)</div>
+        <p class="term-desc">An unsupervised multi-level graph clustering algorithm that discovers tightly knit communities by maximizing modularity Q directly on GPU CSR graphs.</p>
       </div>
       <div class="term-card" id="term-lut" data-search="lut lookup table data &amp; ml a fast 256-entry color table (used by vkcolorcet) that maps numbers to rgb colors in one instant lookup.">
         <div class="term-head">
@@ -733,6 +757,14 @@
         <div class="term-full">Scaled Dot-Product Attention (Q, K, V)</div>
         <p class="term-desc">The core Transformer operation: every token compares its Query (Q) against earlier Keys (K) via softmax((Q @ K^T) / sqrt(d_k)) to pull a weighted blend of their Values (V).</p>
       </div>
+      <div class="term-card" id="term-semiring" data-search="semiring algebraic (add, multiply) operator pair for graphblas graph &amp; network swapping standard (+, *) for (or, and) computes bfs reachability, (+, min) computes weighted shortest paths (tropical sssp), and (min, first) propagates connected component ids in pure spir-v.">
+        <div class="term-head">
+          <span class="term-abbr">Semiring</span>
+          <span class="term-cat">Graph &amp; Network</span>
+        </div>
+        <div class="term-full">Algebraic (Add, Multiply) Operator Pair for GraphBLAS</div>
+        <p class="term-desc">Swapping standard (+, *) for (OR, AND) computes BFS reachability, (+, min) computes weighted shortest paths (tropical SSSP), and (min, first) propagates connected component IDs in pure SPIR-V.</p>
+      </div>
       <div class="term-card" id="term-sgd" data-search="sgd stochastic gradient descent training the classic training algorithm that nudges model weights downhill (against the gradient) on small random batches of data.">
         <div class="term-head">
           <span class="term-abbr">SGD</span>
@@ -789,13 +821,29 @@
         <div class="term-full">Exon-Intron Gene Boundary (EI / IE)</div>
         <p class="term-desc">The exact DNA boundary where a cell cuts out non-coding introns (marked by canonical GT donor and AG acceptor motifs) before translating a gene into protein.</p>
       </div>
-      <div class="term-card" id="term-spmv" data-search="spmv sparse matrix-vector multiplication hardware &amp; vulkan multiplying a sparse matrix by a dense vector (y = a @ x) using cooperating gpu lanes per row. the core building block of iterative pde &amp; graph solvers like conjugate gradient (cg) and bicgstab.">
+      <div class="term-card" id="term-spmm" data-search="spmm sparse-dense matrix multiplication (vksparse.spmm) hardware &amp; vulkan multiplying a sparse csr matrix by a dense 2d feature matrix (y = a @ x) on gpu — powering sparse gnn / gcn message passing and autograd backward passes in vktorch.">
+        <div class="term-head">
+          <span class="term-abbr">SpMM</span>
+          <span class="term-cat">Hardware &amp; Vulkan</span>
+        </div>
+        <div class="term-full">Sparse-Dense Matrix Multiplication (vksparse.spmm)</div>
+        <p class="term-desc">Multiplying a sparse CSR matrix by a dense 2D feature matrix (Y = A @ X) on GPU — powering sparse GNN / GCN message passing and autograd backward passes in vktorch.</p>
+      </div>
+      <div class="term-card" id="term-spmv" data-search="spmv sparse matrix-vector multiplication (vksparse.spmv) hardware &amp; vulkan multiplying a sparse matrix by a dense vector (y = a @ x) using vulkan 1.1 subgroup reductions (subgroupadd) per row. powers iterative pde solvers (cg, bicgstab) and graphblas algorithms like pagerank.">
         <div class="term-head">
           <span class="term-abbr">SpMV</span>
           <span class="term-cat">Hardware &amp; Vulkan</span>
         </div>
-        <div class="term-full">Sparse Matrix-Vector Multiplication</div>
-        <p class="term-desc">Multiplying a sparse matrix by a dense vector (y = A @ x) using cooperating GPU lanes per row. The core building block of iterative PDE &amp; graph solvers like Conjugate Gradient (CG) and BiCGSTAB.</p>
+        <div class="term-full">Sparse Matrix-Vector Multiplication (vksparse.spmv)</div>
+        <p class="term-desc">Multiplying a sparse matrix by a dense vector (y = A @ x) using Vulkan 1.1 subgroup reductions (subgroupAdd) per row. Powers iterative PDE solvers (CG, BiCGSTAB) and GraphBLAS algorithms like PageRank.</p>
+      </div>
+      <div class="term-card" id="term-sssp" data-search="sssp single-source shortest paths (tropical (+, min) semiring) graph &amp; network finds minimum total edge-weight paths from a start vertex to all reachable nodes via gpu bellman-ford relaxation over the tropical (+, min) semiring (vkgraph.graph.sssp).">
+        <div class="term-head">
+          <span class="term-abbr">SSSP</span>
+          <span class="term-cat">Graph &amp; Network</span>
+        </div>
+        <div class="term-full">Single-Source Shortest Paths (Tropical (+, min) Semiring)</div>
+        <p class="term-desc">Finds minimum total edge-weight paths from a start vertex to all reachable nodes via GPU Bellman-Ford relaxation over the tropical (+, min) semiring (vkgraph.Graph.sssp).</p>
       </div>
       <div class="term-card" id="term-superposition" data-search="superposition quantum wave combination science &amp; quantum a qubit carrying complex amplitudes for both |0&gt; and |1&gt; simultaneously (e.g., h|0&gt; gives 50% no / 50% yes). amplitudes can interfere constructively or cancel out!">
         <div class="term-head">
@@ -836,6 +884,14 @@
         </div>
         <div class="term-full">Splitting Text into Tokens</div>
         <p class="term-desc">Step 1 of every NLP pipeline: chopping raw text into clean pieces (words, subwords, or characters) and mapping each piece to an integer ID so a computer can do math on it.</p>
+      </div>
+      <div class="term-card" id="term-triangle-count" data-search="triangle count local clustering &amp; triangle motif counting (vkgraph.graph.triangle_count) graph &amp; network counts every closed 3-node triangle (a-b-c) in a graph on gpu via sorted csr neighbor-list intersection.">
+        <div class="term-head">
+          <span class="term-abbr">Triangle Count</span>
+          <span class="term-cat">Graph &amp; Network</span>
+        </div>
+        <div class="term-full">Local Clustering &amp; Triangle Motif Counting (vkgraph.Graph.triangle_count)</div>
+        <p class="term-desc">Counts every closed 3-node triangle (A-B-C) in a graph on GPU via sorted CSR neighbor-list intersection.</p>
       </div>
       <div class="term-card" id="term-umap" data-search="umap uniform manifold approximation and projection vector &amp; text a fast dimensionality-reduction algorithm that projects high-dimensional vectors (like 64-d or 2,000-d embeddings) into 2d/3d maps while keeping clusters intact.">
         <div class="term-head">

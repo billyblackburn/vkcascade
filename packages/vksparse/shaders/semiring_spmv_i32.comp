@@ -1,0 +1,69 @@
+#version 450
+#extension GL_KHR_shader_subgroup_basic : enable
+#extension GL_KHR_shader_subgroup_arithmetic : enable
+
+layout(local_size_x = 64) in;
+
+layout(std430, set = 0, binding = 0) readonly buffer RowPtr { uint rowptr[]; };
+layout(std430, set = 0, binding = 1) readonly buffer ColIdx { uint col[]; };
+layout(std430, set = 0, binding = 2) readonly buffer Values { float val[]; };
+layout(std430, set = 0, binding = 3) readonly buffer VecX   { int x[]; };
+layout(std430, set = 0, binding = 4) writeonly buffer VecY  { int y[]; };
+
+layout(push_constant) uniform Params {
+    uint num_rows;
+    uint mode;
+} pc;
+
+void main() {
+    uint blk = gl_WorkGroupID.y * gl_NumWorkGroups.x + gl_WorkGroupID.x;
+    uint row = blk * gl_NumSubgroups + gl_SubgroupID;
+    if (row >= pc.num_rows) return;
+
+    uint start = rowptr[row];
+    uint end   = rowptr[row + 1u];
+    uint stride = min(gl_SubgroupSize, 64u);
+
+    int res = 0;
+    if (pc.mode == 0u) {
+        // Boolean (AND, OR) for BFS frontier expansion
+        uint partial = 0u;
+        for (uint k = start + gl_SubgroupInvocationID; k < end; k += stride) {
+            if (val[k] != 0.0 && x[col[k]] != 0) {
+                partial = 1u;
+            }
+        }
+        res = int(subgroupOr(partial));
+    } else if (pc.mode == 1u) {
+        // (first/second, min) for Connected Components label propagation
+        int partial = 0x7fffffff;
+        for (uint k = start + gl_SubgroupInvocationID; k < end; k += stride) {
+            if (val[k] != 0.0) {
+                partial = min(partial, x[col[k]]);
+            }
+        }
+        res = subgroupMin(partial);
+    } else if (pc.mode == 2u) {
+        // (first/second, max)
+        int partial = int(0x80000000u);
+        for (uint k = start + gl_SubgroupInvocationID; k < end; k += stride) {
+            if (val[k] != 0.0) {
+                partial = max(partial, x[col[k]]);
+            }
+        }
+        res = subgroupMax(partial);
+    } else {
+        // mode == 3u: masked minimum active column index (for BFS parent tracking)
+        int partial = 0x7fffffff;
+        for (uint k = start + gl_SubgroupInvocationID; k < end; k += stride) {
+            if (val[k] != 0.0 && x[col[k]] != 0) {
+                partial = min(partial, int(col[k]));
+            }
+        }
+        res = subgroupMin(partial);
+    }
+
+    if (subgroupElect()) {
+        y[row] = res;
+    }
+}

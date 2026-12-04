@@ -1,4 +1,4 @@
-"""Generate docs/reference.html: Live, searchable SynthWave '84 API Reference for all 16 vkdata packages."""
+"""Generate docs/reference.html: Live, searchable SynthWave '84 API Reference for all 20 vkdata packages."""
 from __future__ import annotations
 
 import html as html_lib
@@ -7,7 +7,7 @@ import inspect
 from pathlib import Path
 from typing import Any, Dict, List, Tuple
 
-# Curated metadata for all 16 packages:
+# Curated metadata for all 20 packages:
 # (pkg_name, category, accent_hex, equivalent, summary, example_code, extra_submodules)
 PACKAGES: List[Tuple[str, str, str, str, str, str, List[str]]] = [
     (
@@ -24,8 +24,17 @@ PACKAGES: List[Tuple[str, str, str, str, str, str, List[str]]] = [
         "Core Compute & Data",
         "#36f9f6",
         "pandas / cuDF",
-        "GPU-resident DataFrame and Series for tabular data: filtering, groupby aggregations, inner joins, sorting, rolling windows, and Parquet/CSV I/O directly in VRAM.",
+        "GPU-resident DataFrame and Series for tabular data: filtering, groupby aggregations, inner joins, sorting, rolling windows, Parquet/CSV I/O, and zero-copy handoffs to vksparse (.to_csr) and vkgraph (.to_graph) directly in VRAM.",
         "import vkpandas as vpd\ndf = vpd.DataFrame({'city': ['LA', 'SF', 'LA'], 'price': [500, 900, 650]})\nprint(df.groupby('city')['price'].mean())",
+        [],
+    ),
+    (
+        "vksparse",
+        "Core Compute & Data",
+        "#36f9f6",
+        "SciPy Sparse / cuSPARSE / GraphBLAS",
+        "Zero-copy Vulkan GPU sparse matrices over three 1D vknumpy VkBuffers (rowptr, col, val): csr_matrix & csc_matrix, zero-copy vkpandas edge ingestion (from_vkpandas), Vulkan 1.1 subgroup SpMV, coalesced SpMM with vktorch GNN autograd, ESC SpGEMM, and GraphBLAS semiring_spmv.",
+        "import vksparse\nA = df_edges.to_csr(src='src', dst='dst', weight='w', num_nodes=n, already_sorted=True)\ny = vksparse.spmv(A, x)\ndist = vksparse.semiring_spmv(A, d, semiring='min_plus')",
         [],
     ),
     (
@@ -86,9 +95,9 @@ PACKAGES: List[Tuple[str, str, str, str, str, str, List[str]]] = [
         "vkgraph",
         "ML, Search & Time-Series",
         "#c792ea",
-        "NetworkX / PyG / cuGraph",
-        "In-VRAM Vulkan GPU Graph Database & Analytics: Graph (from edge lists or vkpandas DataFrames), GPU PageRank, BFS shortest_path, GraphRAG k_hop_neighbors, GPU Label Propagation, normalized_adjacency for vktorch GCNs, Karate Club & Cora loaders, and SynthWave render_graph.",
-        "import vkgraph\ng, factions = vkgraph.karate_club()\npr = g.pagerank()\npath = g.shortest_path(16, 26)",
+        "NetworkX / PyG / cuGraph / GraphBLAS",
+        "Zero-copy GPU Graph Database & GraphBLAS Semiring Analytics over vksparse CSR buffers: Graph.from_vkpandas / from_csr, (*, +) PageRank, (AND, OR) BFS & shortest_path, tropical (+, min) SSSP, (first, min) connected_components, Louvain community detection, exact triangle_count, Label Propagation, sparse_normalized_adjacency for vktorch GCNs, and SynthWave render_graph.",
+        "import vkgraph\ng, factions = vkgraph.karate_club()\npr = g.pagerank()\ncomms, Q = g.louvain()\ntri = g.triangle_count()",
         [],
     ),
     (
