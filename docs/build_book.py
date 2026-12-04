@@ -991,7 +991,7 @@ index_html = f"""<!DOCTYPE html>
       padding: 9px 13px; border-bottom: 1px solid #1e232b; color: #cfd7e3; vertical-align: top;
     }}
     .rw-table tr:last-child td {{ border-bottom: none; }}
-    .rw-type {{ font-weight: 700; white-space: nowrap; }}
+    .rw-type {{ font-weight: 700; }}
     .card {{
       --accent: #8ab4f8;
       --accent-bg: rgba(138, 180, 248, 0.10);
@@ -1032,7 +1032,9 @@ index_html = f"""<!DOCTYPE html>
     }}
     .note strong {{ color: #ffffff; }}
     .note a {{ color: #8ab4f8; text-decoration: none; font-weight: 600; }}
-    code {{ background: #1e232b; padding: 2px 6px; border-radius: 5px; font-size: 14px; color: #93b4f8; }}
+    .num-list {{ margin: 10px 0 0; padding-left: 18px; display: flex; flex-direction: column; gap: 10px; color: var(--muted); }}
+    .num-list li {{ line-height: 1.55; }}
+    code {{ background: #1e232b; padding: 2px 6px; border-radius: 5px; font-size: 14px; color: #93b4f8; overflow-wrap: anywhere; }}
 
     /* Collapsible 1-box-per-data-type Table of Contents */
     details.dt-box {{
@@ -1468,21 +1470,14 @@ index_html = f"""<!DOCTYPE html>
           <div class="note" style="margin:0;">
             <strong>Domain Modalities vs. Hardware Numeric Types:</strong>
             <p style="margin:8px 0 0;color:var(--muted);">
-              <strong>Domain modalities</strong> describe <em>what</em> your data represents (tables, images, graphs, sequences, 3D point clouds). <strong>Numeric &amp; hardware tensor types</strong> describe <em>how</em> numbers are packed into <code>VkBuffer</code> memory and computed inside shader registers &mdash; from standard <code>float32</code>/<code>int32</code> up to quantized weights and cooperative matrix tiles. Probe live hardware support on your GPU anytime with <code>vnp.device_info()</code>.
+              <strong>Domain modalities</strong> describe <em>what</em> your data represents (tables, images, graphs, sequences, 3D point clouds). <strong>Numeric &amp; hardware tensor types</strong> describe <em>how</em> values are packed in <code>VkBuffer</code> memory and computed inside shader registers &mdash; bridging introductory <code>float32</code>/<code>int32</code> buffers to modern 2026 Vulkan ML workloads (inspect live hardware support anytime via <code>vnp.device_info()</code>):
             </p>
-          </div>
-          <div class="rw-wrap" style="margin:0;">
-            <table class="rw-table">
-              <thead>
-                <tr><th>Numeric / Tensor Type</th><th>Vulkan / <code>ggml</code> Layer</th><th>Role in Modern GPU ML</th></tr>
-              </thead>
-              <tbody>
-                <tr><td class="rw-type" style="color:#8ab4f8;">16-Bit Floating Point (<code>FP16</code> &amp; <code>BF16</code>)</td><td><code>float16_t</code>, <code>VK_KHR_shader_bfloat16</code></td><td><code>FP16</code> halves memory bandwidth for inference, while <code>BF16</code> keeps <code>float32</code>&rsquo;s 8-bit exponent range so gradients do not underflow during training.</td></tr>
-                <tr><td class="rw-type" style="color:#f2a679;">8-Bit &amp; Sub-Byte Microscaling Floats (<code>FP8</code> &amp; <code>OCP MX</code>)</td><td><code>E4M3</code> / <code>E5M2</code> (<code>VK_KHR_shader_float8</code>), <code>MXFP8</code> / <code>MXFP6</code> / <code>MXFP4</code> (<code>VK_EXT_shader_ocp_microscaling_types</code> in Vulkan 1.4)</td><td>Packs model weights tightly with shared block exponent scales for high-throughput low-precision matrix math.</td></tr>
-                <tr><td class="rw-type" style="color:#a8db8f;">Block-Quantized Integer Formats (<code>INT8</code>, <code>INT4</code>, <code>ggml</code> <code>Q4_K</code> / <code>Q8_0</code>)</td><td>Bit-packed integer payloads + per-block scale &amp; zero-point headers (DP4a / <code>ggml</code>)</td><td>Compresses weights 4&ndash;8&times; with tiny per-block metadata headers; <code>vkdata</code> builds directly atop <code>llama.cpp</code> and <code>ggml</code> quantization pipelines.</td></tr>
-                <tr><td class="rw-type" style="color:#c099ff;">Opaque Tile Fragments (<code>coopmat</code>)</td><td><code>VK_KHR_cooperative_matrix</code></td><td>Subgroup- or workgroup-distributed matrix tiles where elements live in opaque hardware registers across shader invocations rather than linear array indices.</td></tr>
-              </tbody>
-            </table>
+            <ul class="num-list">
+              <li><strong style="color:#8ab4f8;">16-Bit Floating Point (<code>FP16</code> &amp; <code>BF16</code>):</strong> <code>FP16</code> halves memory bandwidth for inference, while <code>BF16</code> (<code>VK_KHR_shader_bfloat16</code>) keeps <code>float32</code>&rsquo;s 8-bit exponent range so gradients do not underflow during training.</li>
+              <li><strong style="color:#f2a679;">8-Bit &amp; Sub-Byte Microscaling Floats (<code>FP8</code> &amp; <code>OCP MX</code>):</strong> <code>FP8</code> (<code>E4M3</code> / <code>E5M2</code> via <code>VK_KHR_shader_float8</code>) and block-scaled <code>MXFP8</code> / <code>MXFP6</code> / <code>MXFP4</code> (<code>VK_EXT_shader_ocp_microscaling_types</code> in Vulkan 1.4) pack weights tightly with shared exponent scales for high-throughput matrix math.</li>
+              <li><strong style="color:#a8db8f;">Block-Quantized Integer Formats (<code>INT8</code>, <code>INT4</code>, <code>ggml</code> <code>Q4_K</code> / <code>Q8_0</code>):</strong> Bit-packed integer payloads paired with per-block scale and zero-point headers (DP4a / <code>ggml</code>) &mdash; built directly atop <code>llama.cpp</code> and <code>ggml</code> quantization pipelines.</li>
+              <li><strong style="color:#c099ff;">Opaque Tile Fragments (<code>coopmat</code>):</strong> Subgroup- or workgroup-distributed matrix tiles (<code>VK_KHR_cooperative_matrix</code>) where elements live in opaque hardware registers across shader invocations rather than linear array indices.</li>
+            </ul>
           </div>
         </div>
       </details>
@@ -1509,18 +1504,11 @@ index_html = f"""<!DOCTYPE html>
             <p style="margin:8px 0 0;color:var(--muted);">
               <code>vkdata</code> takes the opposite path with a <strong>zero-template C core</strong> (~6,300 lines across <code>libvknumpy</code>, <code>libvkshader</code>, and <code>libvkspatial</code>). One thin <code>extern &quot;C&quot;</code> runtime handles Vulkan device setup, AMD VMA <code>VkBuffer</code> suballocation, and SPIR-V compute dispatch (<code>vkn_dispatch_spv</code>). Every higher layer &mdash; <code>vkpandas</code>, <code>vksparse</code>, <code>vkgraph</code>, <code>vktorch</code>, <code>vkscipy</code>, <code>vkbio</code>, and <code>vkquantum</code> &mdash; lives in Python and tiny GLSL/SPIR-V compute shaders sharing the exact same GPU <code>VkBuffer</code> handles <strong>zero-copy</strong>.
             </p>
-          </div>
-          <div class="rw-wrap" style="margin:0;">
-            <table class="rw-table">
-              <thead>
-                <tr><th>Design Axis</th><th>Traditional Stacks (PyTorch, <code>cuDF</code>, <code>rocPRIM</code>)</th><th><code>vkdata</code> (Flat C ABI + SPIR-V)</th></tr>
-              </thead>
-              <tbody>
-                <tr><td class="rw-type" style="color:#f7768e;">Native Footprint &amp; Builds</td><td>Large C++/CUDA/HIP template hierarchies instantiated at compile time</td><td>Flat <code>extern &quot;C&quot;</code> Vulkan runtime (~6.3k lines); fast native rebuilds</td></tr>
-                <tr><td class="rw-type" style="color:#a8db8f;">Adding New Capabilities</td><td>Requires new C++ wrappers, custom allocators, or recompiling extensions</td><td>Pure Python + small cached <code>.comp</code> SPIR-V shaders (<code>vksparse</code> &amp; <code>vkgraph</code> added with 0 C++ changes)</td></tr>
-                <tr><td class="rw-type" style="color:#7dcfff;">Cross-Layer Buffer Sharing</td><td>Separate C++ array/table objects bridged across extension boundaries</td><td>All 20 packages wrap the same <code>vknumpy</code> <code>VkBuffer</code> handles zero-copy in VRAM</td></tr>
-              </tbody>
-            </table>
+            <ul class="num-list">
+              <li><strong style="color:#f7768e;">Native Footprint &amp; Builds:</strong> Traditional stacks (PyTorch, <code>cuDF</code>, <code>rocPRIM</code>) instantiate large C++/CUDA/HIP template hierarchies at compile time; <code>vkdata</code> uses a flat <code>extern &quot;C&quot;</code> Vulkan runtime (~6.3k lines) for fast native rebuilds.</li>
+              <li><strong style="color:#a8db8f;">Adding New Capabilities:</strong> Traditional stacks require new C++ wrappers, custom allocators, or recompiled extensions; <code>vkdata</code> adds whole layers in pure Python + cached <code>.comp</code> SPIR-V shaders (<code>vksparse</code> &amp; <code>vkgraph</code> required 0 C++ changes).</li>
+              <li><strong style="color:#7dcfff;">Cross-Layer Buffer Sharing:</strong> Traditional stacks bridge separate C++ array/table objects across extension boundaries; all 20 packages wrap the exact same <code>vknumpy</code> <code>VkBuffer</code> handles zero-copy in VRAM.</li>
+            </ul>
           </div>
         </div>
       </details>
