@@ -1078,6 +1078,12 @@ index_html = f"""<!DOCTYPE html>
       padding: 12px 14px 14px; border-top: 1px solid #22272f;
     }}
     .dt-track-inner details.dt-box {{ background: #111419; }}
+    .dt-meta {{
+      display: flex; flex-wrap: wrap; gap: 6px 18px;
+      padding: 9px 16px; border-top: 1px solid #22272f;
+      background: #0d1015; font-size: 13.5px; color: var(--muted);
+    }}
+    .dt-meta strong {{ color: var(--accent); font-weight: 600; }}
     .dt-parts {{
       display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
       gap: 10px; padding: 0 16px 16px; border-top: 1px solid #22272f; padding-top: 12px;
@@ -1111,7 +1117,7 @@ index_html = f"""<!DOCTYPE html>
     </p>
 
     <h2>Table of Contents &middot; Tap Any Section to Open</h2>
-    <p style="color:var(--muted);font-size:14px;margin:-6px 0 14px;">Start with <strong>ML Foundations</strong>, then open a track &mdash; inside <strong>Learn by Data Type</strong>, click any data type to open its <strong>Classical ML</strong> and <strong>Deep Learning (<code>vktorch</code>)</strong> chapters.</p>
+    <p style="color:var(--muted);font-size:14px;margin:-6px 0 14px;">Start with <strong>ML Foundations</strong>, then open <strong>Learn by Domain Modality</strong> and click any domain modality to explore its <strong>Classical</strong> and <strong>Deep Learning (<code>vktorch</code>)</strong> chapters.</p>
 
     <div class="grid">
       <details class="dt-box dt-foundations">
@@ -1150,14 +1156,14 @@ index_html = f"""<!DOCTYPE html>
         <summary>
           <div class="dt-sum-top">
             <div class="dt-sum-left">
-              <span class="dt-sum-title">Track &middot; Learn by Data Type</span>
+              <span class="dt-sum-title">Learn by Domain Modality</span>
             </div>
             <div style="display:flex;align-items:center;gap:6px;">
-              <span class="pill">7 Data Types &middot; 2 Chapters Each</span>
+              <span class="pill">10 Modalities &middot; 2 Chapters Each</span>
               <span class="dt-chev">&#9662;</span>
             </div>
           </div>
-          <p class="dt-sum-sub">Pick any data type &mdash; Tabular, Image, Vector &amp; Text, Time-Series, Graph, Geospatial, or Sequence &amp; Language. Every single one is a bite-sized 2-chapter pair (Classical ML &rarr; Deep Learning).</p>
+          <p class="dt-sum-sub">Pick any problem-level <strong>domain modality</strong> &mdash; Tabular, Image, Vector &amp; Text, Time-Series, Graph, Geospatial, Sequence &amp; Language, 3D Point Clouds, Genomics / DNA, or Quantum Statevectors. Every single one is a bite-sized 2-chapter pair (Classical &rarr; Deep Learning).</p>
         </summary>
         <div class="dt-track-inner">
       <details class="dt-box dt-tabular">
@@ -1173,6 +1179,7 @@ index_html = f"""<!DOCTYPE html>
           </div>
           <p class="dt-sum-sub">20,640 Census districts: feature engineering, RandomForest, GradientBoosting, GPU KNN, and a Pre-Norm Residual Neural Net.</p>
         </summary>
+        <div class="dt-meta"><span><strong>Popular Algorithms:</strong> Ridge, Random Forest, Gradient Boosting (XGBoost), KNN, Residual MLPs</span><span><strong>Used by:</strong> Zillow, Airbnb, Stripe, Visa, Amazon</span></div>
         <div class="dt-parts">
           <a class="dt-part" href="chapters/01_housing_classical_ml.html">
             <div class="dt-part-tag"><span>Part 1 &middot; Classical ML</span><span>$69.6k &rarr; $52.7k</span></div>
@@ -1200,6 +1207,7 @@ index_html = f"""<!DOCTYPE html>
           </div>
           <p class="dt-sum-sub">10 clothing categories (28&times;28 pixels): PCA Eigen-Clothes &amp; Sobel/HOG edges vs. a 100%-VRAM SPIR-V 2D Convolutional Neural Network.</p>
         </summary>
+        <div class="dt-meta"><span><strong>Popular Algorithms:</strong> PCA + HOG, 2D CNNs (ResNet, YOLO), Vision Transformers (ViT)</span><span><strong>Used by:</strong> Tesla, Waymo, Apple Face ID, Pinterest, Google Lens</span></div>
         <div class="dt-parts">
           <a class="dt-part" href="chapters/03_fashion_classical_ml.html">
             <div class="dt-part-tag"><span>Part 1 &middot; Classical CV</span><span>81.5% &rarr; 86.45%</span></div>
@@ -1227,6 +1235,7 @@ index_html = f"""<!DOCTYPE html>
           </div>
           <p class="dt-sum-sub">2,225 full-length BBC articles: TF-IDF &amp; RAG chunking vs. 64-D Neural Embeddings, BM25 Hybrid Search, and GPU Voronoi <code>IVFIndex</code>.</p>
         </summary>
+        <div class="dt-meta"><span><strong>Popular Algorithms:</strong> TF-IDF, BM25, Neural Embeddings + Hybrid RRF, IVF ANN, Transformers</span><span><strong>Used by:</strong> Google, Perplexity, Spotify, Notion, OpenAI / Anthropic</span></div>
         <div class="dt-parts">
           <a class="dt-part" href="chapters/05_vector_search_classical_ml.html">
             <div class="dt-part-tag"><span>Part 1 &middot; Classical NLP</span><span>97.30% Acc</span></div>
@@ -1254,6 +1263,7 @@ index_html = f"""<!DOCTYPE html>
           </div>
           <p class="dt-sum-sub">3,334 real monthly observations (1749&ndash;2026): GPU spectral discovery (<code>periodogram</code>, <code>phase_fold</code>) vs. <code>SolarForecasterNet</code>.</p>
         </summary>
+        <div class="dt-meta"><span><strong>Popular Algorithms:</strong> FFT / Periodogram, ARIMA, Lag-Ridge, 1D Temporal Nets, PatchTST</span><span><strong>Used by:</strong> NASA, NOAA, Uber, Apple Watch, Electric Grids</span></div>
         <div class="dt-parts">
           <a class="dt-part" href="chapters/07_solar_timeseries_classical_ml.html">
             <div class="dt-part-tag"><span>Part 1 &middot; Classical ML</span><span>35.39 RMSE</span></div>
@@ -1281,6 +1291,7 @@ index_html = f"""<!DOCTYPE html>
           </div>
           <p class="dt-sum-sub">Zero-copy <code>vkpandas</code> &rarr; <code>vksparse</code> &rarr; <code>vkgraph</code> CSR pipeline on Zachary&rsquo;s Karate Club &amp; Cora (2,708 papers, 5,429 citations): GraphBLAS semirings (<code>PageRank</code>, <code>BFS</code>, tropical <code>SSSP</code>, Connected Components), <code>Louvain</code>, Triangle Count, and a sparse 2-Layer <code>GCN</code>.</p>
         </summary>
+        <div class="dt-meta"><span><strong>Popular Algorithms:</strong> CSR Semirings (PageRank, BFS, SSSP, CC), Louvain, Triangles, Sparse GCN / GraphRAG</span><span><strong>Used by:</strong> Google Search, LinkedIn, Pinterest PinSage, PayPal, Uber Eats</span></div>
         <div class="dt-parts">
           <a class="dt-part" href="chapters/09_graph_classical_ml.html">
             <div class="dt-part-tag"><span>Part 1 &middot; Classical Graph ML</span><span>85.5% Label Prop &middot; Louvain</span></div>
@@ -1308,6 +1319,7 @@ index_html = f"""<!DOCTYPE html>
           </div>
           <p class="dt-sum-sub">1,763 live global earthquakes: Haversine, Morton Z-order indexing, GPU <code>DBSCAN</code> fault-line clustering vs. Spherical Fourier <code>GeoSeismicNet</code>.</p>
         </summary>
+        <div class="dt-meta"><span><strong>Popular Algorithms:</strong> Haversine, Morton Z-Order / H3, DBSCAN, GBDT, Fourier Geo-Nets (SatCLIP)</span><span><strong>Used by:</strong> Uber, Google Maps, DoorDash, USGS, NOAA</span></div>
         <div class="dt-parts">
           <a class="dt-part" href="chapters/11_geospatial_classical_ml.html">
             <div class="dt-part-tag"><span>Part 1 &middot; Classical Geo-ML</span><span>83.29% GBDT</span></div>
@@ -1335,6 +1347,7 @@ index_html = f"""<!DOCTYPE html>
           </div>
           <p class="dt-sum-sub">Why word order matters: break Bag-of-Words, build classical N-Gram language models, then train a real Mini-Llama Transformer (<code>RoPE</code>, <code>SwiGLU</code>, <code>KVCache</code>) on Vulkan GPU.</p>
         </summary>
+        <div class="dt-meta"><span><strong>Popular Algorithms:</strong> N-Grams, Perplexity, Causal Self-Attention, RoPE, SwiGLU, Llama / GPT Transformers</span><span><strong>Used by:</strong> Google Gemini, Anthropic Claude, OpenAI, Meta Llama</span></div>
         <div class="dt-parts">
           <a class="dt-part" href="chapters/13_sequence_ngrams_classical_ml.html">
             <div class="dt-part-tag"><span>Part 1 &middot; Classical Sequence ML</span><span>N-Grams &amp; Perplexity</span></div>
@@ -1362,6 +1375,7 @@ index_html = f"""<!DOCTYPE html>
           </div>
           <p class="dt-sum-sub">Unordered 3D coordinate sets in <code>vkastro</code> &amp; <code>vkshader</code>: spherical-to-Cartesian GPU transforms, 3D k-NN covariance shape descriptors (linearity, planarity, sphericity), and 3D DBSCAN cluster discovery.</p>
         </summary>
+        <div class="dt-meta"><span><strong>Popular Algorithms:</strong> 3D Voxel Grids, k-NN Eigen-Shapes, RANSAC, 3D DBSCAN, PointNet / PointNet++</span><span><strong>Used by:</strong> Waymo, Tesla FSD, Apple Vision Pro, NASA, ESA Gaia</span></div>
         <div class="dt-parts">
           <a class="dt-part" href="chapters/19_pointclouds_classical_ml.html">
             <div class="dt-part-tag"><span>Part 1 &middot; Classical 3D ML</span><span>12k 3D Stars &middot; Eigen-Shapes</span></div>
@@ -1375,23 +1389,7 @@ index_html = f"""<!DOCTYPE html>
           </a>
         </div>
       </details>
-        </div>
-      </details>
 
-      <details class="dt-box dt-track">
-        <summary>
-          <div class="dt-sum-top">
-            <div class="dt-sum-left">
-              <span class="dt-sum-title">Track &middot; Scientific Computing &amp; Scientific ML</span>
-            </div>
-            <div style="display:flex;align-items:center;gap:6px;">
-              <span class="pill">2 Chapters per Science Domain</span>
-              <span class="dt-chev">&#9662;</span>
-            </div>
-          </div>
-          <p class="dt-sum-sub">Open Vulkan counterparts to NVIDIA CUDA-X Science (Clara Parabricks, cuQuantum, OpenMM, cuFFT/cuDSS) &mdash; each domain is a self-contained 2-chapter pair (Classical GPU Science &rarr; Scientific ML).</p>
-        </summary>
-        <div class="dt-track-inner">
       <details class="dt-box dt-vector">
         <summary>
           <div class="dt-sum-top">
@@ -1405,6 +1403,7 @@ index_html = f"""<!DOCTYPE html>
           </div>
           <p class="dt-sum-sub">From Clara Parabricks-style GPU bioinformatics (<em>k</em>-mer radix counting &amp; batched Smith-Waterman in <code>vkbio</code>) to end-to-end DeepBind 1D-CNN motif discovery in <code>vktorch</code>.</p>
         </summary>
+        <div class="dt-meta"><span><strong>Popular Algorithms:</strong> k-mer Spectra, Smith-Waterman Alignment, DeepBind 1D-CNNs, AlphaGenome / Evo</span><span><strong>Used by:</strong> Illumina, Broad Institute, Google DeepMind, NVIDIA Parabricks</span></div>
         <div class="dt-parts">
           <a class="dt-part" href="chapters/15_genomics_kmer_alignment_classical_ml.html">
             <div class="dt-part-tag"><span>Part 1 &middot; Classical Bioinformatics</span><span>3.08 ms SW &middot; 79.9% XGB</span></div>
@@ -1432,6 +1431,7 @@ index_html = f"""<!DOCTYPE html>
           </div>
           <p class="dt-sum-sub">NVIDIA <code>cuQuantum</code>-style pure-Vulkan statevectors in <code>vkquantum</code>: 1,048,576 simultaneous states with <code>0.00 MB</code> copies, QFT, Grover&rsquo;s Search, and Variational Quantum Eigensolver (VQE) chemistry.</p>
         </summary>
+        <div class="dt-meta"><span><strong>Popular Algorithms:</strong> Statevectors, QFT, Grover&rsquo;s Search, VQE, QAOA, Quantum Error Correction</span><span><strong>Used by:</strong> Google Quantum, IBM Quantum, Quantinuum, IonQ, NVIDIA cuQuantum</span></div>
         <div class="dt-parts">
           <a class="dt-part" href="chapters/17_quantum_circuits_and_grover.html">
             <div class="dt-part-tag"><span>Part 1 &middot; Quantum Circuits</span><span>20 Qubits &middot; 99.99% Grover</span></div>
@@ -1449,38 +1449,38 @@ index_html = f"""<!DOCTYPE html>
       </details>
     </div>
 
-    <h2>Overview &amp; Architecture &middot; Tap to Expand</h2>
+    <h2>Architecture &amp; Hardware Types &middot; Tap to Expand</h2>
     <div class="grid">
-      <details class="dt-box dt-tabular">
+      <details class="dt-box dt-timeseries">
         <summary>
           <div class="dt-sum-top">
             <div class="dt-sum-left">
-              <span class="dt-sum-title">Real-World ML Data Types at a Glance</span>
+              <span class="dt-sum-title">Low-Precision &amp; Hardware Numeric Types (Buffer / Shader Layer)</span>
             </div>
             <div style="display:flex;align-items:center;gap:6px;">
-              <span class="pill">10 Data Types &middot; Algorithms &amp; Industry</span>
+              <span class="pill">FP16 / BF16 &middot; FP8 / OCP MX &middot; INT4 / Q4_K &middot; coopmat</span>
               <span class="dt-chev">&#9662;</span>
             </div>
           </div>
-          <p class="dt-sum-sub">Quick reference mapping Tabular, Image, Vector/Text, Time-Series, Graph, Geospatial, Sequence, Genomics, Quantum, and 3D Point Clouds to real-world algorithms and companies.</p>
+          <p class="dt-sum-sub">Unlike the 10 problem-level domain modalities above, these packed numeric types live at the GPU buffer &amp; shader layer &mdash; bridging introductory <code>float32</code>/<code>int32</code> buffers to modern 2026 Vulkan ML workloads.</p>
         </summary>
         <div class="dt-track-inner">
+          <div class="note" style="margin:0;">
+            <strong>Domain Modalities vs. Hardware Numeric Types:</strong>
+            <p style="margin:8px 0 0;color:var(--muted);">
+              <strong>Domain modalities</strong> describe <em>what</em> your data represents (tables, images, graphs, sequences, 3D point clouds). <strong>Numeric &amp; hardware tensor types</strong> describe <em>how</em> numbers are packed into <code>VkBuffer</code> memory and computed inside shader registers &mdash; from standard <code>float32</code>/<code>int32</code> up to quantized weights and cooperative matrix tiles. Probe live hardware support on your GPU anytime with <code>vnp.device_info()</code>.
+            </p>
+          </div>
           <div class="rw-wrap" style="margin:0;">
             <table class="rw-table">
               <thead>
-                <tr><th>Data Type</th><th>Popular Real-World Algorithms</th><th>Who Uses It</th></tr>
+                <tr><th>Numeric / Tensor Type</th><th>Vulkan / <code>ggml</code> Layer</th><th>Role in Modern GPU ML</th></tr>
               </thead>
               <tbody>
-                <tr><td class="rw-type" style="color:#8ab4f8;">Tabular</td><td>Ridge, Random Forest, Gradient Boosting (XGBoost), KNN, Residual MLPs</td><td>Zillow, Airbnb, Stripe, Visa, Amazon</td></tr>
-                <tr><td class="rw-type" style="color:#d2a8ff;">Image (CV)</td><td>PCA + HOG, 2D CNNs (ResNet, YOLO), Vision Transformers (ViT)</td><td>Tesla, Waymo, Apple Face ID, Pinterest, Google Lens</td></tr>
-                <tr><td class="rw-type" style="color:#a8db8f;">Vector / Text</td><td>TF-IDF, BM25, Neural Embeddings + Hybrid RRF, IVF ANN, Transformers</td><td>Google, Perplexity, Spotify, Notion, OpenAI / Anthropic</td></tr>
-                <tr><td class="rw-type" style="color:#f2a679;">Time-Series</td><td>FFT / Periodogram, ARIMA, Lag-Ridge, 1D Temporal Nets, PatchTST</td><td>NASA, NOAA, Uber, Apple Watch, Electric Grids</td></tr>
-                <tr><td class="rw-type" style="color:#7dcfff;">Graph / Network</td><td>CSR Semirings (PageRank, BFS, SSSP, CC), Louvain, Triangles, Sparse GCN / GraphRAG</td><td>Google Search, LinkedIn, Pinterest PinSage, PayPal, Uber Eats</td></tr>
-                <tr><td class="rw-type" style="color:#f7768e;">Geospatial</td><td>Haversine, Morton Z-Order / H3, DBSCAN, GBDT, Fourier Geo-Nets (SatCLIP)</td><td>Uber, Google Maps, DoorDash, USGS, NOAA</td></tr>
-                <tr><td class="rw-type" style="color:#c099ff;">Sequence / Language</td><td>N-Grams, Perplexity, Causal Self-Attention, RoPE, SwiGLU, Llama / GPT Transformers</td><td>Google Gemini, Anthropic Claude, OpenAI, Meta Llama</td></tr>
-                <tr><td class="rw-type" style="color:#72f1b8;">Genomics / DNA</td><td>k-mer Spectra, Smith-Waterman Alignment, DeepBind 1D-CNNs, AlphaGenome / Evo</td><td>Illumina, Broad Institute, Google DeepMind, NVIDIA Parabricks</td></tr>
-                <tr><td class="rw-type" style="color:#fede5d;">Quantum / Hilbert State</td><td>Statevectors, QFT, Grover&rsquo;s Search, VQE, QAOA, Quantum Error Correction</td><td>Google Quantum, IBM Quantum, Quantinuum, IonQ, NVIDIA cuQuantum</td></tr>
-                <tr><td class="rw-type" style="color:#8ab4f8;">3D Point Clouds / LiDAR</td><td>3D Voxel Grids, k-NN Eigen-Shapes, RANSAC, 3D DBSCAN, PointNet / PointNet++</td><td>Waymo, Tesla FSD, Apple Vision Pro, NASA, ESA Gaia</td></tr>
+                <tr><td class="rw-type" style="color:#8ab4f8;">16-Bit Floating Point (<code>FP16</code> &amp; <code>BF16</code>)</td><td><code>float16_t</code>, <code>VK_KHR_shader_bfloat16</code></td><td><code>FP16</code> halves memory bandwidth for inference, while <code>BF16</code> keeps <code>float32</code>&rsquo;s 8-bit exponent range so gradients do not underflow during training.</td></tr>
+                <tr><td class="rw-type" style="color:#f2a679;">8-Bit &amp; Sub-Byte Microscaling Floats (<code>FP8</code> &amp; <code>OCP MX</code>)</td><td><code>E4M3</code> / <code>E5M2</code> (<code>VK_KHR_shader_float8</code>), <code>MXFP8</code> / <code>MXFP6</code> / <code>MXFP4</code> (<code>VK_EXT_shader_ocp_microscaling_types</code> in Vulkan 1.4)</td><td>Packs model weights tightly with shared block exponent scales for high-throughput low-precision matrix math.</td></tr>
+                <tr><td class="rw-type" style="color:#a8db8f;">Block-Quantized Integer Formats (<code>INT8</code>, <code>INT4</code>, <code>ggml</code> <code>Q4_K</code> / <code>Q8_0</code>)</td><td>Bit-packed integer payloads + per-block scale &amp; zero-point headers (DP4a / <code>ggml</code>)</td><td>Compresses weights 4&ndash;8&times; with tiny per-block metadata headers; <code>vkdata</code> builds directly atop <code>llama.cpp</code> and <code>ggml</code> quantization pipelines.</td></tr>
+                <tr><td class="rw-type" style="color:#c099ff;">Opaque Tile Fragments (<code>coopmat</code>)</td><td><code>VK_KHR_cooperative_matrix</code></td><td>Subgroup- or workgroup-distributed matrix tiles where elements live in opaque hardware registers across shader invocations rather than linear array indices.</td></tr>
               </tbody>
             </table>
           </div>
