@@ -529,48 +529,81 @@
       </details>
     </div>
 
-    <h2>Real-World ML Data Types at a Glance</h2>
-    <div class="rw-wrap">
-      <table class="rw-table">
-        <thead>
-          <tr><th>Data Type</th><th>Popular Real-World Algorithms</th><th>Who Uses It</th></tr>
-        </thead>
-        <tbody>
-          <tr><td class="rw-type" style="color:#8ab4f8;">Tabular</td><td>Ridge, Random Forest, Gradient Boosting (XGBoost), KNN, Residual MLPs</td><td>Zillow, Airbnb, Stripe, Visa, Amazon</td></tr>
-          <tr><td class="rw-type" style="color:#d2a8ff;">Image (CV)</td><td>PCA + HOG, 2D CNNs (ResNet, YOLO), Vision Transformers (ViT)</td><td>Tesla, Waymo, Apple Face ID, Pinterest, Google Lens</td></tr>
-          <tr><td class="rw-type" style="color:#a8db8f;">Vector / Text</td><td>TF-IDF, BM25, Neural Embeddings + Hybrid RRF, IVF ANN, Transformers</td><td>Google, Perplexity, Spotify, Notion, OpenAI / Anthropic</td></tr>
-          <tr><td class="rw-type" style="color:#f2a679;">Time-Series</td><td>FFT / Periodogram, ARIMA, Lag-Ridge, 1D Temporal Nets, PatchTST</td><td>NASA, NOAA, Uber, Apple Watch, Electric Grids</td></tr>
-          <tr><td class="rw-type" style="color:#7dcfff;">Graph / Network</td><td>CSR Semirings (PageRank, BFS, SSSP, CC), Louvain, Triangles, Sparse GCN / GraphRAG</td><td>Google Search, LinkedIn, Pinterest PinSage, PayPal, Uber Eats</td></tr>
-          <tr><td class="rw-type" style="color:#f7768e;">Geospatial</td><td>Haversine, Morton Z-Order / H3, DBSCAN, GBDT, Fourier Geo-Nets (SatCLIP)</td><td>Uber, Google Maps, DoorDash, USGS, NOAA</td></tr>
-          <tr><td class="rw-type" style="color:#c099ff;">Sequence / Language</td><td>N-Grams, Perplexity, Causal Self-Attention, RoPE, SwiGLU, Llama / GPT Transformers</td><td>Google Gemini, Anthropic Claude, OpenAI, Meta Llama</td></tr>
-          <tr><td class="rw-type" style="color:#72f1b8;">Genomics / DNA</td><td>k-mer Spectra, Smith-Waterman Alignment, DeepBind 1D-CNNs, AlphaGenome / Evo</td><td>Illumina, Broad Institute, Google DeepMind, NVIDIA Parabricks</td></tr>
-          <tr><td class="rw-type" style="color:#fede5d;">Quantum / Hilbert State</td><td>Statevectors, QFT, Grover&rsquo;s Search, VQE, QAOA, Quantum Error Correction</td><td>Google Quantum, IBM Quantum, Quantinuum, IonQ, NVIDIA cuQuantum</td></tr>
-          <tr><td class="rw-type" style="color:#8ab4f8;">3D Point Clouds / LiDAR</td><td>3D Voxel Grids, k-NN Eigen-Shapes, RANSAC, 3D DBSCAN, PointNet / PointNet++</td><td>Waymo, Tesla FSD, Apple Vision Pro, NASA, ESA Gaia</td></tr>
-        </tbody>
-      </table>
-    </div>
+    <h2>Overview &amp; Architecture &middot; Tap to Expand</h2>
+    <div class="grid">
+      <details class="dt-box dt-tabular">
+        <summary>
+          <div class="dt-sum-top">
+            <div class="dt-sum-left">
+              <span class="dt-sum-title">Real-World ML Data Types at a Glance</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:6px;">
+              <span class="pill">10 Data Types &middot; Algorithms &amp; Industry</span>
+              <span class="dt-chev">&#9662;</span>
+            </div>
+          </div>
+          <p class="dt-sum-sub">Quick reference mapping Tabular, Image, Vector/Text, Time-Series, Graph, Geospatial, Sequence, Genomics, Quantum, and 3D Point Clouds to real-world algorithms and companies.</p>
+        </summary>
+        <div class="dt-track-inner">
+          <div class="rw-wrap" style="margin:0;">
+            <table class="rw-table">
+              <thead>
+                <tr><th>Data Type</th><th>Popular Real-World Algorithms</th><th>Who Uses It</th></tr>
+              </thead>
+              <tbody>
+                <tr><td class="rw-type" style="color:#8ab4f8;">Tabular</td><td>Ridge, Random Forest, Gradient Boosting (XGBoost), KNN, Residual MLPs</td><td>Zillow, Airbnb, Stripe, Visa, Amazon</td></tr>
+                <tr><td class="rw-type" style="color:#d2a8ff;">Image (CV)</td><td>PCA + HOG, 2D CNNs (ResNet, YOLO), Vision Transformers (ViT)</td><td>Tesla, Waymo, Apple Face ID, Pinterest, Google Lens</td></tr>
+                <tr><td class="rw-type" style="color:#a8db8f;">Vector / Text</td><td>TF-IDF, BM25, Neural Embeddings + Hybrid RRF, IVF ANN, Transformers</td><td>Google, Perplexity, Spotify, Notion, OpenAI / Anthropic</td></tr>
+                <tr><td class="rw-type" style="color:#f2a679;">Time-Series</td><td>FFT / Periodogram, ARIMA, Lag-Ridge, 1D Temporal Nets, PatchTST</td><td>NASA, NOAA, Uber, Apple Watch, Electric Grids</td></tr>
+                <tr><td class="rw-type" style="color:#7dcfff;">Graph / Network</td><td>CSR Semirings (PageRank, BFS, SSSP, CC), Louvain, Triangles, Sparse GCN / GraphRAG</td><td>Google Search, LinkedIn, Pinterest PinSage, PayPal, Uber Eats</td></tr>
+                <tr><td class="rw-type" style="color:#f7768e;">Geospatial</td><td>Haversine, Morton Z-Order / H3, DBSCAN, GBDT, Fourier Geo-Nets (SatCLIP)</td><td>Uber, Google Maps, DoorDash, USGS, NOAA</td></tr>
+                <tr><td class="rw-type" style="color:#c099ff;">Sequence / Language</td><td>N-Grams, Perplexity, Causal Self-Attention, RoPE, SwiGLU, Llama / GPT Transformers</td><td>Google Gemini, Anthropic Claude, OpenAI, Meta Llama</td></tr>
+                <tr><td class="rw-type" style="color:#72f1b8;">Genomics / DNA</td><td>k-mer Spectra, Smith-Waterman Alignment, DeepBind 1D-CNNs, AlphaGenome / Evo</td><td>Illumina, Broad Institute, Google DeepMind, NVIDIA Parabricks</td></tr>
+                <tr><td class="rw-type" style="color:#fede5d;">Quantum / Hilbert State</td><td>Statevectors, QFT, Grover&rsquo;s Search, VQE, QAOA, Quantum Error Correction</td><td>Google Quantum, IBM Quantum, Quantinuum, IonQ, NVIDIA cuQuantum</td></tr>
+                <tr><td class="rw-type" style="color:#8ab4f8;">3D Point Clouds / LiDAR</td><td>3D Voxel Grids, k-NN Eigen-Shapes, RANSAC, 3D DBSCAN, PointNet / PointNet++</td><td>Waymo, Tesla FSD, Apple Vision Pro, NASA, ESA Gaia</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </details>
 
-    <h2>Under the Hood &middot; Zero-Template Architecture</h2>
-    <div class="note" style="margin-top:0;margin-bottom:14px;">
-      <strong>Why doesn&rsquo;t <code>vkdata</code> balloon into hundreds of thousands of lines of C++ like PyTorch (ATen), NVIDIA RAPIDS (<code>cuDF</code>), or AMD <code>rocPRIM</code>?</strong>
-      <p style="margin:8px 0 0;color:var(--muted);">
-        Traditional GPU stacks rely heavily on <strong>C++ template metaprogramming</strong>: every data type, iterator, functor, and memory layout generates a fresh tree of compiled C++ templates across each layer &mdash; inflating compile times, binary sizes, and C++ ABI complexity.
-      </p>
-      <p style="margin:8px 0 0;color:var(--muted);">
-        <code>vkdata</code> takes the opposite path with a <strong>zero-template C core</strong> (~6,300 lines across <code>libvknumpy</code>, <code>libvkshader</code>, and <code>libvkspatial</code>). One thin <code>extern &quot;C&quot;</code> runtime handles Vulkan device setup, AMD VMA <code>VkBuffer</code> suballocation, and SPIR-V compute dispatch (<code>vkn_dispatch_spv</code>). Every higher layer &mdash; <code>vkpandas</code>, <code>vksparse</code>, <code>vkgraph</code>, <code>vktorch</code>, <code>vkscipy</code>, <code>vkbio</code>, and <code>vkquantum</code> &mdash; lives in Python and tiny GLSL/SPIR-V compute shaders sharing the exact same GPU <code>VkBuffer</code> handles <strong>zero-copy</strong>.
-      </p>
-    </div>
-    <div class="rw-wrap">
-      <table class="rw-table">
-        <thead>
-          <tr><th>Design Axis</th><th>Traditional Stacks (PyTorch, <code>cuDF</code>, <code>rocPRIM</code>)</th><th><code>vkdata</code> (Flat C ABI + SPIR-V)</th></tr>
-        </thead>
-        <tbody>
-          <tr><td class="rw-type" style="color:#f7768e;">Native Footprint &amp; Builds</td><td>Large C++/CUDA/HIP template hierarchies instantiated at compile time</td><td>Flat <code>extern &quot;C&quot;</code> Vulkan runtime (~6.3k lines); fast native rebuilds</td></tr>
-          <tr><td class="rw-type" style="color:#a8db8f;">Adding New Capabilities</td><td>Requires new C++ wrappers, custom allocators, or recompiling extensions</td><td>Pure Python + small cached <code>.comp</code> SPIR-V shaders (<code>vksparse</code> &amp; <code>vkgraph</code> added with 0 C++ changes)</td></tr>
-          <tr><td class="rw-type" style="color:#7dcfff;">Cross-Layer Buffer Sharing</td><td>Separate C++ array/table objects bridged across extension boundaries</td><td>All 20 packages wrap the same <code>vknumpy</code> <code>VkBuffer</code> handles zero-copy in VRAM</td></tr>
-        </tbody>
-      </table>
+      <details class="dt-box dt-graph">
+        <summary>
+          <div class="dt-sum-top">
+            <div class="dt-sum-left">
+              <span class="dt-sum-title">Under the Hood &middot; Zero-Template Architecture</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:6px;">
+              <span class="pill">~6.3k-Line C ABI &middot; vs. PyTorch, cuDF &amp; rocPRIM</span>
+              <span class="dt-chev">&#9662;</span>
+            </div>
+          </div>
+          <p class="dt-sum-sub">Why <code>vkdata</code> stays lightweight and fast to compile using a flat <code>extern &quot;C&quot;</code> Vulkan core + cached SPIR-V shaders instead of massive C++ template metaprogramming.</p>
+        </summary>
+        <div class="dt-track-inner">
+          <div class="note" style="margin:0;">
+            <strong>Why doesn&rsquo;t <code>vkdata</code> balloon into hundreds of thousands of lines of C++ like PyTorch (ATen), NVIDIA RAPIDS (<code>cuDF</code>), or AMD <code>rocPRIM</code>?</strong>
+            <p style="margin:8px 0 0;color:var(--muted);">
+              Traditional GPU stacks rely heavily on <strong>C++ template metaprogramming</strong>: every data type, iterator, functor, and memory layout generates a fresh tree of compiled C++ templates across each layer &mdash; inflating compile times, binary sizes, and C++ ABI complexity.
+            </p>
+            <p style="margin:8px 0 0;color:var(--muted);">
+              <code>vkdata</code> takes the opposite path with a <strong>zero-template C core</strong> (~6,300 lines across <code>libvknumpy</code>, <code>libvkshader</code>, and <code>libvkspatial</code>). One thin <code>extern &quot;C&quot;</code> runtime handles Vulkan device setup, AMD VMA <code>VkBuffer</code> suballocation, and SPIR-V compute dispatch (<code>vkn_dispatch_spv</code>). Every higher layer &mdash; <code>vkpandas</code>, <code>vksparse</code>, <code>vkgraph</code>, <code>vktorch</code>, <code>vkscipy</code>, <code>vkbio</code>, and <code>vkquantum</code> &mdash; lives in Python and tiny GLSL/SPIR-V compute shaders sharing the exact same GPU <code>VkBuffer</code> handles <strong>zero-copy</strong>.
+            </p>
+          </div>
+          <div class="rw-wrap" style="margin:0;">
+            <table class="rw-table">
+              <thead>
+                <tr><th>Design Axis</th><th>Traditional Stacks (PyTorch, <code>cuDF</code>, <code>rocPRIM</code>)</th><th><code>vkdata</code> (Flat C ABI + SPIR-V)</th></tr>
+              </thead>
+              <tbody>
+                <tr><td class="rw-type" style="color:#f7768e;">Native Footprint &amp; Builds</td><td>Large C++/CUDA/HIP template hierarchies instantiated at compile time</td><td>Flat <code>extern &quot;C&quot;</code> Vulkan runtime (~6.3k lines); fast native rebuilds</td></tr>
+                <tr><td class="rw-type" style="color:#a8db8f;">Adding New Capabilities</td><td>Requires new C++ wrappers, custom allocators, or recompiling extensions</td><td>Pure Python + small cached <code>.comp</code> SPIR-V shaders (<code>vksparse</code> &amp; <code>vkgraph</code> added with 0 C++ changes)</td></tr>
+                <tr><td class="rw-type" style="color:#7dcfff;">Cross-Layer Buffer Sharing</td><td>Separate C++ array/table objects bridged across extension boundaries</td><td>All 20 packages wrap the same <code>vknumpy</code> <code>VkBuffer</code> handles zero-copy in VRAM</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </details>
     </div>
 
     <h2>Bonus Lab &middot; GPU Systems &amp; Out-of-Core Streaming</h2>
