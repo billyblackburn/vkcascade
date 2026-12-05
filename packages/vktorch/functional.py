@@ -262,6 +262,15 @@ def apply_rotary_pos_emb(x: Tensor, *, start_pos: int = 0, theta: float = 10000.
 _CAUSAL_MASK_CACHE: dict = {}
 
 
+def _reset_causal_mask_cache() -> None:
+    _CAUSAL_MASK_CACHE.clear()
+
+
+from vknumpy._backend import register_device_reset_hook as _register_device_reset_hook  # noqa: E402
+
+_register_device_reset_hook(_reset_causal_mask_cache)
+
+
 def scaled_dot_product_attention(
     q: Tensor,
     k: Tensor,

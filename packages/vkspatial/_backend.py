@@ -15,6 +15,18 @@ from vknumpy._backend import lib as vkn_lib
 
 _lib: Optional[ctypes.CDLL] = None
 _initialized: bool = False
+_last_device_gen: int = 0
+
+
+def _reset_vkspatial() -> None:
+    global _initialized, _last_device_gen
+    _initialized = False
+    _last_device_gen = 0
+
+
+from vknumpy._backend import register_device_reset_hook as _register_device_reset_hook  # noqa: E402
+
+_register_device_reset_hook(_reset_vkspatial)
 
 
 def _load_lib() -> ctypes.CDLL:
@@ -39,6 +51,8 @@ def _load_lib() -> ctypes.CDLL:
 
     lib.vksp_init.argtypes = [c_void_p, c_uint32, c_void_p, c_void_p]
     lib.vksp_init.restype = c_int
+    lib.vksp_shutdown.argtypes = []
+    lib.vksp_shutdown.restype = None
 
     lib.vksp_morton_2d.argtypes = [
         c_void_p, c_size_t,
@@ -95,11 +109,13 @@ def _load_lib() -> ctypes.CDLL:
 
 
 def _ensure_init() -> ctypes.CDLL:
-    global _initialized
+    global _initialized, _last_device_gen
     lib = _load_lib()
-    if _initialized:
-        return lib
     vl = vkn_lib()
+    gen = int(vl.vkn_vk_device_generation())
+    if _initialized and _last_device_gen == gen and gen != 0:
+        return lib
+
     dev = vl.vkn_vk_get_device()
     qfam = vl.vkn_vk_get_compute_queue_family()
     if not dev or qfam == 0xFFFFFFFF:
@@ -109,6 +125,8 @@ def _ensure_init() -> ctypes.CDLL:
     rc = lib.vksp_init(dev, qfam, submit_ptr, sync_ptr)
     if rc != 0:
         raise RuntimeError(f"vksp_init failed (rc={rc})")
+    vl.vkn_vk_register_shutdown_hook(ctypes.cast(lib.vksp_shutdown, c_void_p).value)
+    _last_device_gen = int(vl.vkn_vk_device_generation())
     _initialized = True
     return lib
 

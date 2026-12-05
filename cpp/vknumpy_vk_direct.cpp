@@ -1,4 +1,6 @@
+#include "vknumpy_context.h"
 #include "vknumpy_ggml.h"
+#include "vknumpy_vma.h"
 
 #include "ggml-backend.h"
 #include "ggml-vulkan.h"
@@ -21,12 +23,9 @@ ggml_backend_t vkn_internal_get_backend();
 ggml_backend_buffer_t vkn_internal_get_buffer(const VknBuffer* buf);
 
 extern "C" {
-void     vkn_internal_free_buffer_now(VknBuffer* buf);
-void     vkn_internal_free_buffer_unlocked(VknBuffer* buf);
-void*    ggml_backend_vk_get_raw_device(ggml_backend_t backend);
-uint32_t ggml_backend_vk_get_compute_queue_family(ggml_backend_t backend);
-void*    ggml_backend_vk_get_raw_buffer(ggml_backend_buffer_t buffer);
-int      ggml_backend_vk_submit_compute_cmd(ggml_backend_t backend, void* cmd_buf, void* fence);
+void  vkn_internal_free_buffer_now(VknBuffer* buf);
+void  vkn_internal_free_buffer_unlocked(VknBuffer* buf);
+void* ggml_backend_vk_get_raw_buffer(ggml_backend_buffer_t buffer);
 }
 
 namespace {
@@ -147,6 +146,26 @@ bool create_pipeline(
     return true;
 }
 
+void destroy_direct_pipeline(VkDevice dev, DirectPipeline& p) {
+    if (dev != VK_NULL_HANDLE) {
+        if (p.pipeline != VK_NULL_HANDLE) vkDestroyPipeline(dev, p.pipeline, nullptr);
+        if (p.pipe_layout != VK_NULL_HANDLE) vkDestroyPipelineLayout(dev, p.pipe_layout, nullptr);
+        if (p.desc_layout != VK_NULL_HANDLE) vkDestroyDescriptorSetLayout(dev, p.desc_layout, nullptr);
+        if (p.shader_module != VK_NULL_HANDLE) vkDestroyShaderModule(dev, p.shader_module, nullptr);
+    }
+    p = DirectPipeline{};
+}
+
+void destroy_dyn_pipeline(VkDevice dev, DynPipeline& p) {
+    if (dev != VK_NULL_HANDLE) {
+        if (p.pipeline != VK_NULL_HANDLE) vkDestroyPipeline(dev, p.pipeline, nullptr);
+        if (p.pipe_layout != VK_NULL_HANDLE) vkDestroyPipelineLayout(dev, p.pipe_layout, nullptr);
+        if (p.desc_layout != VK_NULL_HANDLE) vkDestroyDescriptorSetLayout(dev, p.desc_layout, nullptr);
+        if (p.shader_module != VK_NULL_HANDLE) vkDestroyShaderModule(dev, p.shader_module, nullptr);
+    }
+    p = DynPipeline{};
+}
+
 bool ensure_direct_locked(ggml_backend_t backend) {
     if (!backend || !ggml_backend_is_vk(backend)) {
         return false;
@@ -157,8 +176,8 @@ bool ensure_direct_locked(ggml_backend_t backend) {
     g_state.initialized = true;
 
     g_state.cached_backend = backend;
-    g_state.dev = static_cast<VkDevice>(ggml_backend_vk_get_raw_device(backend));
-    g_state.queue_family = ggml_backend_vk_get_compute_queue_family(backend);
+    g_state.dev = vkn_ctx_device();
+    g_state.queue_family = vkn_ctx_compute_queue_family();
     if (g_state.dev == VK_NULL_HANDLE || g_state.queue_family == UINT32_MAX) {
         g_state.ok = false;
         return false;
@@ -317,7 +336,7 @@ int dispatch_direct(
 
     if (vkEndCommandBuffer(cmd) != VK_SUCCESS) return -1;
 
-    if (ggml_backend_vk_submit_compute_cmd(backend, cmd, g_state.fence) != 0) {
+    if (vkn_ctx_submit_compute(cmd, g_state.fence) != 0) {
         return -1;
     }
     VkResult wrc = vkWaitForFences(g_state.dev, 1, &g_state.fence, VK_TRUE, UINT64_MAX);
@@ -336,13 +355,13 @@ int vkn_vk_direct_available(void) {
 }
 
 void* vkn_vk_get_device(void) {
-    ggml_backend_t backend = vkn_internal_get_backend();
-    return ggml_backend_vk_get_raw_device(backend);
+    if (!vkn_internal_get_backend()) return nullptr;
+    return static_cast<void*>(vkn_ctx_device());
 }
 
 uint32_t vkn_vk_get_compute_queue_family(void) {
-    ggml_backend_t backend = vkn_internal_get_backend();
-    return ggml_backend_vk_get_compute_queue_family(backend);
+    if (!vkn_internal_get_backend()) return UINT32_MAX;
+    return vkn_ctx_compute_queue_family();
 }
 
 void* vkn_vk_get_raw_buffer(const VknBuffer* buf) {
@@ -351,8 +370,8 @@ void* vkn_vk_get_raw_buffer(const VknBuffer* buf) {
 }
 
 int vkn_vk_submit_compute(void* cmd_buf, void* fence) {
-    ggml_backend_t backend = vkn_internal_get_backend();
-    return ggml_backend_vk_submit_compute_cmd(backend, cmd_buf, fence);
+    if (!vkn_internal_get_backend()) return -1;
+    return vkn_ctx_submit_compute(static_cast<VkCommandBuffer>(cmd_buf), static_cast<VkFence>(fence));
 }
 
 void vkn_vk_synchronize(void) {
@@ -361,6 +380,14 @@ void vkn_vk_synchronize(void) {
     if (backend) {
         ggml_backend_synchronize(backend);
     }
+}
+
+uint64_t vkn_vk_device_generation(void) {
+    return vkn_ctx_device_generation();
+}
+
+int vkn_vk_register_shutdown_hook(void (*fn)(void)) {
+    return vkn_ctx_register_shutdown_hook(fn);
 }
 
 int vkn_vk_bincount_i32(
@@ -640,7 +667,7 @@ static int flush_spv_locked() {
         g_state.batch_pending = 0;
         return -1;
     }
-    if (ggml_backend_vk_submit_compute_cmd(g_state.cached_backend, g_state.spv_cmd_buf, g_state.spv_fence) != 0) {
+    if (vkn_ctx_submit_compute(g_state.spv_cmd_buf, g_state.spv_fence) != 0) {
         g_state.batch_pending = 0;
         return -1;
     }
@@ -826,3 +853,51 @@ int vkn_dispatch_spv(
 }
 
 } // extern "C"
+
+void vkn_direct_shutdown() {
+    std::lock_guard<std::mutex> lock(g_direct_mutex);
+    VkDevice dev = g_state.dev;
+    if (dev != VK_NULL_HANDLE) {
+        destroy_direct_pipeline(dev, g_state.p_bincount_i32);
+        destroy_direct_pipeline(dev, g_state.p_bincount_wf32);
+        destroy_direct_pipeline(dev, g_state.p_hist2d_f32);
+        destroy_direct_pipeline(dev, g_state.p_hist1d_f32);
+
+        for (auto& kv : g_state.dyn_cache) {
+            destroy_dyn_pipeline(dev, kv.second);
+        }
+        g_state.dyn_cache.clear();
+
+        if (g_state.batch_pool != VK_NULL_HANDLE) {
+            vkDestroyDescriptorPool(dev, g_state.batch_pool, nullptr);
+            g_state.batch_pool = VK_NULL_HANDLE;
+        }
+        if (g_state.desc_pool != VK_NULL_HANDLE) {
+            vkDestroyDescriptorPool(dev, g_state.desc_pool, nullptr);
+            g_state.desc_pool = VK_NULL_HANDLE;
+        }
+        if (g_state.spv_fence != VK_NULL_HANDLE) {
+            vkDestroyFence(dev, g_state.spv_fence, nullptr);
+            g_state.spv_fence = VK_NULL_HANDLE;
+        }
+        if (g_state.fence != VK_NULL_HANDLE) {
+            vkDestroyFence(dev, g_state.fence, nullptr);
+            g_state.fence = VK_NULL_HANDLE;
+        }
+        if (g_state.cmd_pool != VK_NULL_HANDLE) {
+            vkDestroyCommandPool(dev, g_state.cmd_pool, nullptr);
+            g_state.cmd_pool = VK_NULL_HANDLE;
+        }
+    } else {
+        g_state.dyn_cache.clear();
+    }
+    g_state.cmd_buf = VK_NULL_HANDLE;
+    g_state.spv_cmd_buf = VK_NULL_HANDLE;
+    g_state.cached_backend = nullptr;
+    g_state.dev = VK_NULL_HANDLE;
+    g_state.queue_family = UINT32_MAX;
+    g_state.batch_pending = 0;
+    g_state.deferred_frees.clear();
+    g_state.ok = false;
+    g_state.initialized = false;
+}

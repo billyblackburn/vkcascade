@@ -1,6 +1,6 @@
 # Path B Architecture Design: Direct `VkInstance` / `VkDevice` Ownership in `vknumpy`
 
-> **Status:** Design Blueprint (Architectural Prerequisite from [`VULKAN_TODO.md`](VULKAN_TODO.md))  
+> **Status:** Implemented (Architectural Prerequisite from [`VULKAN_TODO.md`](VULKAN_TODO.md)) — verified under Mesa Lavapipe (`1.4.318` / `1.3.275` validation layers) with zero VVL errors across repeated init/compute/teardown cycles.  
 > **Scope:** Invert Vulkan device ownership so `vknumpy` owns `VkInstance`, `VkPhysicalDevice` selection, `VkDevice`, `VkQueue`, feature/extension negotiation, and lifecycle teardown — and injects those handles into `ggml-vulkan`, VMA, `vknumpy_vk_direct`, [`vkshader`](cpp/vkshader.cpp), and [`vkspatial`](cpp/vkspatial.cpp).
 
 ---
@@ -375,14 +375,17 @@ typedef struct ggml_vk_external_device_desc {
    - Initializes `device->compute_queue` and `device->transfer_queue` using `desc->compute_queue` / `desc->transfer_queue` (wrapping them in `vk_queue_handle_synchronized` when `!desc->internally_synchronized_queues` or `vk_queue_handle_unsynchronized` when internally synchronized) and sets `h->device_submit_mutex = static_cast<std::mutex*>(desc->external_compute_submit_mutex)` (superseding the NVIDIA-only check so **all** vendors serialize `vkQueueSubmit` with `vknumpy_vk_direct`, `vkshader`, and `vkspatial` when sharing a `VkQueue`).
    - Creates `device->dsl`, loads `ggml` shaders (`ggml_vk_load_shaders`), initializes `iq_grid_buf`, `fence`, `buffer_type`, publishes `vk_instance.devices[desc->device_idx] = device`, and returns `ggml_backend_t` via `ggml_backend_vk_context`.
 3. **`void ggml_backend_vk_release_device(size_t dev_idx)`**
-   - Clears `vk_instance.devices[dev_idx].reset()` after `ggml_backend_vk_free(backend)` has run `ggml_vk_cleanup(ctx)`.
+   - Moves `vk_instance.devices[dev_idx]` out and explicitly breaks all three `std::shared_ptr<vk_device_struct>` self-reference cycles held on `vk_device_struct` before calling `dev.reset()` (`ggml_backend_vk_free(backend)` must run first):
+     - `dev->buffer_type.context` (`ggml_backend_vk_buffer_type_context`, which stores a `vk_device` `shared_ptr`)
+     - `dev->sync_staging` (`vk_buffer_struct`, which stores a `vk_device` `shared_ptr`)
+     - `dev->iq_grid_buf` (`vk_buffer_struct`, which stores a `vk_device` `shared_ptr`)
    - Inside `vk_device_struct::~vk_device_struct()`, guards `device.destroy()` with:
      ```cpp
      if (!external_device) {
          device.destroy();
      }
      ```
-     All `ggml`-owned objects (`fence`, `sync_staging`, `iq_grid_buf`, `compute_queue->cmd_pool`, `transfer_queue->cmd_pool`, `all_pipelines`, `dsl`) are still cleanly destroyed before `VknContext` calls `vkDestroyDevice()`.
+     All `ggml`-owned objects (`fence`, `compute_queue->cmd_pool`, `transfer_queue->cmd_pool`, `all_pipelines`, `dsl`) are destroyed deterministically at `ggml_backend_vk_release_device()` time before `VknContext` calls `vkDestroyDevice()`.
 4. **`void ggml_backend_vk_reset_external_instance(void)`**
    - Releases any remaining `vk_instance.devices[i]`, clears `device_indices`, `device_supports_membudget`, `device_host_buffer_import`, `host_allocations`, and sets `vk_instance_initialized = false` and `vk_instance.instance = VK_NULL_HANDLE` without calling `vkDestroyInstance()`.
 

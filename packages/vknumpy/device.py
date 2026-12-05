@@ -10,9 +10,13 @@ from typing import Iterator
 
 from ._backend import (
     VknDeviceCapabilitiesC,
+    VknDeviceSummaryC,
     VknVmaStatsC,
+    _handle,
     _mem_tracker,
     lib,
+    raw_lib,
+    run_device_reset_hooks,
 )
 
 _MB = 1024 * 1024
@@ -147,6 +151,81 @@ def _format_device_capabilities(
             },
         },
     }
+
+
+def device_count() -> int:
+    """Return the number of available Vulkan compute GPUs without creating a VkDevice."""
+    l = raw_lib()
+    return max(0, int(l.vkn_device_count()))
+
+
+def list_devices() -> list[dict[str, object]]:
+    """Enumerate available Vulkan GPUs and their properties without creating logical devices."""
+    l = raw_lib()
+    n = int(l.vkn_device_count())
+    if n <= 0:
+        err = l.vkn_last_error().decode("utf-8", errors="replace")
+        if err:
+            raise RuntimeError(err)
+        return []
+    arr = (VknDeviceSummaryC * n)()
+    got = int(l.vkn_list_device_info(arr, n))
+    if got < 0:
+        err = l.vkn_last_error().decode("utf-8", errors="replace")
+        raise RuntimeError(f"vkn_list_device_info failed: {err}")
+    out: list[dict[str, object]] = []
+    for i in range(got):
+        item = arr[i]
+        total_b = int(item.total_memory_bytes)
+        free_b = int(item.free_memory_bytes)
+        out.append(
+            {
+                "index": int(item.index),
+                "name": item.name.decode("utf-8", errors="replace"),
+                "vendor": item.vendor_name.decode("utf-8", errors="replace"),
+                "vendor_id": f"0x{int(item.vendor_id):04x}",
+                "device_id": f"0x{int(item.device_id):04x}",
+                "device_type": _DEVICE_TYPE_MAP.get(int(item.device_type), "other"),
+                "architecture": item.architecture.decode("utf-8", errors="replace"),
+                "api_version": _decode_vk_version(int(item.api_version)),
+                "driver_name": item.driver_name.decode("utf-8", errors="replace"),
+                "total_memory_mb": round(total_b / _MB, 2),
+                "free_memory_mb": round(free_b / _MB, 2),
+                "uma": bool(item.uma),
+                "rebar": bool(item.rebar),
+                "is_active": bool(item.is_active),
+            }
+        )
+    return out
+
+
+def current_device() -> int:
+    """Return the active (or selected) Vulkan device index."""
+    return int(raw_lib().vkn_get_device())
+
+
+def set_device(idx: int) -> None:
+    """Select the active Vulkan device index (reinitializing cleanly if already active)."""
+    l = raw_lib()
+    idx_i = int(idx)
+    if idx_i < 0:
+        raise ValueError(f"Device index must be non-negative, got {idx}")
+    cnt = int(l.vkn_device_count())
+    if cnt <= 0 or idx_i >= cnt:
+        rc = int(l.vkn_set_device(idx_i))
+        err = l.vkn_last_error().decode("utf-8", errors="replace")
+        raise RuntimeError(f"set_device({idx_i}) failed (rc={rc}): {err}")
+    if _handle._initialized and idx_i == int(l.vkn_get_device()):
+        return
+    if _handle._initialized:
+        run_device_reset_hooks()
+        gc.collect()
+    rc = int(l.vkn_set_device(idx_i))
+    if rc != 0:
+        if rc != -2:
+            _handle._initialized = False
+        err = l.vkn_last_error().decode("utf-8", errors="replace")
+        raise RuntimeError(f"set_device({idx_i}) failed (rc={rc}): {err}")
 
 
 def is_vulkan_available() -> bool:
@@ -285,6 +364,7 @@ def device_info() -> dict[str, object]:
     info: dict[str, object] = {
         "backend": "ggml-vulkan" if is_vulkan_available() else "ggml-cpu",
         "vulkan": is_vulkan_available(),
+        "device_index": current_device(),
         "name": device_name(),
         "free_memory_mb": mem["free_mb"],
         "total_memory_mb": mem["total_mb"],

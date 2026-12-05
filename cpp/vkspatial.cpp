@@ -172,9 +172,48 @@ int dispatch_pipe(
     return (wrc == VK_SUCCESS && rrc == VK_SUCCESS) ? 0 : -1;
 }
 
+void destroy_pipe(VkDevice dev, Pipe& p) {
+    if (dev != VK_NULL_HANDLE) {
+        if (p.pipeline != VK_NULL_HANDLE) vkDestroyPipeline(dev, p.pipeline, nullptr);
+        if (p.pipe_layout != VK_NULL_HANDLE) vkDestroyPipelineLayout(dev, p.pipe_layout, nullptr);
+        if (p.desc_layout != VK_NULL_HANDLE) vkDestroyDescriptorSetLayout(dev, p.desc_layout, nullptr);
+        if (p.shader_module != VK_NULL_HANDLE) vkDestroyShaderModule(dev, p.shader_module, nullptr);
+    }
+    p = Pipe{};
+}
+
+void shutdown_locked() {
+    VkDevice dev = g_st.dev;
+    if (dev != VK_NULL_HANDLE) {
+        vkDeviceWaitIdle(dev);
+        destroy_pipe(dev, g_st.p_morton);
+        destroy_pipe(dev, g_st.p_pip);
+        destroy_pipe(dev, g_st.p_sjoin);
+        destroy_pipe(dev, g_st.p_bh_bin);
+        destroy_pipe(dev, g_st.p_bh_leaves);
+        destroy_pipe(dev, g_st.p_bh_reduce);
+        destroy_pipe(dev, g_st.p_bh_step);
+        for (auto& kv : g_st.dynamic_pipes) {
+            destroy_pipe(dev, kv.second);
+        }
+        g_st.dynamic_pipes.clear();
+        if (g_st.desc_pool != VK_NULL_HANDLE) vkDestroyDescriptorPool(dev, g_st.desc_pool, nullptr);
+        if (g_st.fence != VK_NULL_HANDLE) vkDestroyFence(dev, g_st.fence, nullptr);
+        if (g_st.cmd_pool != VK_NULL_HANDLE) vkDestroyCommandPool(dev, g_st.cmd_pool, nullptr);
+    } else {
+        g_st.dynamic_pipes.clear();
+    }
+    g_st = State{};
+}
+
 } // namespace
 
 extern "C" {
+
+void vksp_shutdown(void) {
+    std::lock_guard<std::mutex> lock(g_mutex);
+    shutdown_locked();
+}
 
 int vksp_init(
     void* vk_device,
@@ -183,8 +222,11 @@ int vksp_init(
     VkspSyncFn sync_fn
 ) {
     std::lock_guard<std::mutex> lock(g_mutex);
-    if (g_st.ready) return 0;
     if (!vk_device || compute_queue_family == UINT32_MAX || !submit_fn) return -1;
+    if (g_st.ready) {
+        if (g_st.dev == static_cast<VkDevice>(vk_device)) return 0;
+        shutdown_locked();
+    }
 
     g_st.dev = static_cast<VkDevice>(vk_device);
     g_st.queue_family = compute_queue_family;

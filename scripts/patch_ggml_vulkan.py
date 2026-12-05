@@ -1,9 +1,8 @@
 #!/usr/bin/env python3
-"""Idempotently append the 4 zero-copy Vulkan interop C accessors to ggml-vulkan.cpp.
+"""Idempotently patch ggml-vulkan for Path B external VkInstance/VkDevice ownership
+plus zero-copy VkBuffer/VMA interop hooks.
 
-Run automatically by `pixi run setup` and `pixi run update-deps` so fresh clones
-and upstream `llama.cpp` updates always expose `VkDevice`, compute queue family,
-raw `VkBuffer`, and queue submission to `vknumpy` / `vkshader`.
+Run automatically by `pixi run setup` and `pixi run update-deps`.
 """
 
 from __future__ import annotations
@@ -11,34 +10,198 @@ from __future__ import annotations
 from pathlib import Path
 import sys
 
-TARGET = Path(__file__).resolve().parent.parent / "third_party/llama.cpp/ggml/src/ggml-vulkan/ggml-vulkan.cpp"
-MARKER = "ggml_backend_vk_get_raw_device"
-MARKER_V2 = "ggml_backend_vk_wrap_vma_buffer"
+GGML_VK_DIR = Path(__file__).resolve().parent.parent / "third_party/llama.cpp/ggml/src/ggml-vulkan"
+TARGET_TYPES = GGML_VK_DIR / "ggml-vulkan-types.h"
+TARGET_CPP = GGML_VK_DIR / "ggml-vulkan.cpp"
 
-SNIPPET = """
+PATCH_MARKER = "VKN_PATH_B_PATCH_V1"
+
+
+def _replace_once(text: str, old: str, new: str, label: str, path: Path) -> str:
+    count = text.count(old)
+    if count != 1:
+        raise RuntimeError(
+            f"Patch anchor mismatch for '{label}' in {path} (expected 1 occurrence, found {count}). "
+            f"Upstream llama.cpp may have refactored ggml-vulkan."
+        )
+    return text.replace(old, new, 1)
+
+
+def patch_types_header(path: Path) -> bool:
+    text = path.read_text(encoding="utf-8")
+    if PATCH_MARKER in text:
+        return False
+
+    text = _replace_once(
+        text,
+        "    ~vk_device_struct();\n",
+        "    bool external_device = false;\n    ~vk_device_struct();\n",
+        "vk_device_struct destructor",
+        path,
+    )
+    text = _replace_once(
+        text,
+        "struct vk_instance_t {\n    vk::Instance instance;\n",
+        f"// {PATCH_MARKER}\nstruct vk_instance_t {{\n    vk::Instance instance;\n    bool external_instance = false;\n",
+        "vk_instance_t struct",
+        path,
+    )
+    path.write_text(text, encoding="utf-8")
+    return True
+
+
+EXTERNAL_DESCS_SNIPPET = f"""vk_instance_t vk_instance;
+
+// {PATCH_MARKER}
+struct ggml_vk_external_instance_desc {{
+    uint32_t       struct_size;
+    uint32_t       api_version;
+    void         * instance;
+    const size_t * physical_device_indices;
+    size_t         physical_device_count;
+    int            debug_utils_enabled;
+    void         * pfn_set_debug_name;
+    void         * pfn_queue_begin_label;
+    void         * pfn_queue_end_label;
+    void         * pfn_cmd_begin_label;
+    void         * pfn_cmd_end_label;
+    void         * pfn_cmd_insert_label;
+}};
+
+struct ggml_vk_external_device_desc {{
+    uint32_t            struct_size;
+    size_t              device_idx;
+    uint32_t            effective_api_version;
+    void              * physical_device;
+    void              * device;
+    uint32_t            compute_queue_family;
+    uint32_t            compute_queue_index;
+    void              * compute_queue;
+    uint32_t            transfer_queue_family;
+    uint32_t            transfer_queue_index;
+    void              * transfer_queue;
+    int                 single_queue;
+    int                 async_use_transfer_queue;
+    int                 internally_synchronized_queues;
+    void              * external_compute_submit_mutex;
+    void              * external_transfer_submit_mutex;
+    const char * const* enabled_extensions;
+    size_t              enabled_extension_count;
+    const void        * enabled_features2_pnext;
+}};
+
+static const ggml_vk_external_device_desc * g_vkn_ext_dev_pending = nullptr;
+
+static bool ggml_vk_ext_dev_has_ext(const ggml_vk_external_device_desc * d, const char * name) {{
+    if (!d || !d->enabled_extensions || !name) {{
+        return false;
+    }}
+    for (size_t i = 0; i < d->enabled_extension_count; ++i) {{
+        if (d->enabled_extensions[i] && strcmp(d->enabled_extensions[i], name) == 0) {{
+            return true;
+        }}
+    }}
+    return false;
+}}
+"""
+
+EXT_PROPS_OLD = (
+    "        const std::vector<vk::ExtensionProperties> ext_props = "
+    "device->physical_device.enumerateDeviceExtensionProperties();\n"
+)
+
+EXT_PROPS_NEW = """        std::vector<vk::ExtensionProperties> ext_props = device->physical_device.enumerateDeviceExtensionProperties();
+        if (g_vkn_ext_dev_pending) {
+            ext_props.erase(
+                std::remove_if(ext_props.begin(), ext_props.end(), [](const vk::ExtensionProperties & ep) {
+                    const char * n = ep.extensionName;
+                    if (strcmp(n, "VK_AMD_shader_core_properties2") == 0 ||
+                        strcmp(n, "VK_NV_shader_sm_builtins") == 0) {
+                        return false;
+                    }
+                    return !ggml_vk_ext_dev_has_ext(g_vkn_ext_dev_pending, n);
+                }),
+                ext_props.end()
+            );
+        }
+"""
+
+QUEUE_SELECT_OLD = """        const uint32_t compute_queue_family_index = ggml_vk_find_queue_family_index(queue_family_props, vk::QueueFlagBits::eCompute, graphics_flag, -1, 1);
+        const uint32_t transfer_queue_family_index = ggml_vk_find_queue_family_index(queue_family_props, vk::QueueFlagBits::eTransfer, vk::QueueFlagBits::eCompute | graphics_flag, compute_queue_family_index, 1);
+
+        const float priorities[] = { 1.0f, 1.0f };
+        device->single_queue = compute_queue_family_index == transfer_queue_family_index && queue_family_props[compute_queue_family_index].queueCount == 1;
+"""
+
+QUEUE_SELECT_NEW = """        uint32_t compute_queue_family_index = ggml_vk_find_queue_family_index(queue_family_props, vk::QueueFlagBits::eCompute, graphics_flag, -1, 1);
+        uint32_t transfer_queue_family_index = ggml_vk_find_queue_family_index(queue_family_props, vk::QueueFlagBits::eTransfer, vk::QueueFlagBits::eCompute | graphics_flag, compute_queue_family_index, 1);
+
+        const float priorities[] = { 1.0f, 1.0f };
+        device->single_queue = compute_queue_family_index == transfer_queue_family_index && queue_family_props[compute_queue_family_index].queueCount == 1;
+        if (g_vkn_ext_dev_pending) {
+            compute_queue_family_index = g_vkn_ext_dev_pending->compute_queue_family;
+            transfer_queue_family_index = g_vkn_ext_dev_pending->transfer_queue_family;
+            device->single_queue = (g_vkn_ext_dev_pending->single_queue != 0);
+        }
+"""
+
+INTERNALLY_SYNC_OLD = (
+    "        device->has_internally_synchronized_queues = "
+    "internally_synchronized_queues_features.internallySynchronizedQueues;\n"
+)
+
+INTERNALLY_SYNC_NEW = """        device->has_internally_synchronized_queues = internally_synchronized_queues_features.internallySynchronizedQueues;
+        if (g_vkn_ext_dev_pending) {
+            device->has_internally_synchronized_queues = (g_vkn_ext_dev_pending->internally_synchronized_queues != 0);
+        }
+"""
+
+CREATE_DEV_OLD = "        device->device = device->physical_device.createDevice(device_create_info);\n"
+
+CREATE_DEV_NEW = """        if (g_vkn_ext_dev_pending) {
+            device->device = vk::Device(static_cast<VkDevice>(g_vkn_ext_dev_pending->device));
+            device->external_device = true;
+        } else {
+            device->device = device->physical_device.createDevice(device_create_info);
+        }
+"""
+
+COMPUTE_Q_OLD = (
+    "        device->compute_queue = ggml_vk_create_queue(device, compute_queue_family_index, 0, "
+    "{ vk::PipelineStageFlagBits::eComputeShader | vk::PipelineStageFlagBits::eTransfer }, false);\n"
+)
+
+COMPUTE_Q_NEW = """        device->compute_queue = ggml_vk_create_queue(device, compute_queue_family_index, 0, { vk::PipelineStageFlagBits::eComputeShader | vk::PipelineStageFlagBits::eTransfer }, false);
+        if (g_vkn_ext_dev_pending && g_vkn_ext_dev_pending->external_compute_submit_mutex &&
+            device->compute_queue && device->compute_queue->handle) {
+            device->compute_queue->handle->device_submit_mutex =
+                static_cast<std::mutex *>(g_vkn_ext_dev_pending->external_compute_submit_mutex);
+        }
+"""
+
+TRANSFER_Q_OLD = (
+    "            device->transfer_queue = ggml_vk_create_queue(device, transfer_queue_family_index, "
+    "transfer_queue_index, { vk::PipelineStageFlagBits::eTransfer }, true);\n"
+)
+
+TRANSFER_Q_NEW = """            device->transfer_queue = ggml_vk_create_queue(device, transfer_queue_family_index, transfer_queue_index, { vk::PipelineStageFlagBits::eTransfer }, true);
+            if (g_vkn_ext_dev_pending && g_vkn_ext_dev_pending->external_transfer_submit_mutex &&
+                device->transfer_queue && device->transfer_queue->handle) {
+                device->transfer_queue->handle->device_submit_mutex =
+                    static_cast<std::mutex *>(g_vkn_ext_dev_pending->external_transfer_submit_mutex);
+            }
+"""
+
+DESTRUCTOR_OLD = "    device.destroy();\n}\n"
+
+DESTRUCTOR_NEW = """    if (!external_device) {
+        device.destroy();
+    }
+}
+"""
+
+EXTERN_C_SNIPPET = """
 extern "C" {
-
-GGML_BACKEND_API void * ggml_backend_vk_get_raw_device(ggml_backend_t backend) {
-    if (!backend || !ggml_backend_is_vk(backend) || !backend->context) {
-        return nullptr;
-    }
-    auto * ctx = static_cast<ggml_backend_vk_context *>(backend->context);
-    if (!ctx->device) {
-        return nullptr;
-    }
-    return static_cast<void *>(static_cast<VkDevice>(ctx->device->device));
-}
-
-GGML_BACKEND_API uint32_t ggml_backend_vk_get_compute_queue_family(ggml_backend_t backend) {
-    if (!backend || !ggml_backend_is_vk(backend) || !backend->context) {
-        return UINT32_MAX;
-    }
-    auto * ctx = static_cast<ggml_backend_vk_context *>(backend->context);
-    if (!ctx->device || !ctx->device->compute_queue) {
-        return UINT32_MAX;
-    }
-    return ctx->device->compute_queue->queue_family_index;
-}
 
 GGML_BACKEND_API void * ggml_backend_vk_get_raw_buffer(ggml_backend_buffer_t buffer) {
     if (!buffer || !buffer->context) {
@@ -49,75 +212,6 @@ GGML_BACKEND_API void * ggml_backend_vk_get_raw_buffer(ggml_backend_buffer_t buf
         return nullptr;
     }
     return static_cast<void *>(static_cast<VkBuffer>(bctx->dev_buffer->buffer));
-}
-
-GGML_BACKEND_API int ggml_backend_vk_submit_compute_cmd(ggml_backend_t backend, void * cmd_buf, void * fence) {
-    if (!backend || !ggml_backend_is_vk(backend) || !backend->context || !cmd_buf || !fence) {
-        return -1;
-    }
-    auto * ctx = static_cast<ggml_backend_vk_context *>(backend->context);
-    if (!ctx->device || !ctx->device->compute_queue || !ctx->device->compute_queue->handle) {
-        return -1;
-    }
-    vk::CommandBuffer cb(static_cast<VkCommandBuffer>(cmd_buf));
-    vk::Fence fn(static_cast<VkFence>(fence));
-    vk::SubmitInfo si(0, nullptr, nullptr, 1, &cb, 0, nullptr);
-    ctx->device->compute_queue->handle->submit(si, fn);
-    return 0;
-}
-
-} // extern "C"
-"""
-
-SNIPPET_V2 = """
-extern "C" {
-
-GGML_BACKEND_API void * ggml_backend_vk_get_raw_instance(void) {
-    ggml_vk_instance_init();
-    return static_cast<void *>(static_cast<VkInstance>(vk_instance.instance));
-}
-
-GGML_BACKEND_API void * ggml_backend_vk_get_raw_physical_device(ggml_backend_t backend) {
-    if (!backend || !ggml_backend_is_vk(backend) || !backend->context) {
-        return nullptr;
-    }
-    auto * ctx = static_cast<ggml_backend_vk_context *>(backend->context);
-    if (!ctx->device) {
-        return nullptr;
-    }
-    return static_cast<void *>(static_cast<VkPhysicalDevice>(ctx->device->physical_device));
-}
-
-GGML_BACKEND_API int ggml_backend_vk_get_device_alloc_flags(
-    ggml_backend_t backend,
-    int * out_uma,
-    int * out_rebar,
-    int * out_bda,
-    int * out_prefer_host,
-    int * out_disable_hvv,
-    int * out_allow_sysmem,
-    uint64_t * out_max_buffer_size,
-    int * out_coopmat_enabled,
-    int * out_int_dot_enabled
-) {
-    if (!backend || !ggml_backend_is_vk(backend) || !backend->context) {
-        return -1;
-    }
-    auto * ctx = static_cast<ggml_backend_vk_context *>(backend->context);
-    if (!ctx->device) {
-        return -1;
-    }
-    const vk_device & dev = ctx->device;
-    if (out_uma)             *out_uma             = dev->uma ? 1 : 0;
-    if (out_rebar)           *out_rebar           = dev->rebar ? 1 : 0;
-    if (out_bda)             *out_bda             = dev->buffer_device_address ? 1 : 0;
-    if (out_prefer_host)     *out_prefer_host     = dev->prefer_host_memory ? 1 : 0;
-    if (out_disable_hvv)     *out_disable_hvv     = dev->disable_host_visible_vidmem ? 1 : 0;
-    if (out_allow_sysmem)    *out_allow_sysmem    = dev->allow_sysmem_fallback ? 1 : 0;
-    if (out_max_buffer_size) *out_max_buffer_size = dev->max_buffer_size;
-    if (out_coopmat_enabled) *out_coopmat_enabled = (dev->coopmat_support || dev->coopmat2) ? 1 : 0;
-    if (out_int_dot_enabled) *out_int_dot_enabled = dev->integer_dot_product ? 1 : 0;
-    return 0;
 }
 
 GGML_BACKEND_API ggml_backend_buffer_t ggml_backend_vk_wrap_vma_buffer(
@@ -179,30 +273,235 @@ GGML_BACKEND_API ggml_backend_buffer_t ggml_backend_vk_wrap_vma_buffer(
     return ret;
 }
 
+GGML_BACKEND_API int ggml_backend_vk_set_external_instance(const ggml_vk_external_instance_desc * desc) {
+    if (!desc || desc->struct_size < sizeof(ggml_vk_external_instance_desc) ||
+        !desc->instance || !desc->physical_device_indices || desc->physical_device_count == 0) {
+        return -1;
+    }
+    if (vk_instance_initialized) {
+        if (vk_instance.external_instance &&
+            static_cast<VkInstance>(vk_instance.instance) == static_cast<VkInstance>(desc->instance)) {
+            return 0;
+        }
+        return -2;
+    }
+
+    ggml_vk_default_dispatcher_instance.init(vkGetInstanceProcAddr);
+
+    vk_instance.instance = vk::Instance(static_cast<VkInstance>(desc->instance));
+    vk_instance.external_instance = true;
+    vk_instance.debug_utils_support = (desc->debug_utils_enabled != 0);
+    if (vk_instance.debug_utils_support) {
+        vk_instance.pfn_vkSetDebugUtilsObjectNameEXT =
+            desc->pfn_set_debug_name
+                ? reinterpret_cast<PFN_vkSetDebugUtilsObjectNameEXT>(desc->pfn_set_debug_name)
+                : reinterpret_cast<PFN_vkSetDebugUtilsObjectNameEXT>(vkGetInstanceProcAddr(vk_instance.instance, "vkSetDebugUtilsObjectNameEXT"));
+        vk_instance.pfn_vkQueueBeginDebugUtilsLabelEXT =
+            desc->pfn_queue_begin_label
+                ? reinterpret_cast<PFN_vkQueueBeginDebugUtilsLabelEXT>(desc->pfn_queue_begin_label)
+                : reinterpret_cast<PFN_vkQueueBeginDebugUtilsLabelEXT>(vkGetInstanceProcAddr(vk_instance.instance, "vkQueueBeginDebugUtilsLabelEXT"));
+        vk_instance.pfn_vkQueueEndDebugUtilsLabelEXT =
+            desc->pfn_queue_end_label
+                ? reinterpret_cast<PFN_vkQueueEndDebugUtilsLabelEXT>(desc->pfn_queue_end_label)
+                : reinterpret_cast<PFN_vkQueueEndDebugUtilsLabelEXT>(vkGetInstanceProcAddr(vk_instance.instance, "vkQueueEndDebugUtilsLabelEXT"));
+        vk_instance.pfn_vkCmdBeginDebugUtilsLabelEXT =
+            desc->pfn_cmd_begin_label
+                ? reinterpret_cast<PFN_vkCmdBeginDebugUtilsLabelEXT>(desc->pfn_cmd_begin_label)
+                : reinterpret_cast<PFN_vkCmdBeginDebugUtilsLabelEXT>(vkGetInstanceProcAddr(vk_instance.instance, "vkCmdBeginDebugUtilsLabelEXT"));
+        vk_instance.pfn_vkCmdEndDebugUtilsLabelEXT =
+            desc->pfn_cmd_end_label
+                ? reinterpret_cast<PFN_vkCmdEndDebugUtilsLabelEXT>(desc->pfn_cmd_end_label)
+                : reinterpret_cast<PFN_vkCmdEndDebugUtilsLabelEXT>(vkGetInstanceProcAddr(vk_instance.instance, "vkCmdEndDebugUtilsLabelEXT"));
+        vk_instance.pfn_vkCmdInsertDebugUtilsLabelEXT =
+            desc->pfn_cmd_insert_label
+                ? reinterpret_cast<PFN_vkCmdInsertDebugUtilsLabelEXT>(desc->pfn_cmd_insert_label)
+                : reinterpret_cast<PFN_vkCmdInsertDebugUtilsLabelEXT>(vkGetInstanceProcAddr(vk_instance.instance, "vkCmdInsertDebugUtilsLabelEXT"));
+    } else {
+        vk_instance.pfn_vkSetDebugUtilsObjectNameEXT = nullptr;
+        vk_instance.pfn_vkQueueBeginDebugUtilsLabelEXT = nullptr;
+        vk_instance.pfn_vkQueueEndDebugUtilsLabelEXT = nullptr;
+        vk_instance.pfn_vkCmdBeginDebugUtilsLabelEXT = nullptr;
+        vk_instance.pfn_vkCmdEndDebugUtilsLabelEXT = nullptr;
+        vk_instance.pfn_vkCmdInsertDebugUtilsLabelEXT = nullptr;
+    }
+
+    vk_perf_logger_enabled = getenv("GGML_VK_PERF_LOGGER") != nullptr;
+    vk_perf_logger_concurrent = getenv("GGML_VK_PERF_LOGGER_CONCURRENT") != nullptr;
+    vk_enable_sync_logger = getenv("GGML_VK_SYNC_LOGGER") != nullptr;
+    vk_memory_logger_enabled = getenv("GGML_VK_MEMORY_LOGGER") != nullptr;
+    vk_instance.allreduce_disabled = getenv("GGML_VK_DISABLE_ALLREDUCE") != nullptr;
+    const char * GGML_VK_PIPELINE_STATS = getenv("GGML_VK_PIPELINE_STATS");
+    if (GGML_VK_PIPELINE_STATS != nullptr) {
+        vk_pipeline_stats_filter = GGML_VK_PIPELINE_STATS;
+    }
+    const char * GGML_VK_PERF_LOGGER_FREQUENCY = getenv("GGML_VK_PERF_LOGGER_FREQUENCY");
+    if (GGML_VK_PERF_LOGGER_FREQUENCY != nullptr) {
+        vk_perf_logger_frequency = std::stoul(GGML_VK_PERF_LOGGER_FREQUENCY);
+    }
+
+    // Instance-level dispatcher init (keeps multi-GPU safe)
+    VULKAN_HPP_DEFAULT_DISPATCHER.init(vk_instance.instance);
+
+    vk_instance.device_indices.assign(
+        desc->physical_device_indices,
+        desc->physical_device_indices + desc->physical_device_count
+    );
+    vk_instance.device_supports_membudget.clear();
+    vk_instance.device_host_buffer_import.clear();
+    vk_instance.host_import_alignment = 0;
+    vk_instance.host_import_failed = 0;
+    vk_instance.multi_device = false;
+
+    std::vector<vk::PhysicalDevice> devices = vk_instance.instance.enumeratePhysicalDevices();
+    size_t host_buffer_import_count = 0;
+    for (size_t i = 0; i < vk_instance.device_indices.size(); ++i) {
+        if (vk_instance.device_indices[i] >= devices.size()) {
+            vk_instance.device_indices.clear();
+            vk_instance.device_supports_membudget.clear();
+            vk_instance.device_host_buffer_import.clear();
+            vk_instance.instance = VK_NULL_HANDLE;
+            vk_instance.external_instance = false;
+            return -3;
+        }
+        vk::PhysicalDevice vkdev = devices[vk_instance.device_indices[i]];
+        std::vector<vk::ExtensionProperties> extensionprops = vkdev.enumerateDeviceExtensionProperties();
+
+        bool membudget_supported = false;
+        bool external_memory_host_supported = false;
+        for (const auto & ext : extensionprops) {
+            if (strcmp(VK_EXT_MEMORY_BUDGET_EXTENSION_NAME, ext.extensionName) == 0) {
+                membudget_supported = true;
+            } else if (strcmp("VK_EXT_external_memory_host", ext.extensionName) == 0) {
+                external_memory_host_supported = true;
+            }
+        }
+        vk_instance.device_supports_membudget.push_back(membudget_supported);
+
+        bool host_buffer_import = false;
+        if (external_memory_host_supported) {
+            vk::PhysicalDeviceProperties2 props2;
+            vk::PhysicalDeviceDriverProperties driver_props;
+            vk::PhysicalDeviceExternalMemoryHostPropertiesEXT ext_props;
+            props2.pNext = &driver_props;
+            driver_props.pNext = &ext_props;
+            vkdev.getProperties2(&props2);
+            host_buffer_import = ggml_vk_external_memory_host_usable(driver_props.driverID) &&
+                                 ggml_vk_host_buffer_import_usable(props2.properties.vendorID);
+            if (host_buffer_import) {
+                vk_instance.host_import_alignment = std::max<size_t>(vk_instance.host_import_alignment, ext_props.minImportedHostPointerAlignment);
+                host_buffer_import_count++;
+            }
+        }
+        vk_instance.device_host_buffer_import.push_back(host_buffer_import);
+    }
+    vk_instance.multi_device = host_buffer_import_count > 1 && !vk_instance.device_host_buffer_import.empty() && vk_instance.device_host_buffer_import[0];
+
+    vk_instance_initialized = true;
+    return 0;
+}
+
+GGML_BACKEND_API ggml_backend_t ggml_backend_vk_init_external_device(const ggml_vk_external_device_desc * desc) {
+    if (!desc || desc->struct_size < sizeof(ggml_vk_external_device_desc) ||
+        !desc->device || !vk_instance_initialized || desc->device_idx >= vk_instance.device_indices.size()) {
+        return nullptr;
+    }
+
+    struct PendingGuard {
+        ~PendingGuard() { g_vkn_ext_dev_pending = nullptr; }
+    } guard;
+    g_vkn_ext_dev_pending = desc;
+
+    try {
+        return ggml_backend_vk_init(desc->device_idx);
+    } catch (const std::exception &) {
+        return nullptr;
+    } catch (...) {
+        return nullptr;
+    }
+}
+
+GGML_BACKEND_API void ggml_backend_vk_release_device(size_t dev_idx) {
+    if (dev_idx >= GGML_VK_MAX_DEVICES) {
+        return;
+    }
+    vk_device dev = std::move(vk_instance.devices[dev_idx]);
+    if (!dev) {
+        return;
+    }
+    // Break all 3 shared_ptr<vk_device_struct> self-reference cycles so ~vk_device_struct()
+    // runs deterministically now and destroys ggml pipelines/pools/fences/dsl before vkDestroyDevice.
+    if (dev->buffer_type.context) {
+        auto * bc = static_cast<ggml_backend_vk_buffer_type_context *>(dev->buffer_type.context);
+        dev->buffer_type.context = nullptr;
+        delete bc;
+    }
+    ggml_vk_destroy_buffer(dev->sync_staging);
+    ggml_vk_destroy_buffer(dev->iq_grid_buf);
+    dev.reset();
+}
+
+GGML_BACKEND_API void ggml_backend_vk_reset_external_instance(void) {
+    for (size_t i = 0; i < GGML_VK_MAX_DEVICES; ++i) {
+        ggml_backend_vk_release_device(i);
+    }
+    vk_instance.device_indices.clear();
+    vk_instance.device_supports_membudget.clear();
+    vk_instance.device_host_buffer_import.clear();
+    {
+        std::unique_lock<std::shared_mutex> guard(vk_instance.host_allocations_mutex);
+        vk_instance.host_allocations.clear();
+    }
+    vk_instance.host_import_alignment = 0;
+    vk_instance.host_import_failed = 0;
+    vk_instance.multi_device = false;
+    vk_instance.debug_utils_support = false;
+    vk_instance.pfn_vkSetDebugUtilsObjectNameEXT = nullptr;
+    vk_instance.pfn_vkQueueBeginDebugUtilsLabelEXT = nullptr;
+    vk_instance.pfn_vkQueueEndDebugUtilsLabelEXT = nullptr;
+    vk_instance.pfn_vkCmdBeginDebugUtilsLabelEXT = nullptr;
+    vk_instance.pfn_vkCmdEndDebugUtilsLabelEXT = nullptr;
+    vk_instance.pfn_vkCmdInsertDebugUtilsLabelEXT = nullptr;
+    vk_instance.instance = VK_NULL_HANDLE;
+    vk_instance.external_instance = false;
+    vk_instance_initialized = false;
+}
+
 } // extern "C"
 """
 
 
+def patch_cpp(path: Path) -> bool:
+    text = path.read_text(encoding="utf-8")
+    if PATCH_MARKER in text:
+        return False
+
+    text = _replace_once(text, "vk_instance_t vk_instance;\n", EXTERNAL_DESCS_SNIPPET, "vk_instance declaration", path)
+    text = _replace_once(text, EXT_PROPS_OLD, EXT_PROPS_NEW, "enumerateDeviceExtensionProperties in ggml_vk_get_device", path)
+    text = _replace_once(text, QUEUE_SELECT_OLD, QUEUE_SELECT_NEW, "queue selection in ggml_vk_get_device", path)
+    text = _replace_once(text, INTERNALLY_SYNC_OLD, INTERNALLY_SYNC_NEW, "internally_synchronized_queues check", path)
+    text = _replace_once(text, CREATE_DEV_OLD, CREATE_DEV_NEW, "physical_device.createDevice", path)
+    text = _replace_once(text, COMPUTE_Q_OLD, COMPUTE_Q_NEW, "compute_queue creation", path)
+    text = _replace_once(text, TRANSFER_Q_OLD, TRANSFER_Q_NEW, "transfer_queue creation", path)
+    text = _replace_once(text, DESTRUCTOR_OLD, DESTRUCTOR_NEW, "vk_device_struct destructor", path)
+    text = text.rstrip() + "\n" + EXTERN_C_SNIPPET
+
+    path.write_text(text, encoding="utf-8")
+    return True
+
+
 def main() -> int:
-    if not TARGET.is_file():
-        print(f"Error: {TARGET} not found. Run `pixi run setup` first.", file=sys.stderr)
+    if not TARGET_TYPES.is_file() or not TARGET_CPP.is_file():
+        print(f"Error: {GGML_VK_DIR} files not found. Run `pixi run setup` first.", file=sys.stderr)
         return 1
 
-    text = TARGET.read_text(encoding="utf-8")
-    changed = False
-    if MARKER not in text:
-        text = text.rstrip() + "\n" + SNIPPET
-        changed = True
-    if MARKER_V2 not in text:
-        text = text.rstrip() + "\n" + SNIPPET_V2
-        changed = True
+    changed_types = patch_types_header(TARGET_TYPES)
+    changed_cpp = patch_cpp(TARGET_CPP)
 
-    if not changed:
-        print(f"ggml-vulkan.cpp already patched ({MARKER} and {MARKER_V2} present).")
+    if not changed_types and not changed_cpp:
+        print(f"ggml-vulkan already patched ({PATCH_MARKER} present).")
         return 0
 
-    TARGET.write_text(text, encoding="utf-8")
-    print(f"Patched {TARGET} with vkdata zero-copy Vulkan + VMA interop accessors.")
+    print(f"Patched {TARGET_TYPES} and {TARGET_CPP} with Path B external Vulkan ownership ABI.")
     return 0
 
 

@@ -215,6 +215,26 @@ class VknRawCapProbeC(ctypes.Structure):
     ]
 
 
+class VknDeviceSummaryC(ctypes.Structure):
+    _fields_ = [
+        ("index", ctypes.c_uint32),
+        ("vendor_id", ctypes.c_uint32),
+        ("device_id", ctypes.c_uint32),
+        ("device_type", ctypes.c_uint32),
+        ("api_version", ctypes.c_uint32),
+        ("driver_id", ctypes.c_uint32),
+        ("total_memory_bytes", ctypes.c_uint64),
+        ("free_memory_bytes", ctypes.c_uint64),
+        ("uma", ctypes.c_int32),
+        ("rebar", ctypes.c_int32),
+        ("is_active", ctypes.c_int32),
+        ("name", ctypes.c_char * 256),
+        ("vendor_name", ctypes.c_char * 32),
+        ("driver_name", ctypes.c_char * 256),
+        ("architecture", ctypes.c_char * 64),
+    ]
+
+
 def _find_library() -> Path:
     pkg_dir = Path(__file__).resolve().parent
     repo_root = pkg_dir.parent.parent
@@ -273,8 +293,9 @@ class _LibHandle:
     def __init__(self) -> None:
         self._lib: Optional[ctypes.CDLL] = None
         self._initialized = False
+        self._atexit_registered = False
 
-    def get(self) -> ctypes.CDLL:
+    def raw_lib(self) -> ctypes.CDLL:
         if self._lib is None:
             # Default to true IEEE FP32 GEMM precision for NumPy drop-in parity
             # unless the user opts into FP16/Tensor-Core acceleration via VKNUMPY_FAST_FP16=1
@@ -288,19 +309,30 @@ class _LibHandle:
                 os.add_dll_directory(str(lib_path.parent))
             lib = ctypes.CDLL(str(lib_path))
             self._bind(lib)
+            self._lib = lib
+            if not self._atexit_registered:
+                atexit.register(self._shutdown)
+                self._atexit_registered = True
+        return self._lib
+
+    def get(self) -> ctypes.CDLL:
+        lib = self.raw_lib()
+        if not self._initialized:
             rc = lib.vkn_init()
             if rc != 0:
                 err = lib.vkn_last_error().decode("utf-8", errors="replace")
                 print(err, file=sys.stderr)
                 raise RuntimeError(err)
-            self._lib = lib
             self._initialized = True
-            atexit.register(self._shutdown)
-        return self._lib
+        return lib
 
     def _shutdown(self) -> None:
-        if self._lib is not None and self._initialized:
+        if self._lib is not None:
             self._initialized = False
+            try:
+                run_device_reset_hooks()
+            except Exception:
+                pass
             try:
                 self._lib.vkn_shutdown()
             except Exception:
@@ -336,6 +368,18 @@ class _LibHandle:
 
         lib.vkn_last_error.argtypes = []
         lib.vkn_last_error.restype = c_char_p
+
+        lib.vkn_device_count.argtypes = []
+        lib.vkn_device_count.restype = c_int
+
+        lib.vkn_list_device_info.argtypes = [ctypes.POINTER(VknDeviceSummaryC), c_int]
+        lib.vkn_list_device_info.restype = c_int
+
+        lib.vkn_get_device.argtypes = []
+        lib.vkn_get_device.restype = c_int
+
+        lib.vkn_set_device.argtypes = [c_int]
+        lib.vkn_set_device.restype = c_int
 
         lib.vkn_vma_stats.argtypes = [ctypes.POINTER(VknVmaStatsC)]
         lib.vkn_vma_stats.restype = c_int
@@ -701,6 +745,12 @@ class _LibHandle:
         lib.vkn_vk_synchronize.argtypes = []
         lib.vkn_vk_synchronize.restype = None
 
+        lib.vkn_vk_device_generation.argtypes = []
+        lib.vkn_vk_device_generation.restype = ctypes.c_uint64
+
+        lib.vkn_vk_register_shutdown_hook.argtypes = [c_void_p]
+        lib.vkn_vk_register_shutdown_hook.restype = c_int
+
         # Fast O(N) Vulkan atomicAdd bincount & 2D histogram
         lib.vkn_ncnn_bincount_i32.argtypes = [
             c_void_p, c_size_t,
@@ -779,7 +829,27 @@ class _LibHandle:
         lib.vkn_graph_num_nodes.restype = c_int
 
 
+_DEVICE_RESET_HOOKS = []
+
+
+def register_device_reset_hook(fn) -> None:
+    if fn not in _DEVICE_RESET_HOOKS:
+        _DEVICE_RESET_HOOKS.append(fn)
+
+
+def run_device_reset_hooks() -> None:
+    for fn in list(_DEVICE_RESET_HOOKS):
+        try:
+            fn()
+        except Exception:
+            pass
+
+
 _handle = _LibHandle()
+
+
+def raw_lib() -> ctypes.CDLL:
+    return _handle.raw_lib()
 
 
 def lib() -> ctypes.CDLL:
