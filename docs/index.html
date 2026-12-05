@@ -167,30 +167,88 @@
       display: block;
     }
 
-    /* Full-width Clean Stats Strip below Hero */
-    .stats-strip {
-      display: grid;
-      grid-template-columns: repeat(5, minmax(0, 1fr));
-      gap: 12px;
-      margin-top: 28px;
+    /* Zero-Template Architecture Strip (Linux open-source spec layout) */
+    .arch-strip {
+      margin-top: 26px;
       padding-top: 22px;
       border-top: 1px solid var(--vk-border);
     }
-    .stat-item {
+    .arch-strip-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px 20px;
+      margin-bottom: 8px;
+    }
+    .arch-strip-title {
+      margin: 0;
+      font-family: var(--vk-font-display);
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      color: var(--vk-text-strong);
+    }
+    .arch-strip-meta {
+      font-family: var(--vk-font-mono);
+      font-size: 12.5px;
+      color: var(--vk-muted);
+      font-variant-numeric: tabular-nums;
+    }
+    .arch-strip-lead {
+      margin: 0 0 18px;
+      font-size: 14.5px;
+      line-height: 1.6;
+      color: var(--vk-muted);
+      max-width: 78ch;
+    }
+    .arch-strip-lead code,
+    .arch-col code {
+      background: var(--vk-inline-code-bg);
+      color: var(--vk-inline-code-fg);
+      padding: 1px 5px;
+      border-radius: 4px;
+      font-size: 0.88em;
+    }
+    .arch-cols {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 20px;
+      padding-top: 16px;
+      border-top: 1px solid color-mix(in srgb, var(--vk-border) 75%, transparent);
+    }
+    .arch-col {
       display: flex;
       flex-direction: column;
-      gap: 2px;
+      gap: 6px;
+      min-width: 0;
     }
-    .stat-val {
+    .arch-col + .arch-col {
+      padding-left: 20px;
+      border-left: 1px solid color-mix(in srgb, var(--vk-border) 75%, transparent);
+    }
+    .arch-col-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
       font-family: var(--vk-font-display);
-      font-size: 22px;
-      font-weight: 800;
-      font-variant-numeric: tabular-nums;
-      letter-spacing: -0.02em;
-      color: var(--stat-color, var(--vk-text-strong));
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--vk-text-strong);
     }
-    .stat-lbl {
-      font-size: 13px;
+    .arch-col-tag {
+      font-family: var(--vk-font-mono);
+      font-size: 11.8px;
+      font-weight: 500;
+      color: var(--col-accent, var(--vk-accent));
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+    .arch-col p {
+      margin: 0;
+      font-size: 13.8px;
+      line-height: 1.56;
       color: var(--vk-muted);
     }
 
@@ -505,7 +563,7 @@
     /* Expandable Architecture Deep-Dives */
     .arch-grid {
       display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-columns: 1fr;
       gap: 18px;
       margin-top: 18px;
     }
@@ -589,7 +647,13 @@
     @media (max-width: 960px) {
       .hero-grid { grid-template-columns: 1fr; }
       .hero-visual { display: none; }
-      .stats-strip { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .arch-cols { grid-template-columns: 1fr; gap: 14px; }
+      .arch-col + .arch-col {
+        padding-left: 0;
+        padding-top: 14px;
+        border-left: 0;
+        border-top: 1px solid color-mix(in srgb, var(--vk-border) 75%, transparent);
+      }
       .found-grid { grid-template-columns: 1fr; }
       .mod-grid { grid-template-columns: 1fr; }
       .two-col, .arch-grid { grid-template-columns: 1fr; }
@@ -599,7 +663,6 @@
       .header-nav { display: none; }
       .page-wrap { padding: 18px 16px 56px; }
       .hero { padding: 24px 20px; }
-      .stats-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .mod-chapters { grid-template-columns: 1fr; }
     }
   </style>
@@ -690,26 +753,36 @@
         </div>
       </div>
 
-      <div class="stats-strip">
-        <div class="stat-item">
-          <span class="stat-val" style="--stat-color:var(--dom-tabular);">20</span>
-          <span class="stat-lbl">Pure-Vulkan Packages</span>
+      <div class="arch-strip" aria-label="Zero-Template Architecture">
+        <div class="arch-strip-head">
+          <h2 class="arch-strip-title">Zero-Template Architecture</h2>
+          <span class="arch-strip-meta">extern &quot;C&quot; (~6.3k LOC) &middot; Vulkan 1.3 + AMD VMA &middot; Cached SPIR-V</span>
         </div>
-        <div class="stat-item">
-          <span class="stat-val" style="--stat-color:var(--dom-image);">25</span>
-          <span class="stat-lbl">Interactive Guides</span>
-        </div>
-        <div class="stat-item">
-          <span class="stat-val" style="--stat-color:var(--dom-vector);">10</span>
-          <span class="stat-lbl">Domain Modalities</span>
-        </div>
-        <div class="stat-item">
-          <span class="stat-val" style="--stat-color:var(--dom-foundations);">106</span>
-          <span class="stat-lbl">Glossary Terms</span>
-        </div>
-        <div class="stat-item">
-          <span class="stat-val" style="--stat-color:var(--dom-geo);">0 CUDA</span>
-          <span class="stat-lbl">Open SPIR-V Compute</span>
+        <p class="arch-strip-lead">
+          Instead of C++ template metaprogramming hierarchies (ATen, <code>cuDF</code>, <code>rocPRIM</code>), <code>vkdata</code> uses a flat C runtime for device memory and compute dispatch, with every higher-level library implemented in Python and compiled GLSL/SPIR-V shaders.
+        </p>
+        <div class="arch-cols">
+          <div class="arch-col" style="--col-accent:var(--dom-geo);">
+            <div class="arch-col-head">
+              <span>Flat C Core</span>
+              <span class="arch-col-tag">~6,300 lines</span>
+            </div>
+            <p><code>libvknumpy</code>, <code>libvkshader</code>, and <code>libvkspatial</code> handle Vulkan device setup, AMD VMA suballocation, and <code>vkn_dispatch_spv</code> across a plain C ABI.</p>
+          </div>
+          <div class="arch-col" style="--col-accent:var(--dom-vector);">
+            <div class="arch-col-head">
+              <span>Python + SPIR-V Layers</span>
+              <span class="arch-col-tag">0 C++ changes</span>
+            </div>
+            <p>Packages such as <code>vkpandas</code>, <code>vksparse</code>, <code>vkgraph</code>, <code>vktorch</code>, <code>vkbio</code>, and <code>vkquantum</code> run as Python modules over cached <code>.comp</code> compute shaders.</p>
+          </div>
+          <div class="arch-col" style="--col-accent:var(--dom-graph);">
+            <div class="arch-col-head">
+              <span>Zero-Copy VRAM Buffers</span>
+              <span class="arch-col-tag">shared VkBuffer</span>
+            </div>
+            <p>Every package operates directly on the same <code>vknumpy</code> <code>VkBuffer</code> handles in device memory, avoiding host transfers and cross-extension wrapper conversions.</p>
+          </div>
         </div>
       </div>
     </section>
@@ -1110,12 +1183,12 @@
       </div>
     </section>
 
-    <!-- Section 3: GPU Systems, Benchmarks & Architecture -->
+    <!-- Section 3: GPU Systems & Benchmarks -->
     <section id="systems">
       <div class="sec-head">
         <div>
-          <h2>GPU Systems, Benchmarks &amp; Architecture</h2>
-          <p class="sec-sub">Head-to-head Open Vulkan vs. NVIDIA CUDA (15 W) benchmarks, real VRAM/OOM streaming, and the zero-template C + SPIR-V architecture underneath.</p>
+          <h2>GPU Systems &amp; Benchmarks</h2>
+          <p class="sec-sub">Open Vulkan vs. NVIDIA CUDA (15 W) measurements, live VRAM/OOM streaming, and GPU buffer numeric formats.</p>
         </div>
       </div>
 
@@ -1145,30 +1218,12 @@
             <span class="meta-line">FP16 / BF16 &middot; FP8 / OCP MX &middot; INT4 / Q4_K &middot; coopmat</span>
           </summary>
           <div class="arch-body">
-            <p>While the 10 domain modalities above describe <em>what</em> your data represents, packed numeric types describe <em>how</em> values live in <code>VkBuffer</code> memory and shader registers (inspect live via <code>vnp.device_info()</code>):</p>
+            <p>While the 10 data domains above describe <em>what</em> your data represents, packed numeric types describe <em>how</em> values live in <code>VkBuffer</code> memory and shader registers (inspect live via <code>vnp.device_info()</code>):</p>
             <ul>
               <li><strong style="color:var(--dom-tabular);">16-Bit Floating Point (<code>FP16</code> &amp; <code>BF16</code>):</strong> <code>FP16</code> halves inference bandwidth; <code>BF16</code> keeps <code>float32</code>&rsquo;s 8-bit exponent range so training gradients don&rsquo;t underflow.</li>
               <li><strong style="color:var(--dom-timeseries);">8-Bit &amp; Microscaling Floats (<code>FP8</code> &amp; <code>OCP MX</code>):</strong> <code>E4M3</code>/<code>E5M2</code> and block-scaled <code>MXFP8</code>/<code>MXFP4</code> pack weights tightly with shared exponent scales.</li>
               <li><strong style="color:var(--dom-vector);">Block-Quantized Integers (<code>INT8</code>, <code>INT4</code>, <code>Q4_K</code>):</strong> Bit-packed payloads with per-block scale headers powered by <code>llama.cpp</code> / <code>ggml</code> pipelines.</li>
               <li><strong style="color:var(--dom-seq);">Opaque Tile Fragments (<code>coopmat</code>):</strong> Subgroup-distributed hardware matrix tiles via <code>VK_KHR_cooperative_matrix</code>.</li>
-            </ul>
-          </div>
-        </details>
-
-        <details class="arch-box" style="--accent:var(--dom-graph);">
-          <summary>
-            <div class="arch-top">
-              <span class="arch-title">Under the Hood &middot; Zero-Template Architecture</span>
-              <span class="arch-chev">&#9662;</span>
-            </div>
-            <span class="meta-line">~6.3k-Line C ABI &middot; Flat Vulkan Core + Cached SPIR-V</span>
-          </summary>
-          <div class="arch-body">
-            <p>Traditional GPU stacks (PyTorch ATen, NVIDIA <code>cuDF</code>, AMD <code>rocPRIM</code>) rely on massive C++ template metaprogramming hierarchies. <code>vkdata</code> takes the opposite path:</p>
-            <ul>
-              <li><strong style="color:var(--dom-geo);">Tiny Native Core (~6.3k lines):</strong> One flat <code>extern &quot;C&quot;</code> runtime handles Vulkan device setup, AMD VMA suballocation, and <code>vkn_dispatch_spv</code>.</li>
-              <li><strong style="color:var(--dom-vector);">Pure Python + SPIR-V Layers:</strong> Entire packages like <code>vksparse</code> and <code>vkgraph</code> were added with 0 lines of C++ changes.</li>
-              <li><strong style="color:var(--dom-graph);">Zero-Copy VRAM Sharing:</strong> All 20 packages wrap the exact same <code>vknumpy</code> <code>VkBuffer</code> handles directly in device memory.</li>
             </ul>
           </div>
         </details>

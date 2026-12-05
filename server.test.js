@@ -25,6 +25,9 @@ test('serves book home, shared theme assets, glossary, reference, and domain-tag
     assert.match(homeHtml, /book\.css/);
     assert.match(homeHtml, /data-theme="vivid"/);
     assert.doesNotMatch(homeHtml, /vk-theme-switcher/);
+    assert.doesNotMatch(homeHtml, /stats-strip/);
+    assert.doesNotMatch(homeHtml, /Pure-Vulkan Packages/);
+    assert.match(homeHtml, /Zero-Template Architecture/);
     assert.doesNotMatch(homeHtml, /Ch\.\s*\d+/);
     assert.doesNotMatch(homeHtml, /Part\s+[12ABC]\b/);
 
