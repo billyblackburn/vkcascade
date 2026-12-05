@@ -6,29 +6,29 @@ import re
 from pathlib import Path
 
 CHAPTERS = [
-    ("examples/00_foundations/00a_the_perceptron.ipynb",                 "00_the_perceptron.html",            "Foundations &middot; Part A: The Perceptron"),
-    ("examples/00_foundations/00b_multi_layer_perceptron.ipynb",         "00b_multi_layer_perceptron.html",   "Foundations &middot; Part B: Multi-Layer Perceptrons"),
-    ("examples/00_foundations/00c_qubits_and_quantum_gates.ipynb",       "00c_qubits_and_quantum_gates.html", "Foundations &middot; Part C: Qubits &amp; Quantum Gates"),
-    ("examples/01_tabular/01_housing_classical_ml.ipynb",                "01_housing_classical_ml.html",      "Tabular &middot; Part 1: Classical ML"),
-    ("examples/01_tabular/02_housing_neural_network.ipynb",              "02_housing_neural_network.html",    "Tabular &middot; Part 2: Deep Learning"),
-    ("examples/02_images/03_fashion_classical_ml.ipynb",                 "03_fashion_classical_ml.html",      "Images &middot; Part 1: Classical CV"),
-    ("examples/02_images/04_fashion_cnn_deep_learning.ipynb",            "04_fashion_cnn_deep_learning.html", "Images &middot; Part 2: 2D CNN"),
-    ("examples/03_vectors_and_text/05_vector_search_classical_ml.ipynb", "05_vector_search_classical_ml.html","Vectors &amp; Text &middot; Part 1: Classical NLP"),
-    ("examples/03_vectors_and_text/06_vector_embeddings_neural_net.ipynb","06_vector_embeddings_neural_net.html","Vectors &amp; Text &middot; Part 2: Neural Embeddings"),
-    ("examples/04_time_series/07_solar_timeseries_classical_ml.ipynb",   "07_solar_timeseries_classical_ml.html","Time-Series &middot; Part 1: Classical Forecasting"),
-    ("examples/04_time_series/08_solar_timeseries_neural_net.ipynb",     "08_solar_timeseries_neural_net.html", "Time-Series &middot; Part 2: Deep Forecasting"),
-    ("examples/05_graphs/09_graph_classical_ml.ipynb",                   "09_graph_classical_ml.html",          "Graphs &middot; Part 1: Classical Graph ML"),
-    ("examples/05_graphs/10_graph_neural_network_gcn.ipynb",             "10_graph_neural_network_gcn.html",    "Graphs &middot; Part 2: Graph Neural Net (GCN)"),
-    ("examples/06_geospatial/01_earthquakes_classical_ml.ipynb",         "11_geospatial_classical_ml.html",     "Geospatial &middot; Part 1: Classical Geo-ML"),
-    ("examples/06_geospatial/02_earthquakes_geo_neural_net.ipynb",       "12_geospatial_neural_net.html",       "Geospatial &middot; Part 2: Deep Geo-ML"),
-    ("examples/07_sequences_and_language/01_bbc_ngrams_classical_ml.ipynb", "13_sequence_ngrams_classical_ml.html", "Sequence &amp; Language &middot; Part 1: N-Grams &amp; Perplexity"),
-    ("examples/07_sequences_and_language/02_bbc_transformer_deep_learning.ipynb", "14_sequence_transformer_deep_learning.html", "Sequence &amp; Language &middot; Part 2: Mini-Llama Transformer"),
-    ("examples/08_genomics_and_bioinformatics/01_dna_kmer_alignment_classical_ml.ipynb", "15_genomics_kmer_alignment_classical_ml.html", "Genomics &amp; Bioinformatics &middot; Part 1: k-mers &amp; Smith-Waterman"),
-    ("examples/08_genomics_and_bioinformatics/02_dna_motif_cnn_deep_learning.ipynb", "16_genomics_motif_cnn_deep_learning.html", "Genomics &amp; Bioinformatics &middot; Part 2: DeepBind 1D-CNN"),
-    ("examples/09_quantum_computing/01_quantum_circuits_and_grover.ipynb", "17_quantum_circuits_and_grover.html", "Quantum Computing &middot; Part 1: Statevectors, QFT &amp; Grover"),
-    ("examples/09_quantum_computing/02_vqe_quantum_chemistry.ipynb",     "18_quantum_vqe_chemistry.html",     "Quantum Computing &middot; Part 2: VQE &amp; H2 Chemistry"),
-    ("examples/10_point_clouds/01_pointclouds_classical_ml.ipynb",       "19_pointclouds_classical_ml.html",  "3D Point Clouds &middot; Part 1: Classical 3D ML"),
-    ("examples/10_point_clouds/02_pointclouds_pointnet_deep_learning.ipynb", "20_pointclouds_pointnet_deep_learning.html", "3D Point Clouds &middot; Part 2: PointNet Deep Learning"),
+    ("examples/00_foundations/00a_the_perceptron.ipynb",                 "00_the_perceptron.html",            "Foundations &middot; The Perceptron"),
+    ("examples/00_foundations/00b_multi_layer_perceptron.ipynb",         "00b_multi_layer_perceptron.html",   "Foundations &middot; Multi-Layer Perceptrons"),
+    ("examples/00_foundations/00c_qubits_and_quantum_gates.ipynb",       "00c_qubits_and_quantum_gates.html", "Foundations &middot; Qubits &amp; Quantum Gates"),
+    ("examples/01_tabular/01_housing_classical_ml.ipynb",                "01_housing_classical_ml.html",      "Tabular &middot; Classical ML"),
+    ("examples/01_tabular/02_housing_neural_network.ipynb",              "02_housing_neural_network.html",    "Tabular &middot; Deep Learning"),
+    ("examples/02_images/03_fashion_classical_ml.ipynb",                 "03_fashion_classical_ml.html",      "Images &middot; Classical CV"),
+    ("examples/02_images/04_fashion_cnn_deep_learning.ipynb",            "04_fashion_cnn_deep_learning.html", "Images &middot; 2D CNN"),
+    ("examples/03_vectors_and_text/05_vector_search_classical_ml.ipynb", "05_vector_search_classical_ml.html","Vectors &amp; Text &middot; Classical NLP"),
+    ("examples/03_vectors_and_text/06_vector_embeddings_neural_net.ipynb","06_vector_embeddings_neural_net.html","Vectors &amp; Text &middot; Neural Embeddings"),
+    ("examples/04_time_series/07_solar_timeseries_classical_ml.ipynb",   "07_solar_timeseries_classical_ml.html","Time-Series &middot; Classical Forecasting"),
+    ("examples/04_time_series/08_solar_timeseries_neural_net.ipynb",     "08_solar_timeseries_neural_net.html", "Time-Series &middot; Deep Forecasting"),
+    ("examples/05_graphs/09_graph_classical_ml.ipynb",                   "09_graph_classical_ml.html",          "Graphs &middot; Classical Graph ML"),
+    ("examples/05_graphs/10_graph_neural_network_gcn.ipynb",             "10_graph_neural_network_gcn.html",    "Graphs &middot; Graph Neural Net (GCN)"),
+    ("examples/06_geospatial/01_earthquakes_classical_ml.ipynb",         "11_geospatial_classical_ml.html",     "Geospatial &middot; Classical Geo-ML"),
+    ("examples/06_geospatial/02_earthquakes_geo_neural_net.ipynb",       "12_geospatial_neural_net.html",       "Geospatial &middot; Deep Geo-ML"),
+    ("examples/07_sequences_and_language/01_bbc_ngrams_classical_ml.ipynb", "13_sequence_ngrams_classical_ml.html", "Sequence &amp; Language &middot; N-Grams &amp; Perplexity"),
+    ("examples/07_sequences_and_language/02_bbc_transformer_deep_learning.ipynb", "14_sequence_transformer_deep_learning.html", "Sequence &amp; Language &middot; Mini-Llama Transformer"),
+    ("examples/08_genomics_and_bioinformatics/01_dna_kmer_alignment_classical_ml.ipynb", "15_genomics_kmer_alignment_classical_ml.html", "Genomics &amp; Bioinformatics &middot; k-mers &amp; Smith-Waterman"),
+    ("examples/08_genomics_and_bioinformatics/02_dna_motif_cnn_deep_learning.ipynb", "16_genomics_motif_cnn_deep_learning.html", "Genomics &amp; Bioinformatics &middot; DeepBind 1D-CNN"),
+    ("examples/09_quantum_computing/01_quantum_circuits_and_grover.ipynb", "17_quantum_circuits_and_grover.html", "Quantum Computing &middot; Statevectors, QFT &amp; Grover"),
+    ("examples/09_quantum_computing/02_vqe_quantum_chemistry.ipynb",     "18_quantum_vqe_chemistry.html",     "Quantum Computing &middot; VQE &amp; H2 Chemistry"),
+    ("examples/10_point_clouds/01_pointclouds_classical_ml.ipynb",       "19_pointclouds_classical_ml.html",  "3D Point Clouds &middot; Classical 3D ML"),
+    ("examples/10_point_clouds/02_pointclouds_pointnet_deep_learning.ipynb", "20_pointclouds_pointnet_deep_learning.html", "3D Point Clouds &middot; PointNet Deep Learning"),
     ("examples/bonus_labs/vram_profiling_and_oom.ipynb",                 "bonus_vram_profiling.html",           "Bonus &middot; Vulkan VRAM Profiling &amp; OOM"),
     ("examples/bonus_labs/gpu_benchmarks_vs_nvidia.ipynb",               "bonus_gpu_benchmarks.html",           "Benchmarking &middot; Vulkan vs. NVIDIA (15 W)"),
 ]
@@ -1327,17 +1327,17 @@ index_html = f"""<!DOCTYPE html>
         </summary>
         <div class="dt-parts">
           <a class="dt-part" href="chapters/00_the_perceptron.html">
-            <div class="dt-part-tag"><span>Part A &middot; 1 Artificial Neuron</span><span>5 Gates &rarr; XOR Wall</span></div>
+            <div class="dt-part-tag"><span>1 Artificial Neuron</span><span>5 Gates &rarr; XOR Wall</span></div>
             <h4>The Perceptron</h4>
             <p>Weighted votes (AND, OR, NOT, NAND, NOR), watching a straight line learn with <code>vklearn.Perceptron</code>, and running a smooth neuron on Vulkan GPU.</p>
           </a>
           <a class="dt-part" href="chapters/00b_multi_layer_perceptron.html">
-            <div class="dt-part-tag"><span>Part B &middot; Hidden Layers</span><span>XOR 100% &rarr; 8B</span></div>
+            <div class="dt-part-tag"><span>Hidden Layers</span><span>XOR 100% &rarr; 8B</span></div>
             <h4>Multi-Layer Perceptrons (MLPs)</h4>
             <p>Solve XOR by hand, see why <code>GELU</code> prevents linear collapse, watch MLPs sculpt concentric circles, and trace the parameter ladder up to 8B LLMs.</p>
           </a>
           <a class="dt-part" href="chapters/00c_qubits_and_quantum_gates.html">
-            <div class="dt-part-tag"><span>Part C &middot; Quantum Bits</span><span>0%&ndash;100% &middot; vkquantum</span></div>
+            <div class="dt-part-tag"><span>Quantum Bits</span><span>0%&ndash;100% &middot; vkquantum</span></div>
             <h4>Qubits &amp; Quantum Gates (Percentages vs. Yes/No)</h4>
             <p>Swap binary <code>0/1</code> gates for percentage qubits: 50/50 Hadamard superpositions, dialing exact probabilities with <code>RY(&theta;)</code>, interference, and <code>CNOT</code> entanglement.</p>
           </a>
@@ -1348,14 +1348,14 @@ index_html = f"""<!DOCTYPE html>
         <summary>
           <div class="dt-sum-top">
             <div class="dt-sum-left">
-              <span class="dt-sum-title">Learn by Domain Modality</span>
+              <span class="dt-sum-title">Learn by Data Domain</span>
             </div>
             <div style="display:flex;align-items:center;gap:6px;">
-              <span class="pill">10 Modalities &middot; 2 Chapters Each</span>
+              <span class="pill">10 Data Domains &middot; Classical + Deep Learning</span>
               <span class="dt-chev">&#9662;</span>
             </div>
           </div>
-          <p class="dt-sum-sub">Pick any problem-level <strong>domain modality</strong> &mdash; Tabular, Image, Vector &amp; Text, Time-Series, Graph, Geospatial, Sequence &amp; Language, 3D Point Clouds, Genomics / DNA, or Quantum Statevectors. Every single one is a bite-sized 2-chapter pair (Classical &rarr; Deep Learning).</p>
+          <p class="dt-sum-sub">Pick any <strong>data domain</strong> &mdash; Tabular, Image, Vector &amp; Text, Time-Series, Graph, Geospatial, Sequence &amp; Language, 3D Point Clouds, Genomics / DNA, or Quantum Statevectors. Every domain pairs Classical GPU ML with Deep Learning on the exact same dataset.</p>
         </summary>
         <div class="dt-track-inner">
       <details class="dt-box dt-tabular">
@@ -1374,12 +1374,12 @@ index_html = f"""<!DOCTYPE html>
         <div class="dt-meta"><span><strong>Popular Algorithms:</strong> Ridge, Random Forest, Gradient Boosting (XGBoost), KNN, Residual MLPs</span><span><strong>Used by:</strong> Zillow, Airbnb, Stripe, Visa, Amazon</span></div>
         <div class="dt-parts">
           <a class="dt-part" href="chapters/01_housing_classical_ml.html">
-            <div class="dt-part-tag"><span>Part 1 &middot; Classical ML</span><span>$69.6k &rarr; $52.7k</span></div>
+            <div class="dt-part-tag"><span>Classical ML</span><span>$69.6k &rarr; $52.7k</span></div>
             <h4>Feature Discovery, Tree Ensembles &amp; GPU KNN</h4>
             <p>Engineer 36 domain + Haversine + KMeans-RBF features and race LinearReg, Ridge, <code>RandomForestRegressor</code>, <code>GradientBoostingRegressor</code>, and GPU <code>KNeighborsRegressor</code> + 3-fold CV.</p>
           </a>
           <a class="dt-part" href="chapters/02_housing_neural_network.html">
-            <div class="dt-part-tag"><span>Part 2 &middot; Deep Learning</span><span>$47.9k RMSE</span></div>
+            <div class="dt-part-tag"><span>Deep Learning</span><span>$47.9k RMSE</span></div>
             <h4>Beating Classical ML with a Deep Residual Net</h4>
             <p>Train a <code>vktorch</code> Pre-Norm Residual MLP (fused SPIR-V LayerNorm, GELU, AdamW) with live <code>vnp.memory_summary()</code> VRAM profiling and .npz checkpointing.</p>
           </a>
@@ -1402,12 +1402,12 @@ index_html = f"""<!DOCTYPE html>
         <div class="dt-meta"><span><strong>Popular Algorithms:</strong> PCA + HOG, 2D CNNs (ResNet, YOLO), Vision Transformers (ViT)</span><span><strong>Used by:</strong> Tesla, Waymo, Apple Face ID, Pinterest, Google Lens</span></div>
         <div class="dt-parts">
           <a class="dt-part" href="chapters/03_fashion_classical_ml.html">
-            <div class="dt-part-tag"><span>Part 1 &middot; Classical CV</span><span>81.5% &rarr; 86.45%</span></div>
+            <div class="dt-part-tag"><span>Classical CV</span><span>81.5% &rarr; 86.45%</span></div>
             <h4>Image Feature Discovery &amp; Classical CV</h4>
             <p>Visualize GPU &ldquo;Average Clothing&rdquo; prototypes, discover Eigen-Clothes with PCA, hand-craft Sobel/HOG edge features, and inspect the 10&times;10 confusion matrix.</p>
           </a>
           <a class="dt-part" href="chapters/04_fashion_cnn_deep_learning.html">
-            <div class="dt-part-tag"><span>Part 2 &middot; Deep Learning</span><span>87.70% &middot; 24.5s</span></div>
+            <div class="dt-part-tag"><span>Deep Learning</span><span>87.70% &middot; 24.5s</span></div>
             <h4>Beating Classical CV with a 2D CNN</h4>
             <p>Train a strided <code>Conv2d</code> CNN directly on raw 28&times;28 pixels (12.8&times; faster SPIR-V <code>im2col</code>), inspect 16 learned 3&times;3 filters, and beat every classical model.</p>
           </a>
@@ -1430,12 +1430,12 @@ index_html = f"""<!DOCTYPE html>
         <div class="dt-meta"><span><strong>Popular Algorithms:</strong> TF-IDF, BM25, Neural Embeddings + Hybrid RRF, IVF ANN, Transformers</span><span><strong>Used by:</strong> Google, Perplexity, Spotify, Notion, OpenAI / Anthropic</span></div>
         <div class="dt-parts">
           <a class="dt-part" href="chapters/05_vector_search_classical_ml.html">
-            <div class="dt-part-tag"><span>Part 1 &middot; Classical NLP</span><span>97.30% Acc</span></div>
+            <div class="dt-part-tag"><span>Classical NLP</span><span>97.30% Acc</span></div>
             <h4>TF-IDF Vectors, RAG Chunking &amp; Vector Search</h4>
             <p>Chunk long articles with <code>vkvec.chunk_text</code>, run filtered GPU Cosine Search, map 5 topic islands with <code>vkvis.UMAP</code>, and hit the Synonym Wall.</p>
           </a>
           <a class="dt-part" href="chapters/06_vector_embeddings_neural_net.html">
-            <div class="dt-part-tag"><span>Part 2 &middot; Deep NLP &amp; ANN</span><span>97.53% &middot; 100% Recall</span></div>
+            <div class="dt-part-tag"><span>Deep NLP &amp; ANN</span><span>97.53% &middot; 100% Recall</span></div>
             <h4>Learned Embeddings, <code>HybridIndex</code> &amp; <code>IVFIndex</code></h4>
             <p>Compress articles into 64-D meaning vectors (31&times; smaller), shatter the Synonym Wall, fuse BM25 + Neural Search, and scale with GPU Voronoi <code>IVFIndex</code>.</p>
           </a>
@@ -1458,12 +1458,12 @@ index_html = f"""<!DOCTYPE html>
         <div class="dt-meta"><span><strong>Popular Algorithms:</strong> FFT / Periodogram, ARIMA, Lag-Ridge, 1D Temporal Nets, PatchTST</span><span><strong>Used by:</strong> NASA, NOAA, Uber, Apple Watch, Electric Grids</span></div>
         <div class="dt-parts">
           <a class="dt-part" href="chapters/07_solar_timeseries_classical_ml.html">
-            <div class="dt-part-tag"><span>Part 1 &middot; Classical ML</span><span>35.39 RMSE</span></div>
+            <div class="dt-part-tag"><span>Classical ML</span><span>35.39 RMSE</span></div>
             <h4>Spectral Discovery &amp; Classical Forecasting</h4>
             <p>Automatically discover the 11.11-year Solar Cycle with GPU <code>ACF</code> &amp; <code>periodogram</code>, fold 25 cycles, and forecast 12 months ahead without lookahead leakage.</p>
           </a>
           <a class="dt-part" href="chapters/08_solar_timeseries_neural_net.html">
-            <div class="dt-part-tag"><span>Part 2 &middot; Deep Learning</span><span>34.56 RMSE &middot; R&sup2; 0.752</span></div>
+            <div class="dt-part-tag"><span>Deep Learning</span><span>34.56 RMSE &middot; R&sup2; 0.752</span></div>
             <h4>Beating Classical ML with <code>SolarForecasterNet</code></h4>
             <p>Train a skip-connected Temporal Neural Network in 14s on Vulkan GPU &mdash; beating Classical Ridge across unseen 1973&ndash;2026 Solar Cycles 21&ndash;25.</p>
           </a>
@@ -1486,12 +1486,12 @@ index_html = f"""<!DOCTYPE html>
         <div class="dt-meta"><span><strong>Popular Algorithms:</strong> CSR Semirings (PageRank, BFS, SSSP, CC), Louvain, Conjugate Gradient SpMV, Sparse GCN (X_csr + A_csr)</span><span><strong>Used by:</strong> Google Search, LinkedIn, Pinterest PinSage, ANSYS / PDE Solvers, Uber Eats</span></div>
         <div class="dt-parts">
           <a class="dt-part" href="chapters/09_graph_classical_ml.html">
-            <div class="dt-part-tag"><span>Part 1 &middot; Classical &amp; PDE Graphs</span><span>93 KB Cora &middot; 42 MiB / 1M Grid</span></div>
+            <div class="dt-part-tag"><span>Classical &amp; PDE Graphs</span><span>93 KB Cora &middot; 42 MiB / 1M Grid</span></div>
             <h4>Karate &ldquo;Glass Box&rdquo;, Cora Benchmark &amp; 1M-Node Heat Grid</h4>
             <p>Inspect raw <code>rowptr</code>/<code>col</code> arrays, race Cora sparse <code>SpMV</code>/<code>SpMM</code> (6.7&times;&ndash;19.2&times; faster than dense), and dodge a 4.00 TB OOM crash on a 1,000&times;1,000 Poisson grid using 42 MiB CSR + GPU <code>cg</code>.</p>
           </a>
           <a class="dt-part" href="chapters/10_graph_neural_network_gcn.html">
-            <div class="dt-part-tag"><span>Part 2 &middot; Fully Sparse Deep Learning</span><span>87.17% &middot; 0.56s Sparse GPU</span></div>
+            <div class="dt-part-tag"><span>Fully Sparse Deep Learning</span><span>87.17% &middot; 0.56s Sparse GPU</span></div>
             <h4>Dual-Sparse 2-Layer <code>GCN</code> (<code>X_csr @ W</code> + <code>A_csr @ H</code>)</h4>
             <p>Compress both Cora&rsquo;s adjacency (114 KB vs. 28 MB) and 1,433-word features (395 KB vs. 14.8 MB) into CSR <code>SpMM</code> passes (17.8&times; / 7.2&times; faster), train in 0.56s, and map topics with <code>vkvis.UMAP</code>.</p>
           </a>
@@ -1514,12 +1514,12 @@ index_html = f"""<!DOCTYPE html>
         <div class="dt-meta"><span><strong>Popular Algorithms:</strong> Haversine, Morton Z-Order / H3, DBSCAN, GBDT, Fourier Geo-Nets (SatCLIP)</span><span><strong>Used by:</strong> Uber, Google Maps, DoorDash, USGS, NOAA</span></div>
         <div class="dt-parts">
           <a class="dt-part" href="chapters/11_geospatial_classical_ml.html">
-            <div class="dt-part-tag"><span>Part 1 &middot; Classical Geo-ML</span><span>83.29% GBDT</span></div>
+            <div class="dt-part-tag"><span>Classical Geo-ML</span><span>83.29% GBDT</span></div>
             <h4>Haversine, Morton Indexing, <code>DBSCAN</code> &amp; Geo-ML</h4>
             <p>Solve the &plusmn;180&deg; Pacific wrap with Haversine &amp; 3D sphere coordinates, trace 7 tectonic belts with GPU <code>DBSCAN</code>, and climb to 83.29% with <code>GradientBoostingClassifier</code>.</p>
           </a>
           <a class="dt-part" href="chapters/12_geospatial_neural_net.html">
-            <div class="dt-part-tag"><span>Part 2 &middot; Deep Geo-ML</span><span>84.42% Acc</span></div>
+            <div class="dt-part-tag"><span>Deep Geo-ML</span><span>84.42% Acc</span></div>
             <h4>Fourier Spatial Encodings &amp; <code>GeoSeismicNet</code></h4>
             <p>Wrap 3D unit-sphere coordinates in multi-scale <code>sin/cos</code> Fourier waves (like Google SatCLIP &amp; Space2Vec) to beat every classical Geo-ML model.</p>
           </a>
@@ -1542,12 +1542,12 @@ index_html = f"""<!DOCTYPE html>
         <div class="dt-meta"><span><strong>Popular Algorithms:</strong> N-Grams, Perplexity, Causal Self-Attention, RoPE, SwiGLU, Llama / GPT Transformers</span><span><strong>Used by:</strong> Google Gemini, Anthropic Claude, OpenAI, Meta Llama</span></div>
         <div class="dt-parts">
           <a class="dt-part" href="chapters/13_sequence_ngrams_classical_ml.html">
-            <div class="dt-part-tag"><span>Part 1 &middot; Classical Sequence ML</span><span>N-Grams &amp; Perplexity</span></div>
+            <div class="dt-part-tag"><span>Classical Sequence ML</span><span>N-Grams &amp; Perplexity</span></div>
             <h4>Word Order, N-Gram Language Models &amp; Perplexity</h4>
             <p>See Bag-of-Words fail on opposite headlines, build Unigram/Bigram/Trigram models with Laplace smoothing, and hit the N-Gram sparsity wall.</p>
           </a>
           <a class="dt-part" href="chapters/14_sequence_transformer_deep_learning.html">
-            <div class="dt-part-tag"><span>Part 2 &middot; Deep Learning</span><span>Mini-Llama &middot; vktorch</span></div>
+            <div class="dt-part-tag"><span>Deep Learning</span><span>Mini-Llama &middot; vktorch</span></div>
             <h4>Causal Self-Attention &amp; Mini-Llama Transformer</h4>
             <p>Train a decoder-only Mini-Llama (<code>RMSNorm</code>, <code>RoPE</code>, <code>SwiGLU</code>, causal attention, and <code>KVCache</code> generation) from scratch on BBC News in pure Vulkan.</p>
           </a>
@@ -1570,12 +1570,12 @@ index_html = f"""<!DOCTYPE html>
         <div class="dt-meta"><span><strong>Popular Algorithms:</strong> 3D Voxel Grids, k-NN Eigen-Shapes, RANSAC, 3D DBSCAN, PointNet / PointNet++</span><span><strong>Used by:</strong> Waymo, Tesla FSD, Apple Vision Pro, NASA, ESA Gaia</span></div>
         <div class="dt-parts">
           <a class="dt-part" href="chapters/19_pointclouds_classical_ml.html">
-            <div class="dt-part-tag"><span>Part 1 &middot; Classical 3D ML</span><span>12k 3D Stars &middot; Eigen-Shapes</span></div>
+            <div class="dt-part-tag"><span>Classical 3D ML</span><span>12k 3D Stars &middot; Eigen-Shapes</span></div>
             <h4>3D Point Clouds: GPU Coordinates, 3D k-NN &amp; Classical ML</h4>
             <p>Convert Gaia-style spherical catalogs to 3D Cartesian point clouds on Vulkan GPU, engineer 3D k-NN covariance descriptors, classify structures, and discover clusters with 3D DBSCAN.</p>
           </a>
           <a class="dt-part" href="chapters/20_pointclouds_pointnet_deep_learning.html">
-            <div class="dt-part-tag"><span>Part 2 &middot; Deep 3D Learning</span><span>PointNet &middot; Permutation-Invariant</span></div>
+            <div class="dt-part-tag"><span>Deep 3D Learning</span><span>PointNet &middot; Permutation-Invariant</span></div>
             <h4>PointNet: End-to-End Deep Learning on Raw 3D Point Sets</h4>
             <p>Build a permutation-invariant <code>PointNet</code> in <code>vktorch</code> (shared per-point MLP + symmetric max-pooling) that classifies raw unordered <code>(x, y, z)</code> clouds with zero hand-crafted features.</p>
           </a>
@@ -1598,12 +1598,12 @@ index_html = f"""<!DOCTYPE html>
         <div class="dt-meta"><span><strong>Popular Algorithms:</strong> k-mer Spectra, Smith-Waterman Alignment, DeepBind 1D-CNNs, AlphaGenome / Evo</span><span><strong>Used by:</strong> Illumina, Broad Institute, Google DeepMind, NVIDIA Parabricks</span></div>
         <div class="dt-parts">
           <a class="dt-part" href="chapters/15_genomics_kmer_alignment_classical_ml.html">
-            <div class="dt-part-tag"><span>Part 1 &middot; Classical Bioinformatics</span><span>3.08 ms SW &middot; 79.9% XGB</span></div>
+            <div class="dt-part-tag"><span>Classical Bioinformatics</span><span>3.08 ms SW &middot; 79.9% XGB</span></div>
             <h4>GPU k-mer Spectra, Smith-Waterman &amp; Classical ML</h4>
             <p>Count 175k+ DNA 6-mers via CUB radix sort + RLE, align 3,190 primate sequences with zero-copy SPIR-V Smith-Waterman, and train GPU <code>XGBClassifier</code>.</p>
           </a>
           <a class="dt-part" href="chapters/16_genomics_motif_cnn_deep_learning.html">
-            <div class="dt-part-tag"><span>Part 2 &middot; Scientific ML</span><span>95.30% &middot; Conv1d</span></div>
+            <div class="dt-part-tag"><span>Deep Learning</span><span>95.30% &middot; Conv1d</span></div>
             <h4>DeepBind 1D-CNN &amp; Autonomous DNA Motif Discovery</h4>
             <p>Feed raw one-hot <code>ACGT</code> tensors into <code>vktorch.nn.Conv1d</code> to beat classical <em>k</em>-mers and autonomously rediscover biological <code>GT</code>/<code>AG</code> splice motifs.</p>
           </a>
@@ -1626,12 +1626,12 @@ index_html = f"""<!DOCTYPE html>
         <div class="dt-meta"><span><strong>Popular Algorithms:</strong> Statevectors, QFT, Grover&rsquo;s Search, VQE, QAOA, Quantum Error Correction</span><span><strong>Used by:</strong> Google Quantum, IBM Quantum, Quantinuum, IonQ, NVIDIA cuQuantum</span></div>
         <div class="dt-parts">
           <a class="dt-part" href="chapters/17_quantum_circuits_and_grover.html">
-            <div class="dt-part-tag"><span>Part 1 &middot; Quantum Circuits</span><span>20 Qubits &middot; 99.99% Grover</span></div>
+            <div class="dt-part-tag"><span>Quantum Circuits</span><span>20 Qubits &middot; 99.99% Grover</span></div>
             <h4>GPU Statevectors, QFT &amp; Grover&rsquo;s Quantum Search</h4>
             <p>Simulate 1,048,576 quantum states in Vulkan VRAM with zero host copies, run GPU QFT, and find 1 item in 16,384 in just 100 Grover steps.</p>
           </a>
           <a class="dt-part" href="chapters/18_quantum_vqe_chemistry.html">
-            <div class="dt-part-tag"><span>Part 2 &middot; Variational Quantum</span><span>&lt;1.6 mHa Chemical Accuracy</span></div>
+            <div class="dt-part-tag"><span>Variational Quantum</span><span>&lt;1.6 mHa Chemical Accuracy</span></div>
             <h4>Solving the H&#8322; Molecule with VQE &amp; Parameter-Shift Adam</h4>
             <p>Optimize a 4-angle quantum circuit on Vulkan GPU to match exact <code>vknumpy.linalg.eigh</code> quantum chemistry across the entire H&#8322; dissociation curve.</p>
           </a>

@@ -697,7 +697,7 @@
         </div>
         <div class="stat-item">
           <span class="stat-val" style="--stat-color:var(--dom-image);">25</span>
-          <span class="stat-lbl">Interactive Chapters</span>
+          <span class="stat-lbl">Interactive Guides</span>
         </div>
         <div class="stat-item">
           <span class="stat-val" style="--stat-color:var(--dom-vector);">10</span>
@@ -729,11 +729,11 @@
             <span class="dom-icon" aria-hidden="true">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="6" r="2.5"/><circle cx="5" cy="18" r="2.5"/><circle cx="19" cy="12" r="3"/><line x1="7.5" y1="7" x2="16" y2="11"/><line x1="7.5" y1="17" x2="16" y2="13"/></svg>
             </span>
-            <span class="meta-line">Part A &middot; 5 Gates &rarr; XOR Wall</span>
+            <span class="meta-line">Foundations &middot; 5 Gates &rarr; XOR Wall</span>
           </div>
           <h3>The Perceptron</h3>
           <p>Weighted votes (AND, OR, NOT, NAND, NOR), watching a straight line learn with <code>vklearn.Perceptron</code>, and running a smooth neuron on Vulkan GPU.</p>
-          <span class="card-link-cue">Read Part A &rarr;</span>
+          <span class="card-link-cue">Read The Perceptron &rarr;</span>
         </a>
 
         <a class="found-card" href="chapters/00b_multi_layer_perceptron.html" style="--accent:var(--dom-timeseries);">
@@ -741,11 +741,11 @@
             <span class="dom-icon" aria-hidden="true">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="4" cy="7" r="2"/><circle cx="4" cy="17" r="2"/><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/><circle cx="20" cy="12" r="2.5"/><path d="M6 7l4-1.5M6 7l4 4.5M6 17l4-4.5M6 17l4 1.5M14 5.5l4 5.5M14 12h3.5M14 18.5l4-5.5"/></svg>
             </span>
-            <span class="meta-line">Part B &middot; XOR 100% &rarr; 8B LLMs</span>
+            <span class="meta-line">Foundations &middot; XOR 100% &rarr; 8B LLMs</span>
           </div>
           <h3>Multi-Layer Perceptrons (MLPs)</h3>
           <p>Solve XOR by hand, see why <code>GELU</code> prevents linear collapse, watch MLPs sculpt concentric circles, and trace the parameter ladder up to 8B LLMs.</p>
-          <span class="card-link-cue">Read Part B &rarr;</span>
+          <span class="card-link-cue">Read MLPs &rarr;</span>
         </a>
 
         <a class="found-card" href="chapters/00c_qubits_and_quantum_gates.html" style="--accent:var(--dom-quantum);">
@@ -753,11 +753,11 @@
             <span class="dom-icon" aria-hidden="true">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="9" ry="3.5"/><line x1="12" y1="3" x2="12" y2="21"/><circle cx="16" cy="8" r="2" fill="currentColor"/></svg>
             </span>
-            <span class="meta-line">Part C &middot; 0%&ndash;100% &middot; vkquantum</span>
+            <span class="meta-line">Foundations &middot; 0%&ndash;100% &middot; vkquantum</span>
           </div>
           <h3>Qubits &amp; Quantum Gates</h3>
           <p>Swap binary <code>0/1</code> gates for percentage qubits: 50/50 Hadamard superpositions, dialing exact probabilities with <code>RY(&theta;)</code>, interference, and <code>CNOT</code> entanglement.</p>
-          <span class="card-link-cue">Read Part C &rarr;</span>
+          <span class="card-link-cue">Read Qubits &amp; Gates &rarr;</span>
         </a>
       </div>
     </section>
@@ -766,38 +766,38 @@
     <section id="modalities">
       <div class="sec-head">
         <div>
-          <h2>Learn by Domain Modality</h2>
-          <p class="sec-sub">Every modality is a self-contained 2-chapter pair: Classical GPU ML first, then Deep Learning in <code>vktorch</code> on the exact same dataset.</p>
+          <h2>Learn by Data Domain</h2>
+          <p class="sec-sub">Every domain pairs Classical GPU ML with Deep Learning in <code>vktorch</code> on the exact same dataset.</p>
         </div>
-        <div class="filter-bar" role="group" aria-label="Filter domain modalities">
+        <div class="filter-bar" role="group" aria-label="Filter data domains">
           <button type="button" class="filter-btn" data-track="all" aria-pressed="true">All (10)</button>
           <button type="button" class="filter-btn" data-track="core" aria-pressed="false">Core ML &amp; Vision</button>
           <button type="button" class="filter-btn" data-track="lang" aria-pressed="false">Language &amp; Graphs</button>
-          <button type="button" class="filter-btn" data-track="science" aria-pressed="false">Science &amp; 3D</button>
+          <button type="button" class="filter-btn" data-track="science" aria-pressed="false">3D, Bio &amp; Quantum</button>
         </div>
       </div>
 
       <div class="mod-grid" id="modality-grid">
-        <!-- 1. Tabular -->
+        <!-- Tabular -->
         <article class="mod-card mod-tabular" data-track="core">
           <div class="mod-head">
             <span class="dom-icon" aria-hidden="true">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="9" y1="4" x2="9" y2="20"/><line x1="15" y1="10" x2="15" y2="20"/></svg>
             </span>
             <div class="mod-title-wrap">
-              <div class="mod-meta">Ch. 1&ndash;2 &middot; California Housing &middot; $46.9k XGB vs. $47.9k ResNet</div>
+              <div class="mod-meta">California Housing &middot; $46.9k XGB vs. $47.9k ResNet</div>
               <h3>Tabular Data</h3>
             </div>
           </div>
           <p class="mod-desc">20,640 California districts: spatial EDA, GPU KNN, and <code>XGBRegressor</code> vs. a residual <code>HousingResNet</code> trained in VRAM.</p>
           <div class="mod-chapters">
             <a class="ch-link" href="chapters/01_housing_classical_ml.html">
-              <span class="ch-tag">Part 1 &middot; Classical ML</span>
+              <span class="ch-tag">Classical ML</span>
               <span class="ch-title">Feature Engineering, KNN &amp; XGBoost</span>
               <span class="ch-score">$46.9k RMSE &middot; R&sup2; 0.837</span>
             </a>
             <a class="ch-link" href="chapters/02_housing_neural_network.html">
-              <span class="ch-tag">Part 2 &middot; Deep Learning</span>
+              <span class="ch-tag">Deep Learning</span>
               <span class="ch-title">Tabular ResNet in vktorch</span>
               <span class="ch-score">$47.9k RMSE &middot; R&sup2; 0.830</span>
             </a>
@@ -811,26 +811,26 @@
           </details>
         </article>
 
-        <!-- 2. Images -->
+        <!-- Images -->
         <article class="mod-card mod-image" data-track="core">
           <div class="mod-head">
             <span class="dom-icon" aria-hidden="true">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2.5"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
             </span>
             <div class="mod-title-wrap">
-              <div class="mod-meta">Ch. 3&ndash;4 &middot; Fashion-MNIST &middot; 81.5% &rarr; 87.70% Accuracy</div>
+              <div class="mod-meta">Fashion-MNIST &middot; 81.5% &rarr; 87.70% Accuracy</div>
               <h3>Image Data (Computer Vision)</h3>
             </div>
           </div>
           <p class="mod-desc">10 clothing classes (28&times;28 pixels): PCA Eigen-Clothes &amp; Sobel/HOG edges vs. a 100%-VRAM SPIR-V 2D Convolutional Neural Network.</p>
           <div class="mod-chapters">
             <a class="ch-link" href="chapters/03_fashion_classical_ml.html">
-              <span class="ch-tag">Part 1 &middot; Classical CV</span>
+              <span class="ch-tag">Classical CV</span>
               <span class="ch-title">Eigen-Clothes PCA &amp; Sobel/HOG</span>
               <span class="ch-score">81.5% &rarr; 86.45% Acc</span>
             </a>
             <a class="ch-link" href="chapters/04_fashion_cnn_deep_learning.html">
-              <span class="ch-tag">Part 2 &middot; Deep Learning</span>
+              <span class="ch-tag">Deep Learning</span>
               <span class="ch-title">2D CNN with SPIR-V im2col</span>
               <span class="ch-score">87.70% Acc &middot; 24.5s GPU</span>
             </a>
@@ -844,26 +844,26 @@
           </details>
         </article>
 
-        <!-- 3. Vectors & Text -->
+        <!-- Vectors & Text -->
         <article class="mod-card mod-vector" data-track="lang">
           <div class="mod-head">
             <span class="dom-icon" aria-hidden="true">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><path d="M8 11h6M11 8v6"/></svg>
             </span>
             <div class="mod-title-wrap">
-              <div class="mod-meta">Ch. 5&ndash;6 &middot; BBC News &middot; 97.53% + Hybrid RRF &amp; IVFIndex</div>
+              <div class="mod-meta">BBC News &middot; 97.53% + Hybrid RRF &amp; IVFIndex</div>
               <h3>Vector &amp; Text Data (NLP)</h3>
             </div>
           </div>
           <p class="mod-desc">2,225 full BBC articles: TF-IDF &amp; RAG chunking vs. 64-D Neural Embeddings, BM25 Hybrid Search, and GPU Voronoi <code>IVFIndex</code>.</p>
           <div class="mod-chapters">
             <a class="ch-link" href="chapters/05_vector_search_classical_ml.html">
-              <span class="ch-tag">Part 1 &middot; Classical NLP</span>
+              <span class="ch-tag">Classical NLP</span>
               <span class="ch-title">TF-IDF, RAG Chunking &amp; UMAP</span>
               <span class="ch-score">97.30% Acc &middot; Synonym Wall</span>
             </a>
             <a class="ch-link" href="chapters/06_vector_embeddings_neural_net.html">
-              <span class="ch-tag">Part 2 &middot; Deep NLP &amp; ANN</span>
+              <span class="ch-tag">Deep NLP &amp; ANN</span>
               <span class="ch-title">64-D Embeddings &amp; HybridIndex</span>
               <span class="ch-score">97.53% &middot; 100% Recall</span>
             </a>
@@ -877,26 +877,26 @@
           </details>
         </article>
 
-        <!-- 4. Time-Series -->
+        <!-- Time-Series -->
         <article class="mod-card mod-timeseries" data-track="core">
           <div class="mod-head">
             <span class="dom-icon" aria-hidden="true">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="2 16 6 10 10 14 15 6 19 11 22 7"/><line x1="2" y1="20" x2="22" y2="20"/></svg>
             </span>
             <div class="mod-title-wrap">
-              <div class="mod-meta">Ch. 7&ndash;8 &middot; 277-Yr Solar Sunspots &middot; 11.1-Yr Cycle &middot; 34.56 RMSE</div>
+              <div class="mod-meta">277-Yr Solar Sunspots &middot; 11.1-Yr Cycle &middot; 34.56 RMSE</div>
               <h3>Time-Series Data</h3>
             </div>
           </div>
           <p class="mod-desc">3,334 monthly observations (1749&ndash;2026): GPU spectral discovery (<code>periodogram</code>, <code>phase_fold</code>) vs. <code>SolarForecasterNet</code>.</p>
           <div class="mod-chapters">
             <a class="ch-link" href="chapters/07_solar_timeseries_classical_ml.html">
-              <span class="ch-tag">Part 1 &middot; Classical ML</span>
+              <span class="ch-tag">Classical ML</span>
               <span class="ch-title">Spectral ACF &amp; Lag Forecasting</span>
               <span class="ch-score">35.39 RMSE &middot; 11.11-Yr Cycle</span>
             </a>
             <a class="ch-link" href="chapters/08_solar_timeseries_neural_net.html">
-              <span class="ch-tag">Part 2 &middot; Deep Learning</span>
+              <span class="ch-tag">Deep Learning</span>
               <span class="ch-title">SolarForecasterNet on GPU</span>
               <span class="ch-score">34.56 RMSE &middot; R&sup2; 0.752</span>
             </a>
@@ -910,26 +910,26 @@
           </details>
         </article>
 
-        <!-- 5. Graphs -->
+        <!-- Graphs -->
         <article class="mod-card mod-graph" data-track="lang">
           <div class="mod-head">
             <span class="dom-icon" aria-hidden="true">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="7" r="2.5"/><circle cx="12" cy="18" r="2.5"/><line x1="8.2" y1="6.5" x2="15.5" y2="7"/><line x1="7.3" y1="8.2" x2="10.8" y2="15.8"/><line x1="16.7" y1="9.2" x2="13.2" y2="15.8"/></svg>
             </span>
             <div class="mod-title-wrap">
-              <div class="mod-meta">Ch. 9&ndash;10 &middot; Karate, Cora &amp; 1M Grid &middot; 4 TB &rarr; 42 MiB CSR</div>
+              <div class="mod-meta">Karate, Cora &amp; 1M Grid &middot; 4 TB &rarr; 42 MiB CSR</div>
               <h3>Graph &amp; Network Data</h3>
             </div>
           </div>
           <p class="mod-desc">Zero-copy CSR semirings (PageRank, BFS, Louvain), a 1M-node Poisson grid dodging a 4 TB OOM crash, and a dual-sparse 2-layer <code>GCN</code>.</p>
           <div class="mod-chapters">
             <a class="ch-link" href="chapters/09_graph_classical_ml.html">
-              <span class="ch-tag">Part 1 &middot; Classical &amp; PDE</span>
+              <span class="ch-tag">Classical &amp; PDE</span>
               <span class="ch-title">Glass-Box CSR &amp; 1M Heat Grid</span>
               <span class="ch-score">42 MiB CSR &middot; 19.2&times; SpMM</span>
             </a>
             <a class="ch-link" href="chapters/10_graph_neural_network_gcn.html">
-              <span class="ch-tag">Part 2 &middot; Sparse Deep Learning</span>
+              <span class="ch-tag">Sparse Deep Learning</span>
               <span class="ch-title">Dual-Sparse 2-Layer GCN</span>
               <span class="ch-score">87.17% Acc &middot; 0.56s GPU</span>
             </a>
@@ -943,26 +943,26 @@
           </details>
         </article>
 
-        <!-- 6. Geospatial -->
+        <!-- Geospatial -->
         <article class="mod-card mod-geo" data-track="core">
           <div class="mod-head">
             <span class="dom-icon" aria-hidden="true">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8M3.6 15h16.8M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>
             </span>
             <div class="mod-title-wrap">
-              <div class="mod-meta">Ch. 11&ndash;12 &middot; USGS Earthquakes &middot; 7 Tectonic Belts &middot; 84.42%</div>
+              <div class="mod-meta">USGS Earthquakes &middot; 7 Tectonic Belts &middot; 84.42%</div>
               <h3>Geospatial Data</h3>
             </div>
           </div>
           <p class="mod-desc">1,763 live global earthquakes: Haversine, Morton Z-order indexing, GPU <code>DBSCAN</code> fault-line clustering vs. Spherical Fourier <code>GeoSeismicNet</code>.</p>
           <div class="mod-chapters">
             <a class="ch-link" href="chapters/11_geospatial_classical_ml.html">
-              <span class="ch-tag">Part 1 &middot; Classical Geo-ML</span>
+              <span class="ch-tag">Classical Geo-ML</span>
               <span class="ch-title">Haversine, Morton &amp; GPU DBSCAN</span>
               <span class="ch-score">83.29% GBDT &middot; 7 Belts</span>
             </a>
             <a class="ch-link" href="chapters/12_geospatial_neural_net.html">
-              <span class="ch-tag">Part 2 &middot; Deep Geo-ML</span>
+              <span class="ch-tag">Deep Geo-ML</span>
               <span class="ch-title">Fourier GeoSeismicNet</span>
               <span class="ch-score">84.42% Acc &middot; SatCLIP-style</span>
             </a>
@@ -976,26 +976,26 @@
           </details>
         </article>
 
-        <!-- 7. Sequence & Language -->
+        <!-- Sequence & Language -->
         <article class="mod-card mod-seq" data-track="lang">
           <div class="mod-head">
             <span class="dom-icon" aria-hidden="true">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h10M4 17h13"/><polyline points="17 10 20 12 17 14"/></svg>
             </span>
             <div class="mod-title-wrap">
-              <div class="mod-meta">Ch. 13&ndash;14 &middot; BBC News &amp; Mini-Llama &middot; 7.67 &rarr; 5.14 PPL</div>
+              <div class="mod-meta">BBC News &amp; Mini-Llama &middot; 7.67 &rarr; 5.14 PPL</div>
               <h3>Sequence &amp; Language (LLMs)</h3>
             </div>
           </div>
           <p class="mod-desc">Break Bag-of-Words, build classical N-Gram language models, then train a decoder-only Mini-Llama (<code>RoPE</code>, <code>SwiGLU</code>, <code>KVCache</code>) in VRAM.</p>
           <div class="mod-chapters">
             <a class="ch-link" href="chapters/13_sequence_ngrams_classical_ml.html">
-              <span class="ch-tag">Part 1 &middot; Classical Sequence</span>
+              <span class="ch-tag">Classical Sequence</span>
               <span class="ch-title">Word Order, N-Grams &amp; Perplexity</span>
               <span class="ch-score">7.67 Trigram PPL</span>
             </a>
             <a class="ch-link" href="chapters/14_sequence_transformer_deep_learning.html">
-              <span class="ch-tag">Part 2 &middot; Deep Learning</span>
+              <span class="ch-tag">Deep Learning</span>
               <span class="ch-title">Causal Self-Attention Mini-Llama</span>
               <span class="ch-score">5.14 PPL &middot; 0.00 MB/step KV</span>
             </a>
@@ -1009,26 +1009,26 @@
           </details>
         </article>
 
-        <!-- 8. 3D Point Clouds -->
+        <!-- 3D Point Clouds -->
         <article class="mod-card mod-pointcloud" data-track="science">
           <div class="mod-head">
             <span class="dom-icon" aria-hidden="true">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/><circle cx="8" cy="9" r="1" fill="currentColor"/><circle cx="16" cy="14" r="1" fill="currentColor"/></svg>
             </span>
             <div class="mod-title-wrap">
-              <div class="mod-meta">Ch. 19&ndash;20 &middot; Sky Catalogs &amp; LiDAR &middot; 12k 3D Stars &middot; PointNet</div>
+              <div class="mod-meta">Sky Catalogs &amp; LiDAR &middot; 12k 3D Stars &middot; PointNet</div>
               <h3>3D Point Cloud Data</h3>
             </div>
           </div>
           <p class="mod-desc">Unordered 3D coordinate sets in <code>vkastro</code> &amp; <code>vkshader</code>: 3D k-NN covariance eigen-shapes &amp; DBSCAN vs. permutation-invariant <code>PointNet</code>.</p>
           <div class="mod-chapters">
             <a class="ch-link" href="chapters/19_pointclouds_classical_ml.html">
-              <span class="ch-tag">Part 1 &middot; Classical 3D ML</span>
+              <span class="ch-tag">Classical 3D ML</span>
               <span class="ch-title">GPU 3D k-NN &amp; Eigen-Shapes</span>
               <span class="ch-score">12k 3D Stars &middot; 3D DBSCAN</span>
             </a>
             <a class="ch-link" href="chapters/20_pointclouds_pointnet_deep_learning.html">
-              <span class="ch-tag">Part 2 &middot; Deep 3D Learning</span>
+              <span class="ch-tag">Deep 3D Learning</span>
               <span class="ch-title">End-to-End PointNet in vktorch</span>
               <span class="ch-score">Permutation-Invariant 3D</span>
             </a>
@@ -1042,26 +1042,26 @@
           </details>
         </article>
 
-        <!-- 9. Genomics & Bioinformatics -->
+        <!-- Genomics & Bioinformatics -->
         <article class="mod-card mod-genomics" data-track="science">
           <div class="mod-head">
             <span class="dom-icon" aria-hidden="true">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3c0 5 12 5 12 9s-12 4-12 9"/><path d="M18 3c0 5-12 5-12 9s12 4 12 9"/><line x1="8" y1="6.5" x2="16" y2="6.5"/><line x1="8" y1="17.5" x2="16" y2="17.5"/></svg>
             </span>
             <div class="mod-title-wrap">
-              <div class="mod-meta">Ch. 15&ndash;16 &middot; Primate Splice DNA &middot; 79.9% &rarr; 95.30% Acc</div>
+              <div class="mod-meta">Primate Splice DNA &middot; 79.9% &rarr; 95.30% Acc</div>
               <h3>Genomics &amp; Bioinformatics</h3>
             </div>
           </div>
           <p class="mod-desc">Parabricks-style GPU <em>k</em>-mer radix counting &amp; batched Smith-Waterman alignment in <code>vkbio</code> vs. DeepBind 1D-CNN motif discovery.</p>
           <div class="mod-chapters">
             <a class="ch-link" href="chapters/15_genomics_kmer_alignment_classical_ml.html">
-              <span class="ch-tag">Part 1 &middot; Classical Genomics</span>
+              <span class="ch-tag">Classical Genomics</span>
               <span class="ch-title">GPU k-mers &amp; Smith-Waterman</span>
               <span class="ch-score">3.08 ms SW &middot; 79.9% XGB</span>
             </a>
             <a class="ch-link" href="chapters/16_genomics_motif_cnn_deep_learning.html">
-              <span class="ch-tag">Part 2 &middot; Scientific ML</span>
+              <span class="ch-tag">Deep Learning</span>
               <span class="ch-title">DeepBind 1D-CNN Motif Scanner</span>
               <span class="ch-score">95.30% Acc &middot; GT/AG Motifs</span>
             </a>
@@ -1075,26 +1075,26 @@
           </details>
         </article>
 
-        <!-- 10. Quantum Computing -->
+        <!-- Quantum Computing -->
         <article class="mod-card mod-quantum" data-track="science">
           <div class="mod-head">
             <span class="dom-icon" aria-hidden="true">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="2.2" fill="currentColor"/><ellipse cx="12" cy="12" rx="10" ry="4.2" transform="rotate(30 12 12)"/><ellipse cx="12" cy="12" rx="10" ry="4.2" transform="rotate(-30 12 12)"/><ellipse cx="12" cy="12" rx="10" ry="4.2" transform="rotate(90 12 12)"/></svg>
             </span>
             <div class="mod-title-wrap">
-              <div class="mod-meta">Ch. 17&ndash;18 &middot; Statevectors &amp; H&#8322; VQE &middot; 20 Qubits &middot; &minus;1.1373 Ha</div>
+              <div class="mod-meta">Statevectors &amp; H&#8322; VQE &middot; 20 Qubits &middot; &minus;1.1373 Ha</div>
               <h3>Quantum Computing</h3>
             </div>
           </div>
           <p class="mod-desc"><code>cuQuantum</code>-style pure-Vulkan statevectors in <code>vkquantum</code>: 1,048,576 simultaneous states in VRAM, QFT, Grover&rsquo;s Search, and H&#8322; VQE.</p>
           <div class="mod-chapters">
             <a class="ch-link" href="chapters/17_quantum_circuits_and_grover.html">
-              <span class="ch-tag">Part 1 &middot; Quantum Circuits</span>
+              <span class="ch-tag">Quantum Circuits</span>
               <span class="ch-title">Statevectors, QFT &amp; Grover</span>
               <span class="ch-score">20 Qubits &middot; 99.99% Search</span>
             </a>
             <a class="ch-link" href="chapters/18_quantum_vqe_chemistry.html">
-              <span class="ch-tag">Part 2 &middot; Variational Quantum</span>
+              <span class="ch-tag">Variational Quantum</span>
               <span class="ch-title">H&#8322; Molecule with VQE Adam</span>
               <span class="ch-score">&lt;1.6 mHa Chemical Accuracy</span>
             </a>
