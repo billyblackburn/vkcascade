@@ -57,4 +57,5 @@ Applied verticals from the old Science track (Weather/Climate, Astrophysics, Med
 - [ ] **Mixed-Precision (`FP16`) Training & Gradient Accumulation** in `vktorch`.
 - [ ] **Multi-GPU & Explicit Device Selection:** `vknumpy.list_devices()` and `vknumpy.set_device(idx)`.
 - [ ] **Cross-Platform Wheels:** Pre-built manylinux, Windows, and macOS (MoltenVK) wheels via GitHub Actions.
+- [ ] **Vulkan 1.4.x & Full Compute Feature Parity:** See [`VULKAN_TODO.md`](VULKAN_TODO.md) for the phased upstream Vulkan 1.4.x core + compute/ML extension roadmap.
 - [ ] **Part 0 Foundations #D & #E:** Step-by-step Backpropagation & Self-Attention chapters + publishing Vulkan GPU Puzzles 01–06 to `docs/`.
