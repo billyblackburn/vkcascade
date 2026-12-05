@@ -1,4 +1,4 @@
-"""vkpanel.domain_playgrounds: Interactive Antigravity-Dark HTML5 Canvas playgrounds for domain tracks."""
+"""vkpanel.domain_playgrounds: Interactive Vulkan Vivid HTML5 Canvas playgrounds for domain tracks."""
 
 from __future__ import annotations
 
@@ -62,6 +62,9 @@ class RegressionPlayground(_BasePlayground):
   </div>
   <div style="background:#0d1326;border:1px solid rgba(148,177,255,0.22);border-radius:8px;overflow:hidden;">
     <canvas id="{uid}_cv" style="display:block;width:100%;height:auto;cursor:crosshair;"></canvas>
+  </div>
+  <div style="margin-top:8px;font-size:11.5px;color:#9eb0d1;line-height:1.45;">
+    <strong style="color:#c6d4f0;">Browser JS playground:</strong> Fits a polynomial to synthetic 1D sample points locally in JavaScript for interactive intuition (separate from the real Vulkan GPU regression cells above).
   </div>
 </div>
 <script>(function(){{
@@ -216,7 +219,7 @@ class CosineSearchPlayground(_BasePlayground):
 <div id="{uid}_card" style="background:#141c33;border:1px solid rgba(148,177,255,0.22);border-top:2px solid #38bdf8;border-radius:10px;padding:14px 16px;margin:12px 0;max-width:740px;font-family:'DM Sans',-apple-system,sans-serif;color:#edf2ff;box-sizing:border-box;">
   <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
     <div style="font-size:14.5px;font-weight:700;color:#edf2ff;">{t_esc}</div>
-    <div style="font-size:11.5px;color:#9eb0d1;">Click or drag query arrow · Top-K by cos(θ)</div>
+    <div style="font-size:11.5px;color:#9eb0d1;">Synthetic 2D sample demo (browser JS) · Drag query arrow</div>
   </div>
   <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:10px;font-size:12px;color:#c6d4f0;">
     <label style="display:flex;align-items:center;gap:6px;">Top-K <b id="{uid}_kv" style="color:#fbbf24;">{self.top_k}</b>
@@ -226,6 +229,9 @@ class CosineSearchPlayground(_BasePlayground):
   </div>
   <div style="background:#0d1326;border:1px solid rgba(148,177,255,0.22);border-radius:8px;overflow:hidden;">
     <canvas id="{uid}_cv" style="display:block;width:100%;height:auto;cursor:grab;"></canvas>
+  </div>
+  <div style="margin-top:8px;font-size:11.5px;color:#9eb0d1;line-height:1.45;">
+    <strong style="color:#c6d4f0;">Illustrative toy demo:</strong> Uses 11 made-up 2D topic labels computed in browser JavaScript so you can drag <strong>Q</strong> interactively on static pages (separate from the real Vulkan GPU vector search in the cells above).
   </div>
 </div>
 <script>(function(){{
@@ -250,7 +256,7 @@ class CosineSearchPlayground(_BasePlayground):
     {{name:'Album Release',v:[0.88,-0.46],c:'#c084fc'}}
   ];
   let q=[0.84, 0.54], dragging=false;
-  const cx=W*0.37, cy=H*0.52, R=Math.min(W*0.30, H*0.40);
+  const cx=W*0.32, cy=H*0.52, R=Math.min(W*0.20, H*0.37);
   function norm(v){{ const n=Math.hypot(v[0],v[1])||1; return [v[0]/n,v[1]/n]; }}
   function draw(){{
     const K=parseInt(kIn.value,10); kv.textContent=K;
@@ -367,6 +373,9 @@ class TimeSeriesPlayground(_BasePlayground):
   <div style="background:#0d1326;border:1px solid rgba(148,177,255,0.22);border-radius:8px;overflow:hidden;">
     <canvas id="{uid}_cv" style="display:block;width:100%;height:auto;"></canvas>
   </div>
+  <div style="margin-top:8px;font-size:11.5px;color:#9eb0d1;line-height:1.45;">
+    <strong style="color:#c6d4f0;">Browser JS playground:</strong> Simulates a synthetic 4-day solar curve locally in JavaScript so you can slide windows live (separate from the real Vulkan GPU time-series cells above).
+  </div>
 </div>
 <script>(function(){{
   const cv=document.getElementById('{uid}_cv');
@@ -474,6 +483,9 @@ class GCNPlayground(_BasePlayground):
   </div>
   <div style="background:#0d1326;border:1px solid rgba(148,177,255,0.22);border-radius:8px;overflow:hidden;">
     <canvas id="{uid}_cv" style="display:block;width:100%;height:auto;cursor:pointer;"></canvas>
+  </div>
+  <div style="margin-top:8px;font-size:11.5px;color:#9eb0d1;line-height:1.45;">
+    <strong style="color:#c6d4f0;">Browser JS playground:</strong> Propagates activations over a synthetic 11-node toy graph locally in JavaScript for intuition (separate from the real Vulkan GPU <code>vkgraph</code> &amp; <code>vktorch</code> GCN cells above).
   </div>
 </div>
 <script>(function(){{
@@ -597,6 +609,9 @@ class DNAMotifPlayground(_BasePlayground):
   <div style="background:#0d1326;border:1px solid rgba(148,177,255,0.22);border-radius:8px;overflow:hidden;">
     <canvas id="{uid}_cv" style="display:block;width:100%;height:auto;"></canvas>
   </div>
+  <div style="margin-top:8px;font-size:11.5px;color:#9eb0d1;line-height:1.45;">
+    <strong style="color:#c6d4f0;">Browser JS playground:</strong> Scans an illustrative 35-base DNA sequence with preset motifs locally in JavaScript (separate from the real Vulkan GPU <code>Conv1d</code> genomics cells above).
+  </div>
 </div>
 <script>(function(){{
   const cv=document.getElementById('{uid}_cv');
@@ -709,6 +724,9 @@ class PointCloudPlayground(_BasePlayground):
   </div>
   <div style="background:#0d1326;border:1px solid rgba(148,177,255,0.22);border-radius:8px;overflow:hidden;">
     <canvas id="{uid}_cv" style="display:block;width:100%;height:auto;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;"></canvas>
+  </div>
+  <div style="margin-top:8px;font-size:11.5px;color:#9eb0d1;line-height:1.45;">
+    <strong style="color:#c6d4f0;">Browser JS playground:</strong> Renders 320 synthetic 3D sample points locally in JavaScript so you can orbit live on static pages (separate from the real Vulkan GPU 3D point-cloud cells above).
   </div>
 </div>
 <script>(function(){{

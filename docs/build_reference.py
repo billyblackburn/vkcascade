@@ -1,4 +1,4 @@
-"""Generate docs/reference.html: Live, searchable SynthWave '84 API Reference for all 20 vkdata packages."""
+"""Generate docs/reference.html: Live, searchable Vulkan Vivid API Reference for all 20 vkdata packages."""
 from __future__ import annotations
 
 import html as html_lib
@@ -13,7 +13,7 @@ PACKAGES: List[Tuple[str, str, str, str, str, str, List[str]]] = [
     (
         "vknumpy",
         "Core Compute & Data",
-        "#36f9f6",
+        "#38bdf8",
         "NumPy / CuPy / cuSOLVER / CUB",
         "Core Vulkan GPU ndarray engine backed by ggml-vulkan and zero-copy SPIR-V compute shaders: @vnp.kernel compiler, with vnp.fuse(): lazy fusion, with vnp.batch(): async batching, vnp.Graph persistent graphs, cuSOLVER-style vknumpy.linalg, and CUB/Thrust-style vknumpy.cub parallel primitives.",
         "import vknumpy as vnp\na = vnp.array([[4.0, 1.0], [1.0, 3.0]])\nL = vnp.linalg.cholesky(a)\nidx = vnp.cub.argsort(vnp.array([3.0, 1.0, 2.0]))",
@@ -22,7 +22,7 @@ PACKAGES: List[Tuple[str, str, str, str, str, str, List[str]]] = [
     (
         "vkpandas",
         "Core Compute & Data",
-        "#36f9f6",
+        "#38bdf8",
         "pandas / cuDF",
         "GPU-resident DataFrame and Series for tabular data: filtering, groupby aggregations, inner joins, sorting, rolling windows, Parquet/CSV I/O, and zero-copy handoffs to vksparse (.to_csr) and vkgraph (.to_graph) directly in VRAM.",
         "import vkpandas as vpd\ndf = vpd.DataFrame({'city': ['LA', 'SF', 'LA'], 'price': [500, 900, 650]})\nprint(df.groupby('city')['price'].mean())",
@@ -31,7 +31,7 @@ PACKAGES: List[Tuple[str, str, str, str, str, str, List[str]]] = [
     (
         "vksparse",
         "Core Compute & Data",
-        "#36f9f6",
+        "#38bdf8",
         "SciPy Sparse / cuSPARSE / GraphBLAS",
         "Zero-copy Vulkan GPU sparse matrices over three 1D vknumpy VkBuffers (rowptr, col, val): csr_matrix & csc_matrix, zero-copy vkpandas edge ingestion (from_vkpandas), Vulkan 1.1 subgroup SpMV, coalesced SpMM with vktorch GNN autograd, ESC SpGEMM, and GraphBLAS semiring_spmv.",
         "import vksparse\nA = df_edges.to_csr(src='src', dst='dst', weight='w', num_nodes=n, already_sorted=True)\ny = vksparse.spmv(A, x)\ndist = vksparse.semiring_spmv(A, d, semiring='min_plus')",
@@ -40,7 +40,7 @@ PACKAGES: List[Tuple[str, str, str, str, str, str, List[str]]] = [
     (
         "vkscipy",
         "Core Compute & Data",
-        "#36f9f6",
+        "#38bdf8",
         "SciPy / cuSPARSE / cuDSS",
         "GPU scientific computing submodules: cuSPARSE/cuDSS-style sparse CSR matrices & batched GPU solvers (sparse, sparse.linalg), pairwise distances (spatial), correlation & z-scores (stats), special math functions, 2D image filters (ndimage), signals, and curve fitting (optimize).",
         "from vkscipy import sparse, stats\nA = sparse.diags([4.0, -1.0, -1.0], [0, 1, -1], shape=(1000, 1000))\nx, info = sparse.linalg.cg(A, b_gpu, M='jacobi')",
@@ -58,7 +58,7 @@ PACKAGES: List[Tuple[str, str, str, str, str, str, List[str]]] = [
     (
         "vklearn",
         "ML, Search & Time-Series",
-        "#72f1b8",
+        "#34d399",
         "scikit-learn / cuML",
         "Classical Machine Learning on Vulkan GPU: scalers, LinearRegression, Ridge, LogisticRegression, Perceptron, PCA, KMeans, KNN, Pipelines, and evaluation metrics.",
         "import vklearn as vkl\nmodel = vkl.Ridge(alpha=1.0).fit(X_tr, y_tr)\npreds = model.predict(X_te)",
@@ -67,7 +67,7 @@ PACKAGES: List[Tuple[str, str, str, str, str, str, List[str]]] = [
     (
         "vktorch",
         "ML, Search & Time-Series",
-        "#72f1b8",
+        "#34d399",
         "PyTorch",
         "Dynamic reverse-mode autograd and deep learning framework with fused single-pass SPIR-V kernels (LayerNorm, RMSNorm, GELU, SiLU, SwiGLU, Softmax, CrossEntropy, AdamW, Conv2d im2col, MaxPool2d, RoPE, KV-Cache, LoRA).",
         "import vktorch as vt, vktorch.nn as nn, vktorch.functional as F\nlayer = nn.Linear(16, 4)\nloss = F.cross_entropy(layer(vt.Tensor(X)), y)\nloss.backward()",
@@ -76,7 +76,7 @@ PACKAGES: List[Tuple[str, str, str, str, str, str, List[str]]] = [
     (
         "vkvec",
         "ML, Search & Time-Series",
-        "#72f1b8",
+        "#34d399",
         "FAISS / Qdrant / ChromaDB",
         "In-VRAM Vulkan GPU Vector Database & Hybrid Search engine: Cosine/L2/Dot VectorIndex with metadata filters, Okapi BM25Index full-text inverted index, Reciprocal Rank Fusion (HybridIndex), GPU TfidfVectorizer, and RAG chunk_text.",
         "import vkvec\nhyb = vkvec.HybridIndex(metric='cosine').add(embs, docs)\nhits = hyb.search(q_emb, 'Sony PlayStation', k=5, mode='rrf')",
@@ -85,7 +85,7 @@ PACKAGES: List[Tuple[str, str, str, str, str, str, List[str]]] = [
     (
         "vktime",
         "ML, Search & Time-Series",
-        "#ff9e64",
+        "#fb923c",
         "Timescale / statsmodels",
         "GPU Time-Series database & signal toolkit: TimeSeries container (resampling, detrending, persistence), rolling stats & EWMA, supervised lag matrices, 1D-CNN sliding windows, leak-free temporal_split, GPU autocorrelation, periodogram, anomaly detection, and astronomy phase_fold.",
         "import vktime\nX, y = vktime.make_lag_matrix(series, lags=12, include_rolling=[6, 12])\nX_tr, X_te, y_tr, y_te = vktime.temporal_split(X, y, train_ratio=0.8)",
@@ -94,16 +94,16 @@ PACKAGES: List[Tuple[str, str, str, str, str, str, List[str]]] = [
     (
         "vkgraph",
         "ML, Search & Time-Series",
-        "#c792ea",
+        "#c084fc",
         "NetworkX / PyG / cuGraph / GraphBLAS",
-        "Zero-copy GPU Graph Database & GraphBLAS Semiring Analytics over vksparse CSR buffers: Graph.from_vkpandas / from_csr, (*, +) PageRank, (AND, OR) BFS & shortest_path, tropical (+, min) SSSP, (first, min) connected_components, Louvain community detection, exact triangle_count, Label Propagation, sparse_normalized_adjacency for vktorch GCNs, and SynthWave render_graph.",
+        "Zero-copy GPU Graph Database & GraphBLAS Semiring Analytics over vksparse CSR buffers: Graph.from_vkpandas / from_csr, (*, +) PageRank, (AND, OR) BFS & shortest_path, tropical (+, min) SSSP, (first, min) connected_components, Louvain community detection, exact triangle_count, Label Propagation, sparse_normalized_adjacency for vktorch GCNs, and Vulkan Vivid render_graph.",
         "import vkgraph\ng, factions = vkgraph.karate_club()\npr = g.pagerank()\ncomms, Q = g.louvain()\ntri = g.triangle_count()",
         [],
     ),
     (
         "vkvis",
         "ML, Search & Time-Series",
-        "#72f1b8",
+        "#34d399",
         "UMAP / mlx-vis",
         "Pure-Vulkan GPU manifold learning and dimensionality reduction (UMAP, TSNE, PaCMAP, LocalMAP, TriMap, DREAMS, CNE, NNDescent) plus crisp 2D/3D embedding renderers.",
         "import vkvis\nY = vkvis.UMAP(n_neighbors=15, metric='cosine', seed=42).fit_transform(X)\nimg = vkvis.render_embedding(Y, labels=y)",
@@ -112,25 +112,25 @@ PACKAGES: List[Tuple[str, str, str, str, str, str, List[str]]] = [
     (
         "vkshader",
         "Visualization & Dashboards",
-        "#ff7edb",
+        "#e879f9",
         "Datashader (2D + 3D)",
         "Zero-copy SPIR-V 2D/3D rasterizer for millions of points, lines, and spheres — with 0.91 ms 3-mip HDR Bloom + ACES tonemapping, Esri map tiles, and interactive anywidget viewers.",
-        "import vkshader as vks\ncvs = vks.Canvas(plot_width=800, plot_height=500)\nimg = vks.shade(cvs.points(df, 'x', 'y'), cmap='fire')",
+        "import vkshader as vks\ncvs = vks.Canvas(plot_width=800, plot_height=500)\nimg = vks.shade(cvs.points(df, 'x', 'y'), cmap='vulkan_vivid')",
         [],
     ),
     (
         "vkcolorcet",
         "Visualization & Dashboards",
-        "#ff7edb",
+        "#e879f9",
         "Colorcet",
-        "26+ perceptually uniform scientific colormaps cached as 256-entry GPU lookup tables (LUTs) for accurate, artifact-free visualizations.",
-        "import vkcolorcet as vcc\nlut = vcc.get_rgb_lut('fire')",
+        "33+ perceptually uniform scientific colormaps — including the Vulkan Vivid family (vulkan_vivid, vulkan_vivid_plasma, vulkan_vivid_ocean, vulkan_vivid_cat) — cached as 256-entry GPU lookup tables (LUTs) for accurate, artifact-free visualizations.",
+        "import vkcolorcet as vcc\nlut = vcc.get_rgb_lut('vulkan_vivid')",
         [],
     ),
     (
         "vkholoviews",
         "Visualization & Dashboards",
-        "#ff7edb",
+        "#e879f9",
         "HoloViews",
         "Declarative high-level plotting with Points, Path, Curve, Histogram, Bars, and Tiles — compose overlays with * and side-by-side layouts with +.",
         "import vkholoviews as vhv\nplot = vhv.Points(df, kdims=['x', 'y']) * vhv.Curve(line_df)",
@@ -139,7 +139,7 @@ PACKAGES: List[Tuple[str, str, str, str, str, str, List[str]]] = [
     (
         "vkgeoviews",
         "Visualization & Dashboards",
-        "#ff7edb",
+        "#e879f9",
         "GeoViews",
         "Coordinate-system-aware geospatial plotting (Points, Path, Polygons choropleths) layered over live map tile_sources.",
         "import vkgeoviews as vgv\nmap_view = vgv.tile_sources.EsriDark * vgv.Points(gdf)",
@@ -148,7 +148,7 @@ PACKAGES: List[Tuple[str, str, str, str, str, str, List[str]]] = [
     (
         "vkplot",
         "Visualization & Dashboards",
-        "#ff7edb",
+        "#e879f9",
         "hvPlot",
         "One-line .vkplot EDA plotting accessor registered on vkpandas DataFrames, Series, and vkspatial GeoDataFrames.",
         "import vkplot\ndf.vkplot.scatter(x='longitude', y='latitude', c='price')",
@@ -157,7 +157,7 @@ PACKAGES: List[Tuple[str, str, str, str, str, str, List[str]]] = [
     (
         "vkpanel",
         "Visualization & Dashboards",
-        "#ff7edb",
+        "#e879f9",
         "Panel",
         "Reactive notebook dashboards with Row, Column, Card, Tabs, DataTable, sliders/select widgets, and pn.bind(...) live cross-filtering.",
         "import vkpanel as vpn\nslider = vpn.IntSlider(name='K', start=1, end=25, value=5)\nvpn.Column(slider, vpn.bind(update_plot, slider))",
@@ -166,7 +166,7 @@ PACKAGES: List[Tuple[str, str, str, str, str, str, List[str]]] = [
     (
         "vkspatial",
         "Geospatial & Astronomy",
-        "#fede5d",
+        "#fbbf24",
         "GeoPandas / cuSpatial",
         "Zero-copy SPIR-V 2D Morton-curve GeoDataFrame, single-pass GPU spatial joins (sjoin), point_in_polygon, Haversine distances, GeoJSON I/O, and 6-level 3D Barnes-Hut Octree.",
         "import vkspatial as vsp\ndist_km = vsp.haversine(lat1, lon1, lat2, lon2)",
@@ -175,7 +175,7 @@ PACKAGES: List[Tuple[str, str, str, str, str, str, List[str]]] = [
     (
         "vkastro",
         "Geospatial & Science",
-        "#fede5d",
+        "#fbbf24",
         "Astropy",
         "GPU astronomy toolkit: SkyCoord equatorial/galactic transforms, angular separations, Aitoff sky projections, photometry magnitudes, FlatLambdaCDM cosmology, and FITS reader.",
         "import vkastro as vas\ncoords = vas.SkyCoord(ra=ra_deg, dec=dec_deg)\nx, y = vas.aitoff_projection(ra_deg, dec_deg)",
@@ -184,7 +184,7 @@ PACKAGES: List[Tuple[str, str, str, str, str, str, List[str]]] = [
     (
         "vkbio",
         "Geospatial & Science",
-        "#fede5d",
+        "#fbbf24",
         "Clara Parabricks / BioPython-GPU",
         "Pure-Vulkan GPU Genomics & Bioinformatics: zero-copy SPIR-V DNA encoding, reverse_complement, gc_content, Conv1d-ready one_hot_dna, exact CUB radix-sort k-mer counting & frequency matrices, and batched Smith-Waterman / Needleman-Wunsch alignment.",
         "import vkbio\nseqs = vkbio.encode_dna(['CAGGTAAGT', 'TTTTCCAG'])\nscores = vkbio.smith_waterman(seqs, 'CAGGTAAGT')",
@@ -193,7 +193,7 @@ PACKAGES: List[Tuple[str, str, str, str, str, str, List[str]]] = [
     (
         "vkquantum",
         "Geospatial & Science",
-        "#fede5d",
+        "#fbbf24",
         "cuQuantum / cuStateVec / PennyLane",
         "Pure-Vulkan GPU Quantum Statevector Simulator (up to 22+ qubits in VRAM, zero host transfers): single- and two-qubit SPIR-V gates (X, Y, Z, H, RX, RY, RZ, CNOT, CZ, CP, RZZ, SWAP), QFT, Grover's Search, and VQE molecular chemistry with exact parameter-shift gradients.",
         "import vkquantum as vkq\nqc = vkq.QuantumCircuit(2).h(0).cx(0, 1)\nprint(qc.probs_dict())  # {'00': 0.5, '11': 0.5}",

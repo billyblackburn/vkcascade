@@ -1,4 +1,4 @@
-"""Rebuild docs/chapters/*.html, docs/glossary.html, & docs/index.html with SynthWave '84 theme + Acronym Glossary."""
+"""Rebuild docs/chapters/*.html, docs/glossary.html, & docs/index.html with Vulkan Vivid theme + Acronym Glossary."""
 from __future__ import annotations
 
 import html as html_lib
@@ -907,7 +907,7 @@ def _apply_vivid_visuals(html_text: str) -> str:
     return "".join(rebuilt)
 
 
-def _apply_shared_chapter_theme(html_text: str, fname: str) -> str:
+def _apply_shared_chapter_theme(html_text: str, fname: str, title: str | None = None) -> str:
     domain = CHAPTER_DOMAINS.get(fname, "tabular")
     html_text = re.sub(
         r'<html\b[^>]*>',
@@ -915,6 +915,14 @@ def _apply_shared_chapter_theme(html_text: str, fname: str) -> str:
         html_text,
         count=1,
     )
+    if title:
+        html_text = re.sub(
+            r'<title>.*?</title>',
+            f'<title>{title} &mdash; vkdata Book</title>',
+            html_text,
+            count=1,
+            flags=re.S,
+        )
     if "<!-- vkbook-shared-start -->" in html_text:
         html_text = re.sub(
             r'<!-- vkbook-shared-start -->.*?<!-- vkbook-shared-end -->',
@@ -977,20 +985,20 @@ for idx, (_, fname, title) in enumerate(CHAPTERS):
         )
         html = re.sub(r'<div class="vkbook-footer">.*?</div>', lambda _m: footer_html, html, count=1, flags=re.S)
         html = re.sub(r'<div id="vk-tip-box".*?</script>', lambda _m: POPOVER_JS.strip(), html, count=1, flags=re.S)
-        html = _apply_shared_chapter_theme(html, fname)
+        html = _apply_shared_chapter_theme(html, fname, title=title)
         fp.write_text(html, encoding="utf-8")
         print("Refreshed CSS, Nav & Collapsible Code ->", fp)
         continue
     html = link_acronyms_in_markdown(html)
     html = html.replace("</head>", SYNTHWAVE84_CSS + "\n</head>", 1)
-    html = _apply_shared_chapter_theme(html, fname)
+    html = _apply_shared_chapter_theme(html, fname, title=title)
     bi = html.find(">", html.find("<body")) + 1
     html = html[:bi] + "\n" + nav_html + "\n" + html[bi:]
     html = html.replace("</body>", "\n" + footer_html + POPOVER_JS + "\n</body>", 1)
     fp.write_text(html, encoding="utf-8")
-    print("Styled SynthWave '84 + Glossary links ->", fp)
+    print("Styled Vulkan Vivid + Glossary links ->", fp)
 
-# Generate searchable SynthWave '84 docs/glossary.html
+# Generate searchable Vulkan Vivid docs/glossary.html
 cards_html = []
 for term, full, cat, desc in sorted(GLOSSARY, key=lambda r: r[0].lower()):
     slug = _slug(term)
@@ -1569,7 +1577,7 @@ index_html = f"""<!DOCTYPE html>
           <a class="dt-part" href="chapters/20_pointclouds_pointnet_deep_learning.html">
             <div class="dt-part-tag"><span>Part 2 &middot; Deep 3D Learning</span><span>PointNet &middot; Permutation-Invariant</span></div>
             <h4>PointNet: End-to-End Deep Learning on Raw 3D Point Sets</h4>
-            <p>Build a permutation-invariant <code>PointNet</code> in <code>vktorch</code> (shared per-point MLP + symmetric max-pooling) that classifies raw unordered $(x, y, z)$ clouds with zero hand-crafted features.</p>
+            <p>Build a permutation-invariant <code>PointNet</code> in <code>vktorch</code> (shared per-point MLP + symmetric max-pooling) that classifies raw unordered <code>(x, y, z)</code> clouds with zero hand-crafted features.</p>
           </a>
         </div>
       </details>
@@ -1752,9 +1760,9 @@ index_html = f"""<!DOCTYPE html>
 </html>
 """
 Path("docs/index.html").write_text(index_html, encoding="utf-8")
-print("Styled SynthWave '84 -> docs/index.html")
+print("Styled Vulkan Vivid -> docs/index.html")
 
-# Also regenerate the searchable 16-package vkdata API reference
+# Also regenerate the searchable 20-package vkdata API reference
 import sys
 sys.path.insert(0, str(Path.cwd()))
 sys.path.insert(0, str(Path.cwd() / "packages"))

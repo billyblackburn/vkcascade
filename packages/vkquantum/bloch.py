@@ -215,6 +215,9 @@ class BlochWidget:
       <div id="{uid}_bar1" style="width:0%;background:#34d399;transition:width 0.08s;"></div>
     </div>
   </div>
+  <div style="margin-top:8px;font-size:11.5px;color:#9eb0d1;line-height:1.45;">
+    <strong style="color:#c6d4f0;">Browser JS playground:</strong> Simulates exact 1-qubit gate math locally in JavaScript so you can orbit and click gates live on static pages (separate from the multi-qubit Vulkan GPU <code>vkquantum</code> cells above).
+  </div>
 </div>
 <script>
 (function() {{

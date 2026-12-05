@@ -88,6 +88,9 @@ class PerceptronPlayground(_BasePlayground):
     <span id="{uid}_acc" style="font-weight:700;color:#34d399;">Accuracy: 4/4 (100%)</span>
   </div>
   <div id="{uid}_note" style="margin-top:6px;font-size:12px;color:#9eb0d1;min-height:16px;"></div>
+  <div style="margin-top:6px;font-size:11.5px;color:#9eb0d1;line-height:1.45;">
+    <strong style="color:#c6d4f0;">Browser JS playground:</strong> Runs a lightweight 4-point logic-gate demo locally in JavaScript for interactive intuition (separate from the real Vulkan GPU training cells above).
+  </div>
 </div>
 <script>
 (function() {{
@@ -438,6 +441,9 @@ class MLPPlayground(_BasePlayground):
     <span style="color:#fbbf24;">BCE Loss: <strong id="{uid}_loss">0.693</strong></span>
     <span style="color:#34d399;">Accuracy: <strong id="{uid}_acc">50.0%</strong></span>
   </div>
+  <div style="margin-top:8px;font-size:11.5px;color:#9eb0d1;line-height:1.45;">
+    <strong style="color:#c6d4f0;">Browser JS playground:</strong> Trains a tiny synthetic 2D toy dataset locally in JavaScript so you can experiment live on static pages (separate from the real Vulkan GPU <code>vktorch</code> cells above).
+  </div>
 </div>
 <script>
 (function() {{
@@ -777,6 +783,9 @@ class Conv2DPlayground(_BasePlayground):
   </div>
   <canvas id="{uid}_cvs" width="{self.width}" height="{self.height}" style="width:100%;max-width:{self.width}px;height:auto;background:#0d1326;border:1px solid rgba(148,177,255,0.18);border-radius:8px;cursor:crosshair;touch-action:none;display:block;"></canvas>
   <div id="{uid}_math" style="margin-top:10px;background:#0d1326;border:1px solid rgba(148,177,255,0.18);border-radius:8px;padding:8px 12px;font-size:12px;font-family:'JetBrains Mono',monospace;color:#c6d4f0;overflow-x:auto;white-space:nowrap;"></div>
+  <div style="margin-top:8px;font-size:11.5px;color:#9eb0d1;line-height:1.45;">
+    <strong style="color:#c6d4f0;">Browser JS playground:</strong> Uses synthetic 12&times;12 pixel sprites and classic hand-crafted 3&times;3 kernels in JavaScript for intuition (separate from the real Vulkan GPU <code>Conv2d</code> training cells above).
+  </div>
 </div>
 <script>
 (function() {{
@@ -1065,6 +1074,9 @@ class AttentionPlayground(_BasePlayground):
   </div>
   <canvas id="{uid}_cvs" width="{self.width}" height="{self.height}" style="width:100%;max-width:{self.width}px;height:auto;background:#0d1326;border:1px solid rgba(148,177,255,0.18);border-radius:8px;cursor:pointer;display:block;"></canvas>
   <div id="{uid}_info" style="margin-top:10px;background:#0d1326;border:1px solid rgba(148,177,255,0.18);border-radius:8px;padding:8px 12px;font-size:12px;font-family:'JetBrains Mono',monospace;color:#c6d4f0;"></div>
+  <div style="margin-top:8px;font-size:11.5px;color:#9eb0d1;line-height:1.45;">
+    <strong style="color:#c6d4f0;">Browser JS playground:</strong> Uses compact illustrative 4D Q/K vectors on 3 sample sentences computed in JavaScript so you can click tokens live (separate from the real Vulkan GPU Transformer cells above).
+  </div>
 </div>
 <script>
 (function() {{

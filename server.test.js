@@ -47,21 +47,31 @@ test('serves book home, shared theme assets, glossary, reference, and domain-tag
     const refHtml = await ref.text();
     assert.match(refHtml, /vknumpy/);
     assert.match(refHtml, /class="grp-btn"/);
+    assert.match(refHtml, /vulkan_vivid/);
+    assert.doesNotMatch(refHtml, /--accent:#36f9f6/);
+    assert.doesNotMatch(refHtml, /--accent:#ff7edb/);
+    assert.doesNotMatch(refHtml, /SynthWave/i);
 
     const chapter = await fetch(`${baseUrl}/chapters/00_the_perceptron.html`);
     assert.equal(chapter.status, 200);
     const chHtml = await chapter.text();
+    assert.match(chHtml, /<title>Foundations &middot; Part A: The Perceptron &mdash; vkdata Book<\/title>/);
     assert.match(chHtml, /data-domain="foundations"/);
     assert.match(chHtml, /\.\.\/book\.css/);
     assert.match(chHtml, /#0d1326/);
     assert.match(chHtml, /DM Sans/);
+    assert.match(chHtml, /Class 0<\/button>/);
+    assert.match(chHtml, /Boundary<\/button>/);
+    assert.match(chHtml, /Browser JS playground:/);
 
     const quantum = await fetch(`${baseUrl}/chapters/17_quantum_circuits_and_grover.html`);
     assert.equal(quantum.status, 200);
     const qHtml = await quantum.text();
+    assert.match(qHtml, /<title>Quantum Computing &middot; Part 1: Statevectors, QFT &amp; Grover &mdash; vkdata Book<\/title>/);
     assert.match(qHtml, /data-domain="quantum"/);
     assert.match(qHtml, /#0d1326/);
     assert.doesNotMatch(qHtml, /id="vkhv_[^"]*"[^>]*#14171c/);
+    assert.match(qHtml, /Browser JS playground:/);
 
     const missingAsset = await fetch(`${baseUrl}/nonexistent.js`);
     assert.equal(missingAsset.status, 404);
