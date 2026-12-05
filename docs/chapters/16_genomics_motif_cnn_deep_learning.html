@@ -8423,21 +8423,21 @@ Finished 18 epochs in 18.14 s | Final Test Accuracy = 92.95%
 <div class="jp-OutputArea-child jp-OutputArea-executeResult">
 <div class="jp-OutputPrompt jp-OutputArea-prompt">Out[3]:</div>
 <div class="jp-RenderedHTMLCommon jp-RenderedHTML jp-OutputArea-output jp-OutputArea-executeResult" data-mime-type="text/html" tabindex="0">
-<div id="vkhv_ee47b086" style="position:relative;background:#14171c;border:1px solid #262b33;border-left:3px solid #8ab4f8;border-radius:10px;padding:12px 14px;max-width:792px;font-family:'Inter',-apple-system,sans-serif;color:#e6edf3;user-select:none;">
+<div id="vkhv_ee47b086" style="position:relative;background:#141c33;border:1px solid rgba(148,177,255,0.22);border-top:2px solid #38bdf8;border-radius:10px;padding:12px 14px;max-width:792px;font-family:'DM Sans',-apple-system,sans-serif;color:#edf2ff;user-select:none;">
 <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:8px;">
 <span style="font-weight:700;font-size:15px;color:#ffffff;">SpliceMotifCNN Test Accuracy Across Epochs (Vulkan GPU)</span>
-<span style="font-size:11.5px;color:#8b95a7;">Hover chart to inspect values</span>
+<span style="font-size:11.5px;color:#9eb0d1;">Hover chart to inspect values</span>
 </div>
 <div style="position:relative;">
-<canvas height="320" id="vkhv_ee47b086_cvs" style="width:100%;max-width:760px;height:auto;background:#0f1115;border:1px solid #222730;border-radius:8px;display:block;cursor:crosshair;" width="760"></canvas>
-<div id="vkhv_ee47b086_tip" style="display:none;position:absolute;pointer-events:none;background:rgba(15,17,21,0.95);border:1px solid #384252;border-radius:6px;padding:6px 9px;font-size:11.5px;font-family:'JetBrains Mono',monospace;color:#e6edf3;box-shadow:0 6px 18px rgba(0,0,0,0.45);z-index:10;white-space:nowrap;"></div>
+<canvas height="320" id="vkhv_ee47b086_cvs" style="width:100%;max-width:760px;height:auto;background:#0d1326;border:1px solid rgba(148,177,255,0.18);border-radius:8px;display:block;cursor:crosshair;" width="760"></canvas>
+<div id="vkhv_ee47b086_tip" style="display:none;position:absolute;pointer-events:none;background:rgba(11,16,32,0.95);border:1px solid rgba(148,177,255,0.34);border-radius:6px;padding:6px 9px;font-size:11.5px;font-family:'JetBrains Mono',monospace;color:#edf2ff;box-shadow:0 6px 18px rgba(0,0,0,0.45);z-index:10;white-space:nowrap;"></div>
 </div>
 </div>
 <script>
 (function() {
   const root = document.getElementById("vkhv_ee47b086");
   if (!root) return;
-  const spec = {"kind":"xy","title":"SpliceMotifCNN Test Accuracy Across Epochs (Vulkan GPU)","xlabel":"epoch","ylabel":"test_accuracy_pct","width":760,"height":320,"series":[{"type":"line","name":"test_accuracy_pct","color":"#8ab4f8","x":[1.0,2.0,3.0,4.0,5.0,6.0,7.0,8.0,9.0,10.0,11.0,12.0,13.0,14.0,15.0,16.0,17.0,18.0],"y":[78.996864,93.730408,96.081505,95.768021,94.670845,94.984322,96.55172,94.514099,93.887146,95.297798,95.454544,95.297798,93.887146,94.357368,94.514099,94.670845,94.984322,92.946709]}]};
+  const spec = {"kind":"xy","title":"SpliceMotifCNN Test Accuracy Across Epochs (Vulkan GPU)","xlabel":"epoch","ylabel":"test_accuracy_pct","width":760,"height":320,"series":[{"type":"line","name":"test_accuracy_pct","color":"#38bdf8","x":[1.0,2.0,3.0,4.0,5.0,6.0,7.0,8.0,9.0,10.0,11.0,12.0,13.0,14.0,15.0,16.0,17.0,18.0],"y":[78.996864,93.730408,96.081505,95.768021,94.670845,94.984322,96.55172,94.514099,93.887146,95.297798,95.454544,95.297798,93.887146,94.357368,94.514099,94.670845,94.984322,92.946709]}]};
   const cvs = document.getElementById("vkhv_ee47b086_cvs");
   const tip = document.getElementById("vkhv_ee47b086_tip");
   const ctx = cvs.getContext("2d");
@@ -8458,9 +8458,9 @@ Finished 18 epochs in 18.14 s | Final Test Accuracy = 92.95%
 
   function drawGrid(padL, padR, padT, padB, yMin, yMax) {
     const pW = W - padL - padR, pH = H - padT - padB;
-    ctx.strokeStyle = "#1f2530";
+    ctx.strokeStyle = "rgba(148,177,255,0.12)";
     ctx.lineWidth = 1;
-    ctx.fillStyle = "#8b95a7";
+    ctx.fillStyle = "#9eb0d1";
     ctx.font = "11px 'JetBrains Mono', monospace";
     ctx.textAlign = "right";
     for (let i = 0; i <= 4; i++) {
@@ -8470,11 +8470,11 @@ Finished 18 epochs in 18.14 s | Final Test Accuracy = 92.95%
       ctx.beginPath(); ctx.moveTo(padL, py); ctx.lineTo(padL + pW, py); ctx.stroke();
       ctx.fillText(fmt(val), padL - 8, py + 4);
     }
-    ctx.strokeStyle = "#2e3541";
+    ctx.strokeStyle = "rgba(148,177,255,0.24)";
     ctx.strokeRect(padL, padT, pW, pH);
     // Axis labels
-    ctx.fillStyle = "#9aa5b5";
-    ctx.font = "600 11.5px 'Inter', sans-serif";
+    ctx.fillStyle = "#c6d4f0";
+    ctx.font = "600 11.5px 'DM Sans', -apple-system, sans-serif";
     ctx.textAlign = "center";
     if (spec.xlabel) ctx.fillText(spec.xlabel, padL + pW / 2, H - 6);
     if (spec.ylabel) {
@@ -8487,7 +8487,7 @@ Finished 18 epochs in 18.14 s | Final Test Accuracy = 92.95%
   }
 
   function draw() {
-    ctx.fillStyle = "#0f1115";
+    ctx.fillStyle = "#0d1326";
     ctx.fillRect(0, 0, W, H);
 
     if (spec.kind === "bars") {
@@ -8515,13 +8515,13 @@ Finished 18 epochs in 18.14 s | Final Test Accuracy = 92.95%
         ctx.fillRect(bx, top, bw, bh);
         ctx.globalAlpha = 1;
         if (N <= 10) {
-          ctx.fillStyle = "#c9d1d9";
+          ctx.fillStyle = "#c6d4f0";
           ctx.font = "600 10.5px 'JetBrains Mono', monospace";
           ctx.textAlign = "center";
           ctx.fillText(fmt(v), bx + bw / 2, top - 5);
         }
-        ctx.fillStyle = isH ? "#ffffff" : "#9aa5b5";
-        ctx.font = "11px 'Inter', sans-serif";
+        ctx.fillStyle = isH ? "#ffffff" : "#c6d4f0";
+        ctx.font = "11px 'DM Sans', -apple-system, sans-serif";
         if (angled) {
           ctx.save();
           ctx.translate(bx + bw / 2, padT + pH + 10);
@@ -8548,12 +8548,12 @@ Finished 18 epochs in 18.14 s | Final Test Accuracy = 92.95%
       for (let i = 0; i < N; i++) {
         const bh = (counts[i] / yMax) * pH;
         const isH = hover && hover.idx === i;
-        ctx.fillStyle = isH ? "#72f1b8" : spec.color;
+        ctx.fillStyle = isH ? "#34d399" : spec.color;
         ctx.globalAlpha = isH ? 0.98 : 0.8;
         ctx.fillRect(padL + i * bw + 0.5, padT + pH - bh, Math.max(1, bw - 1), bh);
         ctx.globalAlpha = 1;
       }
-      ctx.fillStyle = "#8b95a7";
+      ctx.fillStyle = "#9eb0d1";
       ctx.font = "11px 'JetBrains Mono', monospace";
       ctx.textAlign = "center";
       for (let t = 0; t <= 4; t++) {
@@ -8585,7 +8585,7 @@ Finished 18 epochs in 18.14 s | Final Test Accuracy = 92.95%
     drawGrid(padL, padR, padT, padB, yMin, yMax);
 
     // X ticks
-    ctx.fillStyle = "#8b95a7";
+    ctx.fillStyle = "#9eb0d1";
     ctx.font = "11px 'JetBrains Mono', monospace";
     ctx.textAlign = "center";
     for (let t = 0; t <= 4; t++) {
@@ -8673,7 +8673,7 @@ Finished 18 epochs in 18.14 s | Final Test Accuracy = 92.95%
       const idx = Math.max(0, Math.min(N - 1, Math.floor(((mx - padL) / pW) * N)));
       hover = {idx};
       draw();
-      showTip(mx, my, "[" + fmt(spec.edges[idx]) + ", " + fmt(spec.edges[idx + 1]) + "]<br>Count: <strong style='color:#72f1b8;'>" + spec.counts[idx] + "</strong>");
+      showTip(mx, my, "[" + fmt(spec.edges[idx]) + ", " + fmt(spec.edges[idx + 1]) + "]<br>Count: <strong style='color:#34d399;'>" + spec.counts[idx] + "</strong>");
       return;
     }
 
@@ -8907,21 +8907,21 @@ N (Neither)                  |         84.13% |         89.22% |   +5.09%
 <div class="jp-OutputArea-child jp-OutputArea-executeResult">
 <div class="jp-OutputPrompt jp-OutputArea-prompt">Out[5]:</div>
 <div class="jp-RenderedHTMLCommon jp-RenderedHTML jp-OutputArea-output jp-OutputArea-executeResult" data-mime-type="text/html" tabindex="0">
-<div id="vkhv_c626f2ec" style="position:relative;background:#14171c;border:1px solid #262b33;border-left:3px solid #8ab4f8;border-radius:10px;padding:12px 14px;max-width:792px;font-family:'Inter',-apple-system,sans-serif;color:#e6edf3;user-select:none;">
+<div id="vkhv_c626f2ec" style="position:relative;background:#141c33;border:1px solid rgba(148,177,255,0.22);border-top:2px solid #38bdf8;border-radius:10px;padding:12px 14px;max-width:792px;font-family:'DM Sans',-apple-system,sans-serif;color:#edf2ff;user-select:none;">
 <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:8px;">
 <span style="font-weight:700;font-size:15px;color:#ffffff;">Primate Splice-Junction Accuracy: Classical Bioinformatics (Part 1) vs. DeepBind 1D-CNN (Part 2)</span>
-<span style="font-size:11.5px;color:#8b95a7;">Hover chart to inspect values</span>
+<span style="font-size:11.5px;color:#9eb0d1;">Hover chart to inspect values</span>
 </div>
 <div style="position:relative;">
-<canvas height="320" id="vkhv_c626f2ec_cvs" style="width:100%;max-width:760px;height:auto;background:#0f1115;border:1px solid #222730;border-radius:8px;display:block;cursor:crosshair;" width="760"></canvas>
-<div id="vkhv_c626f2ec_tip" style="display:none;position:absolute;pointer-events:none;background:rgba(15,17,21,0.95);border:1px solid #384252;border-radius:6px;padding:6px 9px;font-size:11.5px;font-family:'JetBrains Mono',monospace;color:#e6edf3;box-shadow:0 6px 18px rgba(0,0,0,0.45);z-index:10;white-space:nowrap;"></div>
+<canvas height="320" id="vkhv_c626f2ec_cvs" style="width:100%;max-width:760px;height:auto;background:#0d1326;border:1px solid rgba(148,177,255,0.18);border-radius:8px;display:block;cursor:crosshair;" width="760"></canvas>
+<div id="vkhv_c626f2ec_tip" style="display:none;position:absolute;pointer-events:none;background:rgba(11,16,32,0.95);border:1px solid rgba(148,177,255,0.34);border-radius:6px;padding:6px 9px;font-size:11.5px;font-family:'JetBrains Mono',monospace;color:#edf2ff;box-shadow:0 6px 18px rgba(0,0,0,0.45);z-index:10;white-space:nowrap;"></div>
 </div>
 </div>
 <script>
 (function() {
   const root = document.getElementById("vkhv_c626f2ec");
   if (!root) return;
-  const spec = {"kind":"bars","title":"Primate Splice-Junction Accuracy: Classical Bioinformatics (Part 1) vs. DeepBind 1D-CNN (Part 2)","xlabel":"model","ylabel":"test_accuracy_pct","width":760,"height":320,"labels":["KNN (Part 1)","XGBoost (Part 1)","1D-CNN Final","1D-CNN Peak"],"values":[64.42,79.94,92.94671,96.55172],"color":"#8ab4f8"};
+  const spec = {"kind":"bars","title":"Primate Splice-Junction Accuracy: Classical Bioinformatics (Part 1) vs. DeepBind 1D-CNN (Part 2)","xlabel":"model","ylabel":"test_accuracy_pct","width":760,"height":320,"labels":["KNN (Part 1)","XGBoost (Part 1)","1D-CNN Final","1D-CNN Peak"],"values":[64.42,79.94,92.94671,96.55172],"color":"#38bdf8"};
   const cvs = document.getElementById("vkhv_c626f2ec_cvs");
   const tip = document.getElementById("vkhv_c626f2ec_tip");
   const ctx = cvs.getContext("2d");
@@ -8942,9 +8942,9 @@ N (Neither)                  |         84.13% |         89.22% |   +5.09%
 
   function drawGrid(padL, padR, padT, padB, yMin, yMax) {
     const pW = W - padL - padR, pH = H - padT - padB;
-    ctx.strokeStyle = "#1f2530";
+    ctx.strokeStyle = "rgba(148,177,255,0.12)";
     ctx.lineWidth = 1;
-    ctx.fillStyle = "#8b95a7";
+    ctx.fillStyle = "#9eb0d1";
     ctx.font = "11px 'JetBrains Mono', monospace";
     ctx.textAlign = "right";
     for (let i = 0; i <= 4; i++) {
@@ -8954,11 +8954,11 @@ N (Neither)                  |         84.13% |         89.22% |   +5.09%
       ctx.beginPath(); ctx.moveTo(padL, py); ctx.lineTo(padL + pW, py); ctx.stroke();
       ctx.fillText(fmt(val), padL - 8, py + 4);
     }
-    ctx.strokeStyle = "#2e3541";
+    ctx.strokeStyle = "rgba(148,177,255,0.24)";
     ctx.strokeRect(padL, padT, pW, pH);
     // Axis labels
-    ctx.fillStyle = "#9aa5b5";
-    ctx.font = "600 11.5px 'Inter', sans-serif";
+    ctx.fillStyle = "#c6d4f0";
+    ctx.font = "600 11.5px 'DM Sans', -apple-system, sans-serif";
     ctx.textAlign = "center";
     if (spec.xlabel) ctx.fillText(spec.xlabel, padL + pW / 2, H - 6);
     if (spec.ylabel) {
@@ -8971,7 +8971,7 @@ N (Neither)                  |         84.13% |         89.22% |   +5.09%
   }
 
   function draw() {
-    ctx.fillStyle = "#0f1115";
+    ctx.fillStyle = "#0d1326";
     ctx.fillRect(0, 0, W, H);
 
     if (spec.kind === "bars") {
@@ -8999,13 +8999,13 @@ N (Neither)                  |         84.13% |         89.22% |   +5.09%
         ctx.fillRect(bx, top, bw, bh);
         ctx.globalAlpha = 1;
         if (N <= 10) {
-          ctx.fillStyle = "#c9d1d9";
+          ctx.fillStyle = "#c6d4f0";
           ctx.font = "600 10.5px 'JetBrains Mono', monospace";
           ctx.textAlign = "center";
           ctx.fillText(fmt(v), bx + bw / 2, top - 5);
         }
-        ctx.fillStyle = isH ? "#ffffff" : "#9aa5b5";
-        ctx.font = "11px 'Inter', sans-serif";
+        ctx.fillStyle = isH ? "#ffffff" : "#c6d4f0";
+        ctx.font = "11px 'DM Sans', -apple-system, sans-serif";
         if (angled) {
           ctx.save();
           ctx.translate(bx + bw / 2, padT + pH + 10);
@@ -9032,12 +9032,12 @@ N (Neither)                  |         84.13% |         89.22% |   +5.09%
       for (let i = 0; i < N; i++) {
         const bh = (counts[i] / yMax) * pH;
         const isH = hover && hover.idx === i;
-        ctx.fillStyle = isH ? "#72f1b8" : spec.color;
+        ctx.fillStyle = isH ? "#34d399" : spec.color;
         ctx.globalAlpha = isH ? 0.98 : 0.8;
         ctx.fillRect(padL + i * bw + 0.5, padT + pH - bh, Math.max(1, bw - 1), bh);
         ctx.globalAlpha = 1;
       }
-      ctx.fillStyle = "#8b95a7";
+      ctx.fillStyle = "#9eb0d1";
       ctx.font = "11px 'JetBrains Mono', monospace";
       ctx.textAlign = "center";
       for (let t = 0; t <= 4; t++) {
@@ -9069,7 +9069,7 @@ N (Neither)                  |         84.13% |         89.22% |   +5.09%
     drawGrid(padL, padR, padT, padB, yMin, yMax);
 
     // X ticks
-    ctx.fillStyle = "#8b95a7";
+    ctx.fillStyle = "#9eb0d1";
     ctx.font = "11px 'JetBrains Mono', monospace";
     ctx.textAlign = "center";
     for (let t = 0; t <= 4; t++) {
@@ -9157,7 +9157,7 @@ N (Neither)                  |         84.13% |         89.22% |   +5.09%
       const idx = Math.max(0, Math.min(N - 1, Math.floor(((mx - padL) / pW) * N)));
       hover = {idx};
       draw();
-      showTip(mx, my, "[" + fmt(spec.edges[idx]) + ", " + fmt(spec.edges[idx + 1]) + "]<br>Count: <strong style='color:#72f1b8;'>" + spec.counts[idx] + "</strong>");
+      showTip(mx, my, "[" + fmt(spec.edges[idx]) + ", " + fmt(spec.edges[idx + 1]) + "]<br>Count: <strong style='color:#34d399;'>" + spec.counts[idx] + "</strong>");
       return;
     }
 
@@ -9307,25 +9307,25 @@ N (Neither)                  |         84.13% |         89.22% |   +5.09%
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedHTMLCommon jp-RenderedHTML jp-OutputArea-output" data-mime-type="text/html" tabindex="0">
-<div id="dna_a4dd4340eb_card" style="background:#14171c;border:1px solid #262b35;border-left:3px solid #72f1b8;border-radius:10px;padding:14px 16px;margin:12px 0;max-width:740px;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#e8eaed;box-sizing:border-box;">
+<div id="dna_a4dd4340eb_card" style="background:#141c33;border:1px solid rgba(148,177,255,0.22);border-top:2px solid #34d399;border-radius:10px;padding:14px 16px;margin:12px 0;max-width:740px;font-family:'DM Sans',-apple-system,sans-serif;color:#edf2ff;box-sizing:border-box;">
 <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
-<div style="font-size:14.5px;font-weight:700;color:#e8eaed;">Interactive DNA Motif Scanner (1D-CNN Filter)</div>
-<div style="font-size:11.5px;color:#8b949e;">Slide a 1D-CNN motif filter across a promoter sequence</div>
+<div style="font-size:14.5px;font-weight:700;color:#edf2ff;">Interactive DNA Motif Scanner (1D-CNN Filter)</div>
+<div style="font-size:11.5px;color:#9eb0d1;">Slide a 1D-CNN motif filter across a promoter sequence</div>
 </div>
-<div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:10px;font-size:12px;color:#c9d1d9;">
+<div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:10px;font-size:12px;color:#c6d4f0;">
 <label>Motif Filter:
-      <select id="dna_a4dd4340eb_mot" style="background:#1c2128;color:#e8eaed;border:1px solid #30363d;border-radius:6px;padding:3px 8px;font-family:monospace;">
+      <select id="dna_a4dd4340eb_mot" style="background:#1a2442;color:#edf2ff;border:1px solid rgba(148,177,255,0.24);border-radius:6px;padding:3px 8px;font-family:monospace;">
 <option selected="" value="TATAAT">TATAAT (Pribnow Box)</option>
 <option value="TTGACA">TTGACA (-35 Promoter)</option>
 <option value="GAATTC">GAATTC (EcoRI Site)</option>
 </select>
 </label>
-<label style="display:flex;align-items:center;gap:6px;">Threshold <b id="dna_a4dd4340eb_tv" style="color:#fede5d;">0.75</b>
-<input id="dna_a4dd4340eb_thr" max="1.0" min="0.4" step="0.05" style="width:90px;accent-color:#fede5d;" type="range" value="0.75"/>
+<label style="display:flex;align-items:center;gap:6px;">Threshold <b id="dna_a4dd4340eb_tv" style="color:#fbbf24;">0.75</b>
+<input id="dna_a4dd4340eb_thr" max="1.0" min="0.4" step="0.05" style="width:90px;accent-color:#fbbf24;" type="range" value="0.75"/>
 </label>
-<span id="dna_a4dd4340eb_hit" style="margin-left:auto;font-size:12px;color:#72f1b8;"></span>
+<span id="dna_a4dd4340eb_hit" style="margin-left:auto;font-size:12px;color:#34d399;"></span>
 </div>
-<div style="background:#0f1115;border:1px solid #262b35;border-radius:8px;overflow:hidden;">
+<div style="background:#0d1326;border:1px solid rgba(148,177,255,0.22);border-radius:8px;overflow:hidden;">
 <canvas id="dna_a4dd4340eb_cv" style="display:block;width:100%;height:auto;"></canvas>
 </div>
 </div>
@@ -9339,7 +9339,7 @@ N (Neither)                  |         84.13% |         89.22% |   +5.09%
   const W=660, H=270, dpr=Math.min(window.devicePixelRatio||1,2);
   cv.width=W*dpr; cv.height=H*dpr; cv.style.aspectRatio=W+'/'+H;
   const seq='GCTATTGACACGATGCTATAATGGCGAATTCCGAT';
-  const baseCol={A:'#72f1b8',C:'#8ab4f8',G:'#fede5d',T:'#ff7edb'};
+  const baseCol={A:'#34d399',C:'#38bdf8',G:'#fbbf24',T:'#e879f9'};
   function draw(){
     const mot=motSel.value, thr=parseFloat(thrIn.value);
     tv.textContent=thr.toFixed(2);
@@ -9353,29 +9353,29 @@ N (Neither)                  |         84.13% |         89.22% |   +5.09%
     const nHits=scores.filter(s=>s>=thr).length;
     hitEl.textContent='Peak pos '+bestI+' ('+Math.round(scores[bestI]*100)+'%) · '+nHits+' hit(s)';
     ctx.save(); ctx.scale(dpr,dpr);
-    ctx.fillStyle='#0f1115'; ctx.fillRect(0,0,W,H);
+    ctx.fillStyle='#0d1326'; ctx.fillRect(0,0,W,H);
     const padL=36, padR=16, cw=(W-padL-padR)/L;
     // Draw DNA bases along top
     ctx.font='bold 12px monospace'; ctx.textAlign='center';
     for(let i=0;i<L;i++){
       const bx=padL+i*cw+cw/2;
       if(i>=bestI&&i<bestI+M){
-        ctx.fillStyle='rgba(114,241,184,0.18)'; ctx.fillRect(padL+i*cw, 16, cw, 24);
+        ctx.fillStyle='rgba(52,211,153,0.18)'; ctx.fillRect(padL+i*cw, 16, cw, 24);
       }
-      ctx.fillStyle=baseCol[seq[i]]||'#e8eaed';
+      ctx.fillStyle=baseCol[seq[i]]||'#edf2ff';
       ctx.fillText(seq[i], bx, 33);
     }
     // Activation bar chart below
     const topY=58, botY=H-26, ph=botY-topY;
     const ty=botY-thr*ph;
-    ctx.save(); ctx.setLineDash([5,4]); ctx.strokeStyle='#fede5d'; ctx.lineWidth=1.2;
+    ctx.save(); ctx.setLineDash([5,4]); ctx.strokeStyle='#fbbf24'; ctx.lineWidth=1.2;
     ctx.beginPath(); ctx.moveTo(padL,ty); ctx.lineTo(W-padR,ty); ctx.stroke(); ctx.restore();
     scores.forEach((s,i)=>{
       const x=padL+(i+M/2-0.4)*cw, bh=s*ph;
-      ctx.fillStyle=s>=thr?'#72f1b8':'#30363d';
+      ctx.fillStyle=s>=thr?'#34d399':'rgba(148,177,255,0.24)';
       ctx.fillRect(x, botY-bh, Math.max(4, cw*0.75), bh);
     });
-    ctx.fillStyle='#8b949e'; ctx.font='10.5px system-ui,sans-serif'; ctx.textAlign='left';
+    ctx.fillStyle='#9eb0d1'; ctx.font="10.5px 'DM Sans',-apple-system,sans-serif"; ctx.textAlign='left';
     ctx.fillText('1D-CNN Filter Activation Score (0.0 – 1.0)', padL, H-8);
     ctx.restore();
   }

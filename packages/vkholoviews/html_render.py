@@ -1,10 +1,10 @@
-"""Interactive Antigravity-Dark HTML5 Canvas renderer for vkholoviews.
+"""Interactive Vulkan-Vivid HTML5 Canvas renderer for vkholoviews.
 
 Provides crisp, HiDPI, hover-interactive charts (Curve, Bars, Histogram, Points,
 Overlay, Layout) that work identically in JupyterLab and static exported HTML
 with zero external JS dependencies. Massive GPU-shaded point clouds / map tile
 overlays automatically fall back to the Vulkan rasterizer wrapped in the same
-dark card frame.
+Vulkan-Vivid card frame.
 """
 
 from __future__ import annotations
@@ -22,27 +22,28 @@ from .core import Layout, Overlay, Viewable
 from .elements import Bars, Curve, Histogram, Path, Points, Tiles
 
 _PALETTE = [
-    "#8ab4f8",  # Antigravity blue
-    "#72f1b8",  # Mint green
-    "#c099ff",  # Soft violet
-    "#fede5d",  # Warm gold
-    "#f2a679",  # Peach/coral
-    "#64d2ff",  # Cyan
-    "#ff7eb6",  # Pink
+    "#38bdf8",  # Vivid sky
+    "#34d399",  # Vivid emerald
+    "#c084fc",  # Vivid violet
+    "#fbbf24",  # Vivid amber
+    "#fb923c",  # Vivid orange
+    "#22d3ee",  # Vivid cyan
+    "#e879f9",  # Vivid orchid
+    "#fb7185",  # Vivid rose
 ]
 
 _COLOR_MAP = {
-    "cyan": "#64d2ff",
-    "magenta": "#ff7eb6",
-    "yellow": "#fede5d",
-    "lime": "#72f1b8",
-    "green": "#72f1b8",
-    "blue": "#8ab4f8",
-    "orange": "#f2a679",
-    "red": "#ff6b6b",
-    "purple": "#c099ff",
-    "violet": "#c099ff",
-    "white": "#e6edf3",
+    "cyan": "#22d3ee",
+    "magenta": "#e879f9",
+    "yellow": "#fbbf24",
+    "lime": "#4ade80",
+    "green": "#34d399",
+    "blue": "#38bdf8",
+    "orange": "#fb923c",
+    "red": "#fb7185",
+    "purple": "#c084fc",
+    "violet": "#c084fc",
+    "white": "#edf2ff",
 }
 
 _MAX_CANVAS_POINTS = 4000
@@ -97,7 +98,7 @@ def _downsample_xy(xs: np.ndarray, ys: np.ndarray, max_n: int = 800) -> Tuple[Li
 
 
 def _render_raster_card(obj: Viewable) -> str:
-    """Wrap Vulkan-rendered PIL image in the matching Antigravity-Dark card."""
+    """Wrap Vulkan-rendered PIL image in the matching Vulkan-Vivid card."""
     title = str(obj.get_opt("title", "") or "")
     width = int(obj.get_opt("width", 660) or 660)
     img = obj.render()
@@ -108,17 +109,18 @@ def _render_raster_card(obj: Viewable) -> str:
     if title:
         hdr = (
             f'<div style="display:flex;justify-content:space-between;align-items:center;'
-            f'gap:8px;margin-bottom:8px;">'
-            f'<span style="font-weight:700;font-size:15px;color:#ffffff;">{_html.escape(title)}</span>'
-            f'<span style="font-size:11.5px;color:#8b95a7;">Vulkan GPU Render</span></div>'
+            f'gap:8px;margin-bottom:10px;">'
+            f'<span style="font-family:\'Plus Jakarta Sans\',\'DM Sans\',-apple-system,sans-serif;font-weight:700;font-size:15px;letter-spacing:-0.01em;color:#ffffff;">{_html.escape(title)}</span>'
+            f'<span style="font-size:11.5px;color:#9eb0d1;">Vulkan GPU Render</span></div>'
         )
     return (
-        f'<div style="background:#14171c;border:1px solid #262b33;border-left:3px solid #8ab4f8;'
-        f'border-radius:10px;padding:12px 14px;max-width:{width + 32}px;'
-        f'font-family:\'Inter\',-apple-system,sans-serif;color:#e6edf3;">'
+        f'<div style="background:linear-gradient(180deg,rgba(56,189,248,0.08) 0%,rgba(20,28,51,0) 64px),#141c33;'
+        f'border:1px solid rgba(148,177,255,0.22);border-top:2px solid #38bdf8;'
+        f'border-radius:12px;padding:14px 16px;max-width:{width + 32}px;'
+        f'font-family:\'DM Sans\',-apple-system,sans-serif;color:#edf2ff;box-shadow:0 8px 24px rgba(4,8,20,0.38);">'
         f'{hdr}'
         f'<img src="data:image/png;base64,{b64}" alt="{_html.escape(title or "vkholoviews chart")}" '
-        f'style="width:100%;max-width:{width}px;height:auto;border-radius:8px;border:1px solid #222730;display:block;"/>'
+        f'style="width:100%;max-width:{width}px;height:auto;border-radius:9px;border:1px solid rgba(148,177,255,0.18);display:block;"/>'
         f'</div>'
     )
 
@@ -275,23 +277,23 @@ def _render_canvas_card(spec: Dict[str, Any]) -> str:
             col = _html.escape(s["color"])
             pills.append(
                 f'<button type="button" data-idx="{idx}" style="display:inline-flex;align-items:center;gap:5px;'
-                f'background:#1a1f28;color:#e6edf3;border:1px solid #2e3541;border-radius:999px;'
-                f'padding:2px 9px;font-size:11.5px;font-weight:600;cursor:pointer;">'
+                f'background:#1a2442;color:#edf2ff;border:1px solid rgba(148,177,255,0.24);border-radius:8px;'
+                f'padding:3px 10px;font-size:11.5px;font-weight:600;font-family:inherit;cursor:pointer;">'
                 f'<span style="width:8px;height:8px;border-radius:50%;background:{col};display:inline-block;"></span>'
                 f'{nm}</button>'
             )
-        legend_html = '<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;">' + "".join(pills) + "</div>"
+        legend_html = '<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:9px;">' + "".join(pills) + "</div>"
 
     return f"""
-<div id="{uid}" style="position:relative;background:#14171c;border:1px solid #262b33;border-left:3px solid #8ab4f8;border-radius:10px;padding:12px 14px;max-width:{w + 32}px;font-family:'Inter',-apple-system,sans-serif;color:#e6edf3;user-select:none;">
-  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:8px;">
-    <span style="font-weight:700;font-size:15px;color:#ffffff;">{title}</span>
-    <span style="font-size:11.5px;color:#8b95a7;">Hover chart to inspect values</span>
+<div id="{uid}" style="position:relative;background:linear-gradient(180deg,rgba(56,189,248,0.08) 0%,rgba(20,28,51,0) 64px),#141c33;border:1px solid rgba(148,177,255,0.22);border-top:2px solid #38bdf8;border-radius:12px;padding:14px 16px;max-width:{w + 32}px;font-family:'DM Sans',-apple-system,sans-serif;color:#edf2ff;user-select:none;box-shadow:0 8px 24px rgba(4,8,20,0.38);">
+  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:10px;">
+    <span style="font-family:'Plus Jakarta Sans','DM Sans',-apple-system,sans-serif;font-weight:700;font-size:15px;letter-spacing:-0.01em;color:#ffffff;">{title}</span>
+    <span style="font-size:11.5px;color:#9eb0d1;">Hover chart to inspect values</span>
   </div>
   {legend_html}
   <div style="position:relative;">
-    <canvas id="{uid}_cvs" width="{w}" height="{h}" style="width:100%;max-width:{w}px;height:auto;background:#0f1115;border:1px solid #222730;border-radius:8px;display:block;cursor:crosshair;"></canvas>
-    <div id="{uid}_tip" style="display:none;position:absolute;pointer-events:none;background:rgba(15,17,21,0.95);border:1px solid #384252;border-radius:6px;padding:6px 9px;font-size:11.5px;font-family:'JetBrains Mono',monospace;color:#e6edf3;box-shadow:0 6px 18px rgba(0,0,0,0.45);z-index:10;white-space:nowrap;"></div>
+    <canvas id="{uid}_cvs" width="{w}" height="{h}" style="width:100%;max-width:{w}px;height:auto;background:#0d1326;border:1px solid rgba(148,177,255,0.18);border-radius:9px;display:block;cursor:crosshair;"></canvas>
+    <div id="{uid}_tip" style="display:none;position:absolute;pointer-events:none;background:rgba(11,16,32,0.96);border:1px solid rgba(148,177,255,0.34);border-radius:8px;padding:7px 10px;font-size:11.5px;font-family:'JetBrains Mono',monospace;color:#edf2ff;box-shadow:0 8px 22px rgba(4,8,20,0.55);z-index:10;white-space:nowrap;"></div>
   </div>
 </div>
 <script>
@@ -319,9 +321,9 @@ def _render_canvas_card(spec: Dict[str, Any]) -> str:
 
   function drawGrid(padL, padR, padT, padB, yMin, yMax) {{
     const pW = W - padL - padR, pH = H - padT - padB;
-    ctx.strokeStyle = "#1f2530";
+    ctx.strokeStyle = "rgba(148,177,255,0.12)";
     ctx.lineWidth = 1;
-    ctx.fillStyle = "#8b95a7";
+    ctx.fillStyle = "#9eb0d1";
     ctx.font = "11px 'JetBrains Mono', monospace";
     ctx.textAlign = "right";
     for (let i = 0; i <= 4; i++) {{
@@ -331,11 +333,11 @@ def _render_canvas_card(spec: Dict[str, Any]) -> str:
       ctx.beginPath(); ctx.moveTo(padL, py); ctx.lineTo(padL + pW, py); ctx.stroke();
       ctx.fillText(fmt(val), padL - 8, py + 4);
     }}
-    ctx.strokeStyle = "#2e3541";
+    ctx.strokeStyle = "rgba(148,177,255,0.22)";
     ctx.strokeRect(padL, padT, pW, pH);
     // Axis labels
-    ctx.fillStyle = "#9aa5b5";
-    ctx.font = "600 11.5px 'Inter', sans-serif";
+    ctx.fillStyle = "#c6d4f0";
+    ctx.font = "600 11.5px 'DM Sans', -apple-system, sans-serif";
     ctx.textAlign = "center";
     if (spec.xlabel) ctx.fillText(spec.xlabel, padL + pW / 2, H - 6);
     if (spec.ylabel) {{
@@ -348,7 +350,7 @@ def _render_canvas_card(spec: Dict[str, Any]) -> str:
   }}
 
   function draw() {{
-    ctx.fillStyle = "#0f1115";
+    ctx.fillStyle = "#0d1326";
     ctx.fillRect(0, 0, W, H);
 
     if (spec.kind === "bars") {{
@@ -372,17 +374,17 @@ def _render_canvas_card(spec: Dict[str, Any]) -> str:
         const top = Math.min(vy, zeroY), bh = Math.max(2, Math.abs(zeroY - vy));
         const isH = hover && hover.idx === i;
         ctx.fillStyle = isH ? "#ffffff" : spec.color;
-        ctx.globalAlpha = isH ? 0.95 : 0.85;
+        ctx.globalAlpha = isH ? 0.96 : 0.88;
         ctx.fillRect(bx, top, bw, bh);
         ctx.globalAlpha = 1;
         if (N <= 10) {{
-          ctx.fillStyle = "#c9d1d9";
+          ctx.fillStyle = "#edf2ff";
           ctx.font = "600 10.5px 'JetBrains Mono', monospace";
           ctx.textAlign = "center";
           ctx.fillText(fmt(v), bx + bw / 2, top - 5);
         }}
-        ctx.fillStyle = isH ? "#ffffff" : "#9aa5b5";
-        ctx.font = "11px 'Inter', sans-serif";
+        ctx.fillStyle = isH ? "#ffffff" : "#c6d4f0";
+        ctx.font = "11px 'DM Sans', -apple-system, sans-serif";
         if (angled) {{
           ctx.save();
           ctx.translate(bx + bw / 2, padT + pH + 10);
@@ -409,12 +411,12 @@ def _render_canvas_card(spec: Dict[str, Any]) -> str:
       for (let i = 0; i < N; i++) {{
         const bh = (counts[i] / yMax) * pH;
         const isH = hover && hover.idx === i;
-        ctx.fillStyle = isH ? "#72f1b8" : spec.color;
-        ctx.globalAlpha = isH ? 0.98 : 0.8;
+        ctx.fillStyle = isH ? "#34d399" : spec.color;
+        ctx.globalAlpha = isH ? 0.98 : 0.84;
         ctx.fillRect(padL + i * bw + 0.5, padT + pH - bh, Math.max(1, bw - 1), bh);
         ctx.globalAlpha = 1;
       }}
-      ctx.fillStyle = "#8b95a7";
+      ctx.fillStyle = "#9eb0d1";
       ctx.font = "11px 'JetBrains Mono', monospace";
       ctx.textAlign = "center";
       for (let t = 0; t <= 4; t++) {{
@@ -446,7 +448,7 @@ def _render_canvas_card(spec: Dict[str, Any]) -> str:
     drawGrid(padL, padR, padT, padB, yMin, yMax);
 
     // X ticks
-    ctx.fillStyle = "#8b95a7";
+    ctx.fillStyle = "#9eb0d1";
     ctx.font = "11px 'JetBrains Mono', monospace";
     ctx.textAlign = "center";
     for (let t = 0; t <= 4; t++) {{
@@ -534,7 +536,7 @@ def _render_canvas_card(spec: Dict[str, Any]) -> str:
       const idx = Math.max(0, Math.min(N - 1, Math.floor(((mx - padL) / pW) * N)));
       hover = {{idx}};
       draw();
-      showTip(mx, my, "[" + fmt(spec.edges[idx]) + ", " + fmt(spec.edges[idx + 1]) + "]<br>Count: <strong style='color:#72f1b8;'>" + spec.counts[idx] + "</strong>");
+      showTip(mx, my, "[" + fmt(spec.edges[idx]) + ", " + fmt(spec.edges[idx + 1]) + "]<br>Count: <strong style='color:#34d399;'>" + spec.counts[idx] + "</strong>");
       return;
     }}
 

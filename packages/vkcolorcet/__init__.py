@@ -8,7 +8,14 @@ from .palettes import (
     swatches,
 )
 
-# Expose top colormaps as direct module attributes (matching `import colorcet as cc; cc.fire, cc.bmy, ...`)
+# Expose top colormaps as direct module attributes (matching `import colorcet as cc; cc.vulkan_vivid, cc.fire, ...`)
+vulkan_vivid = palette["vulkan_vivid"]
+vulkan_vivid_r = palette["vulkan_vivid_r"]
+vulkan_vivid_plasma = palette["vulkan_vivid_plasma"]
+vulkan_vivid_plasma_r = palette["vulkan_vivid_plasma_r"]
+vulkan_vivid_ocean = palette["vulkan_vivid_ocean"]
+vulkan_vivid_ocean_r = palette["vulkan_vivid_ocean_r"]
+vulkan_vivid_cat = palette["vulkan_vivid_cat"]
 antigravity = palette["antigravity"]
 antigravity_r = palette["antigravity_r"]
 antigravity_violet = palette["antigravity_violet"]
@@ -47,4 +54,6 @@ __all__ = [
     "fire", "fire_r", "get_lut_gpu", "get_lut_u32", "get_rgb_lut", "glasbey", "glasbey_dark",
     "gray", "greens", "hsv", "hsv_r", "inferno", "kb", "kbc", "kg", "kr", "magma",
     "palette", "plasma", "rainbow", "reds", "swatches", "turbo", "viridis",
+    "vulkan_vivid", "vulkan_vivid_cat", "vulkan_vivid_ocean", "vulkan_vivid_ocean_r",
+    "vulkan_vivid_plasma", "vulkan_vivid_plasma_r", "vulkan_vivid_r",
 ]

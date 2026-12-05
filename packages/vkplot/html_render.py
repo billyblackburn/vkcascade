@@ -1,4 +1,4 @@
-"""vkplot.html_render: Antigravity-Dark interactive HTML5 <canvas> renderers for vkplot.charts."""
+"""vkplot.html_render: Vulkan-Vivid interactive HTML5 <canvas> renderers for vkplot.charts."""
 
 from __future__ import annotations
 
@@ -14,7 +14,7 @@ from PIL import Image
 
 
 class ChartImage:
-    """PIL.Image-compatible proxy that renders as an Antigravity-Dark HTML5 card in Jupyter/nbconvert."""
+    """PIL.Image-compatible proxy that renders as a Vulkan-Vivid HTML5 card in Jupyter/nbconvert."""
 
     def __init__(self, img: Image.Image, html_str: str):
         self._img = img
@@ -54,7 +54,7 @@ def _card_shell(
     subtitle: str,
     body_html: str,
     max_width: int = 920,
-    accent: str = "#8ab4f8",
+    accent: str = "#38bdf8",
 ) -> str:
     t_esc = _html.escape(title) if title else ""
     s_esc = _html.escape(subtitle) if subtitle else ""
@@ -62,29 +62,30 @@ def _card_shell(
     if t_esc or s_esc:
         header = (
             f'<div style="display:flex;justify-content:space-between;align-items:baseline;'
-            f'flex-wrap:wrap;gap:8px;margin-bottom:8px;">'
-            f'<div style="font-size:14px;font-weight:700;color:#e8eaed;">{t_esc}</div>'
-            f'<div style="font-size:11.5px;color:#8b949e;">{s_esc}</div>'
+            f'flex-wrap:wrap;gap:8px;margin-bottom:10px;">'
+            f'<div style="font-family:\'Plus Jakarta Sans\',\'DM Sans\',-apple-system,sans-serif;'
+            f'font-size:15px;font-weight:700;letter-spacing:-0.01em;color:#ffffff;">{t_esc}</div>'
+            f'<div style="font-size:11.5px;color:#9eb0d1;">{s_esc}</div>'
             f'</div>'
         )
     return (
-        f'<div id="{uid}_card" style="background:#14171c;border:1px solid #262b35;'
-        f'border-left:3px solid {accent};border-radius:10px;padding:14px 16px;margin:10px 0;'
-        f'max-width:{max_width}px;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;'
-        f'color:#e8eaed;box-sizing:border-box;">'
+        f'<div id="{uid}_card" style="background:linear-gradient(180deg,color-mix(in srgb,{accent} 9%,transparent) 0%,rgba(20,28,51,0) 64px),#141c33;'
+        f'border:1px solid rgba(148,177,255,0.22);border-top:2px solid {accent};border-radius:12px;padding:16px 18px;margin:12px 0;'
+        f'max-width:{max_width}px;font-family:\'DM Sans\',-apple-system,sans-serif;'
+        f'color:#edf2ff;box-sizing:border-box;box-shadow:0 8px 24px rgba(4,8,20,0.38);">'
         f'{header}{body_html}</div>'
     )
 
 
 def render_raster_card(img: Image.Image, title: str = "", subtitle: str = "Vulkan GPU Render") -> str:
-    """Wrap any PIL Image inside the matching Antigravity-Dark card frame."""
+    """Wrap any PIL Image inside the matching Vulkan-Vivid card frame."""
     uid = _uid("vkpr")
     b64 = _pil_to_b64(img)
     body = (
-        f'<div style="background:#0f1115;border:1px solid #262b35;border-radius:8px;'
-        f'padding:6px;text-align:center;overflow:hidden;">'
+        f'<div style="background:#0d1326;border:1px solid rgba(148,177,255,0.18);border-radius:10px;'
+        f'padding:8px;text-align:center;overflow:hidden;">'
         f'<img src="data:image/png;base64,{b64}" class="vkp-raster" '
-        f'style="max-width:100%;height:auto;display:block;margin:0 auto;border-radius:4px;" />'
+        f'style="max-width:100%;height:auto;display:block;margin:0 auto;border-radius:6px;" />'
         f'</div>'
     )
     return _card_shell(uid, title, subtitle, body, max_width=max(560, min(960, img.width + 48)))
@@ -124,9 +125,9 @@ def render_line_chart_html(
     height: int = 330,
     y_min: Optional[float] = None,
 ) -> str:
-    """Render an interactive Antigravity-Dark HTML5 Canvas multi-series line chart."""
+    """Render an interactive Vulkan-Vivid HTML5 Canvas multi-series line chart."""
     uid = _uid("vkpl")
-    palette = ["#8ab4f8", "#72f1b8", "#c099ff", "#fede5d", "#ff7edb", "#ff9e64"]
+    palette = ["#38bdf8", "#34d399", "#c084fc", "#fbbf24", "#e879f9", "#fb923c"]
     series_data = []
     for idx, (xs, ys, col, lw, lbl) in enumerate(parsed_series):
         x_arr = np.asarray(xs, dtype=np.float64).ravel()
@@ -141,12 +142,11 @@ def render_line_chart_html(
             for i in range(n)
             if np.isfinite(x_arr[i]) and np.isfinite(y_arr[i])
         ]
-        # Remap harsh SynthWave colors to readable Antigravity-Dark hues if desired, keep custom
         c_use = col if col else palette[idx % len(palette)]
         series_data.append({
             "label": lbl or f"Series {idx + 1}",
             "color": c_use,
-            "lw": max(1.5, float(lw)),
+            "lw": max(1.8, float(lw)),
             "pts": pts,
         })
 
@@ -168,24 +168,24 @@ def render_line_chart_html(
         for idx, s in enumerate(series_data):
             pills.append(
                 f'<button type="button" data-idx="{idx}" '
-                f'style="display:inline-flex;align-items:center;gap:6px;background:#1c2128;'
-                f'border:1px solid #30363d;border-radius:999px;padding:3px 10px;font-size:11.5px;'
-                f'color:#e8eaed;cursor:pointer;font-family:inherit;">'
+                f'style="display:inline-flex;align-items:center;gap:6px;background:#1a2442;'
+                f'border:1px solid rgba(148,177,255,0.24);border-radius:8px;padding:4px 10px;font-size:11.5px;'
+                f'font-weight:600;color:#edf2ff;cursor:pointer;font-family:inherit;">'
                 f'<span style="width:9px;height:9px;border-radius:50%;background:{_html.escape(s["color"])};display:inline-block;"></span>'
                 f'{_html.escape(s["label"])}</button>'
             )
         legend_html = (
-            f'<div id="{uid}_leg" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;">'
+            f'<div id="{uid}_leg" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:9px;">'
             f'{"".join(pills)}</div>'
         )
 
     body = (
         f'{legend_html}'
-        f'<div style="position:relative;background:#0f1115;border:1px solid #262b35;border-radius:8px;overflow:hidden;">'
+        f'<div style="position:relative;background:#0d1326;border:1px solid rgba(148,177,255,0.18);border-radius:10px;overflow:hidden;">'
         f'<canvas id="{uid}_cv" style="display:block;width:100%;height:auto;cursor:crosshair;"></canvas>'
         f'<div id="{uid}_tip" style="display:none;position:absolute;pointer-events:none;'
-        f'background:rgba(20,23,28,0.96);border:1px solid #3c4454;border-radius:6px;'
-        f'padding:6px 9px;font-size:11.5px;color:#e8eaed;box-shadow:0 4px 12px rgba(0,0,0,0.45);'
+        f'background:rgba(11,16,32,0.96);border:1px solid rgba(148,177,255,0.34);border-radius:8px;'
+        f'padding:7px 10px;font-size:11.5px;font-family:\'JetBrains Mono\',monospace;color:#edf2ff;box-shadow:0 8px 20px rgba(4,8,20,0.55);'
         f'white-space:nowrap;z-index:5;"></div>'
         f'</div>'
         f'<script>(function(){{'
@@ -219,9 +219,9 @@ def render_line_chart_html(
         f'  const sx=x=>pad.l+(x-b.xmin)/(b.xmax-b.xmin)*pw;'
         f'  const sy=y=>pad.t+ph-(y-b.ymin)/(b.ymax-b.ymin)*ph;'
         f'  ctx.save();ctx.scale(dpr,dpr);'
-        f'  ctx.fillStyle="#0f1115";ctx.fillRect(0,0,W,H);'
-        f'  ctx.strokeStyle="#21262d";ctx.lineWidth=1;'
-        f'  ctx.font="11px system-ui,sans-serif";ctx.fillStyle="#8b949e";'
+        f'  ctx.fillStyle="#0d1326";ctx.fillRect(0,0,W,H);'
+        f'  ctx.strokeStyle="rgba(148,177,255,0.12)";ctx.lineWidth=1;'
+        f'  ctx.font="11px \'JetBrains Mono\',monospace";ctx.fillStyle="#9eb0d1";'
         f'  for(let g=0;g<=4;g++){{'
         f'    const gy=pad.t+g*ph/4,val=b.ymax-g*(b.ymax-b.ymin)/4;'
         f'    ctx.beginPath();ctx.moveTo(pad.l,gy);ctx.lineTo(W-pad.r,gy);ctx.stroke();'
@@ -232,19 +232,20 @@ def render_line_chart_html(
         f'    ctx.beginPath();ctx.moveTo(gx,pad.t);ctx.lineTo(gx,H-pad.b);ctx.stroke();'
         f'    ctx.textAlign="center";ctx.fillText(fmt(val),gx,H-pad.b+15);'
         f'  }}'
-        f'  if(D.xLabel){{ctx.fillStyle="#b0b8c4";ctx.textAlign="center";ctx.fillText(D.xLabel,pad.l+pw/2,H-6);}}'
-        f'  if(D.yLabel){{ctx.save();ctx.translate(14,pad.t+ph/2);ctx.rotate(-Math.PI/2);ctx.fillStyle="#b0b8c4";ctx.textAlign="center";ctx.fillText(D.yLabel,0,0);ctx.restore();}}'
+        f'  ctx.font="600 11.5px \'DM Sans\',-apple-system,sans-serif";'
+        f'  if(D.xLabel){{ctx.fillStyle="#c6d4f0";ctx.textAlign="center";ctx.fillText(D.xLabel,pad.l+pw/2,H-6);}}'
+        f'  if(D.yLabel){{ctx.save();ctx.translate(14,pad.t+ph/2);ctx.rotate(-Math.PI/2);ctx.fillStyle="#c6d4f0";ctx.textAlign="center";ctx.fillText(D.yLabel,0,0);ctx.restore();}}'
         f'  if(D.hlines){{'
         f'    D.hlines.forEach(h=>{{'
-        f'      const hy=sy(h[0]);ctx.save();ctx.setLineDash([5,4]);ctx.strokeStyle=h[2]||"#fede5d";ctx.lineWidth=1.2;'
+        f'      const hy=sy(h[0]);ctx.save();ctx.setLineDash([5,4]);ctx.strokeStyle=h[2]||"#fbbf24";ctx.lineWidth=1.2;'
         f'      ctx.beginPath();ctx.moveTo(pad.l,hy);ctx.lineTo(W-pad.r,hy);ctx.stroke();ctx.restore();'
-        f'      if(h[1]){{ctx.fillStyle=h[2]||"#fede5d";ctx.textAlign="right";ctx.fillText(h[1],W-pad.r-4,Math.max(pad.t+11,hy-4));}}'
+        f'      if(h[1]){{ctx.fillStyle=h[2]||"#fbbf24";ctx.textAlign="right";ctx.fillText(h[1],W-pad.r-4,Math.max(pad.t+11,hy-4));}}'
         f'    }});'
         f'  }}'
         f'  if(D.vline){{'
-        f'    const vx=sx(D.vline[0]);ctx.save();ctx.setLineDash([4,4]);ctx.strokeStyle="#ff7edb";ctx.lineWidth=1.6;'
+        f'    const vx=sx(D.vline[0]);ctx.save();ctx.setLineDash([4,4]);ctx.strokeStyle="#e879f9";ctx.lineWidth=1.6;'
         f'    ctx.beginPath();ctx.moveTo(vx,pad.t);ctx.lineTo(vx,H-pad.b);ctx.stroke();ctx.restore();'
-        f'    if(D.vline[1]){{ctx.fillStyle="#ff7edb";ctx.textAlign="left";ctx.fillText(D.vline[1],vx+6,pad.t+14);}}'
+        f'    if(D.vline[1]){{ctx.fillStyle="#e879f9";ctx.textAlign="left";ctx.fillText(D.vline[1],vx+6,pad.t+14);}}'
         f'  }}'
         f'  D.series.forEach((s,i)=>{{'
         f'    if(hidden.has(i)||s.pts.length<2)return;'
@@ -254,7 +255,7 @@ def render_line_chart_html(
         f'  }});'
         f'  if(hoverX!==null){{'
         f'    const xv=b.xmin+(hoverX-pad.l)/pw*(b.xmax-b.xmin);'
-        f'    ctx.strokeStyle="rgba(138,180,248,0.45)";ctx.lineWidth=1;'
+        f'    ctx.strokeStyle="rgba(56,189,248,0.55)";ctx.lineWidth=1;'
         f'    ctx.beginPath();ctx.moveTo(hoverX,pad.t);ctx.lineTo(hoverX,H-pad.b);ctx.stroke();'
         f'    const rows=[];'
         f'    D.series.forEach((s,i)=>{{'
@@ -262,10 +263,10 @@ def render_line_chart_html(
         f'      let best=s.pts[0],bd=Math.abs(best[0]-xv);'
         f'      for(let k=1;k<s.pts.length;k++){{const d=Math.abs(s.pts[k][0]-xv);if(d<bd){{bd=d;best=s.pts[k];}}}}'
         f'      const px=sx(best[0]),py=sy(best[1]);'
-        f'      ctx.fillStyle=s.color;ctx.beginPath();ctx.arc(px,py,3.5,0,Math.PI*2);ctx.fill();'
+        f'      ctx.fillStyle=s.color;ctx.beginPath();ctx.arc(px,py,3.8,0,Math.PI*2);ctx.fill();'
         f'      rows.push("<div style=\\"display:flex;align-items:center;gap:6px;\\"><span style=\\"width:8px;height:8px;border-radius:50%;background:"+s.color+";display:inline-block;\\"></span><span>"+s.label+": <b>"+fmt(best[1])+"</b></span></div>");'
         f'    }});'
-        f'    tip.innerHTML="<div style=\\"color:#8b949e;margin-bottom:3px;\\">x = "+fmt(xv)+"</div>"+rows.join("");'
+        f'    tip.innerHTML="<div style=\\"color:#9eb0d1;margin-bottom:3px;\\">x = "+fmt(xv)+"</div>"+rows.join("");'
         f'    tip.style.display="block";'
         f'    const rect=cv.getBoundingClientRect();'
         f'    const tx=(hoverX/W)*rect.width+12,ty=14;'
@@ -288,12 +289,12 @@ def render_barh_chart_html(
     values: Sequence[float],
     *,
     title: str = "",
-    positive_color: str = "#72f1b8",
-    negative_color: str = "#ff7edb",
+    positive_color: str = "#34d399",
+    negative_color: str = "#fb7185",
     width: int = 760,
     height: Optional[int] = None,
 ) -> str:
-    """Render an interactive Antigravity-Dark HTML5 Canvas horizontal bar chart."""
+    """Render an interactive Vulkan-Vivid HTML5 Canvas horizontal bar chart."""
     uid = _uid("vkpb")
     vals = [round(float(v), 5) for v in values]
     lbls = [str(l) for l in labels]
@@ -309,11 +310,11 @@ def render_barh_chart_html(
     data_json = json.dumps(payload)
 
     body = (
-        f'<div style="position:relative;background:#0f1115;border:1px solid #262b35;border-radius:8px;overflow:hidden;">'
+        f'<div style="position:relative;background:#0d1326;border:1px solid rgba(148,177,255,0.18);border-radius:10px;overflow:hidden;">'
         f'<canvas id="{uid}_cv" style="display:block;width:100%;height:auto;cursor:pointer;"></canvas>'
         f'<div id="{uid}_tip" style="display:none;position:absolute;pointer-events:none;'
-        f'background:rgba(20,23,28,0.96);border:1px solid #3c4454;border-radius:6px;'
-        f'padding:6px 10px;font-size:12px;color:#e8eaed;box-shadow:0 4px 12px rgba(0,0,0,0.45);'
+        f'background:rgba(11,16,32,0.96);border:1px solid rgba(148,177,255,0.34);border-radius:8px;'
+        f'padding:7px 10px;font-size:12px;font-family:\'JetBrains Mono\',monospace;color:#edf2ff;box-shadow:0 8px 20px rgba(4,8,20,0.55);'
         f'white-space:nowrap;z-index:5;"></div>'
         f'</div>'
         f'<script>(function(){{'
@@ -334,21 +335,22 @@ def render_barh_chart_html(
         f'let hoverIdx=-1;'
         f'function draw(){{'
         f'  ctx.save();ctx.scale(dpr,dpr);'
-        f'  ctx.fillStyle="#0f1115";ctx.fillRect(0,0,W,H);'
-        f'  ctx.strokeStyle="#30363d";ctx.lineWidth=1;'
+        f'  ctx.fillStyle="#0d1326";ctx.fillRect(0,0,W,H);'
+        f'  ctx.strokeStyle="rgba(148,177,255,0.28)";ctx.lineWidth=1;'
         f'  ctx.beginPath();ctx.moveTo(xZero,padT);ctx.lineTo(xZero,H-padB);ctx.stroke();'
-        f'  ctx.font="12px system-ui,sans-serif";'
         f'  D.labels.forEach((lbl,i)=>{{'
         f'    const y=padT+i*rowH,v=D.values[i],bh=Math.max(10,Math.min(18,rowH-8)),by=y+(rowH-bh)/2;'
-        f'    if(i===hoverIdx){{ctx.fillStyle="rgba(138,180,248,0.08)";ctx.fillRect(4,y+1,W-8,rowH-2);}}'
-        f'    ctx.fillStyle=i===hoverIdx?"#ffffff":"#c9d1d9";ctx.textAlign="right";'
+        f'    if(i===hoverIdx){{ctx.fillStyle="rgba(56,189,248,0.12)";ctx.fillRect(4,y+1,W-8,rowH-2);}}'
+        f'    ctx.font="500 12px \'DM Sans\',-apple-system,sans-serif";'
+        f'    ctx.fillStyle=i===hoverIdx?"#ffffff":"#c6d4f0";ctx.textAlign="right";'
         f'    const sLbl=lbl.length>28?lbl.slice(0,26)+"…":lbl;'
         f'    ctx.fillText(sLbl,labelW-10,by+bh-3);'
         f'    const bw=v*scale,x0=Math.min(xZero,xZero+bw),wBar=Math.max(2,Math.abs(bw));'
         f'    ctx.fillStyle=v>=0?D.pos:D.neg;'
-        f'    ctx.globalAlpha=hoverIdx===-1||i===hoverIdx?0.92:0.45;'
+        f'    ctx.globalAlpha=hoverIdx===-1||i===hoverIdx?0.94:0.45;'
         f'    ctx.fillRect(x0,by,wBar,bh);ctx.globalAlpha=1;'
-        f'    ctx.fillStyle="#e8eaed";ctx.textAlign=v>=0?"left":"right";'
+        f'    ctx.font="500 11.5px \'JetBrains Mono\',monospace";'
+        f'    ctx.fillStyle="#edf2ff";ctx.textAlign=v>=0?"left":"right";'
         f'    const tx=v>=0?x0+wBar+6:x0-6;'
         f'    ctx.fillText((hasNeg&&v>=0?"+":"")+v.toFixed(3),tx,by+bh-3);'
         f'  }});'
@@ -369,7 +371,7 @@ def render_barh_chart_html(
         f'draw();'
         f'}})();</script>'
     )
-    return _card_shell(uid, title, "Hover bars for exact values", body, max_width=860, accent="#72f1b8")
+    return _card_shell(uid, title, "Hover bars for exact values", body, max_width=860, accent="#34d399")
 
 
 def render_confusion_matrix_html(
@@ -400,11 +402,11 @@ def render_confusion_matrix_html(
     data_json = json.dumps(payload)
 
     body = (
-        f'<div style="position:relative;background:#0f1115;border:1px solid #262b35;border-radius:8px;overflow:hidden;display:inline-block;max-width:100%;">'
+        f'<div style="position:relative;background:#0d1326;border:1px solid rgba(148,177,255,0.18);border-radius:10px;overflow:hidden;display:inline-block;max-width:100%;">'
         f'<canvas id="{uid}_cv" style="display:block;max-width:100%;height:auto;cursor:pointer;"></canvas>'
         f'<div id="{uid}_tip" style="display:none;position:absolute;pointer-events:none;'
-        f'background:rgba(20,23,28,0.96);border:1px solid #3c4454;border-radius:6px;'
-        f'padding:6px 10px;font-size:11.5px;color:#e8eaed;box-shadow:0 4px 12px rgba(0,0,0,0.45);'
+        f'background:rgba(11,16,32,0.96);border:1px solid rgba(148,177,255,0.34);border-radius:8px;'
+        f'padding:7px 10px;font-size:11.5px;font-family:\'JetBrains Mono\',monospace;color:#edf2ff;box-shadow:0 8px 20px rgba(4,8,20,0.55);'
         f'white-space:nowrap;z-index:5;"></div>'
         f'</div>'
         f'<script>(function(){{'
@@ -419,18 +421,18 @@ def render_confusion_matrix_html(
         f'const rowSums=D.cm.map(r=>r.reduce((a,b)=>a+b,0)||1);'
         f'let hr=-1,hc=-1;'
         f'function heat(t,diag){{'
-        f'  if(diag){{const r=Math.round(20+t*94),g=Math.round(35+t*206),b=Math.round(45+t*139);return "rgb("+r+","+g+","+b+")";}}'
-        f'  const r=Math.round(24+t*220),g=Math.round(26+t*78),b=Math.round(36+t*140);return "rgb("+r+","+g+","+b+")";'
+        f'  if(diag){{const r=Math.round(18+t*34),g=Math.round(42+t*169),b=Math.round(68+t*85);return "rgb("+r+","+g+","+b+")";}}'
+        f'  const r=Math.round(24+t*227),g=Math.round(26+t*87),b=Math.round(52+t*81);return "rgb("+r+","+g+","+b+")";'
         f'}}'
         f'function draw(){{'
         f'  ctx.save();ctx.scale(dpr,dpr);'
-        f'  ctx.fillStyle="#0f1115";ctx.fillRect(0,0,W,H);'
-        f'  ctx.font="11px system-ui,sans-serif";'
+        f'  ctx.fillStyle="#0d1326";ctx.fillRect(0,0,W,H);'
+        f'  ctx.font="600 11px \'DM Sans\',-apple-system,sans-serif";'
         f'  for(let i=0;i<k;i++){{'
-        f'    ctx.fillStyle="#8ab4f8";ctx.textAlign="center";'
+        f'    ctx.fillStyle="#38bdf8";ctx.textAlign="center";'
         f'    const sCol=D.names[i].length>7?D.names[i].slice(0,6)+"…":D.names[i];'
         f'    ctx.fillText(sCol,D.padL+i*D.cell+D.cell/2,D.padT-10);'
-        f'    ctx.fillStyle="#c9d1d9";ctx.textAlign="right";'
+        f'    ctx.fillStyle="#c6d4f0";ctx.textAlign="right";'
         f'    const sRow=D.names[i].length>14?D.names[i].slice(0,13)+"…":D.names[i];'
         f'    ctx.fillText(sRow,D.padL-10,D.padT+i*D.cell+D.cell/2+4);'
         f'  }}'
@@ -440,7 +442,7 @@ def render_confusion_matrix_html(
         f'      const x=D.padL+c*D.cell,y=D.padT+r*D.cell;'
         f'      ctx.fillStyle=heat(t,r===c);ctx.fillRect(x+1,y+1,D.cell-2,D.cell-2);'
         f'      if(r===hr&&c===hc){{ctx.strokeStyle="#ffffff";ctx.lineWidth=2;ctx.strokeRect(x+2,y+2,D.cell-4,D.cell-4);}}'
-        f'      ctx.fillStyle=t>0.55?"#0f1115":"#e8eaed";ctx.textAlign="center";ctx.font="bold 11.5px system-ui,sans-serif";'
+        f'      ctx.fillStyle=t>0.55?"#0b1020":"#edf2ff";ctx.textAlign="center";ctx.font="700 11.5px \'JetBrains Mono\',monospace";'
         f'      ctx.fillText(String(v),x+D.cell/2,y+D.cell/2+4);'
         f'    }}'
         f'  }}'
@@ -469,7 +471,7 @@ def render_confusion_matrix_html(
         f"Accuracy {acc:.1f}% ({total:,} samples) · Hover cells",
         body,
         max_width=max(420, w + 40),
-        accent="#c099ff",
+        accent="#c084fc",
     )
 
 
@@ -489,14 +491,14 @@ def render_pred_vs_actual_html(
     data_json = json.dumps(payload)
 
     body = (
-        f'<div style="position:relative;background:#0f1115;border:1px solid #262b35;border-radius:8px;overflow:hidden;">'
+        f'<div style="position:relative;background:#0d1326;border:1px solid rgba(148,177,255,0.18);border-radius:10px;overflow:hidden;">'
         f'<img id="{uid}_img" src="data:image/png;base64,{b64}" class="vkp-raster" '
         f'style="display:block;width:100%;height:auto;cursor:crosshair;" />'
         f'<div id="{uid}_tip" style="display:none;position:absolute;pointer-events:none;'
-        f'background:rgba(20,23,28,0.95);border:1px solid #3c4454;border-radius:6px;'
-        f'padding:5px 9px;font-size:11px;color:#e8eaed;white-space:nowrap;z-index:5;"></div>'
+        f'background:rgba(11,16,32,0.96);border:1px solid rgba(148,177,255,0.34);border-radius:8px;'
+        f'padding:6px 10px;font-size:11px;font-family:\'JetBrains Mono\',monospace;color:#edf2ff;white-space:nowrap;z-index:5;"></div>'
         f'</div>'
-        f'<div style="display:flex;justify-content:space-between;font-size:11px;color:#8b949e;margin-top:5px;">'
+        f'<div style="display:flex;justify-content:space-between;font-size:11px;color:#9eb0d1;margin-top:6px;">'
         f'<span>X: Actual ({lo:,.1f} – {hi:,.1f})</span>'
         f'<span>Y: Predicted · dashed = perfect y=x</span>'
         f'</div>'
@@ -511,7 +513,7 @@ def render_pred_vs_actual_html(
         f'  const fx=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width));'
         f'  const fy=Math.max(0,Math.min(1,1-(e.clientY-r.top)/r.height));'
         f'  const act=D.lo+fx*(D.hi-D.lo),pred=D.lo+fy*(D.hi-D.lo),err=pred-act;'
-        f'  tip.innerHTML="Actual: <b>"+fmt(act)+"</b> · Pred: <b>"+fmt(pred)+"</b><br>Error: <span style=\\"color:"+(Math.abs(err)<(D.hi-D.lo)*0.08?"#72f1b8":"#ff7edb")+"\\">"+(err>=0?"+":"")+fmt(err)+"</span>";'
+        f'  tip.innerHTML="Actual: <b>"+fmt(act)+"</b> · Pred: <b>"+fmt(pred)+"</b><br>Error: <span style=\\"color:"+(Math.abs(err)<(D.hi-D.lo)*0.08?"#34d399":"#fb7185")+"\\">"+(err>=0?"+":"")+fmt(err)+"</span>";'
         f'  tip.style.display="block";'
         f'  tip.style.left=Math.min(r.width-tip.offsetWidth-8,Math.max(6,e.clientX-r.left+12))+"px";'
         f'  tip.style.top=Math.max(6,e.clientY-r.top-40)+"px";'
@@ -520,4 +522,4 @@ def render_pred_vs_actual_html(
         f'}})();</script>'
     )
     sub = f"{n_points:,} pts · GPU Datashader" if n_points else "GPU Datashader"
-    return _card_shell(uid, title, sub, body, max_width=520, accent="#fede5d")
+    return _card_shell(uid, title, sub, body, max_width=520, accent="#fbbf24")

@@ -12,12 +12,7 @@ import vkpandas as vpd
 import vkshader as vks
 
 
-_DEFAULT_CAT_PALETTE = [
-    "#38bdf8", "#f97316", "#22c55e", "#e879f9", "#facc15",
-    "#f43f5e", "#2dd4bf", "#a78bfa", "#fb7185", "#84cc16",
-    "#60a5fa", "#fbbf24", "#34d399", "#c084fc", "#f87171",
-    "#06b6d4",
-]
+_DEFAULT_CAT_PALETTE = list(cc.vulkan_vivid_cat)
 
 
 def _hex_to_rgb(h: str) -> Tuple[int, int, int]:

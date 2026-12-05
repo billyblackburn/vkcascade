@@ -606,7 +606,6 @@ def build_reference() -> Tuple[int, int]:
       cursor: pointer; white-space: nowrap; flex-shrink: 0;
     }}
     .grp-btn[aria-pressed="true"] {{ background: var(--vk-accent); border-color: var(--vk-accent); color: #0b1020; }}
-    html[data-theme="light"] .grp-btn[aria-pressed="true"] {{ color: #ffffff; }}
     .pill-bar {{ display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 26px; }}
     .pkg-pill {{
       text-decoration: none; display: inline-flex; align-items: center; gap: 6px;
@@ -615,7 +614,6 @@ def build_reference() -> Tuple[int, int]:
       color: var(--vk-text-strong);
     }}
     .pkg-pill code {{ background: none; padding: 0; color: var(--accent); font-size: 12.8px; }}
-    html[data-theme="light"] .pkg-pill code {{ color: var(--vk-text-strong); }}
     .pkg-pill .cnt {{ font-size: 11.5px; color: var(--vk-muted); font-weight: 600; font-variant-numeric: tabular-nums; }}
     .pkg-sec {{
       margin-bottom: 30px; background-color: var(--vk-surface);
@@ -625,10 +623,8 @@ def build_reference() -> Tuple[int, int]:
     }}
     .pkg-head {{ display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap; }}
     .pkg-cat {{ font-size: 12.5px; font-weight: 700; color: var(--accent); }}
-    html[data-theme="light"] .pkg-cat {{ color: var(--vk-accent); }}
     .pkg-sec h2 {{ margin: 4px 0 8px; font-size: 23px; color: var(--vk-text-strong); }}
     .pkg-sec h2 code {{ color: var(--accent); background: none; padding: 0; font-size: 23px; }}
-    html[data-theme="light"] .pkg-sec h2 code {{ color: var(--vk-accent); }}
     .pkg-eq {{ font-size: 14px; font-weight: 500; color: var(--vk-muted); }}
     .pkg-count {{ font-size: 13px; font-weight: 600; color: var(--vk-muted); font-variant-numeric: tabular-nums; }}
     .pkg-sum {{ margin: 0 0 14px; color: var(--vk-muted); font-size: 14.5px; line-height: 1.58; }}
@@ -661,11 +657,10 @@ def build_reference() -> Tuple[int, int]:
     <div class="nav-inner">
       <div class="nav-group">
         <a href="index.html">&larr; Book Home</a>
-        <a class="gloss" href="glossary.html">Acronym Glossary</a>
       </div>
       <span class="nav-title">vkdata API Reference &middot; {len(PACKAGES)} Packages</span>
       <div class="nav-group">
-        <button type="button" class="vk-theme-cycle">Theme: Vivid</button>
+        <a class="gloss" href="glossary.html">Acronym Glossary &rarr;</a>
       </div>
     </div>
   </nav>

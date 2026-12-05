@@ -53,41 +53,41 @@ class PerceptronPlayground(_BasePlayground):
     def _repr_html_(self) -> str:
         uid = "vkp_perc_" + uuid.uuid4().hex[:8]
         return f"""
-<div id="{uid}" style="background:#14171c;border:1px solid #262b33;border-left:3px solid #8ab4f8;border-radius:10px;padding:14px 16px;max-width:{self.width + 36}px;font-family:'Inter',-apple-system,sans-serif;color:#e6edf3;user-select:none;">
+<div id="{uid}" style="background:#141c33;border:1px solid rgba(148,177,255,0.22);border-top:2px solid #38bdf8;border-radius:10px;padding:14px 16px;max-width:{self.width + 36}px;font-family:'DM Sans',-apple-system,sans-serif;color:#edf2ff;user-select:none;">
   <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
     <span style="font-weight:700;font-size:15.5px;color:#ffffff;">{self.title}</span>
-    <span style="font-size:12px;color:#8b95a7;">Slide w&#8321;, w&#8322;, b or click Auto-Train &middot; Try XOR!</span>
+    <span style="font-size:12px;color:#9eb0d1;">Slide w&#8321;, w&#8322;, b or click Auto-Train &middot; Try XOR!</span>
   </div>
   <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;align-items:center;">
-    <span style="font-size:12.5px;color:#8b95a7;font-weight:600;margin-right:2px;">Gate:</span>
-    <button type="button" data-ds="AND" style="background:#1a1f28;color:#8ab4f8;border:1px solid #2e3541;border-radius:6px;padding:4px 10px;font-size:12.5px;font-weight:700;cursor:pointer;">AND</button>
-    <button type="button" data-ds="OR" style="background:#1a1f28;color:#72f1b8;border:1px solid #2e3541;border-radius:6px;padding:4px 10px;font-size:12.5px;font-weight:700;cursor:pointer;">OR</button>
-    <button type="button" data-ds="NAND" style="background:#1a1f28;color:#c099ff;border:1px solid #2e3541;border-radius:6px;padding:4px 10px;font-size:12.5px;font-weight:700;cursor:pointer;">NAND</button>
-    <button type="button" data-ds="XOR" style="background:#1a1f28;color:#f2a679;border:1px solid #2e3541;border-radius:6px;padding:4px 10px;font-size:12.5px;font-weight:700;cursor:pointer;">XOR (Impossible!)</button>
+    <span style="font-size:12.5px;color:#9eb0d1;font-weight:600;margin-right:2px;">Gate:</span>
+    <button type="button" data-ds="AND" style="background:#1a2442;color:#38bdf8;border:1px solid rgba(148,177,255,0.24);border-radius:6px;padding:4px 10px;font-size:12.5px;font-weight:700;cursor:pointer;">AND</button>
+    <button type="button" data-ds="OR" style="background:#1a2442;color:#34d399;border:1px solid rgba(148,177,255,0.24);border-radius:6px;padding:4px 10px;font-size:12.5px;font-weight:700;cursor:pointer;">OR</button>
+    <button type="button" data-ds="NAND" style="background:#1a2442;color:#c084fc;border:1px solid rgba(148,177,255,0.24);border-radius:6px;padding:4px 10px;font-size:12.5px;font-weight:700;cursor:pointer;">NAND</button>
+    <button type="button" data-ds="XOR" style="background:#1a2442;color:#fb923c;border:1px solid rgba(148,177,255,0.24);border-radius:6px;padding:4px 10px;font-size:12.5px;font-weight:700;cursor:pointer;">XOR (Impossible!)</button>
     <span style="flex:1;"></span>
-    <button type="button" data-act="train" style="background:#1f3a60;color:#ffffff;border:1px solid #4c7bd9;border-radius:6px;padding:4px 12px;font-size:12.5px;font-weight:700;cursor:pointer;">&#9654; Auto-Train</button>
-    <button type="button" data-act="reset" style="background:#1a1f28;color:#b0bac9;border:1px solid #2e3541;border-radius:6px;padding:4px 10px;font-size:12.5px;font-weight:600;cursor:pointer;">Reset</button>
+    <button type="button" data-act="train" style="background:#1f3a60;color:#ffffff;border:1px solid #38bdf8;border-radius:6px;padding:4px 12px;font-size:12.5px;font-weight:700;cursor:pointer;">&#9654; Auto-Train</button>
+    <button type="button" data-act="reset" style="background:#1a2442;color:#c6d4f0;border:1px solid rgba(148,177,255,0.24);border-radius:6px;padding:4px 10px;font-size:12.5px;font-weight:600;cursor:pointer;">Reset</button>
   </div>
-  <canvas id="{uid}_cvs" width="{self.width}" height="{self.height}" style="width:100%;max-width:{self.width}px;height:auto;background:#0f1115;border:1px solid #222730;border-radius:8px;display:block;"></canvas>
+  <canvas id="{uid}_cvs" width="{self.width}" height="{self.height}" style="width:100%;max-width:{self.width}px;height:auto;background:#0d1326;border:1px solid rgba(148,177,255,0.18);border-radius:8px;display:block;"></canvas>
   <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-top:10px;">
-    <label style="font-size:12.5px;color:#b0bac9;display:flex;flex-direction:column;gap:3px;">
-      <span>Weight <code>w&#8321;</code>: <strong id="{uid}_w1v" style="color:#8ab4f8;">1.00</strong></span>
-      <input id="{uid}_w1" type="range" min="-5" max="5" step="0.05" value="1.0" style="accent-color:#8ab4f8;cursor:pointer;">
+    <label style="font-size:12.5px;color:#c6d4f0;display:flex;flex-direction:column;gap:3px;">
+      <span>Weight <code>w&#8321;</code>: <strong id="{uid}_w1v" style="color:#38bdf8;">1.00</strong></span>
+      <input id="{uid}_w1" type="range" min="-5" max="5" step="0.05" value="1.0" style="accent-color:#38bdf8;cursor:pointer;">
     </label>
-    <label style="font-size:12.5px;color:#b0bac9;display:flex;flex-direction:column;gap:3px;">
-      <span>Weight <code>w&#8322;</code>: <strong id="{uid}_w2v" style="color:#72f1b8;">1.00</strong></span>
-      <input id="{uid}_w2" type="range" min="-5" max="5" step="0.05" value="1.0" style="accent-color:#72f1b8;cursor:pointer;">
+    <label style="font-size:12.5px;color:#c6d4f0;display:flex;flex-direction:column;gap:3px;">
+      <span>Weight <code>w&#8322;</code>: <strong id="{uid}_w2v" style="color:#34d399;">1.00</strong></span>
+      <input id="{uid}_w2" type="range" min="-5" max="5" step="0.05" value="1.0" style="accent-color:#34d399;cursor:pointer;">
     </label>
-    <label style="font-size:12.5px;color:#b0bac9;display:flex;flex-direction:column;gap:3px;">
-      <span>Bias <code>b</code>: <strong id="{uid}_bv" style="color:#fede5d;">-1.50</strong></span>
-      <input id="{uid}_b" type="range" min="-5" max="5" step="0.05" value="-1.5" style="accent-color:#fede5d;cursor:pointer;">
+    <label style="font-size:12.5px;color:#c6d4f0;display:flex;flex-direction:column;gap:3px;">
+      <span>Bias <code>b</code>: <strong id="{uid}_bv" style="color:#fbbf24;">-1.50</strong></span>
+      <input id="{uid}_b" type="range" min="-5" max="5" step="0.05" value="-1.5" style="accent-color:#fbbf24;cursor:pointer;">
     </label>
   </div>
-  <div style="margin-top:10px;background:#0f1115;border:1px solid #222730;border-radius:8px;padding:8px 12px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;font-size:12.5px;">
-    <span id="{uid}_eq" style="font-family:'JetBrains Mono',monospace;color:#c9d1d9;">z = 1.00&middot;x&#8321; + 1.00&middot;x&#8322; - 1.50</span>
-    <span id="{uid}_acc" style="font-weight:700;color:#72f1b8;">Accuracy: 4/4 (100%)</span>
+  <div style="margin-top:10px;background:#0d1326;border:1px solid rgba(148,177,255,0.18);border-radius:8px;padding:8px 12px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;font-size:12.5px;">
+    <span id="{uid}_eq" style="font-family:'JetBrains Mono',monospace;color:#c6d4f0;">z = 1.00&middot;x&#8321; + 1.00&middot;x&#8322; - 1.50</span>
+    <span id="{uid}_acc" style="font-weight:700;color:#34d399;">Accuracy: 4/4 (100%)</span>
   </div>
-  <div id="{uid}_note" style="margin-top:6px;font-size:12px;color:#8b95a7;min-height:16px;"></div>
+  <div id="{uid}_note" style="margin-top:6px;font-size:12px;color:#9eb0d1;min-height:16px;"></div>
 </div>
 <script>
 (function() {{
@@ -120,8 +120,8 @@ class PerceptronPlayground(_BasePlayground):
   function highlightDsBtn() {{
     root.querySelectorAll("button[data-ds]").forEach(btn => {{
       const active = btn.getAttribute("data-ds") === dsName;
-      btn.style.borderColor = active ? "#8ab4f8" : "#2e3541";
-      btn.style.background = active ? "#222d40" : "#1a1f28";
+      btn.style.borderColor = active ? "#38bdf8" : "rgba(148,177,255,0.24)";
+      btn.style.background = active ? "#222d40" : "#1a2442";
     }});
   }}
 
@@ -147,7 +147,7 @@ class PerceptronPlayground(_BasePlayground):
       padT + (1 - (y - yMin) / (yMax - yMin)) * plotH
     ];
 
-    ctx.fillStyle = "#0f1115";
+    ctx.fillStyle = "#0d1326";
     ctx.fillRect(0, 0, W, H);
 
     // 2D probability heatmap inside plot area
@@ -176,7 +176,7 @@ class PerceptronPlayground(_BasePlayground):
     }});
 
     // Plot border
-    ctx.strokeStyle = "#2e3541";
+    ctx.strokeStyle = "rgba(148,177,255,0.24)";
     ctx.strokeRect(padL, padT, plotW, plotH);
 
     // Decision boundary line w1*x + w2*y + b = 0
@@ -193,7 +193,7 @@ class PerceptronPlayground(_BasePlayground):
         pA = toPx(-(w2 * yMin + b) / w1, yMin);
         pB = toPx(-(w2 * yMax + b) / w1, yMax);
       }}
-      ctx.strokeStyle = "#fede5d";
+      ctx.strokeStyle = "#fbbf24";
       ctx.lineWidth = 2.5;
       ctx.setLineDash([7, 5]);
       ctx.beginPath();
@@ -205,7 +205,7 @@ class PerceptronPlayground(_BasePlayground):
     ctx.restore();
 
     // Axis ticks & labels
-    ctx.fillStyle = "#8b95a7";
+    ctx.fillStyle = "#9eb0d1";
     ctx.font = "11.5px 'JetBrains Mono', monospace";
     ctx.textAlign = "center";
     [0, 1].forEach(v => {{
@@ -216,8 +216,8 @@ class PerceptronPlayground(_BasePlayground):
       ctx.fillText(String(v), padL - 10, py + 4);
       ctx.textAlign = "center";
     }});
-    ctx.fillStyle = "#b0bac9";
-    ctx.font = "600 12px 'Inter', sans-serif";
+    ctx.fillStyle = "#c6d4f0";
+    ctx.font = "600 12px 'DM Sans', -apple-system, sans-serif";
     ctx.fillText("Input x1", padL + plotW / 2, H - 8);
     ctx.save();
     ctx.translate(16, padT + plotH / 2);
@@ -231,9 +231,9 @@ class PerceptronPlayground(_BasePlayground):
     const rx = padL + plotW + 18;
     ctx.textAlign = "left";
     ctx.fillStyle = "#ffffff";
-    ctx.font = "700 13px 'Inter', sans-serif";
+    ctx.font = "700 13px 'DM Sans', -apple-system, sans-serif";
     ctx.fillText(dsName + " Truth Table", rx, padT + 14);
-    ctx.fillStyle = "#8b95a7";
+    ctx.fillStyle = "#9eb0d1";
     ctx.font = "11px 'JetBrains Mono', monospace";
     ctx.fillText("(x1,x2)  y   P(1)  OK", rx, padT + 34);
 
@@ -248,13 +248,13 @@ class PerceptronPlayground(_BasePlayground):
       // Outer ring for target class
       ctx.beginPath();
       ctx.arc(px, py, 12, 0, Math.PI * 2);
-      ctx.fillStyle = y === 1 ? "#72f1b8" : "#6ea8fe";
+      ctx.fillStyle = y === 1 ? "#34d399" : "#38bdf8";
       ctx.fill();
       ctx.lineWidth = 2.5;
-      ctx.strokeStyle = ok ? "#ffffff" : "#ff6b6b";
+      ctx.strokeStyle = ok ? "#ffffff" : "#fb7185";
       ctx.stroke();
 
-      ctx.fillStyle = "#0f1115";
+      ctx.fillStyle = "#0d1326";
       ctx.font = "700 12px 'JetBrains Mono', monospace";
       ctx.textAlign = "center";
       ctx.fillText(String(y), px, py + 4);
@@ -262,45 +262,45 @@ class PerceptronPlayground(_BasePlayground):
       // Table row
       const ry = padT + 58 + idx * 28;
       ctx.textAlign = "left";
-      ctx.fillStyle = "#e6edf3";
+      ctx.fillStyle = "#edf2ff";
       ctx.font = "12px 'JetBrains Mono', monospace";
       ctx.fillText("(" + x1 + "," + x2 + ")   " + y + "  " + p.toFixed(2), rx, ry);
-      ctx.fillStyle = ok ? "#72f1b8" : "#ff6b6b";
-      ctx.font = "700 12px 'Inter', sans-serif";
+      ctx.fillStyle = ok ? "#34d399" : "#fb7185";
+      ctx.font = "700 12px 'DM Sans', -apple-system, sans-serif";
       ctx.fillText(ok ? "✓" : "✗", rx + 142, ry);
     }});
 
     // Legend
     const ly = padT + 188;
     ctx.textAlign = "left";
-    ctx.fillStyle = "#6ea8fe";
+    ctx.fillStyle = "#38bdf8";
     ctx.beginPath(); ctx.arc(rx + 6, ly, 5, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = "#b0bac9"; ctx.font = "11.5px 'Inter', sans-serif";
+    ctx.fillStyle = "#c6d4f0"; ctx.font = "11.5px 'DM Sans', -apple-system, sans-serif";
     ctx.fillText("Class 0 (No)", rx + 18, ly + 4);
 
-    ctx.fillStyle = "#72f1b8";
+    ctx.fillStyle = "#34d399";
     ctx.beginPath(); ctx.arc(rx + 6, ly + 22, 5, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = "#b0bac9";
+    ctx.fillStyle = "#c6d4f0";
     ctx.fillText("Class 1 (Yes)", rx + 18, ly + 26);
 
-    ctx.strokeStyle = "#fede5d"; ctx.lineWidth = 2; ctx.setLineDash([5, 3]);
+    ctx.strokeStyle = "#fbbf24"; ctx.lineWidth = 2; ctx.setLineDash([5, 3]);
     ctx.beginPath(); ctx.moveTo(rx, ly + 44); ctx.lineTo(rx + 16, ly + 44); ctx.stroke();
     ctx.setLineDash([]);
-    ctx.fillStyle = "#fede5d";
+    ctx.fillStyle = "#fbbf24";
     ctx.fillText("Decision Line (z=0)", rx + 22, ly + 48);
 
     const pct = Math.round((correct / pts.length) * 100);
     accEl.textContent = "Accuracy: " + correct + "/" + pts.length + " (" + pct + "%)";
-    accEl.style.color = pct === 100 ? "#72f1b8" : "#f2a679";
+    accEl.style.color = pct === 100 ? "#34d399" : "#fb923c";
     if (dsName === "XOR") {{
       noteEl.textContent = "Notice: No single straight yellow line can put (0,1) & (1,0) on one side and (0,0) & (1,1) on the other — max accuracy is 75%!";
-      noteEl.style.color = "#f2a679";
+      noteEl.style.color = "#fb923c";
     }} else if (pct === 100) {{
       noteEl.textContent = "Linearly separable! One straight decision line cleanly separates Class 0 and Class 1.";
-      noteEl.style.color = "#72f1b8";
+      noteEl.style.color = "#34d399";
     }} else {{
       noteEl.textContent = "Drag the sliders or click Auto-Train to find weights that separate all 4 corners.";
-      noteEl.style.color = "#8b95a7";
+      noteEl.style.color = "#9eb0d1";
     }}
   }}
 
@@ -399,44 +399,44 @@ class MLPPlayground(_BasePlayground):
     def _repr_html_(self) -> str:
         uid = "vkp_mlp_" + uuid.uuid4().hex[:8]
         return f"""
-<div id="{uid}" style="background:#14171c;border:1px solid #262b33;border-left:3px solid #72f1b8;border-radius:10px;padding:14px 16px;max-width:{self.width + 36}px;font-family:'Inter',-apple-system,sans-serif;color:#e6edf3;user-select:none;">
+<div id="{uid}" style="background:#141c33;border:1px solid rgba(148,177,255,0.22);border-top:2px solid #34d399;border-radius:10px;padding:14px 16px;max-width:{self.width + 36}px;font-family:'DM Sans',-apple-system,sans-serif;color:#edf2ff;user-select:none;">
   <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
     <span style="font-weight:700;font-size:15.5px;color:#ffffff;">{self.title}</span>
-    <span style="font-size:12px;color:#8b95a7;">Live 2 &rarr; H &rarr; 1 neural net trained in your browser</span>
+    <span style="font-size:12px;color:#9eb0d1;">Live 2 &rarr; H &rarr; 1 neural net trained in your browser</span>
   </div>
   <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;align-items:center;">
-    <button type="button" data-act="toggle" style="background:#134d3d;color:#72f1b8;border:1px solid #2ea07c;border-radius:6px;padding:5px 12px;font-size:12.5px;font-weight:700;cursor:pointer;">&#9654; Train</button>
-    <button type="button" data-act="step" style="background:#1a1f28;color:#8ab4f8;border:1px solid #2e3541;border-radius:6px;padding:5px 10px;font-size:12.5px;font-weight:600;cursor:pointer;">+25 Epochs</button>
-    <button type="button" data-act="reset" style="background:#1a1f28;color:#b0bac9;border:1px solid #2e3541;border-radius:6px;padding:5px 10px;font-size:12.5px;font-weight:600;cursor:pointer;">Reset</button>
+    <button type="button" data-act="toggle" style="background:#134d3d;color:#34d399;border:1px solid #10b981;border-radius:6px;padding:5px 12px;font-size:12.5px;font-weight:700;cursor:pointer;">&#9654; Train</button>
+    <button type="button" data-act="step" style="background:#1a2442;color:#38bdf8;border:1px solid rgba(148,177,255,0.24);border-radius:6px;padding:5px 10px;font-size:12.5px;font-weight:600;cursor:pointer;">+25 Epochs</button>
+    <button type="button" data-act="reset" style="background:#1a2442;color:#c6d4f0;border:1px solid rgba(148,177,255,0.24);border-radius:6px;padding:5px 10px;font-size:12.5px;font-weight:600;cursor:pointer;">Reset</button>
     <span style="width:6px;"></span>
-    <label style="font-size:12px;color:#b0bac9;">Dataset:
-      <select id="{uid}_ds" style="background:#1a1f28;color:#e6edf3;border:1px solid #2e3541;border-radius:6px;padding:3px 6px;font-size:12px;">
+    <label style="font-size:12px;color:#c6d4f0;">Dataset:
+      <select id="{uid}_ds" style="background:#1a2442;color:#edf2ff;border:1px solid rgba(148,177,255,0.24);border-radius:6px;padding:3px 6px;font-size:12px;">
         <option value="XOR">XOR Clusters</option>
         <option value="Circle">Concentric Circle</option>
         <option value="Spiral">2-Arm Spiral</option>
       </select>
     </label>
-    <label style="font-size:12px;color:#b0bac9;">Hidden:
-      <select id="{uid}_hid" style="background:#1a1f28;color:#e6edf3;border:1px solid #2e3541;border-radius:6px;padding:3px 6px;font-size:12px;">
+    <label style="font-size:12px;color:#c6d4f0;">Hidden:
+      <select id="{uid}_hid" style="background:#1a2442;color:#edf2ff;border:1px solid rgba(148,177,255,0.24);border-radius:6px;padding:3px 6px;font-size:12px;">
         <option value="2">2 neurons</option>
         <option value="4">4 neurons</option>
         <option value="6">6 neurons</option>
         <option value="12">12 neurons</option>
       </select>
     </label>
-    <label style="font-size:12px;color:#b0bac9;">Activation:
-      <select id="{uid}_act" style="background:#1a1f28;color:#e6edf3;border:1px solid #2e3541;border-radius:6px;padding:3px 6px;font-size:12px;">
+    <label style="font-size:12px;color:#c6d4f0;">Activation:
+      <select id="{uid}_act" style="background:#1a2442;color:#edf2ff;border:1px solid rgba(148,177,255,0.24);border-radius:6px;padding:3px 6px;font-size:12px;">
         <option value="tanh">Tanh</option>
         <option value="relu">ReLU</option>
         <option value="sigmoid">Sigmoid</option>
       </select>
     </label>
   </div>
-  <canvas id="{uid}_cvs" width="{self.width}" height="{self.height}" style="width:100%;max-width:{self.width}px;height:auto;background:#0f1115;border:1px solid #222730;border-radius:8px;display:block;"></canvas>
-  <div style="margin-top:10px;background:#0f1115;border:1px solid #222730;border-radius:8px;padding:8px 12px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;font-size:12.5px;font-family:'JetBrains Mono',monospace;">
-    <span style="color:#8ab4f8;">Epoch: <strong id="{uid}_ep">0</strong></span>
-    <span style="color:#fede5d;">BCE Loss: <strong id="{uid}_loss">0.693</strong></span>
-    <span style="color:#72f1b8;">Accuracy: <strong id="{uid}_acc">50.0%</strong></span>
+  <canvas id="{uid}_cvs" width="{self.width}" height="{self.height}" style="width:100%;max-width:{self.width}px;height:auto;background:#0d1326;border:1px solid rgba(148,177,255,0.18);border-radius:8px;display:block;"></canvas>
+  <div style="margin-top:10px;background:#0d1326;border:1px solid rgba(148,177,255,0.18);border-radius:8px;padding:8px 12px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;font-size:12.5px;font-family:'JetBrains Mono',monospace;">
+    <span style="color:#38bdf8;">Epoch: <strong id="{uid}_ep">0</strong></span>
+    <span style="color:#fbbf24;">BCE Loss: <strong id="{uid}_loss">0.693</strong></span>
+    <span style="color:#34d399;">Accuracy: <strong id="{uid}_acc">50.0%</strong></span>
   </div>
 </div>
 <script>
@@ -576,7 +576,7 @@ class MLPPlayground(_BasePlayground):
     const plotS = Math.min(Hc - 2 * pad, 304);
     const ox = pad, oy = (Hc - plotS) / 2;
 
-    ctx.fillStyle = "#0f1115";
+    ctx.fillStyle = "#0d1326";
     ctx.fillRect(0, 0, W, Hc);
 
     // Decision heatmap
@@ -593,7 +593,7 @@ class MLPPlayground(_BasePlayground):
         ctx.fillRect(ox + px, oy + py, step, step);
       }}
     }}
-    ctx.strokeStyle = "#2e3541";
+    ctx.strokeStyle = "rgba(148,177,255,0.24)";
     ctx.strokeRect(ox, oy, plotS, plotS);
 
     // Points + metrics
@@ -607,10 +607,10 @@ class MLPPlayground(_BasePlayground):
       const py = oy + ((1.15 - y) / 2.3) * plotS;
       ctx.beginPath();
       ctx.arc(px, py, 4.8, 0, Math.PI * 2);
-      ctx.fillStyle = label === 1 ? "#72f1b8" : "#6ea8fe";
+      ctx.fillStyle = label === 1 ? "#34d399" : "#38bdf8";
       ctx.fill();
       ctx.lineWidth = 1.4;
-      ctx.strokeStyle = "#0f1115";
+      ctx.strokeStyle = "#0d1326";
       ctx.stroke();
     }}
     loss /= pts.length;
@@ -623,10 +623,10 @@ class MLPPlayground(_BasePlayground):
     const nx = ox + plotS + 26;
     const nw = W - nx - 18;
     ctx.fillStyle = "#ffffff";
-    ctx.font = "700 13px 'Inter', sans-serif";
+    ctx.font = "700 13px 'DM Sans', -apple-system, sans-serif";
     ctx.textAlign = "left";
     ctx.fillText("Live Network Weights", nx, oy + 16);
-    ctx.fillStyle = "#8b95a7";
+    ctx.fillStyle = "#9eb0d1";
     ctx.font = "11.5px 'JetBrains Mono', monospace";
     ctx.fillText("2 -> " + H + " (" + actName + ") -> 1", nx, oy + 34);
 
@@ -638,34 +638,34 @@ class MLPPlayground(_BasePlayground):
     for (let j = 0; j < H; j++) {{
       for (let i = 0; i < 2; i++) {{
         const w = W1[j][i];
-        ctx.strokeStyle = w >= 0 ? "rgba(114,241,184," + Math.min(0.95, 0.15 + Math.abs(w) * 0.25) + ")" : "rgba(242,166,121," + Math.min(0.95, 0.15 + Math.abs(w) * 0.25) + ")";
+        ctx.strokeStyle = w >= 0 ? "rgba(52,211,153," + Math.min(0.95, 0.15 + Math.abs(w) * 0.25) + ")" : "rgba(242,166,121," + Math.min(0.95, 0.15 + Math.abs(w) * 0.25) + ")";
         ctx.lineWidth = Math.min(3.5, 0.6 + Math.abs(w) * 0.7);
         ctx.beginPath(); ctx.moveTo(colX[0], inY[i]); ctx.lineTo(colX[1], hidY[j]); ctx.stroke();
       }}
       const wo = W2[j];
-      ctx.strokeStyle = wo >= 0 ? "rgba(114,241,184," + Math.min(0.95, 0.15 + Math.abs(wo) * 0.25) + ")" : "rgba(242,166,121," + Math.min(0.95, 0.15 + Math.abs(wo) * 0.25) + ")";
+      ctx.strokeStyle = wo >= 0 ? "rgba(52,211,153," + Math.min(0.95, 0.15 + Math.abs(wo) * 0.25) + ")" : "rgba(242,166,121," + Math.min(0.95, 0.15 + Math.abs(wo) * 0.25) + ")";
       ctx.lineWidth = Math.min(3.5, 0.6 + Math.abs(wo) * 0.7);
       ctx.beginPath(); ctx.moveTo(colX[1], hidY[j]); ctx.lineTo(colX[2], outY); ctx.stroke();
     }}
 
     const drawNode = (x, y, col, lbl) => {{
       ctx.beginPath(); ctx.arc(x, y, 10, 0, Math.PI * 2);
-      ctx.fillStyle = "#161a22"; ctx.fill();
+      ctx.fillStyle = "#141c33"; ctx.fill();
       ctx.lineWidth = 2; ctx.strokeStyle = col; ctx.stroke();
       if (lbl) {{
-        ctx.fillStyle = "#e6edf3"; ctx.font = "700 10px 'JetBrains Mono', monospace";
+        ctx.fillStyle = "#edf2ff"; ctx.font = "700 10px 'JetBrains Mono', monospace";
         ctx.textAlign = "center"; ctx.fillText(lbl, x, y + 3.5);
       }}
     }};
-    drawNode(colX[0], inY[0], "#8ab4f8", "x1");
-    drawNode(colX[0], inY[1], "#8ab4f8", "x2");
-    hidY.forEach((y, j) => drawNode(colX[1], y, "#c099ff", "h" + (j + 1)));
-    drawNode(colX[2], outY, "#72f1b8", "y");
+    drawNode(colX[0], inY[0], "#38bdf8", "x1");
+    drawNode(colX[0], inY[1], "#38bdf8", "x2");
+    hidY.forEach((y, j) => drawNode(colX[1], y, "#c084fc", "h" + (j + 1)));
+    drawNode(colX[2], outY, "#34d399", "y");
 
     ctx.textAlign = "left";
-    ctx.fillStyle = "#72f1b8"; ctx.font = "11px 'Inter', sans-serif";
+    ctx.fillStyle = "#34d399"; ctx.font = "11px 'DM Sans', -apple-system, sans-serif";
     ctx.fillText("Green = +weight", nx, oy + plotS - 18);
-    ctx.fillStyle = "#f2a679";
+    ctx.fillStyle = "#fb923c";
     ctx.fillText("Orange = -weight", nx, oy + plotS - 3);
   }}
 
@@ -747,21 +747,21 @@ class Conv2DPlayground(_BasePlayground):
     def _repr_html_(self) -> str:
         uid = "vkp_conv_" + uuid.uuid4().hex[:8]
         return f"""
-<div id="{uid}" style="background:#14171c;border:1px solid #262b33;border-left:3px solid #fede5d;border-radius:10px;padding:14px 16px;max-width:{self.width + 36}px;font-family:'Inter',-apple-system,sans-serif;color:#e6edf3;user-select:none;">
+<div id="{uid}" style="background:#141c33;border:1px solid rgba(148,177,255,0.22);border-top:2px solid #fbbf24;border-radius:10px;padding:14px 16px;max-width:{self.width + 36}px;font-family:'DM Sans',-apple-system,sans-serif;color:#edf2ff;user-select:none;">
   <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
     <span style="font-weight:700;font-size:15.5px;color:#ffffff;">{self.title}</span>
-    <span style="font-size:12px;color:#8b95a7;">Hover or tap the input grid to slide the 3&times;3 filter</span>
+    <span style="font-size:12px;color:#9eb0d1;">Hover or tap the input grid to slide the 3&times;3 filter</span>
   </div>
   <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;align-items:center;">
-    <label style="font-size:12px;color:#b0bac9;">Image:
-      <select id="{uid}_img" style="background:#1a1f28;color:#e6edf3;border:1px solid #2e3541;border-radius:6px;padding:3px 6px;font-size:12px;">
+    <label style="font-size:12px;color:#c6d4f0;">Image:
+      <select id="{uid}_img" style="background:#1a2442;color:#edf2ff;border:1px solid rgba(148,177,255,0.24);border-radius:6px;padding:3px 6px;font-size:12px;">
         <option value="boot">Ankle Boot</option>
         <option value="shirt">T-Shirt</option>
         <option value="bag">Handbag</option>
       </select>
     </label>
-    <label style="font-size:12px;color:#b0bac9;">3&times;3 Filter:
-      <select id="{uid}_ker" style="background:#1a1f28;color:#e6edf3;border:1px solid #2e3541;border-radius:6px;padding:3px 6px;font-size:12px;">
+    <label style="font-size:12px;color:#c6d4f0;">3&times;3 Filter:
+      <select id="{uid}_ker" style="background:#1a2442;color:#edf2ff;border:1px solid rgba(148,177,255,0.24);border-radius:6px;padding:3px 6px;font-size:12px;">
         <option value="edge">Edge Detect (Laplacian)</option>
         <option value="vert">Vertical Edges (Sobel X)</option>
         <option value="horiz">Horizontal Edges (Sobel Y)</option>
@@ -769,14 +769,14 @@ class Conv2DPlayground(_BasePlayground):
         <option value="blur">Box Blur</option>
       </select>
     </label>
-    <label style="font-size:12px;color:#72f1b8;display:inline-flex;align-items:center;gap:4px;cursor:pointer;margin-left:4px;">
-      <input id="{uid}_relu" type="checkbox" checked style="accent-color:#72f1b8;"> Apply ReLU
+    <label style="font-size:12px;color:#34d399;display:inline-flex;align-items:center;gap:4px;cursor:pointer;margin-left:4px;">
+      <input id="{uid}_relu" type="checkbox" checked style="accent-color:#34d399;"> Apply ReLU
     </label>
     <span style="flex:1;"></span>
-    <button type="button" data-act="scan" style="background:#1a1f28;color:#fede5d;border:1px solid #2e3541;border-radius:6px;padding:4px 10px;font-size:12px;font-weight:700;cursor:pointer;">&#9654; Scan</button>
+    <button type="button" data-act="scan" style="background:#1a2442;color:#fbbf24;border:1px solid rgba(148,177,255,0.24);border-radius:6px;padding:4px 10px;font-size:12px;font-weight:700;cursor:pointer;">&#9654; Scan</button>
   </div>
-  <canvas id="{uid}_cvs" width="{self.width}" height="{self.height}" style="width:100%;max-width:{self.width}px;height:auto;background:#0f1115;border:1px solid #222730;border-radius:8px;cursor:crosshair;touch-action:none;display:block;"></canvas>
-  <div id="{uid}_math" style="margin-top:10px;background:#0f1115;border:1px solid #222730;border-radius:8px;padding:8px 12px;font-size:12px;font-family:'JetBrains Mono',monospace;color:#c9d1d9;overflow-x:auto;white-space:nowrap;"></div>
+  <canvas id="{uid}_cvs" width="{self.width}" height="{self.height}" style="width:100%;max-width:{self.width}px;height:auto;background:#0d1326;border:1px solid rgba(148,177,255,0.18);border-radius:8px;cursor:crosshair;touch-action:none;display:block;"></canvas>
+  <div id="{uid}_math" style="margin-top:10px;background:#0d1326;border:1px solid rgba(148,177,255,0.18);border-radius:8px;padding:8px 12px;font-size:12px;font-family:'JetBrains Mono',monospace;color:#c6d4f0;overflow-x:auto;white-space:nowrap;"></div>
 </div>
 <script>
 (function() {{
@@ -871,12 +871,12 @@ class Conv2DPlayground(_BasePlayground):
     const K = KERNELS[kerSel.value];
     const useRelu = reluChk.checked;
 
-    ctx.fillStyle = "#0f1115";
+    ctx.fillStyle = "#0d1326";
     ctx.fillRect(0, 0, W, H);
 
     // Titles
     ctx.fillStyle = "#ffffff";
-    ctx.font = "700 13px 'Inter', sans-serif";
+    ctx.font = "700 13px 'DM Sans', -apple-system, sans-serif";
     ctx.textAlign = "left";
     ctx.fillText("Input Image (12x12)", inX, 28);
     ctx.fillText("3x3 Filter", kerX, 76);
@@ -886,12 +886,12 @@ class Conv2DPlayground(_BasePlayground):
     for (let r = 0; r < N; r++) {{
       for (let c = 0; c < N; c++) {{
         const v = grid[r][c];
-        ctx.fillStyle = v > 0.5 ? "#8ab4f8" : "#181d26";
+        ctx.fillStyle = v > 0.5 ? "#38bdf8" : "#16203a";
         ctx.fillRect(inX + c * cell, inY + r * cell, cell - 1, cell - 1);
       }}
     }}
     // Receptive field 3x3 box
-    ctx.strokeStyle = "#fede5d";
+    ctx.strokeStyle = "#fbbf24";
     ctx.lineWidth = 2.5;
     ctx.strokeRect(inX + curC * cell - 1, inY + curR * cell - 1, 3 * cell + 1, 3 * cell + 1);
 
@@ -900,12 +900,12 @@ class Conv2DPlayground(_BasePlayground):
     for (let dr = 0; dr < 3; dr++) {{
       for (let dc = 0; dc < 3; dc++) {{
         const w = K[dr][dc];
-        ctx.fillStyle = w > 0 ? "rgba(114,241,184,0.22)" : w < 0 ? "rgba(242,166,121,0.22)" : "#181d26";
+        ctx.fillStyle = w > 0 ? "rgba(52,211,153,0.22)" : w < 0 ? "rgba(242,166,121,0.22)" : "#16203a";
         ctx.fillRect(kerX + dc * kc, kerY + dr * kc, kc - 2, kc - 2);
-        ctx.strokeStyle = "#2e3541";
+        ctx.strokeStyle = "rgba(148,177,255,0.24)";
         ctx.lineWidth = 1;
         ctx.strokeRect(kerX + dc * kc, kerY + dr * kc, kc - 2, kc - 2);
-        ctx.fillStyle = w > 0 ? "#72f1b8" : w < 0 ? "#f2a679" : "#8b95a7";
+        ctx.fillStyle = w > 0 ? "#34d399" : w < 0 ? "#fb923c" : "#9eb0d1";
         ctx.font = "700 11.5px 'JetBrains Mono', monospace";
         ctx.textAlign = "center";
         ctx.fillText(Number.isInteger(w) ? String(w) : w.toFixed(2), kerX + dc * kc + (kc - 2) / 2, kerY + dr * kc + 22);
@@ -913,8 +913,8 @@ class Conv2DPlayground(_BasePlayground):
     }}
 
     // Arrows
-    ctx.fillStyle = "#8b95a7";
-    ctx.font = "700 18px 'Inter', sans-serif";
+    ctx.fillStyle = "#9eb0d1";
+    ctx.font = "700 18px 'DM Sans', -apple-system, sans-serif";
     ctx.textAlign = "center";
     ctx.fillText("*", kerX - 14, kerY + 60);
     ctx.fillText("=", outX - 24, kerY + 60);
@@ -947,7 +947,7 @@ class Conv2DPlayground(_BasePlayground):
         ctx.fillRect(outX + c * cell, outY + r * cell, cell - 1, cell - 1);
       }}
     }}
-    ctx.strokeStyle = "#fede5d";
+    ctx.strokeStyle = "#fbbf24";
     ctx.lineWidth = 2.5;
     ctx.strokeRect(outX + curC * cell - 1, outY + curR * cell - 1, cell + 1, cell + 1);
 
@@ -955,10 +955,10 @@ class Conv2DPlayground(_BasePlayground):
     const z = convAt(grid, K, curR, curC);
     const outVal = useRelu ? Math.max(0, z) : z;
     mathEl.innerHTML =
-      "<span style='color:#fede5d;'>Patch[" + curR + ":" + (curR + 3) + ", " + curC + ":" + (curC + 3) + "]</span>" +
-      " &middot; Filter = <strong style='color:#8ab4f8;'>" + z.toFixed(2) + "</strong>" +
-      (useRelu ? " &rarr; ReLU = <strong style='color:#72f1b8;'>" + outVal.toFixed(2) + "</strong>" : "") +
-      " &nbsp; <span style='color:#8b95a7;'>(Output pixel [" + curR + ", " + curC + "])</span>";
+      "<span style='color:#fbbf24;'>Patch[" + curR + ":" + (curR + 3) + ", " + curC + ":" + (curC + 3) + "]</span>" +
+      " &middot; Filter = <strong style='color:#38bdf8;'>" + z.toFixed(2) + "</strong>" +
+      (useRelu ? " &rarr; ReLU = <strong style='color:#34d399;'>" + outVal.toFixed(2) + "</strong>" : "") +
+      " &nbsp; <span style='color:#9eb0d1;'>(Output pixel [" + curR + ", " + curC + "])</span>";
   }}
 
   function pickAt(clientX, clientY) {{
@@ -1036,35 +1036,35 @@ class AttentionPlayground(_BasePlayground):
         uid = "vkp_attn_" + uuid.uuid4().hex[:8]
         checked = "checked" if self.causal else ""
         return f"""
-<div id="{uid}" style="background:#14171c;border:1px solid #262b33;border-left:3px solid #c099ff;border-radius:10px;padding:14px 16px;max-width:{self.width + 36}px;font-family:'Inter',-apple-system,sans-serif;color:#e6edf3;user-select:none;">
+<div id="{uid}" style="background:#141c33;border:1px solid rgba(148,177,255,0.22);border-top:2px solid #c084fc;border-radius:10px;padding:14px 16px;max-width:{self.width + 36}px;font-family:'DM Sans',-apple-system,sans-serif;color:#edf2ff;user-select:none;">
   <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
     <span style="font-weight:700;font-size:15.5px;color:#ffffff;">{self.title}</span>
-    <span style="font-size:12px;color:#8b95a7;">Click any token to inspect its attention weights</span>
+    <span style="font-size:12px;color:#9eb0d1;">Click any token to inspect its attention weights</span>
   </div>
   <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px;align-items:center;">
-    <label style="font-size:12px;color:#b0bac9;">Sentence:
-      <select id="{uid}_sent" style="background:#1a1f28;color:#e6edf3;border:1px solid #2e3541;border-radius:6px;padding:3px 6px;font-size:12px;">
+    <label style="font-size:12px;color:#c6d4f0;">Sentence:
+      <select id="{uid}_sent" style="background:#1a2442;color:#edf2ff;border:1px solid rgba(148,177,255,0.24);border-radius:6px;padding:3px 6px;font-size:12px;">
         <option value="bank">The bank approved the loan because it grew</option>
         <option value="england">The Bank of England raised rates today</option>
         <option value="goal">The striker scored and the crowd cheered</option>
       </select>
     </label>
-    <label style="font-size:12px;color:#b0bac9;">Head:
-      <select id="{uid}_head" style="background:#1a1f28;color:#e6edf3;border:1px solid #2e3541;border-radius:6px;padding:3px 6px;font-size:12px;">
+    <label style="font-size:12px;color:#c6d4f0;">Head:
+      <select id="{uid}_head" style="background:#1a2442;color:#edf2ff;border:1px solid rgba(148,177,255,0.24);border-radius:6px;padding:3px 6px;font-size:12px;">
         <option value="entity">Head 1: Entity &amp; Pronoun</option>
         <option value="local">Head 2: Local Syntax</option>
       </select>
     </label>
-    <label style="font-size:12px;color:#c099ff;display:inline-flex;align-items:center;gap:4px;cursor:pointer;">
-      <input id="{uid}_causal" type="checkbox" {checked} style="accent-color:#c099ff;"> Causal Mask (Llama)
+    <label style="font-size:12px;color:#c084fc;display:inline-flex;align-items:center;gap:4px;cursor:pointer;">
+      <input id="{uid}_causal" type="checkbox" {checked} style="accent-color:#c084fc;"> Causal Mask (Llama)
     </label>
-    <label style="font-size:12px;color:#b0bac9;display:inline-flex;align-items:center;gap:5px;">
-      Temp &tau;=<strong id="{uid}_tv" style="color:#fede5d;">0.7</strong>
-      <input id="{uid}_temp" type="range" min="0.2" max="2.0" step="0.1" value="0.7" style="width:76px;accent-color:#fede5d;cursor:pointer;">
+    <label style="font-size:12px;color:#c6d4f0;display:inline-flex;align-items:center;gap:5px;">
+      Temp &tau;=<strong id="{uid}_tv" style="color:#fbbf24;">0.7</strong>
+      <input id="{uid}_temp" type="range" min="0.2" max="2.0" step="0.1" value="0.7" style="width:76px;accent-color:#fbbf24;cursor:pointer;">
     </label>
   </div>
-  <canvas id="{uid}_cvs" width="{self.width}" height="{self.height}" style="width:100%;max-width:{self.width}px;height:auto;background:#0f1115;border:1px solid #222730;border-radius:8px;cursor:pointer;display:block;"></canvas>
-  <div id="{uid}_info" style="margin-top:10px;background:#0f1115;border:1px solid #222730;border-radius:8px;padding:8px 12px;font-size:12px;font-family:'JetBrains Mono',monospace;color:#c9d1d9;"></div>
+  <canvas id="{uid}_cvs" width="{self.width}" height="{self.height}" style="width:100%;max-width:{self.width}px;height:auto;background:#0d1326;border:1px solid rgba(148,177,255,0.18);border-radius:8px;cursor:pointer;display:block;"></canvas>
+  <div id="{uid}_info" style="margin-top:10px;background:#0d1326;border:1px solid rgba(148,177,255,0.18);border-radius:8px;padding:8px 12px;font-size:12px;font-family:'JetBrains Mono',monospace;color:#c6d4f0;"></div>
 </div>
 <script>
 (function() {{
@@ -1152,13 +1152,13 @@ class AttentionPlayground(_BasePlayground):
     const mat = computeWeights();
     const row = mat[selectedQ];
 
-    ctx.fillStyle = "#0f1115";
+    ctx.fillStyle = "#0d1326";
     ctx.fillRect(0, 0, W, H);
 
     // Left: Arc visualizer
     const leftW = 370;
     ctx.fillStyle = "#ffffff";
-    ctx.font = "700 13px 'Inter', sans-serif";
+    ctx.font = "700 13px 'DM Sans', -apple-system, sans-serif";
     ctx.textAlign = "left";
     ctx.fillText("Query Token -> Attended Keys", 16, 24);
 
@@ -1173,7 +1173,7 @@ class AttentionPlayground(_BasePlayground):
       const w = row[j];
       if (w < 0.005) continue;
       const kx = margin + (j + 0.5) * slotW;
-      ctx.strokeStyle = "rgba(192,153,255," + Math.min(0.98, 0.12 + w * 1.15) + ")";
+      ctx.strokeStyle = "rgba(192,132,252," + Math.min(0.98, 0.12 + w * 1.15) + ")";
       ctx.lineWidth = Math.max(1.2, w * 10);
       ctx.beginPath();
       ctx.moveTo(qx, qY + 18);
@@ -1199,13 +1199,13 @@ class AttentionPlayground(_BasePlayground):
       const isQ = i === selectedQ;
       tokenBoxes.push({{i, x: cx - bw / 2, y: qY - 14, w: bw, h: 30}});
 
-      ctx.fillStyle = isQ ? "#352654" : "#181d26";
-      ctx.strokeStyle = isQ ? "#c099ff" : "#2e3541";
+      ctx.fillStyle = isQ ? "#352654" : "#16203a";
+      ctx.strokeStyle = isQ ? "#c084fc" : "rgba(148,177,255,0.24)";
       ctx.lineWidth = isQ ? 2 : 1;
       rrect(cx - bw / 2, qY - 14, bw, 28, 6);
       ctx.fill(); ctx.stroke();
 
-      ctx.fillStyle = isQ ? "#ffffff" : "#b0bac9";
+      ctx.fillStyle = isQ ? "#ffffff" : "#c6d4f0";
       ctx.font = (isQ ? "700 " : "500 ") + "10.5px 'JetBrains Mono', monospace";
       ctx.textAlign = "center";
       ctx.fillText(toks[i].slice(0, 7), cx, qY + 4);
@@ -1213,16 +1213,16 @@ class AttentionPlayground(_BasePlayground):
       // Key pill at bottom
       const w = row[i];
       const masked = causalChk.checked && i > selectedQ;
-      ctx.fillStyle = masked ? "#12141a" : "rgba(114,241,184," + (0.08 + w * 0.55) + ")";
-      ctx.strokeStyle = masked ? "#222630" : w > 0.2 ? "#72f1b8" : "#2e3541";
+      ctx.fillStyle = masked ? "#10172b" : "rgba(52,211,153," + (0.08 + w * 0.55) + ")";
+      ctx.strokeStyle = masked ? "rgba(148,177,255,0.16)" : w > 0.2 ? "#34d399" : "rgba(148,177,255,0.24)";
       ctx.lineWidth = 1.2;
       rrect(cx - bw / 2, kY - 14, bw, 28, 6);
       ctx.fill(); ctx.stroke();
 
-      ctx.fillStyle = masked ? "#484f5c" : "#e6edf3";
+      ctx.fillStyle = masked ? "rgba(148,177,255,0.34)" : "#edf2ff";
       ctx.fillText(toks[i].slice(0, 7), cx, kY + 4);
 
-      ctx.fillStyle = masked ? "#484f5c" : "#72f1b8";
+      ctx.fillStyle = masked ? "rgba(148,177,255,0.34)" : "#34d399";
       ctx.font = "600 9.5px 'JetBrains Mono', monospace";
       ctx.fillText(masked ? "mask" : Math.round(w * 100) + "%", cx, kY + 28);
     }}
@@ -1231,7 +1231,7 @@ class AttentionPlayground(_BasePlayground):
     const mx = 406, my = 54;
     const mCell = Math.floor(204 / T);
     ctx.fillStyle = "#ffffff";
-    ctx.font = "700 13px 'Inter', sans-serif";
+    ctx.font = "700 13px 'DM Sans', -apple-system, sans-serif";
     ctx.textAlign = "left";
     ctx.fillText("Attention Matrix (T x T)", mx, 24);
     for (let i = 0; i < T; i++) {{
@@ -1239,7 +1239,7 @@ class AttentionPlayground(_BasePlayground):
         const w = mat[i][j];
         const masked = causalChk.checked && j > i;
         if (masked) {{
-          ctx.fillStyle = "#12151b";
+          ctx.fillStyle = "#10172b";
         }} else {{
           const r = Math.round(28 + 164 * w);
           const g = Math.round(28 + 125 * w);
@@ -1250,7 +1250,7 @@ class AttentionPlayground(_BasePlayground):
       }}
     }}
     // Highlight selected query row in matrix
-    ctx.strokeStyle = "#fede5d";
+    ctx.strokeStyle = "#fbbf24";
     ctx.lineWidth = 2;
     ctx.strokeRect(mx - 1, my + selectedQ * mCell - 1, T * mCell + 1, mCell + 1);
 
@@ -1258,8 +1258,8 @@ class AttentionPlayground(_BasePlayground):
     const pairs = toks.map((t, j) => [t, row[j]]).sort((a, b) => b[1] - a[1]).slice(0, 3);
     const summary = pairs.map(([t, w]) => t + " (" + Math.round(w * 100) + "%)").join("  |  ");
     infoEl.innerHTML =
-      "Query <strong style='color:#c099ff;'>&quot;" + toks[selectedQ] + "&quot;</strong> attends most to: " +
-      "<strong style='color:#72f1b8;'>" + summary + "</strong>";
+      "Query <strong style='color:#c084fc;'>&quot;" + toks[selectedQ] + "&quot;</strong> attends most to: " +
+      "<strong style='color:#34d399;'>" + summary + "</strong>";
   }}
 
   cvs.addEventListener("click", e => {{

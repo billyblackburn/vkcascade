@@ -25,10 +25,10 @@ def _obj_to_html(obj: Any) -> str:
         buf = io.BytesIO()
         obj.convert("RGB").save(buf, format="JPEG", quality=88)
         b64 = base64.b64encode(buf.getvalue()).decode("ascii")
-        return f"<img src='data:image/jpeg;base64,{b64}' style='max-width:100%;border-radius:4px;display:block'/>"
+        return f"<img src='data:image/jpeg;base64,{b64}' style='max-width:100%;border-radius:8px;border:1px solid rgba(148,177,255,0.18);display:block'/>"
     if hasattr(obj, "columns") and hasattr(obj, "head"):
         return dataframe_to_html(obj)
-    return f"<pre style='color:#e5e9f0;background:#181b24;padding:8px;border-radius:4px'>{obj}</pre>"
+    return f"<pre style='color:#edf2ff;background:#0d1326;border:1px solid rgba(148,177,255,0.20);padding:10px 12px;border-radius:8px;font-family:\"JetBrains Mono\",monospace;font-size:12px'>{obj}</pre>"
 
 
 def to_ipywidget(obj: Any) -> _w.Widget:
@@ -68,10 +68,10 @@ class Column(_LayoutBase):
 class Card(_LayoutBase):
     def __init__(self, *items: Any, title: str = "") -> None:
         header = _w.HTML(
-            value=f"<div style='font-weight:bold;color:#ff9128;padding:4px 8px;background:#1d212c;border-bottom:1px solid #3a4052'>{title}</div>"
+            value=f"<div style='font-family:\"Plus Jakarta Sans\",\"DM Sans\",sans-serif;font-weight:700;color:#ffffff;padding:8px 12px;background:#1a2442;border-bottom:1px solid rgba(148,177,255,0.22)'>{title}</div>"
         ) if title else None
         children = ([header] if header else []) + [to_ipywidget(it) for it in items]
-        box = _w.VBox(children, layout=_w.Layout(border="1px solid #3a4052", padding="4px", margin="4px"))
+        box = _w.VBox(children, layout=_w.Layout(border="1px solid rgba(148,177,255,0.24)", padding="6px", margin="6px"))
         super().__init__(box)
 
 
@@ -85,7 +85,7 @@ class Tabs(_LayoutBase):
 
 class Markdown(_LayoutBase):
     def __init__(self, text: str) -> None:
-        super().__init__(_w.HTML(value=f"<div style='color:#e5e9f0;font-family:sans-serif'>{text}</div>"))
+        super().__init__(_w.HTML(value=f"<div style='color:#edf2ff;font-family:\"DM Sans\",-apple-system,sans-serif'>{text}</div>"))
 
 
 class Pane(_LayoutBase):

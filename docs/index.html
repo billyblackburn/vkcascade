@@ -81,9 +81,6 @@
       flex-shrink: 0;
       transition: transform 150ms cubic-bezier(0.16, 1, 0.3, 1), filter 150ms ease;
     }
-    html[data-theme="light"] .header-cta {
-      color: #ffffff;
-    }
     .header-cta:hover {
       transform: translateY(-1px);
       filter: brightness(1.07);
@@ -253,9 +250,6 @@
     .filter-btn[aria-pressed="true"] {
       background: var(--vk-accent);
       color: #0b1020;
-    }
-    html[data-theme="light"] .filter-btn[aria-pressed="true"] {
-      color: #ffffff;
     }
 
     /* Foundations 3-Column Grid */
@@ -650,22 +644,6 @@
             Learn how machine learning, neural networks, and GPU scientific computing really work on the Vulkan GPU you already own &mdash; Steam Deck, AMD APU, Intel Arc, NVIDIA, or Apple MoltenVK.
             Code cells start collapsed in every chapter for clean reading; tap <code>&lt;/&gt; Show Code</code> or any dotted acronym anytime.
           </p>
-          <div class="hero-controls">
-            <div class="vk-theme-switcher" role="group" aria-label="Color theme">
-              <button type="button" class="vk-theme-btn" data-theme-choice="vivid" aria-pressed="true">
-                <span class="vk-theme-swatch" style="background:linear-gradient(135deg,#38bdf8,#c084fc);"></span>
-                Vulkan Vivid
-              </button>
-              <button type="button" class="vk-theme-btn" data-theme-choice="dark" aria-pressed="false">
-                <span class="vk-theme-swatch" style="background:#1e232b;"></span>
-                Antigravity Dark
-              </button>
-              <button type="button" class="vk-theme-btn" data-theme-choice="light" aria-pressed="false">
-                <span class="vk-theme-swatch" style="background:#f8fafc;border-color:#94a3b8;"></span>
-                Editorial Light
-              </button>
-            </div>
-          </div>
         </div>
 
         <div class="hero-visual" aria-hidden="true">

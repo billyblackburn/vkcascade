@@ -13,3 +13,4 @@ dist/
 wheelhouse/
 .ipynb_checkpoints/
 examples/data/
+node_modules/

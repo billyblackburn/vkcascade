@@ -97,19 +97,19 @@ def dataframe_to_html(df: Any, max_rows: int = 15) -> str:
     else:
         return f"<pre>{html.escape(str(df))}</pre>"
 
-    ths = "".join(f"<th style='padding:6px 10px;border-bottom:1px solid #3a4052;text-align:right'>{html.escape(str(c))}</th>" for c in cols)
+    ths = "".join(f"<th style='padding:8px 11px;border-bottom:1px solid rgba(148,177,255,0.24);text-align:right;color:#38bdf8;font-family:\"DM Sans\",-apple-system,sans-serif;font-weight:700;background:#1a2442'>{html.escape(str(c))}</th>" for c in cols)
     rows_html: List[str] = []
     for i in range(n_show):
         tds = []
         for c in cols:
             v = col_vals[c][i]
             s = f"{v:.3f}" if isinstance(v, float) else str(v)
-            tds.append(f"<td style='padding:4px 10px;border-bottom:1px solid #262b38;text-align:right'>{html.escape(s)}</td>")
+            tds.append(f"<td style='padding:5px 11px;border-bottom:1px solid rgba(148,177,255,0.12);text-align:right;color:#edf2ff'>{html.escape(s)}</td>")
         rows_html.append("<tr>" + "".join(tds) + "</tr>")
 
-    footer = f"<div style='padding:4px 10px;color:#8c96aa;font-size:11px'>{n_total:,} rows x {len(cols)} cols</div>" if n_total > n_show else ""
+    footer = f"<div style='padding:6px 11px;color:#9eb0d1;font-size:11px;font-family:\"DM Sans\",-apple-system,sans-serif'>{n_total:,} rows &times; {len(cols)} cols</div>" if n_total > n_show else ""
     return (
-        "<div style='background:#181b24;color:#e5e9f0;border:1px solid #3a4052;border-radius:6px;overflow-x:auto;font-family:monospace;font-size:12px'>"
+        "<div style='background:#141c33;color:#edf2ff;border:1px solid rgba(148,177,255,0.24);border-radius:10px;overflow-x:auto;font-family:\"JetBrains Mono\",ui-monospace,monospace;font-size:12px;box-shadow:0 6px 18px rgba(4,8,20,0.32)'>"
         f"<table style='border-collapse:collapse;width:100%'><thead><tr>{ths}</tr></thead>"
         f"<tbody>{''.join(rows_html)}</tbody></table>{footer}</div>"
     )

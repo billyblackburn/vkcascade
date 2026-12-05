@@ -45,22 +45,22 @@ class RegressionPlayground(_BasePlayground):
         uid = _uid("reg")
         t_esc = _html.escape(self.title)
         return f"""
-<div id="{uid}_card" style="background:#14171c;border:1px solid #262b35;border-left:3px solid #72f1b8;border-radius:10px;padding:14px 16px;margin:12px 0;max-width:740px;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#e8eaed;box-sizing:border-box;">
+<div id="{uid}_card" style="background:#141c33;border:1px solid rgba(148,177,255,0.22);border-top:2px solid #34d399;border-radius:10px;padding:14px 16px;margin:12px 0;max-width:740px;font-family:'DM Sans',-apple-system,sans-serif;color:#edf2ff;box-sizing:border-box;">
   <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
-    <div style="font-size:14.5px;font-weight:700;color:#e8eaed;">{t_esc}</div>
-    <div style="font-size:11.5px;color:#8b949e;">Click plot to add points · Watch bias vs. variance</div>
+    <div style="font-size:14.5px;font-weight:700;color:#edf2ff;">{t_esc}</div>
+    <div style="font-size:11.5px;color:#9eb0d1;">Click plot to add points · Watch bias vs. variance</div>
   </div>
-  <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:10px;font-size:12px;color:#c9d1d9;">
-    <label style="display:flex;align-items:center;gap:6px;">Degree <b id="{uid}_dv" style="color:#8ab4f8;">{self.degree}</b>
-      <input id="{uid}_deg" type="range" min="1" max="7" step="1" value="{self.degree}" style="width:90px;accent-color:#8ab4f8;" />
+  <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:10px;font-size:12px;color:#c6d4f0;">
+    <label style="display:flex;align-items:center;gap:6px;">Degree <b id="{uid}_dv" style="color:#38bdf8;">{self.degree}</b>
+      <input id="{uid}_deg" type="range" min="1" max="7" step="1" value="{self.degree}" style="width:90px;accent-color:#38bdf8;" />
     </label>
-    <label style="display:flex;align-items:center;gap:6px;">Ridge λ <b id="{uid}_rv" style="color:#fede5d;">{self.ridge:.2f}</b>
-      <input id="{uid}_rid" type="range" min="0" max="1" step="0.02" value="{self.ridge:.2f}" style="width:90px;accent-color:#fede5d;" />
+    <label style="display:flex;align-items:center;gap:6px;">Ridge λ <b id="{uid}_rv" style="color:#fbbf24;">{self.ridge:.2f}</b>
+      <input id="{uid}_rid" type="range" min="0" max="1" step="0.02" value="{self.ridge:.2f}" style="width:90px;accent-color:#fbbf24;" />
     </label>
-    <button id="{uid}_rst" type="button" style="background:#1c2128;color:#e8eaed;border:1px solid #30363d;border-radius:6px;padding:4px 10px;font-size:12px;cursor:pointer;">Reset Data</button>
-    <span id="{uid}_stat" style="margin-left:auto;font-size:12px;color:#72f1b8;"></span>
+    <button id="{uid}_rst" type="button" style="background:#1a2442;color:#edf2ff;border:1px solid rgba(148,177,255,0.24);border-radius:6px;padding:4px 10px;font-size:12px;cursor:pointer;">Reset Data</button>
+    <span id="{uid}_stat" style="margin-left:auto;font-size:12px;color:#34d399;"></span>
   </div>
-  <div style="background:#0f1115;border:1px solid #262b35;border-radius:8px;overflow:hidden;">
+  <div style="background:#0d1326;border:1px solid rgba(148,177,255,0.22);border-radius:8px;overflow:hidden;">
     <canvas id="{uid}_cv" style="display:block;width:100%;height:auto;cursor:crosshair;"></canvas>
   </div>
 </div>
@@ -128,8 +128,8 @@ class RegressionPlayground(_BasePlayground):
     dv.textContent=deg; rv.textContent=lam.toFixed(2);
     const w=fit(deg, lam);
     ctx.save(); ctx.scale(dpr,dpr);
-    ctx.fillStyle='#0f1115'; ctx.fillRect(0,0,W,H);
-    ctx.strokeStyle='#21262d'; ctx.lineWidth=1;
+    ctx.fillStyle='#0d1326'; ctx.fillRect(0,0,W,H);
+    ctx.strokeStyle='rgba(148,177,255,0.12)'; ctx.lineWidth=1;
     for(let g=-2;g<=2;g++){{
       const gx=sx(g); ctx.beginPath(); ctx.moveTo(gx,pad.t); ctx.lineTo(gx,H-pad.b); ctx.stroke();
     }}
@@ -137,7 +137,7 @@ class RegressionPlayground(_BasePlayground):
       const gy=sy(g); ctx.beginPath(); ctx.moveTo(pad.l,gy); ctx.lineTo(W-pad.r,gy); ctx.stroke();
     }}
     // True curve (dashed)
-    ctx.save(); ctx.setLineDash([5,4]); ctx.strokeStyle='#8b949e'; ctx.lineWidth=1.5;
+    ctx.save(); ctx.setLineDash([5,4]); ctx.strokeStyle='#9eb0d1'; ctx.lineWidth=1.5;
     ctx.beginPath();
     for(let i=0;i<=120;i++){{
       const x=-3+6*i/120, px=sx(x), py=sy(trueFn(x));
@@ -145,7 +145,7 @@ class RegressionPlayground(_BasePlayground):
     }}
     ctx.stroke(); ctx.restore();
     // Fitted curve
-    ctx.strokeStyle='#72f1b8'; ctx.lineWidth=2.5;
+    ctx.strokeStyle='#34d399'; ctx.lineWidth=2.5;
     ctx.beginPath();
     for(let i=0;i<=160;i++){{
       const x=-3+6*i/160, y=Math.max(-2.2,Math.min(2.2,evalPoly(w,x)));
@@ -157,14 +157,14 @@ class RegressionPlayground(_BasePlayground):
     let mse=0;
     for(const [x,y] of pts){{
       const yh=evalPoly(w,x); mse+=(y-yh)*(y-yh);
-      ctx.strokeStyle='rgba(255,126,219,0.45)'; ctx.lineWidth=1.2;
+      ctx.strokeStyle='rgba(232,121,249,0.45)'; ctx.lineWidth=1.2;
       ctx.beginPath(); ctx.moveTo(sx(x),sy(y)); ctx.lineTo(sx(x),sy(yh)); ctx.stroke();
-      ctx.fillStyle='#8ab4f8'; ctx.beginPath(); ctx.arc(sx(x),sy(y),4.5,0,Math.PI*2); ctx.fill();
-      ctx.strokeStyle='#0f1115'; ctx.lineWidth=1.5; ctx.stroke();
+      ctx.fillStyle='#38bdf8'; ctx.beginPath(); ctx.arc(sx(x),sy(y),4.5,0,Math.PI*2); ctx.fill();
+      ctx.strokeStyle='#0d1326'; ctx.lineWidth=1.5; ctx.stroke();
     }}
     const rmse=Math.sqrt(mse/Math.max(pts.length,1));
     stat.textContent='Train RMSE: '+rmse.toFixed(3)+' ('+pts.length+' pts)';
-    ctx.fillStyle='#8b949e'; ctx.font='11px system-ui,sans-serif';
+    ctx.fillStyle='#9eb0d1'; ctx.font="11px 'DM Sans',-apple-system,sans-serif";
     ctx.fillText('Dashed = True signal · Green = Fitted polynomial', pad.l+6, pad.t+14);
     ctx.restore();
   }}
@@ -213,18 +213,18 @@ class CosineSearchPlayground(_BasePlayground):
         uid = _uid("cos")
         t_esc = _html.escape(self.title)
         return f"""
-<div id="{uid}_card" style="background:#14171c;border:1px solid #262b35;border-left:3px solid #8ab4f8;border-radius:10px;padding:14px 16px;margin:12px 0;max-width:740px;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#e8eaed;box-sizing:border-box;">
+<div id="{uid}_card" style="background:#141c33;border:1px solid rgba(148,177,255,0.22);border-top:2px solid #38bdf8;border-radius:10px;padding:14px 16px;margin:12px 0;max-width:740px;font-family:'DM Sans',-apple-system,sans-serif;color:#edf2ff;box-sizing:border-box;">
   <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
-    <div style="font-size:14.5px;font-weight:700;color:#e8eaed;">{t_esc}</div>
-    <div style="font-size:11.5px;color:#8b949e;">Click or drag query arrow · Top-K by cos(θ)</div>
+    <div style="font-size:14.5px;font-weight:700;color:#edf2ff;">{t_esc}</div>
+    <div style="font-size:11.5px;color:#9eb0d1;">Click or drag query arrow · Top-K by cos(θ)</div>
   </div>
-  <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:10px;font-size:12px;color:#c9d1d9;">
-    <label style="display:flex;align-items:center;gap:6px;">Top-K <b id="{uid}_kv" style="color:#fede5d;">{self.top_k}</b>
-      <input id="{uid}_k" type="range" min="1" max="5" step="1" value="{self.top_k}" style="width:80px;accent-color:#fede5d;" />
+  <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:10px;font-size:12px;color:#c6d4f0;">
+    <label style="display:flex;align-items:center;gap:6px;">Top-K <b id="{uid}_kv" style="color:#fbbf24;">{self.top_k}</b>
+      <input id="{uid}_k" type="range" min="1" max="5" step="1" value="{self.top_k}" style="width:80px;accent-color:#fbbf24;" />
     </label>
-    <span id="{uid}_top" style="font-size:12px;color:#72f1b8;"></span>
+    <span id="{uid}_top" style="font-size:12px;color:#34d399;"></span>
   </div>
-  <div style="background:#0f1115;border:1px solid #262b35;border-radius:8px;overflow:hidden;">
+  <div style="background:#0d1326;border:1px solid rgba(148,177,255,0.22);border-radius:8px;overflow:hidden;">
     <canvas id="{uid}_cv" style="display:block;width:100%;height:auto;cursor:grab;"></canvas>
   </div>
 </div>
@@ -237,17 +237,17 @@ class CosineSearchPlayground(_BasePlayground):
   const W={self.width}, H={self.height}, dpr=Math.min(window.devicePixelRatio||1,2);
   cv.width=W*dpr; cv.height=H*dpr; cv.style.aspectRatio=W+'/'+H;
   const docs=[
-    {{name:'GPU Shaders',v:[0.92,0.38],c:'#8ab4f8'}},
-    {{name:'Vulkan Compute',v:[0.85,0.52],c:'#8ab4f8'}},
-    {{name:'Neural Nets',v:[0.62,0.78],c:'#8ab4f8'}},
-    {{name:'Interest Rates',v:[-0.86,0.50],c:'#72f1b8'}},
-    {{name:'Central Bank',v:[-0.93,0.35],c:'#72f1b8'}},
-    {{name:'Inflation Data',v:[-0.74,0.67],c:'#72f1b8'}},
-    {{name:'Premier League',v:[-0.42,-0.90],c:'#ff7edb'}},
-    {{name:'World Cup Goal',v:[-0.18,-0.98],c:'#ff7edb'}},
-    {{name:'Tennis Final',v:[0.12,-0.99],c:'#ff7edb'}},
-    {{name:'Film Festival',v:[0.72,-0.69],c:'#c099ff'}},
-    {{name:'Album Release',v:[0.88,-0.46],c:'#c099ff'}}
+    {{name:'GPU Shaders',v:[0.92,0.38],c:'#38bdf8'}},
+    {{name:'Vulkan Compute',v:[0.85,0.52],c:'#38bdf8'}},
+    {{name:'Neural Nets',v:[0.62,0.78],c:'#38bdf8'}},
+    {{name:'Interest Rates',v:[-0.86,0.50],c:'#34d399'}},
+    {{name:'Central Bank',v:[-0.93,0.35],c:'#34d399'}},
+    {{name:'Inflation Data',v:[-0.74,0.67],c:'#34d399'}},
+    {{name:'Premier League',v:[-0.42,-0.90],c:'#e879f9'}},
+    {{name:'World Cup Goal',v:[-0.18,-0.98],c:'#e879f9'}},
+    {{name:'Tennis Final',v:[0.12,-0.99],c:'#e879f9'}},
+    {{name:'Film Festival',v:[0.72,-0.69],c:'#c084fc'}},
+    {{name:'Album Release',v:[0.88,-0.46],c:'#c084fc'}}
   ];
   let q=[0.84, 0.54], dragging=false;
   const cx=W*0.37, cy=H*0.52, R=Math.min(W*0.30, H*0.40);
@@ -262,9 +262,9 @@ class CosineSearchPlayground(_BasePlayground):
     const topSet=new Set(scored.slice(0,K).map(d=>d.name));
     topEl.textContent='Top match: '+scored[0].name+' (cos='+scored[0].sim.toFixed(2)+')';
     ctx.save(); ctx.scale(dpr,dpr);
-    ctx.fillStyle='#0f1115'; ctx.fillRect(0,0,W,H);
+    ctx.fillStyle='#0d1326'; ctx.fillRect(0,0,W,H);
     // Unit circle & axes
-    ctx.strokeStyle='#262b35'; ctx.lineWidth=1;
+    ctx.strokeStyle='rgba(148,177,255,0.22)'; ctx.lineWidth=1;
     ctx.beginPath(); ctx.arc(cx,cy,R,0,Math.PI*2); ctx.stroke();
     ctx.beginPath(); ctx.moveTo(cx-R-14,cy); ctx.lineTo(cx+R+14,cy); ctx.moveTo(cx,cy-R-14); ctx.lineTo(cx,cy+R+14); ctx.stroke();
     // Document vectors
@@ -273,33 +273,33 @@ class CosineSearchPlayground(_BasePlayground):
       const hit=topSet.has(d.name);
       ctx.strokeStyle=hit?d.c:'rgba(139,148,158,0.25)'; ctx.lineWidth=hit?2:1;
       ctx.beginPath(); ctx.moveTo(cx,cy); ctx.lineTo(px,py); ctx.stroke();
-      ctx.fillStyle=hit?d.c:'#6e7681';
+      ctx.fillStyle=hit?d.c:'#7a8db5';
       ctx.beginPath(); ctx.arc(px,py,hit?5.5:3.5,0,Math.PI*2); ctx.fill();
       if(hit){{
-        ctx.fillStyle='#e8eaed'; ctx.font='10.5px system-ui,sans-serif';
+        ctx.fillStyle='#edf2ff'; ctx.font="10.5px 'DM Sans',-apple-system,sans-serif";
         ctx.textAlign=d.dn[0]>=0?'left':'right';
         ctx.fillText(d.name, px+(d.dn[0]>=0?8:-8), py+3);
       }}
     }});
     // Query vector
     const qx=cx+qn[0]*R, qy=cy-qn[1]*R;
-    ctx.strokeStyle='#fede5d'; ctx.lineWidth=3;
+    ctx.strokeStyle='#fbbf24'; ctx.lineWidth=3;
     ctx.beginPath(); ctx.moveTo(cx,cy); ctx.lineTo(qx,qy); ctx.stroke();
-    ctx.fillStyle='#fede5d'; ctx.beginPath(); ctx.arc(qx,qy,6.5,0,Math.PI*2); ctx.fill();
-    ctx.fillStyle='#0f1115'; ctx.font='bold 9px system-ui,sans-serif'; ctx.textAlign='center';
+    ctx.fillStyle='#fbbf24'; ctx.beginPath(); ctx.arc(qx,qy,6.5,0,Math.PI*2); ctx.fill();
+    ctx.fillStyle='#0d1326'; ctx.font="bold 9px 'DM Sans',-apple-system,sans-serif"; ctx.textAlign='center';
     ctx.fillText('Q', qx, qy+3);
     // Right-hand ranked similarity bar panel
     const rx=W*0.66, rw=W-rx-16;
-    ctx.fillStyle='#8b949e'; ctx.font='bold 11px system-ui,sans-serif'; ctx.textAlign='left';
+    ctx.fillStyle='#9eb0d1'; ctx.font="bold 11px 'DM Sans',-apple-system,sans-serif"; ctx.textAlign='left';
     ctx.fillText('Cosine Similarity Ranking', rx, 24);
     scored.slice(0,8).forEach((d,i)=>{{
       const y=38+i*33, hit=i<K;
-      ctx.fillStyle=hit?'#e8eaed':'#8b949e'; ctx.font=(hit?'bold ':'')+'11px system-ui,sans-serif';
+      ctx.fillStyle=hit?'#edf2ff':'#9eb0d1'; ctx.font=(hit?'bold ':'')+"11px 'DM Sans',-apple-system,sans-serif";
       ctx.fillText(d.name, rx, y+10);
       ctx.textAlign='right'; ctx.fillText(d.sim.toFixed(2), rx+rw, y+10); ctx.textAlign='left';
-      ctx.fillStyle='#1c2128'; ctx.fillRect(rx, y+14, rw, 8);
+      ctx.fillStyle='#1a2442'; ctx.fillRect(rx, y+14, rw, 8);
       const frac=Math.max(0, (d.sim+1)/2);
-      ctx.fillStyle=hit?d.c:'#484f58'; ctx.fillRect(rx, y+14, rw*frac, 8);
+      ctx.fillStyle=hit?d.c:'rgba(148,177,255,0.34)'; ctx.fillRect(rx, y+14, rw*frac, 8);
     }});
     ctx.restore();
   }}
@@ -350,21 +350,21 @@ class TimeSeriesPlayground(_BasePlayground):
         uid = _uid("ts")
         t_esc = _html.escape(self.title)
         return f"""
-<div id="{uid}_card" style="background:#14171c;border:1px solid #262b35;border-left:3px solid #fede5d;border-radius:10px;padding:14px 16px;margin:12px 0;max-width:740px;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#e8eaed;box-sizing:border-box;">
+<div id="{uid}_card" style="background:#141c33;border:1px solid rgba(148,177,255,0.22);border-top:2px solid #fbbf24;border-radius:10px;padding:14px 16px;margin:12px 0;max-width:740px;font-family:'DM Sans',-apple-system,sans-serif;color:#edf2ff;box-sizing:border-box;">
   <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
-    <div style="font-size:14.5px;font-weight:700;color:#e8eaed;">{t_esc}</div>
-    <div style="font-size:11.5px;color:#8b949e;">Compare Naive Lag-24 vs. Moving Average smoothing</div>
+    <div style="font-size:14.5px;font-weight:700;color:#edf2ff;">{t_esc}</div>
+    <div style="font-size:11.5px;color:#9eb0d1;">Compare Naive Lag-24 vs. Moving Average smoothing</div>
   </div>
-  <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:10px;font-size:12px;color:#c9d1d9;">
-    <label style="display:flex;align-items:center;gap:6px;">MA Window <b id="{uid}_wv" style="color:#8ab4f8;">{self.window}h</b>
-      <input id="{uid}_win" type="range" min="2" max="24" step="1" value="{self.window}" style="width:90px;accent-color:#8ab4f8;" />
+  <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:10px;font-size:12px;color:#c6d4f0;">
+    <label style="display:flex;align-items:center;gap:6px;">MA Window <b id="{uid}_wv" style="color:#38bdf8;">{self.window}h</b>
+      <input id="{uid}_win" type="range" min="2" max="24" step="1" value="{self.window}" style="width:90px;accent-color:#38bdf8;" />
     </label>
-    <label style="display:flex;align-items:center;gap:6px;">Cloud Noise <b id="{uid}_nv" style="color:#ff7edb;">{self.noise:.2f}</b>
-      <input id="{uid}_noi" type="range" min="0" max="0.8" step="0.05" value="{self.noise:.2f}" style="width:90px;accent-color:#ff7edb;" />
+    <label style="display:flex;align-items:center;gap:6px;">Cloud Noise <b id="{uid}_nv" style="color:#e879f9;">{self.noise:.2f}</b>
+      <input id="{uid}_noi" type="range" min="0" max="0.8" step="0.05" value="{self.noise:.2f}" style="width:90px;accent-color:#e879f9;" />
     </label>
-    <span id="{uid}_mae" style="margin-left:auto;font-size:12px;color:#72f1b8;"></span>
+    <span id="{uid}_mae" style="margin-left:auto;font-size:12px;color:#34d399;"></span>
   </div>
-  <div style="background:#0f1115;border:1px solid #262b35;border-radius:8px;overflow:hidden;">
+  <div style="background:#0d1326;border:1px solid rgba(148,177,255,0.22);border-radius:8px;overflow:hidden;">
     <canvas id="{uid}_cv" style="display:block;width:100%;height:auto;"></canvas>
   </div>
 </div>
@@ -402,11 +402,11 @@ class TimeSeriesPlayground(_BasePlayground):
     const sx=t=>pad.l+(t/(N-1))*pw;
     const sy=v=>pad.t+ph-(v/ymax)*ph;
     ctx.save(); ctx.scale(dpr,dpr);
-    ctx.fillStyle='#0f1115'; ctx.fillRect(0,0,W,H);
-    ctx.strokeStyle='#21262d'; ctx.lineWidth=1;
+    ctx.fillStyle='#0d1326'; ctx.fillRect(0,0,W,H);
+    ctx.strokeStyle='rgba(148,177,255,0.12)'; ctx.lineWidth=1;
     for(let d=0;d<=4;d++){{
       const gx=sx(d*24); ctx.beginPath(); ctx.moveTo(gx,pad.t); ctx.lineTo(gx,H-pad.b); ctx.stroke();
-      ctx.fillStyle='#8b949e'; ctx.font='10.5px system-ui,sans-serif'; ctx.textAlign='center';
+      ctx.fillStyle='#9eb0d1'; ctx.font="10.5px 'DM Sans',-apple-system,sans-serif"; ctx.textAlign='center';
       ctx.fillText('Day '+d, gx, H-10);
     }}
     function plot(arr, col, lw){{
@@ -414,13 +414,13 @@ class TimeSeriesPlayground(_BasePlayground):
       arr.forEach((v,i)=>{{ const px=sx(i), py=sy(v); if(i===0) ctx.moveTo(px,py); else ctx.lineTo(px,py); }});
       ctx.stroke();
     }}
-    plot(y, '#8ab4f8', 2.0);
-    plot(ma, '#ff7edb', 2.0);
-    plot(sLag, '#72f1b8', 1.8);
-    ctx.font='11px system-ui,sans-serif'; ctx.textAlign='left';
-    ctx.fillStyle='#8ab4f8'; ctx.fillText('■ Actual Solar', pad.l+4, 15);
-    ctx.fillStyle='#ff7edb'; ctx.fillText('■ Moving Avg ('+win+'h)', pad.l+108, 15);
-    ctx.fillStyle='#72f1b8'; ctx.fillText('■ Seasonal Lag-24h', pad.l+250, 15);
+    plot(y, '#38bdf8', 2.0);
+    plot(ma, '#e879f9', 2.0);
+    plot(sLag, '#34d399', 1.8);
+    ctx.font="11px 'DM Sans',-apple-system,sans-serif"; ctx.textAlign='left';
+    ctx.fillStyle='#38bdf8'; ctx.fillText('■ Actual Solar', pad.l+4, 15);
+    ctx.fillStyle='#e879f9'; ctx.fillText('■ Moving Avg ('+win+'h)', pad.l+108, 15);
+    ctx.fillStyle='#34d399'; ctx.fillText('■ Seasonal Lag-24h', pad.l+250, 15);
     ctx.restore();
   }}
   winIn.addEventListener('input', draw);
@@ -461,18 +461,18 @@ class GCNPlayground(_BasePlayground):
         uid = _uid("gcn")
         t_esc = _html.escape(self.title)
         return f"""
-<div id="{uid}_card" style="background:#14171c;border:1px solid #262b35;border-left:3px solid #c099ff;border-radius:10px;padding:14px 16px;margin:12px 0;max-width:740px;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#e8eaed;box-sizing:border-box;">
+<div id="{uid}_card" style="background:#141c33;border:1px solid rgba(148,177,255,0.22);border-top:2px solid #c084fc;border-radius:10px;padding:14px 16px;margin:12px 0;max-width:740px;font-family:'DM Sans',-apple-system,sans-serif;color:#edf2ff;box-sizing:border-box;">
   <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
-    <div style="font-size:14.5px;font-weight:700;color:#e8eaed;">{t_esc}</div>
-    <div style="font-size:11.5px;color:#8b949e;">Click any node to seed a signal · Slide hops to see smoothing</div>
+    <div style="font-size:14.5px;font-weight:700;color:#edf2ff;">{t_esc}</div>
+    <div style="font-size:11.5px;color:#9eb0d1;">Click any node to seed a signal · Slide hops to see smoothing</div>
   </div>
-  <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:10px;font-size:12px;color:#c9d1d9;">
-    <label style="display:flex;align-items:center;gap:6px;">GCN Layers (Hops) <b id="{uid}_lv" style="color:#c099ff;">{self.layers}</b>
-      <input id="{uid}_lay" type="range" min="0" max="4" step="1" value="{self.layers}" style="width:110px;accent-color:#c099ff;" />
+  <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:10px;font-size:12px;color:#c6d4f0;">
+    <label style="display:flex;align-items:center;gap:6px;">GCN Layers (Hops) <b id="{uid}_lv" style="color:#c084fc;">{self.layers}</b>
+      <input id="{uid}_lay" type="range" min="0" max="4" step="1" value="{self.layers}" style="width:110px;accent-color:#c084fc;" />
     </label>
-    <span id="{uid}_info" style="margin-left:auto;font-size:12px;color:#72f1b8;"></span>
+    <span id="{uid}_info" style="margin-left:auto;font-size:12px;color:#34d399;"></span>
   </div>
-  <div style="background:#0f1115;border:1px solid #262b35;border-radius:8px;overflow:hidden;">
+  <div style="background:#0d1326;border:1px solid rgba(148,177,255,0.22);border-radius:8px;overflow:hidden;">
     <canvas id="{uid}_cv" style="display:block;width:100%;height:auto;cursor:pointer;"></canvas>
   </div>
 </div>
@@ -510,10 +510,10 @@ class GCNPlayground(_BasePlayground):
     const activeCnt=act.filter(v=>v>0.08).length;
     info.textContent='Seed Node '+seed+' · Reached '+activeCnt+'/'+nodes.length+' nodes';
     ctx.save(); ctx.scale(dpr,dpr);
-    ctx.fillStyle='#0f1115'; ctx.fillRect(0,0,W,H);
+    ctx.fillStyle='#0d1326'; ctx.fillRect(0,0,W,H);
     edges.forEach(([u,v])=>{{
       const w=Math.min(act[u],act[v]);
-      ctx.strokeStyle=w>0.05?'rgba(192,153,255,'+(0.25+0.7*w)+')':'#262b35';
+      ctx.strokeStyle=w>0.05?'rgba(192,132,252,'+(0.25+0.7*w)+')':'rgba(148,177,255,0.22)';
       ctx.lineWidth=w>0.05?2.2:1.2;
       ctx.beginPath(); ctx.moveTo(nodes[u][0],nodes[u][1]); ctx.lineTo(nodes[v][0],nodes[v][1]); ctx.stroke();
     }});
@@ -522,13 +522,13 @@ class GCNPlayground(_BasePlayground):
       const r=Math.round(30+a*162), g=Math.round(36+a*117), b=Math.round(48+a*207);
       ctx.fillStyle='rgb('+r+','+g+','+b+')';
       ctx.beginPath(); ctx.arc(x,y,17,0,Math.PI*2); ctx.fill();
-      ctx.strokeStyle=i===seed?'#fede5d':(a>0.1?'#c099ff':'#30363d');
+      ctx.strokeStyle=i===seed?'#fbbf24':(a>0.1?'#c084fc':'rgba(148,177,255,0.24)');
       ctx.lineWidth=i===seed?3:1.5; ctx.stroke();
-      ctx.fillStyle=a>0.55?'#0f1115':'#e8eaed';
-      ctx.font='bold 11px system-ui,sans-serif'; ctx.textAlign='center';
+      ctx.fillStyle=a>0.55?'#0d1326':'#edf2ff';
+      ctx.font="bold 11px 'DM Sans',-apple-system,sans-serif"; ctx.textAlign='center';
       ctx.fillText(String(i), x, y+4);
     }});
-    ctx.fillStyle='#8b949e'; ctx.font='11px system-ui,sans-serif'; ctx.textAlign='left';
+    ctx.fillStyle='#9eb0d1'; ctx.font="11px 'DM Sans',-apple-system,sans-serif"; ctx.textAlign='left';
     ctx.fillText('Normalized A_hat * H propagation · Bright = high activation', 16, H-12);
     ctx.restore();
   }}
@@ -576,25 +576,25 @@ class DNAMotifPlayground(_BasePlayground):
         t_esc = _html.escape(self.title)
         m_esc = _html.escape(self.motif)
         return f"""
-<div id="{uid}_card" style="background:#14171c;border:1px solid #262b35;border-left:3px solid #72f1b8;border-radius:10px;padding:14px 16px;margin:12px 0;max-width:740px;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#e8eaed;box-sizing:border-box;">
+<div id="{uid}_card" style="background:#141c33;border:1px solid rgba(148,177,255,0.22);border-top:2px solid #34d399;border-radius:10px;padding:14px 16px;margin:12px 0;max-width:740px;font-family:'DM Sans',-apple-system,sans-serif;color:#edf2ff;box-sizing:border-box;">
   <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
-    <div style="font-size:14.5px;font-weight:700;color:#e8eaed;">{t_esc}</div>
-    <div style="font-size:11.5px;color:#8b949e;">Slide a 1D-CNN motif filter across a promoter sequence</div>
+    <div style="font-size:14.5px;font-weight:700;color:#edf2ff;">{t_esc}</div>
+    <div style="font-size:11.5px;color:#9eb0d1;">Slide a 1D-CNN motif filter across a promoter sequence</div>
   </div>
-  <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:10px;font-size:12px;color:#c9d1d9;">
+  <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:10px;font-size:12px;color:#c6d4f0;">
     <label>Motif Filter:
-      <select id="{uid}_mot" style="background:#1c2128;color:#e8eaed;border:1px solid #30363d;border-radius:6px;padding:3px 8px;font-family:monospace;">
+      <select id="{uid}_mot" style="background:#1a2442;color:#edf2ff;border:1px solid rgba(148,177,255,0.24);border-radius:6px;padding:3px 8px;font-family:'JetBrains Mono',ui-monospace,monospace;">
         <option value="TATAAT" {'selected' if m_esc=='TATAAT' else ''}>TATAAT (Pribnow Box)</option>
         <option value="TTGACA" {'selected' if m_esc=='TTGACA' else ''}>TTGACA (-35 Promoter)</option>
         <option value="GAATTC" {'selected' if m_esc=='GAATTC' else ''}>GAATTC (EcoRI Site)</option>
       </select>
     </label>
-    <label style="display:flex;align-items:center;gap:6px;">Threshold <b id="{uid}_tv" style="color:#fede5d;">0.75</b>
-      <input id="{uid}_thr" type="range" min="0.4" max="1.0" step="0.05" value="0.75" style="width:90px;accent-color:#fede5d;" />
+    <label style="display:flex;align-items:center;gap:6px;">Threshold <b id="{uid}_tv" style="color:#fbbf24;">0.75</b>
+      <input id="{uid}_thr" type="range" min="0.4" max="1.0" step="0.05" value="0.75" style="width:90px;accent-color:#fbbf24;" />
     </label>
-    <span id="{uid}_hit" style="margin-left:auto;font-size:12px;color:#72f1b8;"></span>
+    <span id="{uid}_hit" style="margin-left:auto;font-size:12px;color:#34d399;"></span>
   </div>
-  <div style="background:#0f1115;border:1px solid #262b35;border-radius:8px;overflow:hidden;">
+  <div style="background:#0d1326;border:1px solid rgba(148,177,255,0.22);border-radius:8px;overflow:hidden;">
     <canvas id="{uid}_cv" style="display:block;width:100%;height:auto;"></canvas>
   </div>
 </div>
@@ -608,7 +608,7 @@ class DNAMotifPlayground(_BasePlayground):
   const W={self.width}, H={self.height}, dpr=Math.min(window.devicePixelRatio||1,2);
   cv.width=W*dpr; cv.height=H*dpr; cv.style.aspectRatio=W+'/'+H;
   const seq='GCTATTGACACGATGCTATAATGGCGAATTCCGAT';
-  const baseCol={{A:'#72f1b8',C:'#8ab4f8',G:'#fede5d',T:'#ff7edb'}};
+  const baseCol={{A:'#34d399',C:'#38bdf8',G:'#fbbf24',T:'#e879f9'}};
   function draw(){{
     const mot=motSel.value, thr=parseFloat(thrIn.value);
     tv.textContent=thr.toFixed(2);
@@ -622,29 +622,29 @@ class DNAMotifPlayground(_BasePlayground):
     const nHits=scores.filter(s=>s>=thr).length;
     hitEl.textContent='Peak pos '+bestI+' ('+Math.round(scores[bestI]*100)+'%) · '+nHits+' hit(s)';
     ctx.save(); ctx.scale(dpr,dpr);
-    ctx.fillStyle='#0f1115'; ctx.fillRect(0,0,W,H);
+    ctx.fillStyle='#0d1326'; ctx.fillRect(0,0,W,H);
     const padL=36, padR=16, cw=(W-padL-padR)/L;
     // Draw DNA bases along top
     ctx.font='bold 12px monospace'; ctx.textAlign='center';
     for(let i=0;i<L;i++){{
       const bx=padL+i*cw+cw/2;
       if(i>=bestI&&i<bestI+M){{
-        ctx.fillStyle='rgba(114,241,184,0.18)'; ctx.fillRect(padL+i*cw, 16, cw, 24);
+        ctx.fillStyle='rgba(52,211,153,0.18)'; ctx.fillRect(padL+i*cw, 16, cw, 24);
       }}
-      ctx.fillStyle=baseCol[seq[i]]||'#e8eaed';
+      ctx.fillStyle=baseCol[seq[i]]||'#edf2ff';
       ctx.fillText(seq[i], bx, 33);
     }}
     // Activation bar chart below
     const topY=58, botY=H-26, ph=botY-topY;
     const ty=botY-thr*ph;
-    ctx.save(); ctx.setLineDash([5,4]); ctx.strokeStyle='#fede5d'; ctx.lineWidth=1.2;
+    ctx.save(); ctx.setLineDash([5,4]); ctx.strokeStyle='#fbbf24'; ctx.lineWidth=1.2;
     ctx.beginPath(); ctx.moveTo(padL,ty); ctx.lineTo(W-padR,ty); ctx.stroke(); ctx.restore();
     scores.forEach((s,i)=>{{
       const x=padL+(i+M/2-0.4)*cw, bh=s*ph;
-      ctx.fillStyle=s>=thr?'#72f1b8':'#30363d';
+      ctx.fillStyle=s>=thr?'#34d399':'rgba(148,177,255,0.24)';
       ctx.fillRect(x, botY-bh, Math.max(4, cw*0.75), bh);
     }});
-    ctx.fillStyle='#8b949e'; ctx.font='10.5px system-ui,sans-serif'; ctx.textAlign='left';
+    ctx.fillStyle='#9eb0d1'; ctx.font="10.5px 'DM Sans',-apple-system,sans-serif"; ctx.textAlign='left';
     ctx.fillText('1D-CNN Filter Activation Score (0.0 – 1.0)', padL, H-8);
     ctx.restore();
   }}
@@ -683,31 +683,31 @@ class PointCloudPlayground(_BasePlayground):
         uid = _uid("pc3d")
         t_esc = _html.escape(self.title)
         return f"""
-<div id="{uid}_card" style="background:#14171c;border:1px solid #262b35;border-left:3px solid #8ab4f8;border-radius:10px;padding:14px 16px;margin:12px 0;max-width:740px;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#e8eaed;box-sizing:border-box;">
+<div id="{uid}_card" style="background:#141c33;border:1px solid rgba(148,177,255,0.22);border-top:2px solid #38bdf8;border-radius:10px;padding:14px 16px;margin:12px 0;max-width:740px;font-family:'DM Sans',-apple-system,sans-serif;color:#edf2ff;box-sizing:border-box;">
   <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
-    <div style="font-size:14.5px;font-weight:700;color:#e8eaed;">{t_esc}</div>
-    <div style="font-size:11.5px;color:#8b949e;">Drag to rotate 3D camera · Inspect clusters, voxels &amp; k-NN</div>
+    <div style="font-size:14.5px;font-weight:700;color:#edf2ff;">{t_esc}</div>
+    <div style="font-size:11.5px;color:#9eb0d1;">Drag to rotate 3D camera · Inspect clusters, voxels &amp; k-NN</div>
   </div>
-  <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:10px;font-size:12px;color:#c9d1d9;">
+  <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:10px;font-size:12px;color:#c6d4f0;">
     <label>Color:
-      <select id="{uid}_col" style="background:#1c2128;color:#e8eaed;border:1px solid #30363d;border-radius:6px;padding:3px 8px;">
+      <select id="{uid}_col" style="background:#1a2442;color:#edf2ff;border:1px solid rgba(148,177,255,0.24);border-radius:6px;padding:3px 8px;">
         <option value="class" selected>3D Population Class</option>
         <option value="antigravity">Elevation / Depth (Z)</option>
       </select>
     </label>
     <label style="display:flex;align-items:center;gap:5px;cursor:pointer;">
-      <input id="{uid}_vox" type="checkbox" checked style="accent-color:#8ab4f8;" /> 3D Voxel Box
+      <input id="{uid}_vox" type="checkbox" checked style="accent-color:#38bdf8;" /> 3D Voxel Box
     </label>
     <label style="display:flex;align-items:center;gap:5px;cursor:pointer;">
-      <input id="{uid}_knn" type="checkbox" checked style="accent-color:#72f1b8;" /> Local k-NN Links
+      <input id="{uid}_knn" type="checkbox" checked style="accent-color:#34d399;" /> Local k-NN Links
     </label>
     <label style="display:flex;align-items:center;gap:5px;">Yaw
-      <input id="{uid}_yaw" type="range" min="-180" max="180" step="2" value="32" style="width:82px;accent-color:#8ab4f8;" />
+      <input id="{uid}_yaw" type="range" min="-180" max="180" step="2" value="32" style="width:82px;accent-color:#38bdf8;" />
     </label>
-    <button id="{uid}_spin" type="button" style="background:#1c2128;color:#e8eaed;border:1px solid #30363d;border-radius:6px;padding:3px 9px;font-size:11.5px;cursor:pointer;">Auto-Spin</button>
-    <span id="{uid}_stat" style="margin-left:auto;font-size:11.5px;color:#8b949e;"></span>
+    <button id="{uid}_spin" type="button" style="background:#1a2442;color:#edf2ff;border:1px solid rgba(148,177,255,0.24);border-radius:6px;padding:3px 9px;font-size:11.5px;cursor:pointer;">Auto-Spin</button>
+    <span id="{uid}_stat" style="margin-left:auto;font-size:11.5px;color:#9eb0d1;"></span>
   </div>
-  <div style="background:#0f1115;border:1px solid #262b35;border-radius:8px;overflow:hidden;">
+  <div style="background:#0d1326;border:1px solid rgba(148,177,255,0.22);border-radius:8px;overflow:hidden;">
     <canvas id="{uid}_cv" style="display:block;width:100%;height:auto;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;"></canvas>
   </div>
 </div>
@@ -742,7 +742,7 @@ class PointCloudPlayground(_BasePlayground):
     const t=-1.0+2.0*rand();
     pts.push([-0.6+t*0.75+gauss()*0.06, -0.35+t*0.45+gauss()*0.06, -0.55+t*0.65+gauss()*0.06, 2]);
   }}
-  const clsCols=['#8ab4f8','#72f1b8','#c099ff'];
+  const clsCols=['#38bdf8','#34d399','#c084fc'];
   const clsNames=['Disk (Planar)','Cluster (Spherical)','Stream (Linear)'];
   // Precompute 12 nearest neighbors for a probe point in the globular cluster
   const probe=175;
@@ -766,18 +766,18 @@ class PointCloudPlayground(_BasePlayground):
   }}
   function draw(){{
     ctx.save(); ctx.scale(dpr,dpr);
-    ctx.fillStyle='#0f1115'; ctx.fillRect(0,0,W,H);
+    ctx.fillStyle='#0d1326'; ctx.fillRect(0,0,W,H);
     // Optional 3D Voxel Bounding Cube
     if(voxChk.checked){{
       const c=[[-1,-1,-1],[1,-1,-1],[1,1,-1],[-1,1,-1],[-1,-1,1],[1,-1,1],[1,1,1],[-1,1,1]].map(v=>proj(v[0]*1.15,v[1]*1.15,v[2]*0.95));
       const edges=[[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7]];
-      ctx.strokeStyle='#262b35'; ctx.lineWidth=1;
+      ctx.strokeStyle='rgba(148,177,255,0.22)'; ctx.lineWidth=1;
       edges.forEach(([a,b])=>{{ ctx.beginPath(); ctx.moveTo(c[a][0],c[a][1]); ctx.lineTo(c[b][0],c[b][1]); ctx.stroke(); }});
     }}
     // Optional k-NN neighborhood links
     if(knnChk.checked){{
       const pp=proj(pts[probe][0],pts[probe][1],pts[probe][2]);
-      ctx.strokeStyle='rgba(254,222,93,0.65)'; ctx.lineWidth=1.3;
+      ctx.strokeStyle='rgba(251,191,36,0.65)'; ctx.lineWidth=1.3;
       nbrs.forEach(idx=>{{
         const np=proj(pts[idx][0],pts[idx][1],pts[idx][2]);
         ctx.beginPath(); ctx.moveTo(pp[0],pp[1]); ctx.lineTo(np[0],np[1]); ctx.stroke();
@@ -789,13 +789,13 @@ class PointCloudPlayground(_BasePlayground):
     mapped.sort((a,b)=>a.d-b.d);
     mapped.forEach(m=>{{
       const r=Math.max(1.8, Math.min(4.8, 2.8+m.d*0.9));
-      ctx.fillStyle=m.i===probe&&knnChk.checked?'#fede5d':(mode==='class'?clsCols[m.c]:agColor((m.z+1.0)/2.0));
+      ctx.fillStyle=m.i===probe&&knnChk.checked?'#fbbf24':(mode==='class'?clsCols[m.c]:agColor((m.z+1.0)/2.0));
       ctx.globalAlpha=Math.max(0.35, Math.min(1.0, 0.72+m.d*0.22));
       ctx.beginPath(); ctx.arc(m.x,m.y,m.i===probe&&knnChk.checked?5.5:r,0,Math.PI*2); ctx.fill();
     }});
     ctx.globalAlpha=1;
     // Legend
-    ctx.font='11px system-ui,sans-serif'; ctx.textAlign='left';
+    ctx.font="11px 'DM Sans',-apple-system,sans-serif"; ctx.textAlign='left';
     clsNames.forEach((nm,i)=>{{
       ctx.fillStyle=clsCols[i]; ctx.fillText('● '+nm, 14+i*145, H-12);
     }});

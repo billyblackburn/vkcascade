@@ -789,6 +789,124 @@ SHARED_CHAPTER_HEAD = (
 )
 
 
+_VIVID_VISUAL_REPL = [
+    ("font-family:'Inter',-apple-system,sans-serif", "font-family:'DM Sans',-apple-system,sans-serif"),
+    ("font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif", "font-family:'DM Sans',-apple-system,sans-serif"),
+    ("'Inter', sans-serif", "'DM Sans', -apple-system, sans-serif"),
+    ("Inter, sans-serif", "'DM Sans', -apple-system, sans-serif"),
+    ("system-ui,sans-serif", "'DM Sans',-apple-system,sans-serif"),
+    ("11px system-ui,sans-serif", "11px 'JetBrains Mono',monospace"),
+    ("11px 'DM Sans',-apple-system,sans-serif", "11px 'JetBrains Mono',monospace"),
+    ("bold 11.5px 'DM Sans',-apple-system,sans-serif", "700 11.5px 'JetBrains Mono',monospace"),
+    ("#14171c", "#141c33"),
+    ("#0f1115", "#0d1326"),
+    ("#12141a", "#10172b"),
+    ("#12151b", "#10172b"),
+    ("#161a22", "#141c33"),
+    ("#181b24", "#141c33"),
+    ("#181d26", "#16203a"),
+    ("#1a1f28", "#1a2442"),
+    ("#1c2128", "#1a2442"),
+    ("#1e2430", "#1a2442"),
+    ("#1f2530", "rgba(148,177,255,0.12)"),
+    ("#21262d", "rgba(148,177,255,0.12)"),
+    ("#222630", "rgba(148,177,255,0.16)"),
+    ("#222730", "rgba(148,177,255,0.18)"),
+    ("#262b33", "rgba(148,177,255,0.22)"),
+    ("#262b35", "rgba(148,177,255,0.22)"),
+    ("#2e3541", "rgba(148,177,255,0.24)"),
+    ("#30363d", "rgba(148,177,255,0.24)"),
+    ("#384252", "rgba(148,177,255,0.34)"),
+    ("#3c4454", "rgba(148,177,255,0.34)"),
+    ("#484f58", "rgba(148,177,255,0.34)"),
+    ("#484f5c", "rgba(148,177,255,0.34)"),
+    ("#e6edf3", "#edf2ff"),
+    ("#e8eaed", "#edf2ff"),
+    ("#c9d1d9", "#c6d4f0"),
+    ("#b0b8c4", "#c6d4f0"),
+    ("#b0bac9", "#c6d4f0"),
+    ("#9aa5b5", "#c6d4f0"),
+    ("#9aa7b8", "#9eb0d1"),
+    ("#8b95a7", "#9eb0d1"),
+    ("#8b949e", "#9eb0d1"),
+    ("#6e7681", "#7a8db5"),
+    ("#8ab4f8", "#38bdf8"),
+    ("#6ea8fe", "#38bdf8"),
+    ("#4c7bd9", "#38bdf8"),
+    ("#72f1b8", "#34d399"),
+    ("#2ea07c", "#10b981"),
+    ("#c099ff", "#c084fc"),
+    ("#fede5d", "#fbbf24"),
+    ("#ff7edb", "#e879f9"),
+    ("#ff7eb6", "#e879f9"),
+    ("#f2a679", "#fb923c"),
+    ("#ff9e64", "#fb923c"),
+    ("#ff6b6b", "#fb7185"),
+    ("rgba(138,180,248,", "rgba(56,189,248,"),
+    ("rgba(114,241,184,", "rgba(52,211,153,"),
+    ("rgba(192,153,255,", "rgba(192,132,252,"),
+    ("rgba(254,222,93,", "rgba(251,191,36,"),
+    ("rgba(255,126,219,", "rgba(232,121,249,"),
+    ("rgba(15,17,21,", "rgba(11,16,32,"),
+    ("rgba(20,23,28,", "rgba(11,16,32,"),
+    ("border-left:3px solid #38bdf8", "border-top:2px solid #38bdf8"),
+    ("border-left:3px solid #34d399", "border-top:2px solid #34d399"),
+    ("border-left:3px solid #c084fc", "border-top:2px solid #c084fc"),
+    ("border-left:3px solid #fbbf24", "border-top:2px solid #fbbf24"),
+    ("border-left:3px solid #e879f9", "border-top:2px solid #e879f9"),
+    ("border-left:3px solid #fb923c", "border-top:2px solid #fb923c"),
+]
+
+
+def _apply_vivid_visuals(html_text: str) -> str:
+    """Upgrade rendered interactive chart/widget HTML inside OutputArea blocks to Vulkan Vivid.
+
+    Never touches InputArea Python source code cells or base64-encoded image payloads.
+    """
+    b64_re = re.compile(r'data:image/[a-zA-Z0-9.+-]+;base64,[A-Za-z0-9+/=]+')
+
+    def _transform_output_chunk(chunk: str) -> str:
+        saved = []
+
+        def _stash(m: re.Match) -> str:
+            saved.append(m.group(0))
+            return f"__VKB64_{len(saved) - 1}__"
+
+        out = b64_re.sub(_stash, chunk)
+        for old, new in _VIVID_VISUAL_REPL:
+            out = out.replace(old, new)
+        # Convert any single-quoted JS font strings containing nested single quotes to double-quoted JS strings
+        out = re.sub(
+            r"(?<=[\s=+(])'([0-9a-zA-Z. ]+?px )'(DM Sans|JetBrains Mono)'([^';\"\n]*?)'",
+            r'"\1\'\2\'\3"',
+            out,
+        )
+        for idx, raw in enumerate(saved):
+            out = out.replace(f"__VKB64_{idx}__", raw)
+        return out
+
+    # Process every jp-Cell-outputWrapper block (all rendered plots/widgets live here; never touches jp-Cell-inputWrapper)
+    parts = re.split(r'(<div class="jp-Cell-outputWrapper">)', html_text)
+    if len(parts) <= 1:
+        return html_text
+    rebuilt = [parts[0]]
+    for i in range(1, len(parts), 2):
+        marker = parts[i]
+        seg = parts[i + 1]
+        # Only transform up to the next cell/input wrapper boundary
+        end_m = re.search(r'<div class="jp-Cell(?:-inputWrapper| )', seg)
+        if end_m:
+            rebuilt.append(marker + _transform_output_chunk(seg[:end_m.start()]) + seg[end_m.start():])
+        else:
+            # Stop before footer/body closing if last output in document
+            foot_m = re.search(r'<div class="vkbook-footer">|</body>', seg)
+            if foot_m:
+                rebuilt.append(marker + _transform_output_chunk(seg[:foot_m.start()]) + seg[foot_m.start():])
+            else:
+                rebuilt.append(marker + _transform_output_chunk(seg))
+    return "".join(rebuilt)
+
+
 def _apply_shared_chapter_theme(html_text: str, fname: str) -> str:
     domain = CHAPTER_DOMAINS.get(fname, "tabular")
     html_text = re.sub(
@@ -798,14 +916,16 @@ def _apply_shared_chapter_theme(html_text: str, fname: str) -> str:
         count=1,
     )
     if "<!-- vkbook-shared-start -->" in html_text:
-        return re.sub(
+        html_text = re.sub(
             r'<!-- vkbook-shared-start -->.*?<!-- vkbook-shared-end -->',
             SHARED_CHAPTER_HEAD,
             html_text,
             count=1,
             flags=re.S,
         )
-    return html_text.replace("</head>", SHARED_CHAPTER_HEAD + "\n</head>", 1)
+    else:
+        html_text = html_text.replace("</head>", SHARED_CHAPTER_HEAD + "\n</head>", 1)
+    return _apply_vivid_visuals(html_text)
 
 
 chap_dir = Path("docs/chapters")

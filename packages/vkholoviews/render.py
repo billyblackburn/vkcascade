@@ -521,8 +521,8 @@ def interact_viewable(obj: Viewable, jpeg_quality: int = 85) -> Any:
 
     btn_reset = widgets.Button(description="Reset", button_style="primary")
     how_dd = widgets.Dropdown(options=["eq_hist", "log", "cbrt", "linear"], value=state["how"], description="Shade:")
-    cmap_opts = ["fire", "bmy", "bgy", "kbc", "viridis", "inferno", "plasma", "magma", "turbo", "coolwarm", "rainbow", "gray"]
-    cur_cmap = state["cmap"] if isinstance(state["cmap"], str) and state["cmap"] in cmap_opts else "fire"
+    cmap_opts = ["vulkan_vivid", "vulkan_vivid_plasma", "vulkan_vivid_ocean", "fire", "bmy", "bgy", "kbc", "viridis", "inferno", "plasma", "magma", "turbo", "coolwarm", "rainbow", "gray"]
+    cur_cmap = state["cmap"] if isinstance(state["cmap"], str) and state["cmap"] in cmap_opts else "vulkan_vivid"
     cmap_dd = widgets.Dropdown(options=cmap_opts, value=cur_cmap, description="Cmap:")
     spread_dd = widgets.Dropdown(
         options=[("auto (dynspread)", -1), ("0 (off)", 0), ("1 (3x3)", 1), ("2 (5x5)", 2)],

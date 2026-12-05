@@ -101,7 +101,6 @@
       background: currentColor;
       opacity: 0.85;
     }
-    html[data-theme="light"] .cat-btn[aria-pressed="true"] { color: #ffffff; }
     .cat-cnt { opacity: 0.78; font-size: 12px; font-variant-numeric: tabular-nums; }
     .grid {
       display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px;
@@ -150,11 +149,10 @@
       <div class="nav-group">
         <button type="button" onclick="if (history.length > 1) history.back(); else location.href='index.html';">&larr; Back</button>
         <a href="index.html">Book Home</a>
-        <a href="reference.html" style="color:var(--dom-vector);">API Docs</a>
       </div>
       <span class="nav-title">Acronym Glossary &middot; 106 Terms</span>
       <div class="nav-group">
-        <button type="button" class="vk-theme-cycle">Theme: Vivid</button>
+        <a href="reference.html" style="color:var(--dom-vector);">API Docs &rarr;</a>
       </div>
     </div>
   </nav>

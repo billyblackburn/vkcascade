@@ -43,6 +43,18 @@ def _rgb_to_hex(arr: np.ndarray) -> List[str]:
 
 # Curated perceptually uniform colorcet + matplotlib + categorical palettes
 _RGB_PALETTES: Dict[str, np.ndarray] = {
+    "vulkan_vivid": _interp_stops([
+        (0.00, (11, 16, 32)), (0.20, (30, 58, 138)), (0.42, (56, 189, 248)),
+        (0.64, (192, 132, 252)), (0.84, (52, 211, 153)), (1.00, (251, 191, 36)),
+    ]),
+    "vulkan_vivid_plasma": _interp_stops([
+        (0.00, (11, 16, 32)), (0.22, (76, 29, 149)), (0.46, (232, 121, 249)),
+        (0.68, (251, 113, 133)), (0.85, (251, 146, 60)), (1.00, (251, 191, 36)),
+    ]),
+    "vulkan_vivid_ocean": _interp_stops([
+        (0.00, (11, 16, 32)), (0.24, (29, 78, 216)), (0.50, (34, 211, 238)),
+        (0.76, (52, 211, 153)), (1.00, (167, 243, 208)),
+    ]),
     "antigravity": _interp_stops([
         (0.00, (15, 17, 21)), (0.20, (34, 48, 82)), (0.45, (74, 118, 204)),
         (0.68, (138, 180, 248)), (0.86, (114, 241, 184)), (1.00, (254, 222, 93)),
@@ -130,8 +142,12 @@ for _k in list(_RGB_PALETTES.keys()):
     if not _k.endswith("_r") and f"{_k}_r" not in _RGB_PALETTES:
         _RGB_PALETTES[f"{_k}_r"] = _RGB_PALETTES[_k][::-1].copy()
 
-# High-contrast categorical palettes (Glasbey / Tab10 style)
+# High-contrast categorical palettes (Vulkan Vivid / Glasbey / Tab10 style)
 _CATEGORICAL_HEX: Dict[str, List[str]] = {
+    "vulkan_vivid_cat": [
+        "#38bdf8", "#34d399", "#c084fc", "#fbbf24", "#fb7185", "#fb923c", "#22d3ee", "#e879f9",
+        "#4ade80", "#60a5fa", "#a78bfa", "#2dd4bf", "#f43f5e", "#facc15", "#818cf8", "#f97316",
+    ],
     "glasbey": [
         "#1f77b4", "#ff7f0e", "#2ca02c", "#d62728", "#9467bd", "#17becf", "#e377c2", "#bcbd22",
         "#ff9896", "#98df8a", "#aec7e8", "#ffbb78", "#c5b0d5", "#f7b6d2", "#dbdb8d", "#9edae5",
@@ -207,6 +223,7 @@ def swatches(names: Sequence[str] | None = None) -> Any:
     from IPython.display import HTML
 
     keys = list(names) if names is not None else [
+        "vulkan_vivid", "vulkan_vivid_plasma", "vulkan_vivid_ocean", "vulkan_vivid_cat",
         "fire", "bmy", "bgy", "bgyw", "kbc", "kb", "kg", "kr", "bmw",
         "viridis", "inferno", "plasma", "magma", "turbo",
         "coolwarm", "bwr", "bkr", "rainbow", "gray", "glasbey", "glasbey_dark",
@@ -215,17 +232,22 @@ def swatches(names: Sequence[str] | None = None) -> Any:
     for k in keys:
         cols = palette[k]
         if k in _CATEGORICAL_HEX:
-            stops = "".join(f"<span style='display:inline-block;width:14px;height:18px;background:{c}'></span>" for c in cols[:16])
-            bar = f"<div style='display:flex;border-radius:3px;overflow:hidden'>{stops}</div>"
+            stops = "".join(f"<span style='display:inline-block;width:16px;height:18px;background:{c}'></span>" for c in cols[:16])
+            bar = f"<div style='display:flex;border-radius:4px;overflow:hidden;border:1px solid rgba(148,177,255,0.22)'>{stops}</div>"
         else:
             grad = ", ".join(cols[i] for i in range(0, 256, 16))
-            bar = f"<div style='height:18px;width:320px;border-radius:3px;background:linear-gradient(to right, {grad})'></div>"
+            bar = f"<div style='height:18px;width:320px;border-radius:4px;border:1px solid rgba(148,177,255,0.22);background:linear-gradient(to right, {grad})'></div>"
         rows.append(
-            f"<tr><td style='padding:3px 10px;font-family:monospace;color:#e5e9f0'>{k}</td>"
-            f"<td style='padding:3px 8px'>{bar}</td></tr>"
+            f"<tr><td style='padding:4px 12px 4px 4px;font-family:\"JetBrains Mono\",ui-monospace,monospace;font-size:12px;color:#edf2ff'>{k}</td>"
+            f"<td style='padding:4px 6px'>{bar}</td></tr>"
         )
     return HTML(
-        "<div style='background:#181b24;padding:10px;border:1px solid #3a4052;border-radius:6px;display:inline-block'>"
-        "<div style='color:#ff9128;font-weight:bold;font-family:sans-serif;margin-bottom:6px'>vkcolorcet Colormaps</div>"
-        f"<table>{''.join(rows)}</table></div>"
+        "<div style='background:linear-gradient(180deg,rgba(56,189,248,0.08) 0%,rgba(20,28,51,0) 56px),#141c33;"
+        "padding:14px 16px;border:1px solid rgba(148,177,255,0.26);border-radius:12px;display:inline-block;"
+        "box-shadow:0 8px 24px rgba(4,8,20,0.45)'>"
+        "<div style='color:#ffffff;font-weight:700;font-size:13px;font-family:\"Plus Jakarta Sans\",\"DM Sans\",-apple-system,sans-serif;"
+        "letter-spacing:-0.01em;margin-bottom:8px;display:flex;align-items:center;gap:8px'>"
+        "<span style='display:inline-block;width:8px;height:8px;border-radius:50%;background:linear-gradient(135deg,#38bdf8,#c084fc,#fbbf24)'></span>"
+        "vkcolorcet Colormaps</div>"
+        f"<table style='border-collapse:collapse'>{''.join(rows)}</table></div>"
     )

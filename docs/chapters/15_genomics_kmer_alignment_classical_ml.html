@@ -8305,21 +8305,21 @@ Instead of a slow Python dictionary, <code>vkbio.kmer_counts</code> runs 100% in
 <div class="jp-OutputArea-child jp-OutputArea-executeResult">
 <div class="jp-OutputPrompt jp-OutputArea-prompt">Out[2]:</div>
 <div class="jp-RenderedHTMLCommon jp-RenderedHTML jp-OutputArea-output jp-OutputArea-executeResult" data-mime-type="text/html" tabindex="0">
-<div id="vkhv_51e51093" style="position:relative;background:#14171c;border:1px solid #262b33;border-left:3px solid #8ab4f8;border-radius:10px;padding:12px 14px;max-width:792px;font-family:'Inter',-apple-system,sans-serif;color:#e6edf3;user-select:none;">
+<div id="vkhv_51e51093" style="position:relative;background:#141c33;border:1px solid rgba(148,177,255,0.22);border-top:2px solid #38bdf8;border-radius:10px;padding:12px 14px;max-width:792px;font-family:'DM Sans',-apple-system,sans-serif;color:#edf2ff;user-select:none;">
 <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:8px;">
 <span style="font-weight:700;font-size:15px;color:#ffffff;">Top 12 Most Abundant 6-mers in Primate Splice-Junction DNA (GPU Radix Sort + RLE)</span>
-<span style="font-size:11.5px;color:#8b95a7;">Hover chart to inspect values</span>
+<span style="font-size:11.5px;color:#9eb0d1;">Hover chart to inspect values</span>
 </div>
 <div style="position:relative;">
-<canvas height="320" id="vkhv_51e51093_cvs" style="width:100%;max-width:760px;height:auto;background:#0f1115;border:1px solid #222730;border-radius:8px;display:block;cursor:crosshair;" width="760"></canvas>
-<div id="vkhv_51e51093_tip" style="display:none;position:absolute;pointer-events:none;background:rgba(15,17,21,0.95);border:1px solid #384252;border-radius:6px;padding:6px 9px;font-size:11.5px;font-family:'JetBrains Mono',monospace;color:#e6edf3;box-shadow:0 6px 18px rgba(0,0,0,0.45);z-index:10;white-space:nowrap;"></div>
+<canvas height="320" id="vkhv_51e51093_cvs" style="width:100%;max-width:760px;height:auto;background:#0d1326;border:1px solid rgba(148,177,255,0.18);border-radius:8px;display:block;cursor:crosshair;" width="760"></canvas>
+<div id="vkhv_51e51093_tip" style="display:none;position:absolute;pointer-events:none;background:rgba(11,16,32,0.95);border:1px solid rgba(148,177,255,0.34);border-radius:6px;padding:6px 9px;font-size:11.5px;font-family:'JetBrains Mono',monospace;color:#edf2ff;box-shadow:0 6px 18px rgba(0,0,0,0.45);z-index:10;white-space:nowrap;"></div>
 </div>
 </div>
 <script>
 (function() {
   const root = document.getElementById("vkhv_51e51093");
   if (!root) return;
-  const spec = {"kind":"bars","title":"Top 12 Most Abundant 6-mers in Primate Splice-Junction DNA (GPU Radix Sort + RLE)","xlabel":"kmer","ylabel":"count","width":760,"height":320,"labels":["GGTGAG","TTTTTT","CCCAGG","CTGCAG","CCTGGG","GAGGAG","CCCCAG","AGGTGA","CCTGCC","AAAAAA","CTCCTG","AGGAGG"],"values":[273.0,256.0,222.0,212.0,207.0,191.0,190.0,189.0,182.0,181.0,179.0,178.0],"color":"#8ab4f8"};
+  const spec = {"kind":"bars","title":"Top 12 Most Abundant 6-mers in Primate Splice-Junction DNA (GPU Radix Sort + RLE)","xlabel":"kmer","ylabel":"count","width":760,"height":320,"labels":["GGTGAG","TTTTTT","CCCAGG","CTGCAG","CCTGGG","GAGGAG","CCCCAG","AGGTGA","CCTGCC","AAAAAA","CTCCTG","AGGAGG"],"values":[273.0,256.0,222.0,212.0,207.0,191.0,190.0,189.0,182.0,181.0,179.0,178.0],"color":"#38bdf8"};
   const cvs = document.getElementById("vkhv_51e51093_cvs");
   const tip = document.getElementById("vkhv_51e51093_tip");
   const ctx = cvs.getContext("2d");
@@ -8340,9 +8340,9 @@ Instead of a slow Python dictionary, <code>vkbio.kmer_counts</code> runs 100% in
 
   function drawGrid(padL, padR, padT, padB, yMin, yMax) {
     const pW = W - padL - padR, pH = H - padT - padB;
-    ctx.strokeStyle = "#1f2530";
+    ctx.strokeStyle = "rgba(148,177,255,0.12)";
     ctx.lineWidth = 1;
-    ctx.fillStyle = "#8b95a7";
+    ctx.fillStyle = "#9eb0d1";
     ctx.font = "11px 'JetBrains Mono', monospace";
     ctx.textAlign = "right";
     for (let i = 0; i <= 4; i++) {
@@ -8352,11 +8352,11 @@ Instead of a slow Python dictionary, <code>vkbio.kmer_counts</code> runs 100% in
       ctx.beginPath(); ctx.moveTo(padL, py); ctx.lineTo(padL + pW, py); ctx.stroke();
       ctx.fillText(fmt(val), padL - 8, py + 4);
     }
-    ctx.strokeStyle = "#2e3541";
+    ctx.strokeStyle = "rgba(148,177,255,0.24)";
     ctx.strokeRect(padL, padT, pW, pH);
     // Axis labels
-    ctx.fillStyle = "#9aa5b5";
-    ctx.font = "600 11.5px 'Inter', sans-serif";
+    ctx.fillStyle = "#c6d4f0";
+    ctx.font = "600 11.5px 'DM Sans', -apple-system, sans-serif";
     ctx.textAlign = "center";
     if (spec.xlabel) ctx.fillText(spec.xlabel, padL + pW / 2, H - 6);
     if (spec.ylabel) {
@@ -8369,7 +8369,7 @@ Instead of a slow Python dictionary, <code>vkbio.kmer_counts</code> runs 100% in
   }
 
   function draw() {
-    ctx.fillStyle = "#0f1115";
+    ctx.fillStyle = "#0d1326";
     ctx.fillRect(0, 0, W, H);
 
     if (spec.kind === "bars") {
@@ -8397,13 +8397,13 @@ Instead of a slow Python dictionary, <code>vkbio.kmer_counts</code> runs 100% in
         ctx.fillRect(bx, top, bw, bh);
         ctx.globalAlpha = 1;
         if (N <= 10) {
-          ctx.fillStyle = "#c9d1d9";
+          ctx.fillStyle = "#c6d4f0";
           ctx.font = "600 10.5px 'JetBrains Mono', monospace";
           ctx.textAlign = "center";
           ctx.fillText(fmt(v), bx + bw / 2, top - 5);
         }
-        ctx.fillStyle = isH ? "#ffffff" : "#9aa5b5";
-        ctx.font = "11px 'Inter', sans-serif";
+        ctx.fillStyle = isH ? "#ffffff" : "#c6d4f0";
+        ctx.font = "11px 'DM Sans', -apple-system, sans-serif";
         if (angled) {
           ctx.save();
           ctx.translate(bx + bw / 2, padT + pH + 10);
@@ -8430,12 +8430,12 @@ Instead of a slow Python dictionary, <code>vkbio.kmer_counts</code> runs 100% in
       for (let i = 0; i < N; i++) {
         const bh = (counts[i] / yMax) * pH;
         const isH = hover && hover.idx === i;
-        ctx.fillStyle = isH ? "#72f1b8" : spec.color;
+        ctx.fillStyle = isH ? "#34d399" : spec.color;
         ctx.globalAlpha = isH ? 0.98 : 0.8;
         ctx.fillRect(padL + i * bw + 0.5, padT + pH - bh, Math.max(1, bw - 1), bh);
         ctx.globalAlpha = 1;
       }
-      ctx.fillStyle = "#8b95a7";
+      ctx.fillStyle = "#9eb0d1";
       ctx.font = "11px 'JetBrains Mono', monospace";
       ctx.textAlign = "center";
       for (let t = 0; t <= 4; t++) {
@@ -8467,7 +8467,7 @@ Instead of a slow Python dictionary, <code>vkbio.kmer_counts</code> runs 100% in
     drawGrid(padL, padR, padT, padB, yMin, yMax);
 
     // X ticks
-    ctx.fillStyle = "#8b95a7";
+    ctx.fillStyle = "#9eb0d1";
     ctx.font = "11px 'JetBrains Mono', monospace";
     ctx.textAlign = "center";
     for (let t = 0; t <= 4; t++) {
@@ -8555,7 +8555,7 @@ Instead of a slow Python dictionary, <code>vkbio.kmer_counts</code> runs 100% in
       const idx = Math.max(0, Math.min(N - 1, Math.floor(((mx - padL) / pW) * N)));
       hover = {idx};
       draw();
-      showTip(mx, my, "[" + fmt(spec.edges[idx]) + ", " + fmt(spec.edges[idx + 1]) + "]<br>Count: <strong style='color:#72f1b8;'>" + spec.counts[idx] + "</strong>");
+      showTip(mx, my, "[" + fmt(spec.edges[idx]) + ", " + fmt(spec.edges[idx + 1]) + "]<br>Count: <strong style='color:#34d399;'>" + spec.counts[idx] + "</strong>");
       return;
     }
 
@@ -8729,21 +8729,21 @@ Mean Smith-Waterman Alignment Scores by Class:
 <div class="jp-OutputArea-child jp-OutputArea-executeResult">
 <div class="jp-OutputPrompt jp-OutputArea-prompt">Out[3]:</div>
 <div class="jp-RenderedHTMLCommon jp-RenderedHTML jp-OutputArea-output jp-OutputArea-executeResult" data-mime-type="text/html" tabindex="0">
-<div id="vkhv_519cd2f6" style="position:relative;background:#14171c;border:1px solid #262b33;border-left:3px solid #8ab4f8;border-radius:10px;padding:12px 14px;max-width:792px;font-family:'Inter',-apple-system,sans-serif;color:#e6edf3;user-select:none;">
+<div id="vkhv_519cd2f6" style="position:relative;background:#141c33;border:1px solid rgba(148,177,255,0.22);border-top:2px solid #38bdf8;border-radius:10px;padding:12px 14px;max-width:792px;font-family:'DM Sans',-apple-system,sans-serif;color:#edf2ff;user-select:none;">
 <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:8px;">
 <span style="font-weight:700;font-size:15px;color:#ffffff;">Mean GPU Smith-Waterman Score vs. Canonical Donor &amp; Acceptor Motifs</span>
-<span style="font-size:11.5px;color:#8b95a7;">Hover chart to inspect values</span>
+<span style="font-size:11.5px;color:#9eb0d1;">Hover chart to inspect values</span>
 </div>
 <div style="position:relative;">
-<canvas height="320" id="vkhv_519cd2f6_cvs" style="width:100%;max-width:760px;height:auto;background:#0f1115;border:1px solid #222730;border-radius:8px;display:block;cursor:crosshair;" width="760"></canvas>
-<div id="vkhv_519cd2f6_tip" style="display:none;position:absolute;pointer-events:none;background:rgba(15,17,21,0.95);border:1px solid #384252;border-radius:6px;padding:6px 9px;font-size:11.5px;font-family:'JetBrains Mono',monospace;color:#e6edf3;box-shadow:0 6px 18px rgba(0,0,0,0.45);z-index:10;white-space:nowrap;"></div>
+<canvas height="320" id="vkhv_519cd2f6_cvs" style="width:100%;max-width:760px;height:auto;background:#0d1326;border:1px solid rgba(148,177,255,0.18);border-radius:8px;display:block;cursor:crosshair;" width="760"></canvas>
+<div id="vkhv_519cd2f6_tip" style="display:none;position:absolute;pointer-events:none;background:rgba(11,16,32,0.95);border:1px solid rgba(148,177,255,0.34);border-radius:6px;padding:6px 9px;font-size:11.5px;font-family:'JetBrains Mono',monospace;color:#edf2ff;box-shadow:0 6px 18px rgba(0,0,0,0.45);z-index:10;white-space:nowrap;"></div>
 </div>
 </div>
 <script>
 (function() {
   const root = document.getElementById("vkhv_519cd2f6");
   if (!root) return;
-  const spec = {"kind":"bars","title":"Mean GPU Smith-Waterman Score vs. Canonical Donor & Acceptor Motifs","xlabel":"group","ylabel":"mean_sw_score","width":760,"height":320,"labels":["EI (Donor)","EI (Acceptor)","IE (Donor)","IE (Acceptor)","N (Donor)","N (Acceptor)"],"values":[12.03259,9.36376,9.58594,11.16927,9.51662,9.84109],"color":"#8ab4f8"};
+  const spec = {"kind":"bars","title":"Mean GPU Smith-Waterman Score vs. Canonical Donor & Acceptor Motifs","xlabel":"group","ylabel":"mean_sw_score","width":760,"height":320,"labels":["EI (Donor)","EI (Acceptor)","IE (Donor)","IE (Acceptor)","N (Donor)","N (Acceptor)"],"values":[12.03259,9.36376,9.58594,11.16927,9.51662,9.84109],"color":"#38bdf8"};
   const cvs = document.getElementById("vkhv_519cd2f6_cvs");
   const tip = document.getElementById("vkhv_519cd2f6_tip");
   const ctx = cvs.getContext("2d");
@@ -8764,9 +8764,9 @@ Mean Smith-Waterman Alignment Scores by Class:
 
   function drawGrid(padL, padR, padT, padB, yMin, yMax) {
     const pW = W - padL - padR, pH = H - padT - padB;
-    ctx.strokeStyle = "#1f2530";
+    ctx.strokeStyle = "rgba(148,177,255,0.12)";
     ctx.lineWidth = 1;
-    ctx.fillStyle = "#8b95a7";
+    ctx.fillStyle = "#9eb0d1";
     ctx.font = "11px 'JetBrains Mono', monospace";
     ctx.textAlign = "right";
     for (let i = 0; i <= 4; i++) {
@@ -8776,11 +8776,11 @@ Mean Smith-Waterman Alignment Scores by Class:
       ctx.beginPath(); ctx.moveTo(padL, py); ctx.lineTo(padL + pW, py); ctx.stroke();
       ctx.fillText(fmt(val), padL - 8, py + 4);
     }
-    ctx.strokeStyle = "#2e3541";
+    ctx.strokeStyle = "rgba(148,177,255,0.24)";
     ctx.strokeRect(padL, padT, pW, pH);
     // Axis labels
-    ctx.fillStyle = "#9aa5b5";
-    ctx.font = "600 11.5px 'Inter', sans-serif";
+    ctx.fillStyle = "#c6d4f0";
+    ctx.font = "600 11.5px 'DM Sans', -apple-system, sans-serif";
     ctx.textAlign = "center";
     if (spec.xlabel) ctx.fillText(spec.xlabel, padL + pW / 2, H - 6);
     if (spec.ylabel) {
@@ -8793,7 +8793,7 @@ Mean Smith-Waterman Alignment Scores by Class:
   }
 
   function draw() {
-    ctx.fillStyle = "#0f1115";
+    ctx.fillStyle = "#0d1326";
     ctx.fillRect(0, 0, W, H);
 
     if (spec.kind === "bars") {
@@ -8821,13 +8821,13 @@ Mean Smith-Waterman Alignment Scores by Class:
         ctx.fillRect(bx, top, bw, bh);
         ctx.globalAlpha = 1;
         if (N <= 10) {
-          ctx.fillStyle = "#c9d1d9";
+          ctx.fillStyle = "#c6d4f0";
           ctx.font = "600 10.5px 'JetBrains Mono', monospace";
           ctx.textAlign = "center";
           ctx.fillText(fmt(v), bx + bw / 2, top - 5);
         }
-        ctx.fillStyle = isH ? "#ffffff" : "#9aa5b5";
-        ctx.font = "11px 'Inter', sans-serif";
+        ctx.fillStyle = isH ? "#ffffff" : "#c6d4f0";
+        ctx.font = "11px 'DM Sans', -apple-system, sans-serif";
         if (angled) {
           ctx.save();
           ctx.translate(bx + bw / 2, padT + pH + 10);
@@ -8854,12 +8854,12 @@ Mean Smith-Waterman Alignment Scores by Class:
       for (let i = 0; i < N; i++) {
         const bh = (counts[i] / yMax) * pH;
         const isH = hover && hover.idx === i;
-        ctx.fillStyle = isH ? "#72f1b8" : spec.color;
+        ctx.fillStyle = isH ? "#34d399" : spec.color;
         ctx.globalAlpha = isH ? 0.98 : 0.8;
         ctx.fillRect(padL + i * bw + 0.5, padT + pH - bh, Math.max(1, bw - 1), bh);
         ctx.globalAlpha = 1;
       }
-      ctx.fillStyle = "#8b95a7";
+      ctx.fillStyle = "#9eb0d1";
       ctx.font = "11px 'JetBrains Mono', monospace";
       ctx.textAlign = "center";
       for (let t = 0; t <= 4; t++) {
@@ -8891,7 +8891,7 @@ Mean Smith-Waterman Alignment Scores by Class:
     drawGrid(padL, padR, padT, padB, yMin, yMax);
 
     // X ticks
-    ctx.fillStyle = "#8b95a7";
+    ctx.fillStyle = "#9eb0d1";
     ctx.font = "11px 'JetBrains Mono', monospace";
     ctx.textAlign = "center";
     for (let t = 0; t <= 4; t++) {
@@ -8979,7 +8979,7 @@ Mean Smith-Waterman Alignment Scores by Class:
       const idx = Math.max(0, Math.min(N - 1, Math.floor(((mx - padL) / pW) * N)));
       hover = {idx};
       draw();
-      showTip(mx, my, "[" + fmt(spec.edges[idx]) + ", " + fmt(spec.edges[idx + 1]) + "]<br>Count: <strong style='color:#72f1b8;'>" + spec.counts[idx] + "</strong>");
+      showTip(mx, my, "[" + fmt(spec.edges[idx]) + ", " + fmt(spec.edges[idx + 1]) + "]<br>Count: <strong style='color:#34d399;'>" + spec.counts[idx] + "</strong>");
       return;
     }
 

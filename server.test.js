@@ -23,15 +23,18 @@ test('serves book home, shared theme assets, glossary, reference, and domain-tag
     const homeHtml = await home.text();
     assert.match(homeHtml, /Hands-On ML/);
     assert.match(homeHtml, /book\.css/);
-    assert.match(homeHtml, /data-theme-choice="vivid"/);
+    assert.match(homeHtml, /data-theme="vivid"/);
+    assert.doesNotMatch(homeHtml, /vk-theme-switcher/);
 
     const css = await fetch(`${baseUrl}/book.css`);
     assert.equal(css.status, 200);
-    assert.match(await css.text(), /data-theme="light"/);
+    const cssText = await css.text();
+    assert.match(cssText, /data-theme="vivid"/);
+    assert.doesNotMatch(cssText, /data-theme="light"/);
 
     const js = await fetch(`${baseUrl}/book.js`);
     assert.equal(js.status, 200);
-    assert.match(await js.text(), /vkbook_theme/);
+    assert.match(await js.text(), /vk-read-progress/);
 
     const glossary = await fetch(`${baseUrl}/glossary.html`);
     assert.equal(glossary.status, 200);
@@ -50,10 +53,15 @@ test('serves book home, shared theme assets, glossary, reference, and domain-tag
     const chHtml = await chapter.text();
     assert.match(chHtml, /data-domain="foundations"/);
     assert.match(chHtml, /\.\.\/book\.css/);
+    assert.match(chHtml, /#0d1326/);
+    assert.match(chHtml, /DM Sans/);
 
     const quantum = await fetch(`${baseUrl}/chapters/17_quantum_circuits_and_grover.html`);
     assert.equal(quantum.status, 200);
-    assert.match(await quantum.text(), /data-domain="quantum"/);
+    const qHtml = await quantum.text();
+    assert.match(qHtml, /data-domain="quantum"/);
+    assert.match(qHtml, /#0d1326/);
+    assert.doesNotMatch(qHtml, /id="vkhv_[^"]*"[^>]*#14171c/);
 
     const missingAsset = await fetch(`${baseUrl}/nonexistent.js`);
     assert.equal(missingAsset.status, 404);

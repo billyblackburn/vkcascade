@@ -205,7 +205,7 @@ def pred_vs_actual(
     y_pred: Any,
     *,
     title: str = "Predicted vs. Actual",
-    cmap: str = "antigravity",
+    cmap: str = "vulkan_vivid",
     lim: Optional[Tuple[float, float]] = None,
     width: int = 380,
     height: int = 340,
@@ -223,9 +223,9 @@ def pred_vs_actual(
     for step in range(0, min(width, height), 10):
         x0 = int(step * width / min(width, height))
         y0 = height - 1 - int(step * height / min(width, height))
-        dr.ellipse((x0 - 1, y0 - 1, x0 + 1, y0 + 1), fill="#36f9f6")
+        dr.ellipse((x0 - 1, y0 - 1, x0 + 1, y0 + 1), fill="#22d3ee")
 
-    card = Image.new("RGB", (width + 16, height + 40), "#14171c")
+    card = Image.new("RGB", (width + 16, height + 40), "#141c33")
     card.paste(im, (8, 32))
     cdr = ImageDraw.Draw(card)
     cdr.text((12, 10), title, fill="#f4eee4")

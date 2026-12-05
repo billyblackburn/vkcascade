@@ -133,7 +133,7 @@ def render_bloch_3d(
         x_range=(-11.5, 11.5), y_range=(-11.5, 11.5), z_range=(-11.5, 11.5),
         kind="lines",
         color_by="cat",
-        color_key=["#334466", "#58a6ff", "#72f1b8", "#fede5d"],
+        color_key=["#334d7a", "#38bdf8", "#34d399", "#fbbf24"],
         basemap=None,
         yaw=yaw,
         pitch=pitch,
@@ -143,22 +143,22 @@ def render_bloch_3d(
     if bloom:
         shaded = vks.hdr_bloom(shaded, intensity=1.15, exposure=1.45)
 
-    # Overlay crisp Antigravity Dark HUD readout
+    # Overlay crisp Vulkan Vivid HUD readout
     pil = Image.fromarray(shaded.rgba.copy(), mode="RGBA")
     draw = ImageDraw.Draw(pil)
     p1 = 0.5 * (1.0 - bz) * 100.0
     p0 = 100.0 - p1
     hdr = title or f"Vulkan 3D Bloch Sphere (qubit q{qubit})"
-    draw.text((14, 10), hdr, fill=(230, 237, 243, 255))
+    draw.text((14, 10), hdr, fill=(237, 242, 255, 255))
     draw.text(
         (14, 28),
         f"Bloch (<X>,<Y>,<Z>) = ({bx:+.2f}, {by:+.2f}, {bz:+.2f})  |  ||b|| = {norm_b:.2f}",
-        fill=(138, 180, 248, 255),
+        fill=(56, 189, 248, 255),
     )
     draw.text(
         (14, height - 24),
         f"North |0> No: {p0:5.1f}%   |   South |1> Yes: {p1:5.1f}%",
-        fill=(114, 241, 184, 255),
+        fill=(52, 211, 153, 255),
     )
     return vks.ShadedImage(rgba=_np.asarray(pil, dtype=_np.uint8), x_range=shaded.x_range, y_range=shaded.y_range)
 
@@ -178,41 +178,41 @@ class BlochWidget:
     def _repr_html_(self) -> str:
         uid = "vkb_" + uuid.uuid4().hex[:8]
         return f"""
-<div id="{uid}" style="background:#14171c;border:1px solid #262b33;border-left:3px solid #8ab4f8;border-radius:10px;padding:14px 16px;max-width:{self.width + 36}px;font-family:'Inter',-apple-system,sans-serif;color:#e6edf3;user-select:none;">
-  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
-    <span style="font-weight:700;font-size:15.5px;color:#ffffff;">{self.title}</span>
-    <span style="font-size:12px;color:#8b95a7;">Drag sphere to orbit 3D &middot; Tap gates or slide angles</span>
+<div id="{uid}" style="background:linear-gradient(180deg,rgba(192,132,252,0.09) 0%,rgba(20,28,51,0) 68px),#141c33;border:1px solid rgba(148,177,255,0.22);border-top:2px solid #c084fc;border-radius:12px;padding:16px 18px;max-width:{self.width + 36}px;font-family:'DM Sans',-apple-system,sans-serif;color:#edf2ff;user-select:none;box-shadow:0 8px 24px rgba(4,8,20,0.38);">
+  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+    <span style="font-family:'Plus Jakarta Sans','DM Sans',-apple-system,sans-serif;font-weight:700;font-size:15.5px;letter-spacing:-0.01em;color:#ffffff;">{self.title}</span>
+    <span style="font-size:12px;color:#9eb0d1;">Drag sphere to orbit 3D &middot; Tap gates or slide angles</span>
   </div>
-  <canvas id="{uid}_cvs" width="{self.width}" height="{self.height}" style="width:100%;max-width:{self.width}px;height:auto;background:#0f1115;border:1px solid #222730;border-radius:8px;cursor:grab;touch-action:none;display:block;"></canvas>
-  <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;align-items:center;">
-    <span style="font-size:12.5px;color:#8b95a7;font-weight:600;margin-right:4px;">Gates:</span>
-    <button type="button" data-g="reset" style="background:#1a1f28;color:#e6edf3;border:1px solid #2e3541;border-radius:6px;padding:4px 10px;font-size:12.5px;font-weight:600;cursor:pointer;">Reset |0&rangle;</button>
-    <button type="button" data-g="X" style="background:#1a1f28;color:#8ab4f8;border:1px solid #2e3541;border-radius:6px;padding:4px 10px;font-size:12.5px;font-weight:700;cursor:pointer;">X (NOT)</button>
-    <button type="button" data-g="H" style="background:#1a1f28;color:#72f1b8;border:1px solid #2e3541;border-radius:6px;padding:4px 10px;font-size:12.5px;font-weight:700;cursor:pointer;">H (50/50)</button>
-    <button type="button" data-g="Z" style="background:#1a1f28;color:#c099ff;border:1px solid #2e3541;border-radius:6px;padding:4px 10px;font-size:12.5px;font-weight:700;cursor:pointer;">Z (Phase)</button>
-    <button type="button" data-g="Y" style="background:#1a1f28;color:#f2a679;border:1px solid #2e3541;border-radius:6px;padding:4px 10px;font-size:12.5px;font-weight:700;cursor:pointer;">Y</button>
-    <button type="button" data-g="S" style="background:#1a1f28;color:#fede5d;border:1px solid #2e3541;border-radius:6px;padding:4px 10px;font-size:12.5px;font-weight:700;cursor:pointer;">S (+90&deg;)</button>
-    <button type="button" data-g="T" style="background:#1a1f28;color:#fede5d;border:1px solid #2e3541;border-radius:6px;padding:4px 10px;font-size:12.5px;font-weight:700;cursor:pointer;">T (+45&deg;)</button>
+  <canvas id="{uid}_cvs" width="{self.width}" height="{self.height}" style="width:100%;max-width:{self.width}px;height:auto;background:#0d1326;border:1px solid rgba(148,177,255,0.18);border-radius:10px;cursor:grab;touch-action:none;display:block;"></canvas>
+  <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:11px;align-items:center;">
+    <span style="font-size:12.5px;color:#9eb0d1;font-weight:600;margin-right:4px;">Gates:</span>
+    <button type="button" data-g="reset" style="background:#1a2442;color:#edf2ff;border:1px solid rgba(148,177,255,0.24);border-radius:8px;padding:5px 11px;font-size:12.5px;font-weight:600;font-family:inherit;cursor:pointer;">Reset |0&rangle;</button>
+    <button type="button" data-g="X" style="background:#1a2442;color:#38bdf8;border:1px solid rgba(56,189,248,0.34);border-radius:8px;padding:5px 11px;font-size:12.5px;font-weight:700;font-family:inherit;cursor:pointer;">X (NOT)</button>
+    <button type="button" data-g="H" style="background:#1a2442;color:#34d399;border:1px solid rgba(52,211,153,0.34);border-radius:8px;padding:5px 11px;font-size:12.5px;font-weight:700;font-family:inherit;cursor:pointer;">H (50/50)</button>
+    <button type="button" data-g="Z" style="background:#1a2442;color:#c084fc;border:1px solid rgba(192,132,252,0.34);border-radius:8px;padding:5px 11px;font-size:12.5px;font-weight:700;font-family:inherit;cursor:pointer;">Z (Phase)</button>
+    <button type="button" data-g="Y" style="background:#1a2442;color:#fb923c;border:1px solid rgba(251,146,60,0.34);border-radius:8px;padding:5px 11px;font-size:12.5px;font-weight:700;font-family:inherit;cursor:pointer;">Y</button>
+    <button type="button" data-g="S" style="background:#1a2442;color:#fbbf24;border:1px solid rgba(251,191,36,0.34);border-radius:8px;padding:5px 11px;font-size:12.5px;font-weight:700;font-family:inherit;cursor:pointer;">S (+90&deg;)</button>
+    <button type="button" data-g="T" style="background:#1a2442;color:#fbbf24;border:1px solid rgba(251,191,36,0.34);border-radius:8px;padding:5px 11px;font-size:12.5px;font-weight:700;font-family:inherit;cursor:pointer;">T (+45&deg;)</button>
   </div>
-  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-top:10px;">
-    <label style="font-size:12.5px;color:#b0bac9;display:flex;flex-direction:column;gap:3px;">
-      <span>Tilt <code>RY(&theta;)</code>: <strong id="{uid}_th_lbl" style="color:#8ab4f8;">0&deg;</strong></span>
-      <input id="{uid}_th" type="range" min="0" max="180" step="1" value="0" style="accent-color:#8ab4f8;cursor:pointer;">
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-top:11px;">
+    <label style="font-size:12.5px;color:#c6d4f0;display:flex;flex-direction:column;gap:4px;">
+      <span>Tilt <code>RY(&theta;)</code>: <strong id="{uid}_th_lbl" style="color:#38bdf8;">0&deg;</strong></span>
+      <input id="{uid}_th" type="range" min="0" max="180" step="1" value="0" style="accent-color:#38bdf8;cursor:pointer;">
     </label>
-    <label style="font-size:12.5px;color:#b0bac9;display:flex;flex-direction:column;gap:3px;">
-      <span>Phase <code>RZ(&phi;)</code>: <strong id="{uid}_ph_lbl" style="color:#c099ff;">0&deg;</strong></span>
-      <input id="{uid}_ph" type="range" min="0" max="360" step="1" value="0" style="accent-color:#c099ff;cursor:pointer;">
+    <label style="font-size:12.5px;color:#c6d4f0;display:flex;flex-direction:column;gap:4px;">
+      <span>Phase <code>RZ(&phi;)</code>: <strong id="{uid}_ph_lbl" style="color:#c084fc;">0&deg;</strong></span>
+      <input id="{uid}_ph" type="range" min="0" max="360" step="1" value="0" style="accent-color:#c084fc;cursor:pointer;">
     </label>
   </div>
-  <div style="margin-top:10px;background:#0f1115;border:1px solid #222730;border-radius:8px;padding:8px 12px;">
-    <div style="display:flex;justify-content:space-between;font-size:13px;font-weight:600;margin-bottom:5px;flex-wrap:wrap;gap:6px;">
-      <span style="color:#8ab4f8;">|0&rangle; No: <span id="{uid}_p0">100.0%</span></span>
-      <span style="color:#fede5d;font-family:'JetBrains Mono',monospace;font-size:12px;" id="{uid}_xyz">Bloch (0.00, 0.00, +1.00)</span>
-      <span style="color:#72f1b8;">|1&rangle; Yes: <span id="{uid}_p1">0.0%</span></span>
+  <div style="margin-top:11px;background:#0d1326;border:1px solid rgba(148,177,255,0.18);border-radius:9px;padding:9px 13px;">
+    <div style="display:flex;justify-content:space-between;font-size:13px;font-weight:600;margin-bottom:6px;flex-wrap:wrap;gap:6px;">
+      <span style="color:#38bdf8;">|0&rangle; No: <span id="{uid}_p0">100.0%</span></span>
+      <span style="color:#fbbf24;font-family:'JetBrains Mono',monospace;font-size:12px;" id="{uid}_xyz">Bloch (0.00, 0.00, +1.00)</span>
+      <span style="color:#34d399;">|1&rangle; Yes: <span id="{uid}_p1">0.0%</span></span>
     </div>
-    <div style="height:8px;background:#1e2430;border-radius:999px;overflow:hidden;display:flex;">
-      <div id="{uid}_bar0" style="width:100%;background:#6ea8fe;transition:width 0.08s;"></div>
-      <div id="{uid}_bar1" style="width:0%;background:#72f1b8;transition:width 0.08s;"></div>
+    <div style="height:8px;background:#1a2442;border-radius:999px;overflow:hidden;display:flex;">
+      <div id="{uid}_bar0" style="width:100%;background:#38bdf8;transition:width 0.08s;"></div>
+      <div id="{uid}_bar1" style="width:0%;background:#34d399;transition:width 0.08s;"></div>
     </div>
   </div>
 </div>
@@ -330,17 +330,17 @@ class BlochWidget:
     xyzEl.textContent = `Bloch (${{fmt(bx)}}, ${{fmt(by)}}, ${{fmt(bz)}})`;
 
     // Wireframe sphere
-    drawRing(a => [Math.cos(a), Math.sin(a), 0], 96, "rgba(138,180,248,0.42)");
-    drawRing(a => [Math.cos(a), 0, Math.sin(a)], 96, "rgba(88,110,145,0.30)");
-    drawRing(a => [0, Math.cos(a), Math.sin(a)], 96, "rgba(88,110,145,0.30)");
+    drawRing(a => [Math.cos(a), Math.sin(a), 0], 96, "rgba(56,189,248,0.46)");
+    drawRing(a => [Math.cos(a), 0, Math.sin(a)], 96, "rgba(148,177,255,0.28)");
+    drawRing(a => [0, Math.cos(a), Math.sin(a)], 96, "rgba(148,177,255,0.28)");
 
     // Axes X, Y, Z
     const axes = [
-      [[-1.15,0,0],[1.15,0,0],"|+⟩ (+X)","rgba(138,180,248,0.55)"],
-      [[0,-1.15,0],[0,1.15,0],"|+i⟩ (+Y)","rgba(192,153,255,0.45)"],
-      [[0,0,-1.18],[0,0,1.18],null,"rgba(114,241,184,0.55)"]
+      [[-1.15,0,0],[1.15,0,0],"|+⟩ (+X)","rgba(56,189,248,0.62)"],
+      [[0,-1.15,0],[0,1.15,0],"|+i⟩ (+Y)","rgba(192,132,252,0.52)"],
+      [[0,0,-1.18],[0,0,1.18],null,"rgba(52,211,153,0.62)"]
     ];
-    ctx.font = "600 12.5px Inter, sans-serif";
+    ctx.font = "600 12.5px 'DM Sans', -apple-system, sans-serif";
     axes.forEach(([pA, pB, lbl, col]) => {{
       const [x0, y0] = proj(pA[0], pA[1], pA[2]);
       const [x1, y1] = proj(pB[0], pB[1], pB[2]);
@@ -348,29 +348,29 @@ class BlochWidget:
       ctx.strokeStyle = col; ctx.lineWidth = 1.2; ctx.setLineDash([4, 4]);
       ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
       ctx.restore();
-      if (lbl) {{ ctx.fillStyle = "#9aa7b8"; ctx.fillText(lbl, x1 + 5, y1 + 4); }}
+      if (lbl) {{ ctx.fillStyle = "#9eb0d1"; ctx.fillText(lbl, x1 + 5, y1 + 4); }}
     }});
 
     const [nx, ny] = proj(0, 0, 1.22);
     const [sx, sy] = proj(0, 0, -1.24);
-    ctx.fillStyle = "#8ab4f8"; ctx.fillText("|0⟩ North (No)", nx - 38, ny - 4);
-    ctx.fillStyle = "#72f1b8"; ctx.fillText("|1⟩ South (Yes)", sx - 42, sy + 12);
+    ctx.fillStyle = "#38bdf8"; ctx.fillText("|0⟩ North (No)", nx - 38, ny - 4);
+    ctx.fillStyle = "#34d399"; ctx.fillText("|1⟩ South (Yes)", sx - 42, sy + 12);
 
     // Equator shadow drop-line
     const [ox, oy] = proj(0, 0, 0);
     const [ex, ey] = proj(bx, by, 0);
     const [vx, vy] = proj(bx, by, bz);
     ctx.save();
-    ctx.strokeStyle = "rgba(254,222,93,0.32)"; ctx.setLineDash([3, 3]); ctx.lineWidth = 1.2;
+    ctx.strokeStyle = "rgba(251,191,36,0.38)"; ctx.setLineDash([3, 3]); ctx.lineWidth = 1.2;
     ctx.beginPath(); ctx.moveTo(ox, oy); ctx.lineTo(ex, ey); ctx.lineTo(vx, vy); ctx.stroke();
     ctx.restore();
 
     // Glowing Bloch state vector arrow
     ctx.save();
-    ctx.shadowColor = "#fede5d"; ctx.shadowBlur = 12;
-    ctx.strokeStyle = "#fede5d"; ctx.lineWidth = 3.2;
+    ctx.shadowColor = "#fbbf24"; ctx.shadowBlur = 14;
+    ctx.strokeStyle = "#fbbf24"; ctx.lineWidth = 3.2;
     ctx.beginPath(); ctx.moveTo(ox, oy); ctx.lineTo(vx, vy); ctx.stroke();
-    ctx.fillStyle = "#fede5d";
+    ctx.fillStyle = "#fbbf24";
     ctx.beginPath(); ctx.arc(vx, vy, 5.5, 0, Math.PI * 2); ctx.fill();
     ctx.restore();
   }}
