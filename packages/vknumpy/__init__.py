@@ -28,16 +28,20 @@ from . import linalg
 from . import cub
 from . import random
 from .device import (
+    current_device,
+    device_count,
     device_info,
     device_name,
     empty_cache,
     is_vulkan_available,
+    list_devices,
     max_memory_allocated,
     memory_allocated,
     memory_info,
     memory_summary,
     profile_memory,
     reset_peak_memory_stats,
+    set_device,
 )
 
 # Creation & random

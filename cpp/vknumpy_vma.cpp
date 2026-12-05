@@ -1,3 +1,4 @@
+#include "vknumpy_context.h"
 #include "vknumpy_ggml.h"
 #include "vknumpy_vma.h"
 
@@ -16,21 +17,6 @@
 #include <vector>
 
 extern "C" {
-void* ggml_backend_vk_get_raw_instance(void);
-void* ggml_backend_vk_get_raw_physical_device(ggml_backend_t backend);
-void* ggml_backend_vk_get_raw_device(ggml_backend_t backend);
-int   ggml_backend_vk_get_device_alloc_flags(
-    ggml_backend_t backend,
-    int* out_uma,
-    int* out_rebar,
-    int* out_bda,
-    int* out_prefer_host,
-    int* out_disable_hvv,
-    int* out_allow_sysmem,
-    uint64_t* out_max_buffer_size,
-    int* out_coopmat_enabled,
-    int* out_int_dot_enabled
-);
 ggml_backend_buffer_t ggml_backend_vk_wrap_vma_buffer(
     ggml_backend_t backend,
     void* vk_buffer_raw,
@@ -87,23 +73,6 @@ void vkn_vma_destroy_cb(void* user_data) {
     delete h;
 }
 
-bool has_device_extension(VkPhysicalDevice phys_dev, const char* ext_name) {
-    uint32_t count = 0;
-    if (vkEnumerateDeviceExtensionProperties(phys_dev, nullptr, &count, nullptr) != VK_SUCCESS || count == 0) {
-        return false;
-    }
-    std::vector<VkExtensionProperties> exts(count);
-    if (vkEnumerateDeviceExtensionProperties(phys_dev, nullptr, &count, exts.data()) != VK_SUCCESS) {
-        return false;
-    }
-    for (const auto& ext : exts) {
-        if (std::strcmp(ext.extensionName, ext_name) == 0) {
-            return true;
-        }
-    }
-    return false;
-}
-
 } // namespace
 
 bool vkn_vma_init(ggml_backend_t backend) {
@@ -121,32 +90,29 @@ bool vkn_vma_init(ggml_backend_t backend) {
         return false;
     }
 
-    auto inst = static_cast<VkInstance>(ggml_backend_vk_get_raw_instance());
-    auto phys_dev = static_cast<VkPhysicalDevice>(ggml_backend_vk_get_raw_physical_device(backend));
-    auto dev = static_cast<VkDevice>(ggml_backend_vk_get_raw_device(backend));
-    if (inst == VK_NULL_HANDLE || phys_dev == VK_NULL_HANDLE || dev == VK_NULL_HANDLE) {
+    VkInstance inst = vkn_ctx_instance();
+    VkPhysicalDevice phys_dev = vkn_ctx_physical_device();
+    VkDevice dev = vkn_ctx_device();
+    const VknMemoryProfile* mp = vkn_ctx_memory_profile();
+    if (inst == VK_NULL_HANDLE || phys_dev == VK_NULL_HANDLE || dev == VK_NULL_HANDLE || !mp) {
         return false;
     }
 
-    int uma = 0, rebar = 0, bda = 0, prefer_host = 0, disable_hvv = 0, allow_sysmem = 0;
-    uint64_t max_buf_size = 0;
-    if (ggml_backend_vk_get_device_alloc_flags(
-            backend, &uma, &rebar, &bda, &prefer_host, &disable_hvv, &allow_sysmem, &max_buf_size, nullptr, nullptr) != 0) {
-        return false;
-    }
+    int uma = mp->uma ? 1 : 0;
+    int rebar = mp->rebar ? 1 : 0;
+    int bda = mp->buffer_device_address ? 1 : 0;
+    int prefer_host = mp->prefer_host_memory ? 1 : 0;
+    int disable_hvv = mp->disable_host_visible_vidmem ? 1 : 0;
+    int allow_sysmem = mp->allow_sysmem_fallback ? 1 : 0;
+    uint64_t max_buf_size = mp->max_buffer_size;
 
-    uint32_t inst_api = VK_API_VERSION_1_2;
-    auto pfn_enum_ver = reinterpret_cast<PFN_vkEnumerateInstanceVersion>(
-        vkGetInstanceProcAddr(nullptr, "vkEnumerateInstanceVersion"));
-    if (pfn_enum_ver) {
-        pfn_enum_ver(&inst_api);
-    }
-
-    VkPhysicalDeviceProperties phys_props{};
-    vkGetPhysicalDeviceProperties(phys_dev, &phys_props);
-
-    uint32_t eff_api = std::min(inst_api, phys_props.apiVersion);
+    uint32_t eff_api = vkn_ctx_effective_api_version();
     uint32_t vma_api = VK_API_VERSION_1_2;
+#if defined(VK_API_VERSION_1_4) && VMA_VULKAN_VERSION >= 1004000
+    if (eff_api >= VK_API_VERSION_1_4) {
+        vma_api = VK_API_VERSION_1_4;
+    } else
+#endif
 #if VMA_VULKAN_VERSION >= 1003000
     if (eff_api >= VK_API_VERSION_1_3) {
         vma_api = VK_API_VERSION_1_3;
@@ -167,7 +133,7 @@ bool vkn_vma_init(ggml_backend_t backend) {
     if (bda) {
         ci.flags |= VMA_ALLOCATOR_CREATE_BUFFER_DEVICE_ADDRESS_BIT;
     }
-    if (has_device_extension(phys_dev, VK_EXT_MEMORY_BUDGET_EXTENSION_NAME)) {
+    if (mp->has_memory_budget) {
         ci.flags |= VMA_ALLOCATOR_CREATE_EXT_MEMORY_BUDGET_BIT;
     }
 

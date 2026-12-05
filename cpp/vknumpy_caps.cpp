@@ -1,7 +1,6 @@
+#include "vknumpy_context.h"
 #include "vknumpy_ggml.h"
 #include "vknumpy_vma.h"
-
-#include "ggml-backend.h"
 
 #include <vulkan/vulkan.h>
 
@@ -10,25 +9,6 @@
 #include <cstring>
 #include <mutex>
 #include <vector>
-
-extern "C" {
-void* ggml_backend_vk_get_raw_instance(void);
-void* ggml_backend_vk_get_raw_physical_device(ggml_backend_t backend);
-int   ggml_backend_vk_get_device_alloc_flags(
-    ggml_backend_t backend,
-    int* out_uma,
-    int* out_rebar,
-    int* out_bda,
-    int* out_prefer_host,
-    int* out_disable_hvv,
-    int* out_allow_sysmem,
-    uint64_t* out_max_buffer_size,
-    int* out_coopmat_enabled,
-    int* out_int_dot_enabled
-);
-}
-
-ggml_backend_t vkn_internal_get_backend();
 
 #ifndef VK_KHR_cooperative_matrix
 #define VK_KHR_cooperative_matrix 1
@@ -340,14 +320,19 @@ int vkn_device_capabilities(VknDeviceCapabilities* out) {
     if (!out) return -1;
     std::memset(out, 0, sizeof(*out));
 
-    ggml_backend_t backend = vkn_internal_get_backend();
-    if (!backend) {
+    if (vkn_init() != 0) {
         return -1;
     }
 
-    int uma = 0, rebar = 0, bda = 0, coopmat_enabled = 0, int_dot_enabled = 0;
-    ggml_backend_vk_get_device_alloc_flags(
-        backend, &uma, &rebar, &bda, nullptr, nullptr, nullptr, nullptr, &coopmat_enabled, &int_dot_enabled);
+    const VknMemoryProfile* mp = vkn_ctx_memory_profile();
+    if (!mp) {
+        return -1;
+    }
+    const int uma = mp->uma ? 1 : 0;
+    const int rebar = mp->rebar ? 1 : 0;
+    const int bda = mp->buffer_device_address ? 1 : 0;
+    const int coopmat_enabled = vkn_ctx_coopmat_enabled();
+    const int int_dot_enabled = vkn_ctx_dp4a_enabled();
 
     {
         std::lock_guard<std::mutex> lock(g_caps_mutex);
@@ -360,8 +345,8 @@ int vkn_device_capabilities(VknDeviceCapabilities* out) {
         }
     }
 
-    auto inst = static_cast<VkInstance>(ggml_backend_vk_get_raw_instance());
-    auto phys_dev = static_cast<VkPhysicalDevice>(ggml_backend_vk_get_raw_physical_device(backend));
+    VkInstance inst = vkn_ctx_instance();
+    VkPhysicalDevice phys_dev = vkn_ctx_physical_device();
     if (inst == VK_NULL_HANDLE || phys_dev == VK_NULL_HANDLE) {
         return -1;
     }
@@ -369,13 +354,7 @@ int vkn_device_capabilities(VknDeviceCapabilities* out) {
     VkPhysicalDeviceProperties base_props{};
     vkGetPhysicalDeviceProperties(phys_dev, &base_props);
 
-    uint32_t inst_api = VK_API_VERSION_1_2;
-    auto pfn_enum_ver = reinterpret_cast<PFN_vkEnumerateInstanceVersion>(
-        vkGetInstanceProcAddr(nullptr, "vkEnumerateInstanceVersion"));
-    if (pfn_enum_ver) {
-        pfn_enum_ver(&inst_api);
-    }
-    const uint32_t eff_api = std::min(inst_api, base_props.apiVersion);
+    const uint32_t eff_api = vkn_ctx_effective_api_version();
     const bool use_vk13 = (eff_api >= VK_API_VERSION_1_3);
 
     uint32_t ext_count = 0;

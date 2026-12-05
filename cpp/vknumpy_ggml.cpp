@@ -1,3 +1,4 @@
+#include "vknumpy_context.h"
 #include "vknumpy_ggml.h"
 #include "vknumpy_vma.h"
 
@@ -15,9 +16,19 @@
 #include <unordered_set>
 #include <vector>
 
+extern "C" void ggml_backend_vk_release_device(size_t dev_idx);
+
 struct VknBuffer {
     ggml_backend_buffer_t buf;
     size_t size;
+};
+
+struct VknGraph {
+    ggml_context*              ctx      = nullptr;
+    ggml_gallocr_t             galloc   = nullptr;
+    ggml_cgraph*               gf       = nullptr;
+    std::vector<ggml_tensor*>  nodes;
+    bool                       compiled = false;
 };
 
 namespace {
@@ -28,9 +39,11 @@ ggml_backend_buffer_type_t g_buft = nullptr;
 ggml_gallocr_t g_galloc = nullptr;
 bool g_is_vulkan = false;
 bool g_init_failed = false;
+int g_selected_device = 0;
 std::string g_device_name = "uninitialized";
 std::string g_last_error;
 std::unordered_set<VknBuffer*> g_live_buffers;
+std::unordered_set<VknGraph*> g_live_graphs;
 
 const char* const k_no_gpu_error =
     "No Vulkan GPU available on this machine. "
@@ -104,39 +117,24 @@ int ensure_init_locked() {
         return -1;
     }
 
-    // ggml-vulkan's device enumeration goes through Vulkan-Hpp, which throws
-    // (e.g. vk::IncompatibleDriverError when the loader has no ICD at all).
-    // Never let that escape into C/Python callers: report it as a normal init
-    // failure so callers get the documented RuntimeError instead of a
-    // std::terminate/abort.
-    int vk_count = 0;
-    try {
-        vk_count = ggml_backend_vk_get_device_count();
-    } catch (const std::exception& e) {
+    std::string err;
+    if (vkn_ctx_ensure_instance(err) != 0) {
         g_init_failed = true;
-        set_error(std::string(k_no_gpu_error) + " (Vulkan loader: " + e.what() + ")");
+        set_error(err.empty() ? std::string(k_no_gpu_error) : err);
         return -1;
     }
 
-    if (vk_count > 0) {
-        try {
-            g_backend = ggml_backend_vk_init(0);
-        } catch (const std::exception&) {
-            g_backend = nullptr;
-        }
-        if (g_backend != nullptr) {
-            g_is_vulkan = true;
-            char desc[256] = {0};
-            ggml_backend_vk_get_device_description(0, desc, sizeof(desc));
-            g_device_name = desc[0] ? std::string(desc) : "Vulkan GPU 0";
-        }
-    }
-
-    if (g_backend == nullptr) {
+    ggml_backend_t backend = nullptr;
+    if (vkn_ctx_init_device(static_cast<uint32_t>(g_selected_device), &backend, err) != 0 || !backend) {
         g_init_failed = true;
-        set_error(k_no_gpu_error);
+        set_error(err.empty() ? std::string(k_no_gpu_error) : err);
         return -1;
     }
+
+    g_backend = backend;
+    g_is_vulkan = true;
+    const char* dname = vkn_ctx_device_name(static_cast<uint32_t>(g_selected_device));
+    g_device_name = (dname && dname[0]) ? std::string(dname) : ("Vulkan GPU " + std::to_string(g_selected_device));
 
     g_buft = ggml_backend_get_default_buffer_type(g_backend);
     g_galloc = ggml_gallocr_new(g_buft);
@@ -144,10 +142,82 @@ int ensure_init_locked() {
         set_error("Failed to create ggml_gallocr");
         return -1;
     }
-    if (g_is_vulkan) {
-        vkn_vma_init(g_backend);
-    }
+    vkn_vma_init(g_backend);
     return 0;
+}
+
+void teardown_device_locked(bool destroy_instance) {
+    // 1. Flush & idle all GPU work
+    vkn_internal_flush_spv_gmutex_held();
+    if (g_backend) {
+        ggml_backend_synchronize(g_backend);
+    }
+    vkn_ctx_device_wait_idle();
+
+    // 2. Tear down downstream libraries (vkshader, vkspatial) in reverse hook registration order
+    vkn_ctx_run_shutdown_hooks();
+
+    // 3. Tear down vknumpy direct/SPIR-V pipelines, pools, & fences
+    vkn_direct_shutdown();
+
+    // 4. Free live VknGraphs, VknBuffers, & g_galloc BEFORE vkn_vma_shutdown
+    for (VknGraph* g : g_live_graphs) {
+        if (g) {
+            if (g->galloc) {
+                ggml_gallocr_free(g->galloc);
+                g->galloc = nullptr;
+            }
+            if (g->ctx) {
+                ggml_free(g->ctx);
+                g->ctx = nullptr;
+            }
+            g->gf = nullptr;
+            g->nodes.clear();
+            g->compiled = false;
+        }
+    }
+    g_live_graphs.clear();
+
+    for (VknBuffer* b : g_live_buffers) {
+        if (b && b->buf) {
+            ggml_backend_buffer_free(b->buf);
+            b->buf = nullptr;
+        }
+    }
+    g_live_buffers.clear();
+
+    if (g_galloc) {
+        ggml_gallocr_free(g_galloc);
+        g_galloc = nullptr;
+    }
+
+    // 5. Destroy VMA allocator (all VMA allocations are now freed)
+    vkn_vma_shutdown();
+
+    // 6. Release ggml-vulkan backend & vk_device_struct (breaks all shared_ptr cycles before vkDestroyDevice)
+    if (g_backend) {
+        ggml_backend_free(g_backend);
+        g_backend = nullptr;
+    }
+    if (vkn_ctx_device() != VK_NULL_HANDLE) {
+        ggml_backend_vk_release_device(static_cast<size_t>(vkn_ctx_active_device_index()));
+    }
+    g_buft = nullptr;
+
+    // 7. Reset cached capability probe
+    vkn_caps_reset();
+
+    // 8. Destroy VkDevice owned by VknContext
+    vkn_ctx_destroy_device();
+
+    // 9. Optionally reset ggml external instance & destroy VkInstance
+    if (destroy_instance) {
+        vkn_ctx_destroy_instance();
+    }
+
+    g_is_vulkan = false;
+    g_init_failed = false;
+    g_device_name = "uninitialized";
 }
 
 } // namespace
@@ -161,31 +231,7 @@ int vkn_init(void) {
 
 void vkn_shutdown(void) {
     std::lock_guard<std::mutex> lock(g_mutex);
-    vkn_internal_flush_spv_gmutex_held();
-    if (g_backend) {
-        ggml_backend_synchronize(g_backend);
-    }
-    for (VknBuffer* b : g_live_buffers) {
-        if (b && b->buf) {
-            ggml_backend_buffer_free(b->buf);
-            b->buf = nullptr;
-        }
-    }
-    g_live_buffers.clear();
-    if (g_galloc) {
-        ggml_gallocr_free(g_galloc);
-        g_galloc = nullptr;
-    }
-    vkn_vma_shutdown();
-    vkn_caps_reset();
-    if (g_backend) {
-        ggml_backend_free(g_backend);
-        g_backend = nullptr;
-    }
-    g_buft = nullptr;
-    g_is_vulkan = false;
-    g_init_failed = false;
-    g_device_name = "uninitialized";
+    teardown_device_locked(true);
 }
 
 int vkn_is_vulkan(void) {
@@ -205,7 +251,7 @@ size_t vkn_device_free_memory(void) {
     ensure_init_locked();
     if (!g_is_vulkan) return 0;
     size_t free_mem = 0, total_mem = 0;
-    ggml_backend_vk_get_device_memory(0, &free_mem, &total_mem);
+    vkn_ctx_query_device_memory(static_cast<uint32_t>(g_selected_device), &free_mem, &total_mem);
     return free_mem;
 }
 
@@ -214,13 +260,75 @@ size_t vkn_device_total_memory(void) {
     ensure_init_locked();
     if (!g_is_vulkan) return 0;
     size_t free_mem = 0, total_mem = 0;
-    ggml_backend_vk_get_device_memory(0, &free_mem, &total_mem);
+    vkn_ctx_query_device_memory(static_cast<uint32_t>(g_selected_device), &free_mem, &total_mem);
     return total_mem;
 }
 
 const char* vkn_last_error(void) {
     std::lock_guard<std::mutex> lock(g_mutex);
     return g_last_error.c_str();
+}
+
+int vkn_device_count(void) {
+    std::lock_guard<std::mutex> lock(g_mutex);
+    std::string err;
+    int cnt = vkn_ctx_device_count(err);
+    if (cnt <= 0 && !err.empty()) {
+        set_error(err);
+    }
+    return cnt;
+}
+
+int vkn_list_device_info(VknDeviceSummary* out_list, int max_count) {
+    std::lock_guard<std::mutex> lock(g_mutex);
+    std::string err;
+    int rc = vkn_ctx_list_devices(out_list, max_count, g_selected_device, g_backend != nullptr, err);
+    if (rc < 0 && !err.empty()) {
+        set_error(err);
+    }
+    return rc;
+}
+
+int vkn_get_device(void) {
+    std::lock_guard<std::mutex> lock(g_mutex);
+    return g_selected_device;
+}
+
+int vkn_set_device(int device_idx) {
+    std::lock_guard<std::mutex> lock(g_mutex);
+    std::string err;
+    int cnt = vkn_ctx_device_count(err);
+    if (cnt <= 0) {
+        if (!err.empty()) set_error(err);
+        return -1;
+    }
+    if (device_idx < 0 || device_idx >= cnt) {
+        set_error("Vulkan device index " + std::to_string(device_idx) +
+                  " out of range (0.." + std::to_string(cnt - 1) + ")");
+        return -1;
+    }
+    if (g_backend == nullptr) {
+        g_selected_device = device_idx;
+        g_init_failed = false;
+        return 0;
+    }
+    if (device_idx == g_selected_device) {
+        return 0;
+    }
+    vkn_internal_flush_spv_gmutex_held();
+    if (!g_live_buffers.empty() || !g_live_graphs.empty()) {
+        set_error(
+            "Cannot switch Vulkan device while " + std::to_string(g_live_buffers.size()) +
+            " live buffer(s) and " + std::to_string(g_live_graphs.size()) +
+            " graph(s) remain allocated on device " + std::to_string(g_selected_device) +
+            ". Delete GPU arrays/graphs and call vknumpy.empty_cache() first."
+        );
+        return -2;
+    }
+    teardown_device_locked(false);
+    g_selected_device = device_idx;
+    g_init_failed = false;
+    return ensure_init_locked();
 }
 
 VknBuffer* vkn_buf_alloc(size_t nbytes) {
@@ -1566,14 +1674,6 @@ int vkn_scatter_nonzero(
  * Multi-op persistent ggml_cgraph builder & replay engine (llama.cpp style)
  * ============================================================================ */
 
-struct VknGraph {
-    ggml_context*              ctx      = nullptr;
-    ggml_gallocr_t             galloc   = nullptr;
-    ggml_cgraph*               gf       = nullptr;
-    std::vector<ggml_tensor*>  nodes;
-    bool                       compiled = false;
-};
-
 VknGraph* vkn_graph_new(void) {
     std::lock_guard<std::mutex> lock(g_mutex);
     if (ensure_init_locked() != 0) return nullptr;
@@ -1593,19 +1693,21 @@ VknGraph* vkn_graph_new(void) {
     auto* g = new VknGraph();
     g->ctx = ctx;
     g->galloc = ga;
+    g_live_graphs.insert(g);
     return g;
 }
 
 void vkn_graph_free(VknGraph* g) {
     if (!g) return;
     std::lock_guard<std::mutex> lock(g_mutex);
+    g_live_graphs.erase(g);
     if (g->galloc) ggml_gallocr_free(g->galloc);
     if (g->ctx) ggml_free(g->ctx);
     delete g;
 }
 
 int vkn_graph_input(VknGraph* g, const VknBuffer* buf, size_t off, const int64_t* shape, int ndim, int dtype) {
-    if (!g || !buf || !shape || ndim < 1 || ndim > 4) return -1;
+    if (!g || !g->ctx || !buf || !shape || ndim < 1 || ndim > 4) return -1;
     int64_t ne[4];
     np_shape_to_ggml_ne(shape, ndim, ne);
     ggml_tensor* t = ggml_new_tensor_4d(g->ctx, to_ggml_type(dtype), ne[0], ne[1], ne[2], ne[3]);

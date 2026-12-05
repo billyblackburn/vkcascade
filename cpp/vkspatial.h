@@ -17,6 +17,7 @@ int vksp_init(
     VkspSubmitFn submit_fn,
     VkspSyncFn sync_fn
 );
+void vksp_shutdown(void);
 
 int vksp_morton_2d(
     void* x_vkbuf, size_t x_off,

@@ -10,9 +10,9 @@ Tracking plan for keeping `vkdata` up to date with **Vulkan 1.4.x** (currently `
 
 Currently `vkdata` borrows its `VkInstance` and `VkDevice` from `ggml-vulkan` via [`scripts/patch_ggml_vulkan.py`](scripts/patch_ggml_vulkan.py) and [`cpp/vknumpy_ggml.cpp`](cpp/vknumpy_ggml.cpp), meaning `vkdata` can only use Vulkan versions, features, and device extensions enabled by `ggml-vulkan` at `vkCreateDevice` time.
 
-- [ ] **Decide device ownership strategy:**
+- [x] **Decide device ownership strategy:**
   - **Path A (Incremental):** Extend [`scripts/patch_ggml_vulkan.py`](scripts/patch_ggml_vulkan.py) (or upstream PRs to `llama.cpp`) to request `VK_API_VERSION_1_4` when supported and enable `VkPhysicalDeviceVulkan14Features` + additional compute extensions in `ggml_vk_get_device()`.
-  - **Path B (Long-term clean ownership):** Have `vknumpy` own `VkInstance` / `VkDevice` creation directly (and inject or share it with `ggml-vulkan`). Also cleanly unlocks `vknumpy.list_devices()` and `vknumpy.set_device(idx)`.
+  - **Path B (Implemented — Long-term clean ownership):** Have `vknumpy` own `VkInstance` / `VkDevice` creation directly (`cpp/vknumpy_context.{h,cpp}`) and inject it into `ggml-vulkan`, VMA, `vknumpy_vk_direct`, `vkshader`, and `vkspatial` with deterministic teardown and `vknumpy.list_devices()` / `vknumpy.set_device(idx)`. See [`VULKAN_OWNERSHIP.md`](VULKAN_OWNERSHIP.md).
 
 ---
 

@@ -44,6 +44,7 @@ vkn_add_shader("${CMAKE_CURRENT_SOURCE_DIR}/cpp/shaders/histogram2d_f32.comp" vk
 vkn_add_shader("${CMAKE_CURRENT_SOURCE_DIR}/cpp/shaders/histogram1d_f32.comp" vkn_spv_histogram1d_f32 "${CMAKE_CURRENT_BINARY_DIR}/vkn_spv_histogram1d_f32.h")
 
 set(VKNUMPY_SOURCES
+    cpp/vknumpy_context.cpp
     cpp/vknumpy_ggml.cpp
     cpp/vknumpy_ncnn.cpp
     cpp/vknumpy_vk_direct.cpp

@@ -202,9 +202,22 @@ def get_lut_u32(cmap: Any = "fire") -> np.ndarray:
     return rgb[:, 0] | (rgb[:, 1] << 8) | (rgb[:, 2] << 16) | (np.uint32(0xFF) << 24)
 
 
+_LUT_RESET_HOOK_REGISTERED: bool = False
+
+
+def _reset_lut_gpu_cache() -> None:
+    _LUT_GPU_CACHE.clear()
+
+
 def get_lut_gpu(cmap: Any = "fire") -> Any:
     """Return a cached 256-entry int32 vknumpy GPU buffer holding packed RGBA8 LUT entries."""
+    global _LUT_RESET_HOOK_REGISTERED
     import vknumpy as vnp
+    from vknumpy._backend import register_device_reset_hook
+
+    if not _LUT_RESET_HOOK_REGISTERED:
+        register_device_reset_hook(_reset_lut_gpu_cache)
+        _LUT_RESET_HOOK_REGISTERED = True
 
     if isinstance(cmap, str):
         key = cmap.strip().lower()

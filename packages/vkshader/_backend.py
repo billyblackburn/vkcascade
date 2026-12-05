@@ -17,8 +17,27 @@ _SHADE_HOW_MAP = {"eq_hist": 0, "log": 1, "cbrt": 2, "linear": 3}
 
 _lib: Optional[ctypes.CDLL] = None
 _initialized: bool = False
+_last_device_gen: int = 0
 _scratch_stats: Optional[vnp.ndarray] = None
 _scratch_cdf: Optional[vnp.ndarray] = None
+
+
+def _reset_vkshader() -> None:
+    global _initialized, _last_device_gen, _scratch_stats, _scratch_cdf
+    import sys
+
+    _initialized = False
+    _last_device_gen = 0
+    _scratch_stats = None
+    _scratch_cdf = None
+    bm = sys.modules.get("vkshader.basemap")
+    if bm is not None and hasattr(bm, "_MOSAIC_GPU_CACHE"):
+        bm._MOSAIC_GPU_CACHE.clear()
+
+
+from vknumpy._backend import register_device_reset_hook as _register_device_reset_hook  # noqa: E402
+
+_register_device_reset_hook(_reset_vkshader)
 
 
 def _load_lib() -> ctypes.CDLL:
@@ -46,6 +65,8 @@ def _load_lib() -> ctypes.CDLL:
 
     lib.vks_init.argtypes = [c_void_p, c_uint32, c_void_p, c_void_p]
     lib.vks_init.restype = c_int
+    lib.vks_shutdown.argtypes = []
+    lib.vks_shutdown.restype = None
 
     lib.vks_shade_rgba.argtypes = [
         c_void_p, c_size_t,
@@ -131,12 +152,16 @@ def _load_lib() -> ctypes.CDLL:
 
 
 def _ensure_init() -> ctypes.CDLL:
-    global _initialized, _scratch_stats, _scratch_cdf
+    global _initialized, _last_device_gen, _scratch_stats, _scratch_cdf
     lib = _load_lib()
-    if _initialized:
+    vl = vkn_lib()
+    gen = int(vl.vkn_vk_device_generation())
+    if _initialized and _last_device_gen == gen and gen != 0:
         return lib
 
-    vl = vkn_lib()
+    _scratch_stats = None
+    _scratch_cdf = None
+
     dev = vl.vkn_vk_get_device()
     qfam = vl.vkn_vk_get_compute_queue_family()
     if not dev or qfam == 0xFFFFFFFF:
@@ -150,8 +175,10 @@ def _ensure_init() -> ctypes.CDLL:
     if rc != 0:
         raise RuntimeError(f"vks_init failed (rc={rc})")
 
+    vl.vkn_vk_register_shutdown_hook(ctypes.cast(lib.vks_shutdown, c_void_p).value)
     _scratch_stats = vnp.zeros((2050,), dtype=_np.int32)
     _scratch_cdf = vnp.zeros((2048,), dtype=_np.float32)
+    _last_device_gen = int(vl.vkn_vk_device_generation())
     _initialized = True
     return lib
 

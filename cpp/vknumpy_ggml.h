@@ -62,6 +62,24 @@ typedef enum {
 typedef struct VknBuffer VknBuffer;
 
 /* Lifecycle & device info */
+typedef struct {
+    uint32_t index;
+    uint32_t vendor_id;
+    uint32_t device_id;
+    uint32_t device_type;
+    uint32_t api_version;
+    uint32_t driver_id;
+    uint64_t total_memory_bytes;
+    uint64_t free_memory_bytes;
+    int32_t  uma;
+    int32_t  rebar;
+    int32_t  is_active;
+    char     name[256];
+    char     vendor_name[32];
+    char     driver_name[256];
+    char     architecture[64];
+} VknDeviceSummary;
+
 int         vkn_init(void);
 void        vkn_shutdown(void);
 int         vkn_is_vulkan(void);
@@ -69,6 +87,10 @@ const char* vkn_device_name(void);
 size_t      vkn_device_free_memory(void);
 size_t      vkn_device_total_memory(void);
 const char* vkn_last_error(void);
+int         vkn_device_count(void);
+int         vkn_list_device_info(VknDeviceSummary* out_list, int max_count);
+int         vkn_get_device(void);
+int         vkn_set_device(int device_idx);
 
 #define VKN_MAX_COOPMAT_SHAPES 32
 
@@ -512,6 +534,8 @@ uint32_t vkn_vk_get_compute_queue_family(void);
 void*    vkn_vk_get_raw_buffer(const VknBuffer* buf);
 int      vkn_vk_submit_compute(void* cmd_buf, void* fence);
 void     vkn_vk_synchronize(void);
+uint64_t vkn_vk_device_generation(void);
+int      vkn_vk_register_shutdown_hook(void (*fn)(void));
 
 /* Generic cached SPIR-V compute dispatcher with per-buffer byte offsets & async batching */
 int vkn_dispatch_spv(

@@ -21,6 +21,7 @@ int vks_init(
     VksSubmitFn submit_fn,
     VksSyncFn sync_fn
 );
+void vks_shutdown(void);
 
 /**
  * Shade a 2D int32 count grid with eq_hist/log/cbrt/linear + Fire colormap +
