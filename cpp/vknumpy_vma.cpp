@@ -136,6 +136,13 @@ bool vkn_vma_init(ggml_backend_t backend) {
     if (mp->has_memory_budget) {
         ci.flags |= VMA_ALLOCATOR_CREATE_EXT_MEMORY_BUDGET_BIT;
     }
+#if VMA_KHR_MAINTENANCE5
+    // VK_KHR_maintenance5 is core in Vulkan 1.4 (or enabled as an extension by VknContext)
+    const VknEnabledExtensions* en = vkn_ctx_enabled_extensions();
+    if (en && en->khr_maintenance5) {
+        ci.flags |= VMA_ALLOCATOR_CREATE_KHR_MAINTENANCE5_BIT;
+    }
+#endif
 
     VmaAllocator allocator = VK_NULL_HANDLE;
     if (vmaCreateAllocator(&ci, &allocator) != VK_SUCCESS || allocator == VK_NULL_HANDLE) {

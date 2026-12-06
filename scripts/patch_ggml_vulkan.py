@@ -2,7 +2,7 @@
 """Idempotently patch ggml-vulkan for Path B external VkInstance/VkDevice ownership
 plus zero-copy VkBuffer/VMA interop hooks.
 
-Run automatically by `pixi run setup` and `pixi run update-deps`.
+Run automatically by `scripts/sync_llama_cpp.sh` (via `pixi run setup` / `pixi run update-deps`).
 """
 
 from __future__ import annotations
@@ -470,10 +470,16 @@ GGML_BACKEND_API void ggml_backend_vk_reset_external_instance(void) {
 """
 
 
-def patch_cpp(path: Path) -> bool:
+IQ_GRID_RELEASE = "    ggml_vk_destroy_buffer(dev->iq_grid_buf);\n"
+
+
+def patch_cpp(path: Path, has_iq_grid_buf: bool) -> bool:
     text = path.read_text(encoding="utf-8")
     if PATCH_MARKER in text:
         return False
+
+    # Older llama.cpp revisions predate vk_device_struct::iq_grid_buf; only release it when present.
+    extern_c = EXTERN_C_SNIPPET if has_iq_grid_buf else EXTERN_C_SNIPPET.replace(IQ_GRID_RELEASE, "")
 
     text = _replace_once(text, "vk_instance_t vk_instance;\n", EXTERNAL_DESCS_SNIPPET, "vk_instance declaration", path)
     text = _replace_once(text, EXT_PROPS_OLD, EXT_PROPS_NEW, "enumerateDeviceExtensionProperties in ggml_vk_get_device", path)
@@ -483,7 +489,7 @@ def patch_cpp(path: Path) -> bool:
     text = _replace_once(text, COMPUTE_Q_OLD, COMPUTE_Q_NEW, "compute_queue creation", path)
     text = _replace_once(text, TRANSFER_Q_OLD, TRANSFER_Q_NEW, "transfer_queue creation", path)
     text = _replace_once(text, DESTRUCTOR_OLD, DESTRUCTOR_NEW, "vk_device_struct destructor", path)
-    text = text.rstrip() + "\n" + EXTERN_C_SNIPPET
+    text = text.rstrip() + "\n" + extern_c
 
     path.write_text(text, encoding="utf-8")
     return True
@@ -494,8 +500,9 @@ def main() -> int:
         print(f"Error: {GGML_VK_DIR} files not found. Run `pixi run setup` first.", file=sys.stderr)
         return 1
 
+    has_iq_grid_buf = "iq_grid_buf" in TARGET_TYPES.read_text(encoding="utf-8")
     changed_types = patch_types_header(TARGET_TYPES)
-    changed_cpp = patch_cpp(TARGET_CPP)
+    changed_cpp = patch_cpp(TARGET_CPP, has_iq_grid_buf)
 
     if not changed_types and not changed_cpp:
         print(f"ggml-vulkan already patched ({PATCH_MARKER} present).")

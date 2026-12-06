@@ -134,8 +134,7 @@ jobs:
       - name: Clone & patch third_party (llama.cpp)
         shell: bash
         run: |
-          test -d third_party/llama.cpp || git clone --depth 1 https://github.com/ggml-org/llama.cpp.git third_party/llama.cpp
-          python scripts/patch_ggml_vulkan.py
+          bash scripts/sync_llama_cpp.sh
 
       - name: Build native Windows Vulkan wheel & retag py3-none-win_amd64
         shell: bash

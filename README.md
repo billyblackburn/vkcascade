@@ -24,7 +24,7 @@ pip install "vkdata[all] @ https://github.com/billyblackburn/vkdata/releases/dow
 ### Option 2 · Build from Source with Pixi
 
 ```bash
-pixi run setup      # Clone third_party/llama.cpp and apply Vulkan accessor patch
+pixi run setup      # Fetch pinned third_party/llama.cpp and apply Vulkan ownership patch
 pixi run build      # Build native Vulkan backends (libvknumpy, libvkshader, libvkspatial)
 pixi run gpu-specs  # Inspect your Vulkan GPU specs & run a 1-second bandwidth check
 pixi run test       # Run the full test suite (176 tests across all 20 packages)

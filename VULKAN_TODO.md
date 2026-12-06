@@ -8,7 +8,7 @@ Tracking plan for keeping `vkdata` up to date with **Vulkan 1.4.x** (currently `
 
 ## Architectural Prerequisite: `VkInstance` / `VkDevice` Ownership
 
-Currently `vkdata` borrows its `VkInstance` and `VkDevice` from `ggml-vulkan` via [`scripts/patch_ggml_vulkan.py`](scripts/patch_ggml_vulkan.py) and [`cpp/vknumpy_ggml.cpp`](cpp/vknumpy_ggml.cpp), meaning `vkdata` can only use Vulkan versions, features, and device extensions enabled by `ggml-vulkan` at `vkCreateDevice` time.
+`vknumpy` owns `VkInstance` and `VkDevice` creation directly via [`cpp/vknumpy_context.h`](cpp/vknumpy_context.h) and [`cpp/vknumpy_context.cpp`](cpp/vknumpy_context.cpp), injecting the active handles into `ggml-vulkan` via [`scripts/patch_ggml_vulkan.py`](scripts/patch_ggml_vulkan.py) and [`cpp/vknumpy_ggml.cpp`](cpp/vknumpy_ggml.cpp) with deterministic teardown and device switching.
 
 - [x] **Decide device ownership strategy:**
   - **Path A (Incremental):** Extend [`scripts/patch_ggml_vulkan.py`](scripts/patch_ggml_vulkan.py) (or upstream PRs to `llama.cpp`) to request `VK_API_VERSION_1_4` when supported and enable `VkPhysicalDeviceVulkan14Features` + additional compute extensions in `ggml_vk_get_device()`.
@@ -24,9 +24,9 @@ Currently `vkdata` borrows its `VkInstance` and `VkDevice` from `ggml-vulkan` vi
 - [ ] **Capability Probing ([`cpp/vknumpy_caps.cpp`](cpp/vknumpy_caps.cpp), [`cpp/vknumpy_ggml.h`](cpp/vknumpy_ggml.h), [`packages/vknumpy/device.py`](packages/vknumpy/device.py)):**
   - Detect `eff_api >= VK_API_VERSION_1_4` and chain `VkPhysicalDeviceVulkan14Features` / `VkPhysicalDeviceVulkan14Properties` (guarding against duplicate KHR/EXT structs when on 1.4, matching the existing `use_vk13` pattern).
   - Probe and expose 1.4 core + Tier 2/3 compute extensions in `VknDeviceCapabilities` and `vknumpy.device_info()`.
-- [ ] **VMA 1.4 Support ([`cpp/vknumpy_vma.cpp`](cpp/vknumpy_vma.cpp)):**
-  - Bump `vma_api` cap in `vkn_vma_init` from `VK_API_VERSION_1_3` to `VK_API_VERSION_1_4` (VMA `3.5.0` in [`cpp/vendor/vk_mem_alloc.h`](cpp/vendor/vk_mem_alloc.h) already supports it).
-  - Enable `VK_KHR_maintenance5` / `VK_KHR_map_memory2` flags where supported.
+- [x] **VMA 1.4 Support ([`cpp/vknumpy_vma.cpp`](cpp/vknumpy_vma.cpp)):**
+  - `vkn_vma_init` caps `vma_api` at `VK_API_VERSION_1_4` when the device's effective API is 1.4 (VMA `3.5.0` in [`cpp/vendor/vk_mem_alloc.h`](cpp/vendor/vk_mem_alloc.h)).
+  - Sets `VMA_ALLOCATOR_CREATE_KHR_MAINTENANCE5_BIT` when `VK_KHR_maintenance5` is enabled. `VK_KHR_map_memory2` has no allocator flag in the vendored VMA, so nothing to enable there yet.
 - [ ] **SPIR-V Compiler Target ([`packages/vknumpy/kernel.py`](packages/vknumpy/kernel.py), [`CMakeLists.txt`](CMakeLists.txt)):**
   - Replace hardcoded `--target-env vulkan1.1` in `_compile_glsl_to_spirv` (and default Vulkan 1.0 in `CMakeLists.txt`) with capability-selected `--target-env vulkan1.4` / `spirv1.6` (falling back to `vulkan1.3` / `vulkan1.1`).
   - Include target environment in the `~/.cache/vknumpy/spv/` disk cache key.
