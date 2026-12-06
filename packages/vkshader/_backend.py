@@ -30,9 +30,13 @@ def _reset_vkshader() -> None:
     _last_device_gen = 0
     _scratch_stats = None
     _scratch_cdf = None
-    bm = sys.modules.get("vkshader.basemap")
-    if bm is not None and hasattr(bm, "_MOSAIC_GPU_CACHE"):
-        bm._MOSAIC_GPU_CACHE.clear()
+    for mod_name, attr_name in (
+        ("vkshader.basemap", "_MOSAIC_GPU_CACHE"),
+        ("vkshader.canvas", "_CAT_CODES_CACHE"),
+    ):
+        mod = sys.modules.get(mod_name)
+        if mod is not None and hasattr(mod, attr_name):
+            getattr(mod, attr_name).clear()
 
 
 from vknumpy._backend import register_device_reset_hook as _register_device_reset_hook  # noqa: E402
@@ -156,11 +160,13 @@ def _ensure_init() -> ctypes.CDLL:
     lib = _load_lib()
     vl = vkn_lib()
     gen = int(vl.vkn_vk_device_generation())
-    if _initialized and _last_device_gen == gen and gen != 0:
-        return lib
-
-    _scratch_stats = None
-    _scratch_cdf = None
+    if _initialized:
+        if _last_device_gen == gen and gen != 0:
+            return lib
+        _reset_vkshader()
+    else:
+        _scratch_stats = None
+        _scratch_cdf = None
 
     dev = vl.vkn_vk_get_device()
     qfam = vl.vkn_vk_get_compute_queue_family()

@@ -278,3 +278,57 @@ else:
     assert proc.returncode == 0, f"Subprocess failed (rc={proc.returncode}):\nSTDOUT:\n{proc.stdout}\nSTDERR:\n{proc.stderr}"
     assert "CPU_REFUSED_OK" in proc.stdout
     _assert_zero_vvl_errors(proc.stderr)
+
+
+def test_vkshader_cat_codes_cache_cleared_on_device_switch():
+    code = """
+import gc
+import numpy as np
+import vknumpy as vnp
+import vkshader as vks
+from vkshader import canvas as vks_canvas
+from vkshader import viewer3d as vks_viewer3d
+
+assert vnp.device_count() == 2
+assert vks_viewer3d._CAT_CODES_CACHE is vks_canvas._CAT_CODES_CACHE
+
+src = {
+    "x": np.array([-0.5, 0.5, np.nan, -0.5, 0.5], dtype=np.float32),
+    "y": np.array([-0.5, 0.5, np.nan, 0.5, -0.5], dtype=np.float32),
+    "cat": np.array([0, 0, 0, 1, 1], dtype=np.int32),
+}
+cvs = vks.Canvas(32, 32, x_range=(-1.0, 1.0), y_range=(-1.0, 1.0))
+agg = cvs.line(src, "x", "y", agg="by", column="cat")
+assert int(vnp.count_nonzero(agg.grid).item()) > 0
+assert len(vks_canvas._CAT_CODES_CACHE) == 1
+
+# Even after dropping agg, _CAT_CODES_CACHE retains a live vnp.ndarray buffer;
+# _reset_vkshader() must clear it so switching devices does not fail with rc=-2.
+del agg
+gc.collect()
+vnp.set_device(1)
+assert vnp.current_device() == 1
+assert len(vks_canvas._CAT_CODES_CACHE) == 0
+
+agg2 = cvs.line(src, "x", "y", agg="by", column="cat")
+assert int(vnp.count_nonzero(agg2.grid).item()) > 0
+assert len(vks_canvas._CAT_CODES_CACHE) == 1
+
+del agg2
+gc.collect()
+vnp.set_device(0)
+assert vnp.current_device() == 0
+assert len(vks_canvas._CAT_CODES_CACHE) == 0
+print("CAT_CODES_RESET_OK")
+"""
+    proc = _run_py_subprocess(
+        code,
+        {
+            "VK_INSTANCE_LAYERS": "VK_LAYER_KHRONOS_validation",
+            "VKDATA_ALLOW_CPU_VULKAN": "1",
+            "VKDATA_VISIBLE_DEVICES": "0,0",
+        },
+    )
+    assert proc.returncode == 0, f"Subprocess failed (rc={proc.returncode}):\nSTDOUT:\n{proc.stdout}\nSTDERR:\n{proc.stderr}"
+    assert "CAT_CODES_RESET_OK" in proc.stdout
+    _assert_zero_vvl_errors(proc.stderr)
