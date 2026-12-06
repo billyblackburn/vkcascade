@@ -31,6 +31,7 @@ _CAP_FLOAT_CONTROLS2 = 6029
 _CAP_ATOMIC_FLOAT32_ADD_EXT = 6033
 
 _EXEC_MODE_CONTRACTION_OFF = 31
+_EXEC_MODE_QUAD_DERIVATIVES_KHR = 5088
 _EXEC_MODE_DERIV_QUADS_KHR = 5289
 _EXEC_MODE_DERIV_LINEAR_KHR = 5290
 _EXEC_MODE_MAXIMALLY_RECONVERGES_KHR = 6023
@@ -358,6 +359,41 @@ def is_expect_assume_active() -> bool:
     return _spv_runtime_flag("expect_assume_active")
 
 
+def strip_orphan_quad_derivatives(spv_bytes: bytes) -> bytes:
+    """Strip ``QuadDerivativesKHR`` when neither compute derivative group mode is present.
+
+    Slang emits ``OpExecutionMode <entry> QuadDerivativesKHR`` on compute shaders
+    using ``QuadAll``/``QuadAny`` even when no derivative group execution mode
+    (``DerivativeGroupQuadsKHR`` or ``DerivativeGroupLinearKHR``) is declared.
+    Removing the orphan mode aligns the SPIR-V module with Vulkan compute quad-control
+    rules.
+    """
+    parsed = _parse_stream(spv_bytes)
+    if parsed is None:
+        return spv_bytes
+    header, insts = parsed
+
+    has_quad_derivs = False
+    has_deriv_group = False
+    for op, w in insts:
+        if op == _OP_EXECUTION_MODE and len(w) >= 3:
+            mode = w[2]
+            if mode == _EXEC_MODE_QUAD_DERIVATIVES_KHR:
+                has_quad_derivs = True
+            elif mode in (_EXEC_MODE_DERIV_QUADS_KHR, _EXEC_MODE_DERIV_LINEAR_KHR):
+                has_deriv_group = True
+
+    if not has_quad_derivs or has_deriv_group:
+        return spv_bytes
+
+    out_words: List[int] = list(header)
+    for op, w in insts:
+        if op == _OP_EXECUTION_MODE and len(w) >= 3 and w[2] == _EXEC_MODE_QUAD_DERIVATIVES_KHR:
+            continue
+        out_words.extend(w)
+    return struct.pack(f"<{len(out_words)}I", *out_words)
+
+
 def maybe_apply_float_controls2(spv_bytes: bytes, fp_mode: Optional[str]) -> bytes:
     """Apply ``SPV_KHR_float_controls2`` rewriting when ``fp_mode != 'default'`` and active."""
     mode = normalize_fp_mode(fp_mode)
@@ -383,4 +419,5 @@ __all__ = [
     "is_float_controls2_active",
     "maybe_apply_float_controls2",
     "normalize_fp_mode",
+    "strip_orphan_quad_derivatives",
 ]

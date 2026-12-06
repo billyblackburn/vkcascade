@@ -17,7 +17,7 @@ import tempfile
 import textwrap
 import threading
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Set, Tuple, Union
+from typing import Any, Dict, List, Optional, Sequence, Set, Tuple, Union
 
 import numpy as _np
 
@@ -230,7 +230,7 @@ _PTR_ALIGN: Dict[str, int] = {
     "float16_t": 2, "int8_t": 1, "uint8_t": 1,
 }
 
-_MATH_FUNCS = {"exp", "log", "sqrt", "sin", "cos", "tan", "abs", "min", "max", "floor", "ceil", "pow", "clamp"}
+_MATH_FUNCS = {"exp", "log", "sqrt", "sin", "cos", "tan", "tanh", "abs", "min", "max", "floor", "ceil", "pow", "clamp"}
 
 _GLSL_RESERVED = {
     "in", "out", "inout", "uniform", "buffer", "shared", "layout", "main",
@@ -1612,8 +1612,55 @@ def _compile_glsl_to_spirv(
     return data
 
 
+class _AutodiffBackwardLauncher:
+    """Subscriptable launcher ``kernel.backward[grid](*inputs, grad_out, *grad_inputs, *scalars, n)``."""
+
+    def __init__(self, parent: "VulkanKernel") -> None:
+        self._parent = parent
+
+    def __getitem__(self, grid):
+        if isinstance(grid, int):
+            g = (grid, 1, 1)
+        elif len(grid) == 2:
+            g = (int(grid[0]), int(grid[1]), 1)
+        elif len(grid) == 3:
+            g = (int(grid[0]), int(grid[1]), int(grid[2]))
+        else:
+            raise ValueError(f"Grid must be int or 2/3-tuple, got {grid!r}")
+
+        def _launch(*args, robustness: object = None):
+            from ._backend import dispatch_spv_gpu
+            from ._kernel_slang import pack_push_constants
+
+            p = self._parent
+            cur_env = resolve_spirv_target_env()
+            if p._runtime_sig(cur_env) != p._compile_sig:
+                p._compile_kernel()
+            k_in = len(p._ad_diff_params)
+            k_sc = len(p.scalar_params)
+            expected = (2 * k_in + 1) + k_sc + 1
+            if len(args) != expected:
+                raise TypeError(f"{p.name}.backward expects {expected} arguments, got {len(args)}")
+            bufs = list(args[: 2 * k_in + 1])
+            scalars = args[2 * k_in + 1 : 2 * k_in + 1 + k_sc]
+            n_val = int(args[-1])
+            push_data = pack_push_constants(p._pc_fields, [*scalars, n_val])
+            assert p.backward_spirv_bytes is not None
+            dispatch_spv_gpu(
+                p.backward_spirv_bytes,
+                bufs,
+                push_data,
+                g,
+                required_subgroup_size=p.required_subgroup_size,
+                require_full_subgroups=p.require_full_subgroups,
+                robustness=p.robustness if robustness is None else robustness,
+            )
+
+        return _launch
+
+
 class VulkanKernel:
-    """Compiled Python-syntax Vulkan compute kernel (inspectable AST, GLSL, & SPIR-V)."""
+    """Compiled Python-syntax Vulkan compute kernel (inspectable AST, GLSL/Slang, & SPIR-V)."""
 
     def __init__(
         self,
@@ -1627,6 +1674,9 @@ class VulkanKernel:
         robustness: object = "default",
         maximal_reconvergence: bool = False,
         derivative_group: Optional[str] = None,
+        backend: str = "auto",
+        autodiff: bool = False,
+        structs: Optional[Sequence[type]] = None,
     ) -> None:
         from ._backend import _parse_robustness
         from ._spirv_rewrite import normalize_fp_mode
@@ -1644,19 +1694,51 @@ class VulkanKernel:
         self.derivative_group = derivative_group
         _parse_robustness(robustness)
         self.robustness = robustness
+        self.backend = str(backend).strip().lower()
+        if self.backend not in ("auto", "glsl", "slang"):
+            raise ValueError(f"Unsupported backend={backend!r}; expected 'auto', 'glsl', or 'slang'")
+        self.autodiff = bool(autodiff)
+        self.structs = tuple(structs) if structs is not None else None
 
         self.python_source = textwrap.dedent(inspect.getsource(func))
         tree = ast.parse(self.python_source)
         func_def = next(n for n in tree.body if isinstance(n, ast.FunctionDef))
         self.ast_tree = func_def
         self.ast_dump = ast.dump(func_def, indent=2)
+        self.active_backend = self._resolve_backend()
+        self.glsl: Optional[str] = None
+        self.slang: Optional[str] = None
+        self.reflection: Optional[Dict[str, Any]] = None
+        self.backward_spirv_bytes: Optional[bytes] = None
+        self.backward: Optional[_AutodiffBackwardLauncher] = None
+        self._ad_diff_params: List[Tuple[str, str]] = []
+        self._ad_ret_type: str = "float"
         self._compile_sig: Optional[Tuple[Any, ...]] = None
         self._compile_kernel()
 
-    @staticmethod
-    def _runtime_sig(target_env: str) -> Tuple[Any, ...]:
+    def _resolve_backend(self) -> str:
+        from ._kernel_slang import kernel_requires_slang
+
+        needs_slang, reason = kernel_requires_slang(
+            self.func,
+            self.ast_tree,
+            autodiff=self.autodiff,
+            structs=self.structs,
+        )
+        if self.backend == "glsl":
+            if needs_slang:
+                raise ValueError(
+                    f"@vnp.kernel {self.name!r} uses {reason}, which requires backend='slang' or backend='auto'"
+                )
+            return "glsl"
+        if self.backend == "slang":
+            return "slang"
+        return "slang" if needs_slang else "glsl"
+
+    def _runtime_sig(self, target_env: str) -> Tuple[Any, ...]:
         rt = _runtime_caps()
         return (
+            self.active_backend,
             target_env,
             bool(rt.get("float_controls2_active", False)),
             bool(rt.get("expect_assume_active", False)),
@@ -1675,34 +1757,111 @@ class VulkanKernel:
         )
 
     def _compile_kernel(self) -> None:
-        from ._spirv_rewrite import maybe_apply_float_controls2
+        from ._spirv_rewrite import maybe_apply_float_controls2, strip_orphan_quad_derivatives
 
         cur_env = resolve_spirv_target_env()
-        transpiler = _GLSLTranspiler(
+        self.glsl = None
+        self.slang = None
+        self.reflection = None
+        self.backward_spirv_bytes = None
+        self.backward = None
+        self._ad_diff_params = []
+
+        if self.active_backend == "glsl":
+            transpiler = _GLSLTranspiler(
+                self.ast_tree,
+                self.local_size,
+                fp_mode=self.fp_mode,
+                expect_assume=self.expect_assume,
+                maximal_reconvergence=self.maximal_reconvergence,
+                derivative_group=self.derivative_group,
+            )
+            self.glsl = transpiler.transpile()
+            self.buf_params = transpiler.buf_params
+            self.ptr_params = transpiler.ptr_params
+            self.scalar_params = transpiler.scalar_params
+            self._args_spec = transpiler.args_spec
+            self._pc_fields = transpiler.pc_fields
+            self.uses_bda = bool(transpiler._uses_bda)
+            self.uses_native_atomic_float = bool(transpiler._uses_native_atomic_float)
+            self.uses_subgroup_rotate = bool(transpiler._uses_subgroup_rotate)
+            self.uses_maximal_reconvergence = bool(transpiler.maximal_reconvergence)
+            self.uses_quad_control = bool(transpiler._uses_quad_control)
+            self.uses_compute_derivatives = bool(transpiler.derivative_group)
+            self.uses_shader_clock = bool(transpiler._uses_shader_clock_sg or transpiler._uses_shader_clock_dev)
+
+            self._target_env = cur_env
+            raw_spv = _compile_glsl_to_spirv(self.glsl, target_env=cur_env)
+            self.spirv_bytes = maybe_apply_float_controls2(raw_spv, self.fp_mode)
+            self._compile_sig = self._runtime_sig(cur_env)
+            return
+
+        from ._kernel_slang import _SlangAutodiffTranspiler, _SlangTranspiler, _collect_structs
+        from .slang import compile_slang_with_reflection
+
+        if self.autodiff:
+            ad_t = _SlangAutodiffTranspiler(self.ast_tree, self.local_size)
+            self.slang = ad_t.transpile()
+            self.buf_params = ad_t.buf_params
+            self.ptr_params = ad_t.ptr_params
+            self.scalar_params = ad_t.scalar_params
+            self._args_spec = ad_t.args_spec
+            self._pc_fields = ad_t.pc_fields
+            self._ad_diff_params = ad_t.diff_params
+            self._ad_ret_type = ad_t.ret_type
+            self.uses_bda = False
+            self.uses_native_atomic_float = False
+            self.uses_subgroup_rotate = False
+            self.uses_maximal_reconvergence = False
+            self.uses_quad_control = False
+            self.uses_compute_derivatives = False
+            self.uses_shader_clock = False
+
+            self._target_env = cur_env
+            fwd_spv, fwd_refl = compile_slang_with_reflection(
+                self.slang, entry="fwd_main", target_env=cur_env, reflect=True
+            )
+            bwd_spv, bwd_refl = compile_slang_with_reflection(
+                self.slang, entry="bwd_main", target_env=cur_env, reflect=True
+            )
+            self.spirv_bytes = maybe_apply_float_controls2(fwd_spv, self.fp_mode)
+            self.backward_spirv_bytes = maybe_apply_float_controls2(bwd_spv, self.fp_mode)
+            self.reflection = {"forward": fwd_refl, "backward": bwd_refl}
+            self.backward = _AutodiffBackwardLauncher(self)
+            self._compile_sig = self._runtime_sig(cur_env)
+            return
+
+        struct_defs = _collect_structs(self.func, self.ast_tree, self.structs)
+        sl_t = _SlangTranspiler(
             self.ast_tree,
             self.local_size,
             fp_mode=self.fp_mode,
             expect_assume=self.expect_assume,
             maximal_reconvergence=self.maximal_reconvergence,
             derivative_group=self.derivative_group,
+            struct_defs=struct_defs,
         )
-        self.glsl = transpiler.transpile()
-        self.buf_params = transpiler.buf_params
-        self.ptr_params = transpiler.ptr_params
-        self.scalar_params = transpiler.scalar_params
-        self._args_spec = transpiler.args_spec
-        self._pc_fields = transpiler.pc_fields
-        self.uses_bda = bool(transpiler._uses_bda)
-        self.uses_native_atomic_float = bool(transpiler._uses_native_atomic_float)
-        self.uses_subgroup_rotate = bool(transpiler._uses_subgroup_rotate)
-        self.uses_maximal_reconvergence = bool(transpiler.maximal_reconvergence)
-        self.uses_quad_control = bool(transpiler._uses_quad_control)
-        self.uses_compute_derivatives = bool(transpiler.derivative_group)
-        self.uses_shader_clock = bool(transpiler._uses_shader_clock_sg or transpiler._uses_shader_clock_dev)
+        self.slang = sl_t.transpile()
+        self.buf_params = sl_t.buf_params
+        self.ptr_params = sl_t.ptr_params
+        self.scalar_params = sl_t.scalar_params
+        self._args_spec = sl_t.args_spec
+        self._pc_fields = sl_t.pc_fields
+        self.uses_bda = bool(sl_t._uses_bda)
+        self.uses_native_atomic_float = bool(sl_t._uses_native_atomic_float)
+        self.uses_subgroup_rotate = bool(sl_t._uses_subgroup_rotate)
+        self.uses_maximal_reconvergence = bool(sl_t.maximal_reconvergence)
+        self.uses_quad_control = bool(sl_t._uses_quad_control)
+        self.uses_compute_derivatives = bool(sl_t.derivative_group)
+        self.uses_shader_clock = bool(sl_t._uses_shader_clock_sg or sl_t._uses_shader_clock_dev)
 
         self._target_env = cur_env
-        raw_spv = _compile_glsl_to_spirv(self.glsl, target_env=cur_env)
+        raw_spv, refl = compile_slang_with_reflection(
+            self.slang, entry="main", target_env=cur_env, reflect=True
+        )
+        raw_spv = strip_orphan_quad_derivatives(raw_spv)
         self.spirv_bytes = maybe_apply_float_controls2(raw_spv, self.fp_mode)
+        self.reflection = refl
         self._compile_sig = self._runtime_sig(cur_env)
 
     def _prepare_dispatch(self, args):
@@ -1776,6 +1935,90 @@ class VulkanKernel:
 
         return _launch
 
+    def _resolve_ad_args(self, args: Tuple[Any, ...]):
+        import vknumpy as _vnp
+
+        if not self.autodiff:
+            raise RuntimeError(f"@vnp.kernel {self.name!r} was not compiled with autodiff=True")
+        k_in = len(self._ad_diff_params)
+        k_sc = len(self.scalar_params)
+        if len(args) != k_in + k_sc:
+            raise TypeError(f"{self.name} expects {k_in + k_sc} arguments ({k_in} array + {k_sc} scalar), got {len(args)}")
+        _np_map = {"float": _np.float32, "double": _np.float64, "float16_t": _np.float16}
+        in_bufs = []
+        for idx, (pname, et) in enumerate(self._ad_diff_params):
+            dt = _np_map[et]
+            arr = args[idx]
+            g = arr if isinstance(arr, _vnp.ndarray) and arr.dtype == _np.dtype(dt) else _vnp.asarray(arr, dtype=dt)
+            in_bufs.append(g.contiguous())
+        out_shape = in_bufs[0].shape
+        for g in in_bufs[1:]:
+            if g.shape != out_shape:
+                raise ValueError(f"Autodiff inputs must have matching shapes; got {out_shape} and {g.shape}")
+        scalars = args[k_in:]
+        out_dtype = _np_map[self._ad_ret_type]
+        return in_bufs, scalars, out_shape, out_dtype, _np_map
+
+    def forward(self, *args):
+        """Allocate output and execute forward pass for an ``autodiff=True`` kernel."""
+        import vknumpy as _vnp
+        from ._backend import dispatch_spv_gpu
+        from ._kernel_slang import pack_push_constants
+
+        cur_env = resolve_spirv_target_env()
+        if self._runtime_sig(cur_env) != self._compile_sig:
+            self._compile_kernel()
+        in_bufs, scalars, out_shape, out_dtype, _ = self._resolve_ad_args(args)
+        out = _vnp.ndarray._empty_uninit(out_shape, out_dtype)
+        n = int(in_bufs[0].size)
+        if n > 0:
+            gx = (n + self.local_size[0] - 1) // self.local_size[0]
+            pc = pack_push_constants(self._pc_fields, [*scalars, n])
+            dispatch_spv_gpu(
+                self.spirv_bytes,
+                [*in_bufs, out],
+                pc,
+                (gx, 1, 1),
+                required_subgroup_size=self.required_subgroup_size,
+                require_full_subgroups=self.require_full_subgroups,
+                robustness=self.robustness,
+            )
+        return out
+
+    def grad(self, *args, grad_out: Any = None):
+        """Compute reverse-mode input gradients via Slang ``bwd_diff`` for ``autodiff=True``."""
+        import vknumpy as _vnp
+        from ._backend import dispatch_spv_gpu
+        from ._kernel_slang import pack_push_constants
+
+        cur_env = resolve_spirv_target_env()
+        if self._runtime_sig(cur_env) != self._compile_sig:
+            self._compile_kernel()
+        in_bufs, scalars, out_shape, out_dtype, np_map = self._resolve_ad_args(args)
+        if grad_out is None:
+            gc = _vnp.ones(out_shape, dtype=out_dtype)
+        else:
+            g = grad_out if isinstance(grad_out, _vnp.ndarray) and grad_out.dtype == _np.dtype(out_dtype) else _vnp.asarray(grad_out, dtype=out_dtype)
+            if g.shape != out_shape:
+                raise ValueError(f"grad_out shape {g.shape} does not match output shape {out_shape}")
+            gc = g.contiguous()
+        grad_ins = [_vnp.ndarray._empty_uninit(out_shape, np_map[et]) for _, et in self._ad_diff_params]
+        n = int(in_bufs[0].size)
+        if n > 0:
+            gx = (n + self.local_size[0] - 1) // self.local_size[0]
+            pc = pack_push_constants(self._pc_fields, [*scalars, n])
+            assert self.backward_spirv_bytes is not None
+            dispatch_spv_gpu(
+                self.backward_spirv_bytes,
+                [*in_bufs, gc, *grad_ins],
+                pc,
+                (gx, 1, 1),
+                required_subgroup_size=self.required_subgroup_size,
+                require_full_subgroups=self.require_full_subgroups,
+                robustness=self.robustness,
+            )
+        return grad_ins[0] if len(grad_ins) == 1 else tuple(grad_ins)
+
     def dispatch_indirect(
         self,
         indirect_buf,
@@ -1809,8 +2052,11 @@ def kernel(
     robustness: object = "default",
     maximal_reconvergence: bool = False,
     derivative_group: Optional[str] = None,
+    backend: str = "auto",
+    autodiff: bool = False,
+    structs: Optional[Sequence[type]] = None,
 ):
-    """Decorator that compiles a Python function via AST -> GLSL 450 -> SPIR-V for zero-copy Vulkan execution."""
+    """Decorator that compiles a Python function via GLSL 450 or Slang -> SPIR-V for zero-copy Vulkan execution."""
     if callable(local_size):
         # Used as @vnp.kernel without parentheses
         return VulkanKernel(local_size, local_size=(64, 1, 1))
@@ -1832,6 +2078,9 @@ def kernel(
             robustness=robustness,
             maximal_reconvergence=maximal_reconvergence,
             derivative_group=derivative_group,
+            backend=backend,
+            autodiff=autodiff,
+            structs=structs,
         )
 
     return _decorator
