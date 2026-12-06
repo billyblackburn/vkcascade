@@ -1,4 +1,4 @@
-# `vkcascade`  —  python packages for hands-on GPU Computing with the Khronos group's  Vulkan API and  a Pythonic GPU kernel language that targets Khronos SPIR-V through GLSL or Slang
+# `vkcascade`  —  python packages for hands-on GPU Computing with the Khronos group's Vulkan API and  a Pythonic GPU kernel language that targets Khronos SPIR-V through GLSL or Slang
 
 [![CI](https://github.com/billyblackburn/vkcascade/actions/workflows/ci.yml/badge.svg)](https://github.com/billyblackburn/vkcascade/actions/workflows/ci.yml)
 
