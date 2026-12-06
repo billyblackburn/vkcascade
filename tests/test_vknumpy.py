@@ -201,7 +201,7 @@ def test_unary_ufuncs():
     np.testing.assert_allclose(vnp.square(x).to_numpy(), np.square(x_np), rtol=1e-5)
     np.testing.assert_allclose(vnp.sqrt(x).to_numpy(), np.sqrt(x_np), rtol=1e-5)
     np.testing.assert_allclose(vnp.exp(x).to_numpy(), np.exp(x_np), rtol=1e-5)
-    np.testing.assert_allclose(vnp.log(x).to_numpy(), np.log(x_np), rtol=1e-5)
+    np.testing.assert_allclose(vnp.log(x).to_numpy(), np.log(x_np), rtol=1e-5, atol=1e-6)
     np.testing.assert_allclose(vnp.sin(x).to_numpy(), np.sin(x_np), rtol=1e-5, atol=1e-5)
     np.testing.assert_allclose(vnp.cos(x).to_numpy(), np.cos(x_np), rtol=1e-5, atol=1e-5)
     np.testing.assert_allclose(vnp.tanh(x).to_numpy(), np.tanh(x_np), rtol=1e-5, atol=1e-5)

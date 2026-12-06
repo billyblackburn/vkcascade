@@ -126,8 +126,7 @@ jobs:
         shell: bash
         run: |
           python -m pip install --upgrade pip build ninja cmake scikit-build-core twine numpy
-          test -d third_party/llama.cpp || git clone --depth 1 https://github.com/ggml-org/llama.cpp.git third_party/llama.cpp
-          python scripts/patch_ggml_vulkan.py
+          bash scripts/sync_llama_cpp.sh
           python -m build --wheel --no-isolation -C build-dir=build
           python - <<'EOF'
           import base64, hashlib, zipfile
@@ -179,7 +178,7 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           TAG="${GITHUB_REF_NAME}"
-          if [[ "$TAG" != v* ]]; then TAG="v0.1.0a1"; fi
+          if [[ "$TAG" != v* ]]; then TAG="v0.1.0a2"; fi
           WHEELS=$(ls dist/*.whl | xargs -n1 basename | tr '\n' ' ')
           gh release view "$TAG" --repo "${{ github.repository }}" >/dev/null 2>&1 || \
             gh release create "$TAG" --repo "${{ github.repository }}" \

@@ -4,7 +4,7 @@ build-backend = "scikit_build_core.build"
 
 [project]
 name = "vkcascade"
-version = "0.1.0a1"
+version = "0.1.0a2"
 description = "Learn how Machine Learning, Feature Selection, and Deep Learning work on the GPU you already own via Vulkan — no ROCm or modern CUDA GPU required"
 readme = "README.md"
 license = { text = "MIT" }

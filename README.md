@@ -18,7 +18,7 @@
 sudo apt-get -qq install -y libvulkan1 glslang-tools
 
 # Install the universal Linux x86_64 Vulkan wheel (Python 3.10–3.13)
-pip install "vkcascade[all] @ https://github.com/billyblackburn/vkcascade/releases/download/v0.1.0a1/vkcascade-0.1.0a1-py3-none-manylinux_2_35_x86_64.whl"
+pip install "vkcascade[all] @ https://github.com/billyblackburn/vkcascade/releases/download/v0.1.0a2/vkcascade-0.1.0a2-py3-none-manylinux_2_35_x86_64.whl"
 ```
 
 ### Option 2 · Build from Source with Pixi

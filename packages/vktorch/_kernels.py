@@ -13,15 +13,35 @@ from vknumpy._backend import dispatch_spv_gpu, register_device_reset_hook, spv_r
 _SPV_CACHE: Dict[Tuple[str, str], bytes] = {}
 _DUMMY_F32: Optional[vnp.ndarray] = None
 _ATOMIC_FLOAT_ADD_CACHE: Optional[bool] = None
+_WAVE32_CACHE: Optional[bool] = None
 
 
 def _reset_vktorch_kernels_cache() -> None:
-    global _ATOMIC_FLOAT_ADD_CACHE
+    global _ATOMIC_FLOAT_ADD_CACHE, _WAVE32_CACHE
     _ATOMIC_FLOAT_ADD_CACHE = None
+    _WAVE32_CACHE = None
     _SPV_CACHE.clear()
 
 
 register_device_reset_hook(_reset_vktorch_kernels_cache)
+
+
+def _supports_wave32() -> bool:
+    """Return True when every subgroup is guaranteed to have >= 32 lanes (single-subgroup Wave32 kernels)."""
+    global _WAVE32_CACHE
+    if _WAVE32_CACHE is None:
+        try:
+            rt = spv_runtime_info()
+            min_sg = int(rt.get("min_subgroup_size", 0))
+            if min_sg >= 32:
+                _WAVE32_CACHE = True
+            elif min_sg > 0:
+                _WAVE32_CACHE = False
+            else:
+                _WAVE32_CACHE = int(vnp.device_info().get("subgroup_size", 0)) >= 32
+        except Exception:
+            _WAVE32_CACHE = False
+    return _WAVE32_CACHE
 
 
 def _dummy_f32() -> vnp.ndarray:
@@ -662,6 +682,7 @@ void main() {
     int tid = int(gl_LocalInvocationID.x);
     int base = row * pc.c_dim;
     int tgt = targets[row];
+    if (tgt < 0) tgt += pc.c_dim;
 
     float local_max = -3.402823466e38;
     for (int c = tid; c < pc.c_dim; c += 256) {
@@ -686,11 +707,12 @@ void main() {
         if (tid < s) sdata[tid] += sdata[tid + s];
         barrier();
     }
-    float sum_ex = sdata[0];
+    float sum_ex = max(sdata[0], 1e-30);
     float log_sum_ex = log(sum_ex);
 
     if (tid == 0) {
-        losses[row] = (row_max + log_sum_ex) - logits[base + tgt];
+        float tval = (tgt >= 0 && tgt < pc.c_dim) ? logits[base + tgt] : row_max;
+        losses[row] = (row_max + log_sum_ex) - tval;
     }
 
     if (pc.write_grad != 0) {
@@ -845,7 +867,11 @@ def fused_rmsnorm_fwd(
     y = vnp.ndarray._empty_uninit(xc.shape, _np.float32)
     inv_rms = vnp.ndarray._empty_uninit((n_rows,), _np.float32)
     if n_rows > 0 and d > 0:
-        spv = _get_spv("rmsnorm_fwd_w32", _GLSL_RMSNORM_FWD_W32)
+        spv = (
+            _get_spv("rmsnorm_fwd_w32", _GLSL_RMSNORM_FWD_W32)
+            if _supports_wave32()
+            else _get_spv("rmsnorm_fwd", _GLSL_RMSNORM_FWD)
+        )
         pc = struct.pack("<iif", n_rows, d, float(eps))
         dispatch_spv_gpu(spv, [xc, wc, y, inv_rms], pc, (n_rows, 1, 1))
     return y, inv_rms
@@ -871,7 +897,11 @@ def fused_rmsnorm_bwd(
         pc = struct.pack("<ii", n_rows, d)
         if need_dx:
             dx = vnp.ndarray._empty_uninit(xc.shape, _np.float32)
-            spv_dx = _get_spv("rmsnorm_bwd_dx_w32", _GLSL_RMSNORM_BWD_DX_W32)
+            spv_dx = (
+                _get_spv("rmsnorm_bwd_dx_w32", _GLSL_RMSNORM_BWD_DX_W32)
+                if _supports_wave32()
+                else _get_spv("rmsnorm_bwd_dx", _GLSL_RMSNORM_BWD_DX)
+            )
             dispatch_spv_gpu(spv_dx, [xc, wc, inv_rms, gc, dx], pc, (n_rows, 1, 1))
         if need_dw:
             dw = vnp.ndarray._empty_uninit((d,), _np.float32)
@@ -977,7 +1007,11 @@ def fused_cross_entropy(
     losses = vnp.ndarray._empty_uninit((n_rows,), _np.float32)
     dlogits = vnp.ndarray._empty_uninit(lc.shape, _np.float32) if compute_grad else _dummy_f32()
     if n_rows > 0 and c_dim > 0:
-        spv = _get_spv("cross_entropy_w32", _GLSL_CROSS_ENTROPY_W32)
+        spv = (
+            _get_spv("cross_entropy_w32", _GLSL_CROSS_ENTROPY_W32)
+            if _supports_wave32()
+            else _get_spv("cross_entropy", _GLSL_CROSS_ENTROPY)
+        )
         pc = struct.pack("<iii", n_rows, c_dim, 1 if compute_grad else 0)
         dispatch_spv_gpu(spv, [lc, tc, losses, dlogits], pc, (n_rows, 1, 1))
         loss_val = fused_mean_scalar_f32(losses)
@@ -2098,7 +2132,7 @@ def fused_sdpa_fwd(
     lse = vnp.ndarray._empty_uninit((BH, Tq), _np.float32)
     if BH > 0 and Tq > 0 and Tk > 0 and D > 0:
         pc = struct.pack("<iiiifi", BH, Tq, Tk, D, scale, 1 if is_causal else 0)
-        if D <= 64:
+        if D <= 64 and _supports_wave32():
             spv = _get_spv("sdpa_fwd_w32", _GLSL_SDPA_FWD_W32)
         else:
             spv = _get_spv("sdpa_fwd", _GLSL_SDPA_FWD)
@@ -2129,7 +2163,7 @@ def fused_sdpa_bwd(
     di = vnp.ndarray._empty_uninit((BH, Tq), _np.float32)
     if BH > 0 and Tq > 0 and Tk > 0 and D > 0:
         pc = struct.pack("<iiiifi", BH, Tq, Tk, D, scale, 1 if is_causal else 0)
-        if D <= 64:
+        if D <= 64 and _supports_wave32():
             spv_dq = _get_spv("sdpa_bwd_dq_w32", _GLSL_SDPA_BWD_DQ_W32)
             spv_dkv = _get_spv("sdpa_bwd_dkv_w32", _GLSL_SDPA_BWD_DKV_W32)
         else:

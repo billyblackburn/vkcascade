@@ -602,10 +602,12 @@ void main() {
                     }
                 }
                 barrier();
-                if (s_do_rot == 0) continue;
-
+                int do_rot = s_do_rot;
                 float c = s_c;
                 float s = s_s;
+                barrier();
+                if (do_rot == 0) continue;
+
                 // Update rows/cols of symmetric A in parallel
                 for (int r = lid; r < n; r += 256) {
                     if (r != p && r != q) {
@@ -626,6 +628,7 @@ void main() {
                     V[r * n + p] = c * vrp - s * vrq;
                     V[r * n + q] = s * vrp + c * vrq;
                 }
+                memoryBarrierBuffer();
                 barrier();
                 if (lid == 0) {
                     float app = A[p * n + p];
@@ -636,6 +639,7 @@ void main() {
                     A[p * n + q] = 0.0;
                     A[q * n + p] = 0.0;
                 }
+                memoryBarrierBuffer();
                 barrier();
             }
         }
