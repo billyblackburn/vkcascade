@@ -1,4 +1,4 @@
-# `vkcascade` — Hands-On Machine Learning, Deep Learning & Scientific Computing on Open Vulkan
+# `vkcascade` — Hands-On Practical Computing on Open Vulkan
 
 [![CI](https://github.com/billyblackburn/vkcascade/actions/workflows/ci.yml/badge.svg)](https://github.com/billyblackburn/vkcascade/actions/workflows/ci.yml)
 
