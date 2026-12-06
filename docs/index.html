@@ -1188,7 +1188,7 @@
       <div class="sec-head">
         <div>
           <h2>GPU Systems &amp; Benchmarks</h2>
-          <p class="sec-sub">Open Vulkan vs. NVIDIA CUDA (15 W) measurements, live VRAM/OOM streaming, and GPU buffer numeric formats.</p>
+          <p class="sec-sub">Open Vulkan 1.4 vs. 15 W NVIDIA strict-FP32 (no Tensor Cores), live VRAM/OOM streaming, and GPU buffer numeric formats.</p>
         </div>
       </div>
 
@@ -1201,9 +1201,9 @@
         </a>
 
         <a class="feature-card" href="chapters/bonus_gpu_benchmarks.html" style="--accent:var(--dom-bench);">
-          <span class="meta-line">Benchmarking &middot; 614&ndash;807 GFLOPS &middot; 43 GB/s &middot; 153k samp/s</span>
-          <h3>Open Vulkan vs. NVIDIA CUDA (15 W Jetson Orin Nano)</h3>
-          <p>Compare FP32 GEMM, STREAM Triad bandwidth, fused MSE reduction, async SPIR-V batching, and 4-layer MLP inference live against NVIDIA&rsquo;s proprietary CUDA/cuBLAS.</p>
+          <span class="meta-line">Benchmarking &middot; 613&ndash;762 GFLOPS &middot; 55 GB/s &middot; 170k samp/s</span>
+          <h3>Open Vulkan 1.4 vs. Jetson Orin Nano (15 W Strict FP32)</h3>
+          <p>Compare FP32 GEMM, STREAM Triad bandwidth, fused MSE reduction, Vulkan 1.4 timeline batching, and 4-layer MLP inference against 15 W Jetson Orin Nano CUDA cores (no Tensor Cores).</p>
           <span class="card-link-cue">Open GPU Benchmarks &rarr;</span>
         </a>
       </div>

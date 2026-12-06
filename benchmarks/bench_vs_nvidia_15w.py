@@ -1,4 +1,4 @@
-"""Repeatable Vulkan GPU benchmark comparing vkdata vs. NVIDIA Jetson Orin Nano 8GB (15W CUDA).
+"""Repeatable Vulkan GPU benchmark comparing vkdata (15W Vulkan) vs. NVIDIA Jetson Orin Nano 8GB (15W Strict FP32 CUDA).
 
 Run with:
     PYTHONPATH=packages pixi run python benchmarks/bench_vs_nvidia_15w.py
@@ -12,9 +12,14 @@ import vktorch as vt
 
 
 def main() -> None:
-    print(f"Device: {vnp.device_name()} (Vulkan: {vnp.is_vulkan_available()})")
-    print("Reference Peer: NVIDIA Jetson Orin Nano 8GB (15W TDP, 1.28 TFLOPS FP32, 68 GB/s LPDDR5)")
-    print("=" * 84)
+    info = vnp.device_info()
+    api_ver = info.get("effective_api_version") or info.get("api_version") or "unknown"
+    drv_name = info.get("driver_name") or info.get("backend", "vulkan")
+    drv_info = info.get("driver_info") or ""
+    drv_tag = f"{drv_name} ({drv_info})" if drv_info else str(drv_name)
+    print(f"Device        : {vnp.device_name()} (Vulkan {api_ver}, {drv_tag})")
+    print("Reference Peer: NVIDIA Jetson Orin Nano 8GB (15W TDP, Strict FP32 CUDA cores / no Tensor Cores, 1.28 TFLOPS, 68 GB/s LPDDR5)")
+    print("=" * 108)
 
     # 1. FP32 Square GEMM: Eager vs Persistent vnp.Graph (single-submit ggml_cgraph)
     print("\n[1/4] FP32 Square GEMM (Eager vs vnp.Graph single-submit ggml_cgraph)")

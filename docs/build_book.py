@@ -30,7 +30,7 @@ CHAPTERS = [
     ("examples/10_point_clouds/01_pointclouds_classical_ml.ipynb",       "19_pointclouds_classical_ml.html",  "3D Point Clouds &middot; Classical 3D ML"),
     ("examples/10_point_clouds/02_pointclouds_pointnet_deep_learning.ipynb", "20_pointclouds_pointnet_deep_learning.html", "3D Point Clouds &middot; PointNet Deep Learning"),
     ("examples/bonus_labs/vram_profiling_and_oom.ipynb",                 "bonus_vram_profiling.html",           "Bonus &middot; Vulkan VRAM Profiling &amp; OOM"),
-    ("examples/bonus_labs/gpu_benchmarks_vs_nvidia.ipynb",               "bonus_gpu_benchmarks.html",           "Benchmarking &middot; Vulkan vs. NVIDIA (15 W)"),
+    ("examples/bonus_labs/gpu_benchmarks_vs_nvidia.ipynb",               "bonus_gpu_benchmarks.html",           "Benchmarking &middot; Vulkan 1.4 vs. NVIDIA (15 W FP32)"),
 ]
 
 # (Term, Full Name, Category, Plain-English Explanation)
@@ -1716,15 +1716,15 @@ index_html = f"""<!DOCTYPE html>
       </a>
     </div>
 
-    <h2>Benchmarking &middot; Open Vulkan vs. NVIDIA CUDA (15 W)</h2>
+    <h2>Benchmarking &middot; Open Vulkan 1.4 vs. NVIDIA Strict FP32 (15 W)</h2>
     <div class="grid">
       <a class="card dt-tabular" href="chapters/bonus_gpu_benchmarks.html">
         <div class="card-head">
-          <span class="ch">Benchmarking &middot; Steam Deck (15 W) vs. NVIDIA Jetson Orin Nano (15 W)</span>
-          <span class="pill">614&ndash;807 GFLOPS &middot; 43 GB/s &middot; 153k samp/s</span>
+          <span class="ch">Benchmarking &middot; Steam Deck (15 W) vs. Jetson Orin Nano (15 W FP32)</span>
+          <span class="pill">613&ndash;762 GFLOPS &middot; 55 GB/s &middot; 170k samp/s</span>
         </div>
         <h3>Head-to-Head GPU Benchmarks: <code>vnp.Graph</code>, <code>vnp.fuse()</code>, <code>vnp.batch()</code> &amp; <code>vt.compile()</code></h3>
-        <p>Run the exact same FP32 GEMM, STREAM Triad memory bandwidth, fused MSE reduction, async SPIR-V batching, and 4-layer MLP inference benchmarks on your Vulkan GPU &mdash; and compare live charts directly against NVIDIA&rsquo;s 15 W Jetson Orin Nano running proprietary CUDA/cuBLAS.</p>
+        <p>Run the exact same FP32 GEMM, STREAM Triad memory bandwidth, fused MSE reduction, Vulkan 1.4 timeline batching, and 4-layer MLP inference benchmarks on your Vulkan GPU &mdash; and compare live charts directly against NVIDIA&rsquo;s 15 W Jetson Orin Nano running strict-FP32 CUDA cores (no Tensor Cores).</p>
       </a>
     </div>
 
