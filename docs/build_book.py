@@ -1016,7 +1016,7 @@ glossary_html = f"""<!DOCTYPE html>
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Acronym Glossary &amp; Index &mdash; Hands-On GPU Computing with the Khronos Group's Vulkan API (vkcascade)</title>
+  <title>Acronym Glossary &amp; Index &mdash; Hands-On GPU Computing in Python with Khronos Vulkan (vkcascade)</title>
   <style>
     :root {{
       --bg: #0d0f12; --card: #14171c; --border: #262b33;
@@ -1116,7 +1116,7 @@ index_html = f"""<!DOCTYPE html>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-  <title>vkcascade — Python Packages for Hands-On GPU Computing with the Khronos Group's Vulkan API and a Pythonic GPU Kernel Language that Targets Khronos SPIR-V through GLSL or Slang</title>
+  <title>vkcascade — Hands-On GPU Computing in Python with Khronos Vulkan, SPIR-V, GLSL &amp; Slang</title>
   <style>
     :root {{
       --bg: #0d0f12; --card: #14171c; --border: #262b33;
@@ -1297,11 +1297,11 @@ index_html = f"""<!DOCTYPE html>
 <body>
   <div class="wrap">
     <div class="top-bar">
-      <span class="badge">Interactive Follow-Along Book &middot; Khronos Group Vulkan API, SPIR-V, GLSL &amp; Slang</span>
+      <span class="badge">Interactive Follow-Along Book &middot; Khronos Vulkan, SPIR-V, GLSL &amp; Slang</span>
       <a class="gloss-pill" href="glossary.html">&#128214; Acronym Glossary ({len(GLOSSARY)} Terms)</a>
       <a class="gloss-pill" href="reference.html" style="color:var(--mint);border-color:rgba(114,241,184,0.55);background:rgba(114,241,184,0.10);">&#128218; vkcascade API Reference (20 Packages)</a>
     </div>
-    <h1>Hands-On GPU Computing with the Khronos Group's Vulkan API &mdash; Pythonic GPU Kernels Targeting SPIR-V through GLSL or Slang</h1>
+    <h1>Hands-On GPU Computing in Python &mdash; Khronos Vulkan, SPIR-V, GLSL &amp; Slang</h1>
     <p class="sub">
       Learn how machine learning and neural networks actually work on the Vulkan GPU you already own (Steam Deck, AMD APU, Intel iGPU/Arc, older Radeon/NVIDIA, or Apple MoltenVK) &mdash; powered by the bundled <code>vkcascade</code> toolkit.
       <strong>Modern coding assistants can handle writing the code for you</strong>, so code cells start collapsed inside every chapter for distraction-free reading &mdash; tap any <code>&lt;/&gt; Show Code</code> bar anytime to see exactly how it works under the hood.
