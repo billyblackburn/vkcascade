@@ -129,8 +129,9 @@ def get_tile_mosaic_gpu(
         by0 = _MERCATOR_HALF - (ty1 + 1) / n * (2.0 * _MERCATOR_HALF)
 
         rgba_np = np.ascontiguousarray(canvas, dtype=np.uint8)
-        packed_i32 = rgba_np.view(np.int32).reshape(rgba_np.shape[0], rgba_np.shape[1])
-        bg_gpu = vnp.array(packed_i32, dtype=np.int32)
+        from ._backend import upload_rgba_gpu
+
+        bg_gpu = upload_rgba_gpu(rgba_np)
         if len(_MOSAIC_GPU_CACHE) > 8:
             _MOSAIC_GPU_CACHE.clear()
         _MOSAIC_GPU_CACHE[mosaic_key] = (bg_gpu, bx0, bx1, by0, by1)

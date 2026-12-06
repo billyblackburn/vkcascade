@@ -13,6 +13,8 @@ jobs:
 
     env:
       VK_INSTANCE_LAYERS: VK_LAYER_KHRONOS_validation
+      VKDATA_ALLOW_CPU_VULKAN: "1"
+      VKDATA_REQUIRE_GPU: "1"
 
     steps:
       - name: Checkout vkdata
@@ -56,6 +58,21 @@ jobs:
 
       - name: Run full vkdata test suite on Lavapipe
         run: pixi run test
+
+      - name: Run Vulkan 1.3 fallback tests on Lavapipe (with validation layers)
+        env:
+          VKDATA_MAX_API_VERSION: "1.3"
+        run: |
+          PYTHONPATH=packages pixi run pytest -v -rs \
+            tests/test_vulkan_smoke.py \
+            tests/test_vma_and_capabilities.py \
+            tests/test_device_ownership.py \
+            tests/test_vkkernel.py \
+            tests/test_vkfuse.py \
+            tests/test_phase2_batch2.py \
+            tests/test_async_and_zerocopy.py \
+            tests/test_slang.py \
+            tests/test_vulkan14_core.py
 
       - name: Build & repair manylinux wheel (scikit-build-core + auditwheel)
         run: pixi run wheel

@@ -18,53 +18,57 @@ Tracking plan for keeping `vkdata` up to date with **Vulkan 1.4.x** (currently `
 
 ## Phase 1 — Vulkan 1.4.x Foundation (Headers, Caps, VMA, Compiler, CI)
 
-- [ ] **Headers & Toolchain ([`pixi.toml`](pixi.toml)):**
-  - Bump `vulkan-headers` floor to `>=1.4` (and keep `third_party/vulkan-include` tracking latest `KhronosGroup/Vulkan-Headers`).
-  - Keep `spirv-headers`, `glslang`, and `shaderc` aligned for SPIR-V 1.6 + new extensions.
+- [x] **Headers & Toolchain ([`pixi.toml`](pixi.toml), [`CMakeLists.txt`](CMakeLists.txt)):**
+  - Installed `libvulkan-headers >= 1.4` (`1.4.363`), `vulkan-validation-layers >= 1.4`, and `mesa-lavapipe >= 26` in `pixi.toml` alongside `spirv-headers >= 1.4`, `glslang >= 15`, and `shaderc 2026.4` (keeping `third_party/vulkan-include` auto-detection in `CMakeLists.txt` for non-Pixi builds), with `pixi run test-vvl` and `pixi run test-lavapipe` tasks for local validation.
 - [x] **Capability Probing ([`cpp/vknumpy_caps.cpp`](cpp/vknumpy_caps.cpp), [`cpp/vknumpy_ggml.h`](cpp/vknumpy_ggml.h), [`packages/vknumpy/device.py`](packages/vknumpy/device.py)):**
   - Detect `eff_api >= VK_API_VERSION_1_4` and chain `VkPhysicalDeviceVulkan14Features` / `VkPhysicalDeviceVulkan14Properties` (guarding against duplicate KHR/EXT structs when on 1.4, matching the existing `use_vk13` pattern).
   - Probe and expose 1.4 core + Tier 2/3 compute extensions in `VknDeviceCapabilities` and `vknumpy.device_info()`.
 - [x] **VMA 1.4 Support ([`cpp/vknumpy_vma.cpp`](cpp/vknumpy_vma.cpp)):**
   - `vkn_vma_init` caps `vma_api` at `VK_API_VERSION_1_4` when the device's effective API is 1.4 (VMA `3.5.0` in [`cpp/vendor/vk_mem_alloc.h`](cpp/vendor/vk_mem_alloc.h)).
   - Sets `VMA_ALLOCATOR_CREATE_KHR_MAINTENANCE5_BIT` when `VK_KHR_maintenance5` is enabled. `VK_KHR_map_memory2` has no allocator flag in the vendored VMA, so nothing to enable there yet.
-- [ ] **SPIR-V Compiler Target ([`packages/vknumpy/kernel.py`](packages/vknumpy/kernel.py), [`CMakeLists.txt`](CMakeLists.txt)):**
-  - Replace hardcoded `--target-env vulkan1.1` in `_compile_glsl_to_spirv` (and default Vulkan 1.0 in `CMakeLists.txt`) with capability-selected `--target-env vulkan1.4` / `spirv1.6` (falling back to `vulkan1.3` / `vulkan1.1`).
-  - Include target environment in the `~/.cache/vknumpy/spv/` disk cache key.
-  - Evaluate switching from `subprocess.run(glslangValidator)` to in-process `libshaderc` (already in `pixi.toml`).
-- [ ] **Headless Validation in CI:**
-  - Add Vulkan Validation Layers + Mesa `lavapipe` (Vulkan 1.4) to CI to test 1.4 code paths and 1.3 fallbacks.
+- [x] **SPIR-V Compiler Target ([`packages/vknumpy/kernel.py`](packages/vknumpy/kernel.py), [`packages/vknumpy/fuse.py`](packages/vknumpy/fuse.py), [`CMakeLists.txt`](CMakeLists.txt)):**
+  - Replaced hardcoded `--target-env vulkan1.1` with capability-selected `resolve_spirv_target_env()` (`vulkan1.4`/`vulkan1.3` -> SPIR-V 1.6, `vulkan1.2` -> SPIR-V 1.5, `vulkan1.1` -> SPIR-V 1.3), and added `VKN_SHADER_TARGET_ENV` (default `vulkan1.2`) for AOT shaders in `CMakeLists.txt`.
+  - Partitioned memory and `~/.cache/vknumpy/spv/` disk cache keys by target environment (`{target_env}_{sha256}`).
+  - Switched runtime compilation to in-process `libshaderc` (`ctypes`) with automatic fallback to `glslangValidator`.
+- [x] **Headless Validation in CI ([`.github/workflows/ci.yml`](.github/workflows/ci.yml), [`cpp/vknumpy_context.cpp`](cpp/vknumpy_context.cpp)):**
+  - Enabled `VKDATA_ALLOW_CPU_VULKAN=1` + `VKDATA_REQUIRE_GPU=1` on `VK_LAYER_KHRONOS_validation` + Mesa `lavapipe` in CI so tests actually run on Lavapipe instead of skipping.
+  - Added `VKDATA_MAX_API_VERSION` cap in `vknumpy_context.cpp` and a dedicated CI step exercising `VKDATA_MAX_API_VERSION=1.3` fallback paths under validation layers.
 
 ---
 
 ## Phase 2 — Fast Compute Dispatch & Pipeline Runtime
 
-- [ ] **Push Descriptors (`VK_KHR_push_descriptor`, core in Vulkan 1.4) in [`cpp/vknumpy_vk_direct.cpp`](cpp/vknumpy_vk_direct.cpp):**
-  - Use `vkCmdPushDescriptorSet` / `vkCmdPushDescriptorSet2` (`maintenance6`) in `vkn_dispatch_spv` to eliminate per-dispatch `VkDescriptorSet` allocation, `batch_pool` resets, and the 256-dispatch auto-flush cap.
-- [ ] **256-Byte Push Constants ([`packages/vknumpy/fuse.py`](packages/vknumpy/fuse.py)):**
-  - Replace hardcoded `_MAX_PC_SLOTS = 32` (128B) with dynamic sizing from `device_info()["max_push_constants_size"]` (Vulkan 1.4 guarantees `>= 256` bytes / 64 slots) to fuse larger multi-input & 4D-strided DAGs.
-- [ ] **Inline Shader Modules & Persistent `VkPipelineCache` ([`cpp/vknumpy_vk_direct.cpp`](cpp/vknumpy_vk_direct.cpp)):**
-  - Use `VK_KHR_maintenance5` (core in 1.4) inline `VkShaderModuleCreateInfo` in `create_dyn_pipeline`.
-  - Persist a `VkPipelineCache` to `~/.cache/vknumpy/` instead of passing `VK_NULL_HANDLE` to `vkCreateComputePipelines`.
-- [ ] **Specialization Constants & Subgroup Size Control:**
-  - Extend `vkn_dispatch_spv` to accept specialization constants (for cooperative matrix shapes, workgroup sizes, tile dimensions).
-  - Support `VK_PIPELINE_SHADER_STAGE_CREATE_REQUIRE_FULL_SUBGROUPS_BIT` and `VkPipelineShaderStageRequiredSubgroupSizeCreateInfo`.
-- [ ] **Synchronization2, Timeline Semaphores & Async Queues:**
-  - Upgrade `vkn_dispatch_spv` from legacy `vkCmdPipelineBarrier` + `VkFence` + full `ggml_backend_synchronize` to `vkCmdPipelineBarrier2` + `vkQueueSubmit2` + timeline semaphores.
-  - Support dedicated transfer queues / `VK_EXT_host_image_copy` (core in 1.4) for overlapping H2D/D2H transfers with compute.
-- [ ] **Indirect Compute Dispatch & Buffer Device Address (BDA):**
-  - Add `vkn_dispatch_spv_indirect` (`vkCmdDispatchIndirect`) for GPU-driven workgroup counts.
-  - Expose `vkn_buf_device_address()` (already queried in `ggml_backend_vk_wrap_vma_buffer`) for pointer-based zero-descriptor shaders.
+- [x] **Push Descriptors (`VK_KHR_push_descriptor`, core in Vulkan 1.4) in [`cpp/vknumpy_vk_direct.cpp`](cpp/vknumpy_vk_direct.cpp):**
+  - Uses `cmdPushDescriptorSet2` (`maintenance6`) / `cmdPushDescriptorSet` in `vkn_dispatch_spv` and `dispatch_direct` when `khr_push_descriptor` is active (with automatic fallback to descriptor pools when disabled or `num_bufs > maxPushDescriptors`), eliminating per-dispatch `VkDescriptorSet` allocation, `batch_pool` resets, and the 256-dispatch auto-flush cap.
+- [x] **256-Byte Push Constants ([`packages/vknumpy/fuse.py`](packages/vknumpy/fuse.py)):**
+  - Replaced hardcoded `_MAX_PC_SLOTS = 32` (128B) with dynamic `max_push_constant_slots()` derived from `caps.max_push_constants_size` (256B / 64 slots on Vulkan 1.4 GPUs, clamped to `[32, 256]`, with `VKDATA_MAX_PUSH_CONSTANT_BYTES` override and device-reset invalidation).
+- [x] **Inline Shader Modules & Persistent `VkPipelineCache` ([`cpp/vknumpy_vk_direct.cpp`](cpp/vknumpy_vk_direct.cpp)):**
+  - Uses `VK_KHR_maintenance5` inline `VkShaderModuleCreateInfo` via `VkPipelineShaderStageCreateInfo::pNext` in `create_pipeline` and `create_dyn_pipeline` (skipping `vkCreateShaderModule`), with automatic fallback when unavailable.
+  - Persists per-GPU/driver/UUID `VkPipelineCache` binaries under `~/.cache/vknumpy/pipeline_cache/` (atomic temp write + `VKNUMPY_PIPELINE_CACHE_DIR` override) instead of passing `VK_NULL_HANDLE` to `vkCreateComputePipelines`.
+- [x] **Specialization Constants & Subgroup Size Control ([`cpp/vknumpy_vk_direct.cpp`](cpp/vknumpy_vk_direct.cpp), [`packages/vknumpy/kernel.py`](packages/vknumpy/kernel.py)):**
+  - Extended `vkn_dispatch_spv_ex` / `dispatch_spv_gpu` with `VknSpecMapEntry` / `VknDispatchOptions` specialization constants (cached per specialization key in `dyn_cache`) and `VK_PIPELINE_SHADER_STAGE_CREATE_REQUIRE_FULL_SUBGROUPS_BIT` + `VkPipelineShaderStageRequiredSubgroupSizeCreateInfo` (wired into `@vnp.kernel` and chained cleanly alongside `VkShaderModuleCreateInfo`, with out-of-range fallback).
+- [x] **Synchronization2, Timeline Semaphores & Async Queues ([`cpp/vknumpy_context.cpp`](cpp/vknumpy_context.cpp), [`cpp/vknumpy_vk_direct.cpp`](cpp/vknumpy_vk_direct.cpp), [`cpp/vknumpy_transfer.cpp`](cpp/vknumpy_transfer.cpp)):**
+  - Upgraded `vkn_dispatch_spv*` and `dispatch_direct` to `vkCmdPipelineBarrier2` + `vkQueueSubmit2` + double-buffered command buffers with `VK_KHR_timeline_semaphore` (`vkn_spv_submit_async`, `vkn_spv_wait_timeline`), GGML epoch tracking (`ggml_syncs_skipped`), and automatic legacy `VkFence`/`VkSubmitInfo` fallback.
+  - Added async transfer queue (`vkn_buf_upload_async` / `vkn_buf_download_async` / GPU-side compute wait via timeline semaphore) and `HostImage2D` (`VK_EXT_host_image_copy` direct host-to-image/image-to-host copies with staging buffer fallback).
+- [x] **Indirect Compute Dispatch & Buffer Device Address (BDA) ([`cpp/vknumpy_vk_direct.cpp`](cpp/vknumpy_vk_direct.cpp), [`packages/vknumpy/ndarray.py`](packages/vknumpy/ndarray.py)):**
+  - Added `vkn_dispatch_spv_indirect` / `VulkanKernel.dispatch_indirect` (`vkCmdDispatchIndirect` with `DRAW_INDIRECT` barriers and `VK_BUFFER_USAGE_INDIRECT_BUFFER_BIT` in VMA) for GPU-driven workgroup counts.
+  - Exposed `vkn_buf_device_address` / `ndarray.device_address` and zero-descriptor pipeline support (`num_bufs == 0`) for pointer-based `GL_EXT_buffer_reference` shaders.
 
 ---
 
 ## Phase 3 — Vulkan 1.4 Core & High-Impact Compute / ML Extensions
 
 ### Vulkan 1.4 Core Compute Features
-- [ ] **`VK_KHR_shader_subgroup_rotate`** — accelerate scans, reductions, stencils, and Radix-2 FFTs (`vknumpy.cub`, `vktime`).
-- [ ] **`VK_KHR_shader_float_controls2` & `VK_KHR_shader_expect_assume`** — opt-in IEEE-754 strictness vs. fast-math mode (scientific computing vs. ML).
-- [ ] **`VK_KHR_global_priority`** — high-priority compute queue selection.
-- [ ] **`VK_EXT_pipeline_robustness`** — opt-in bounds-checking mode for kernel debugging, zero-overhead mode for release.
-- [ ] **`VK_EXT_host_image_copy`** — fast CPU↔image upload/download for `vkshader` and vision pipelines.
+- [x] **`VK_KHR_shader_subgroup_rotate`** — accelerate scans, reductions, stencils, and Radix-2 FFTs (`vknumpy.cub`, `vktime`).
+  - Wired `subgroupRotate` 2-barrier tile scans in [`packages/vknumpy/cub.py`](packages/vknumpy/cub.py) (`uses_subgroup_rotate()`) and `subgroupClusteredRotate` Radix-2 FFT (`fft`, `ifft`, `rfft`, GPU `periodogram`) in [`packages/vktime/spectral.py`](packages/vktime/spectral.py) with `VKDATA_DISABLE_SUBGROUP_ROTATE` / Vulkan 1.3 fallbacks.
+- [x] **`VK_KHR_shader_float_controls2` & `VK_KHR_shader_expect_assume`** — opt-in IEEE-754 strictness vs. fast-math mode (scientific computing vs. ML).
+  - Added [`packages/vknumpy/_spirv_rewrite.py`](packages/vknumpy/_spirv_rewrite.py) (`SPV_KHR_float_controls2` `FPFastMathDefault`), `assume`/`expect` builtins (`GL_EXT_expect_assume`), and `fp_mode` (`"default"`, `"strict"`, `"fast"`, `"contract"`) + `expect_assume` across `vnp.fuse()`, `@vnp.kernel`, and `SlangKernel`.
+- [x] **`VK_KHR_global_priority`** — high-priority compute queue selection.
+  - Added `VkQueueFamilyGlobalPriorityProperties` query, `VKDATA_QUEUE_PRIORITY` (`low`/`medium`/`high`/`realtime`) selection with clamping & `VK_ERROR_NOT_PERMITTED` -> `MEDIUM` retry fallback in [`cpp/vknumpy_context.cpp`](cpp/vknumpy_context.cpp), and priority telemetry in `spv_runtime_info()`.
+- [x] **`VK_EXT_pipeline_robustness`** — opt-in bounds-checking mode for kernel debugging, zero-overhead mode for release.
+  - Added `VknRobustnessMode` (`DEFAULT`/`OFF`/`BOUNDS`) + `VkPipelineRobustnessCreateInfo` pipeline chaining in [`cpp/vknumpy_vk_direct.cpp`](cpp/vknumpy_vk_direct.cpp), `VKDATA_PIPELINE_ROBUSTNESS`, and `robustness=` across `dispatch_spv_*`, `@vnp.kernel`, `vnp.fuse`, and `SlangKernel`.
+- [x] **`VK_EXT_host_image_copy`** — fast CPU↔image upload/download for `vkshader` and vision pipelines.
+  - Added `vkn_image2d_copy_from_buffer` / `vkn_image2d_copy_to_buffer` in [`cpp/vknumpy_transfer.cpp`](cpp/vknumpy_transfer.cpp) and pooled `HostImage2D` RGBA I/O (`upload_rgba_gpu`, `download_rgba_gpu`, `image_io_info`) in [`packages/vkshader/_backend.py`](packages/vkshader/_backend.py) wired through `shade()`, `hdr_bloom()`, `render_3d()`, and basemap uploads.
 
 ### Matrix & Neural Hardware Extensions
 - [ ] **`VK_KHR_cooperative_matrix`** — already probed in `vknumpy_caps.cpp`; wire into custom `vknumpy` / `vktorch` GEMM and FlashAttention shaders (not just `ggml-vulkan`).
@@ -84,7 +88,8 @@ Tracking plan for keeping `vkdata` up to date with **Vulkan 1.4.x** (currently `
 
 ### Python Frontend & Shader Language
 - [ ] **Expand `@vnp.kernel` ([`packages/vknumpy/kernel.py`](packages/vknumpy/kernel.py)):** add `fp16`/`bf16`/`int8`/`fp8` dtypes, subgroup intrinsics (`subgroupAdd`, `subgroupShuffle`, `subgroupRotate`), float/int64 atomics, BDA pointers, and cooperative matrix/vector helpers.
-- [ ] **Optional Slang Shader Frontend:** support Slang alongside GLSL for newer extensions (e.g., `VK_EXT_cooperative_vector`, `VK_EXT_descriptor_heap`) where Slang receives first-class vendor/Khronos support.
+- [x] **Optional Slang Shader Frontend:** support Slang alongside GLSL for newer extensions (e.g., `VK_EXT_cooperative_vector`, `VK_EXT_descriptor_heap`) where Slang receives first-class vendor/Khronos support.
+  - Added `shader-slang` (`>=2026.14`) to `pixi.toml`, [`packages/vknumpy/slang.py`](packages/vknumpy/slang.py) (`slang_kernel`, `load_slang_kernel`, `compile_slang_to_spirv`, reflection + target-keyed disk cache, push descriptors, specialization constants, subgroup control, indirect dispatch, and zero-descriptor BDA pointers), and [`tests/test_slang.py`](tests/test_slang.py).
 
 ---
 

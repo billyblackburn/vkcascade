@@ -169,8 +169,11 @@ struct VknDeviceContext {
     VknDeviceDispatch    dispatch{};
     VknQueueState        queues{};
     VknMemoryProfile     memory{};
-    int                  coopmat_enabled       = 0;
-    int                  dp4a_enabled          = 0;
+    int                  coopmat_enabled                  = 0;
+    int                  dp4a_enabled                     = 0;
+    bool                 global_priority_applied          = false;
+    int32_t              compute_queue_global_priority    = 256;
+    int32_t              supported_global_priorities_mask = 0x2;
 };
 
 const char* const k_no_gpu_error =
@@ -190,6 +193,69 @@ bool env_truthy(const char* name) {
            std::strcmp(v, "true") == 0 ||
            std::strcmp(v, "TRUE") == 0 ||
            std::strcmp(v, "yes") == 0;
+}
+
+uint32_t parse_max_api_version(const char* raw) {
+    if (!raw || !raw[0]) return 0;
+    char* end = nullptr;
+    unsigned long major = std::strtoul(raw, &end, 10);
+    if (end == raw || *end != '.') return 0;
+    const char* p2 = end + 1;
+    unsigned long minor = std::strtoul(p2, &end, 10);
+    if (end == p2) return 0;
+    unsigned long patch = 0;
+    if (*end == '.') {
+        const char* p3 = end + 1;
+        patch = std::strtoul(p3, &end, 10);
+        if (end == p3) return 0;
+    }
+    if (*end != '\0' || major == 0) return 0;
+    uint32_t ver = VK_MAKE_API_VERSION(0, static_cast<uint32_t>(major),
+                                       static_cast<uint32_t>(minor),
+                                       static_cast<uint32_t>(patch));
+    return (ver >= VK_API_VERSION_1_2) ? ver : 0;
+}
+
+int32_t parse_queue_global_priority(const char* raw) {
+    if (!raw || !raw[0]) return 0;
+    std::string s(raw);
+    for (char& ch : s) {
+        if (ch >= 'A' && ch <= 'Z') {
+            ch = static_cast<char>(ch - 'A' + 'a');
+        }
+    }
+    if (s == "low" || s == "128") return 128;
+    if (s == "medium" || s == "256") return 256;
+    if (s == "high" || s == "512") return 512;
+    if (s == "realtime" || s == "1024") return 1024;
+    return 0;
+}
+
+int32_t prio_to_mask_bit(int32_t p) {
+    switch (p) {
+        case 128:  return 0x1;
+        case 256:  return 0x2;
+        case 512:  return 0x4;
+        case 1024: return 0x8;
+        default:   return 0;
+    }
+}
+
+int32_t clamp_prio_to_mask(int32_t req, int32_t mask) {
+    if (req == 0) return 256;
+    if ((mask & prio_to_mask_bit(req)) != 0) return req;
+    const int32_t order[4] = { 1024, 512, 256, 128 };
+    // Try highest supported priority <= req first, then fall back to medium or lowest supported
+    for (int32_t cand : order) {
+        if (cand <= req && (mask & prio_to_mask_bit(cand)) != 0) {
+            return cand;
+        }
+    }
+    if (mask & 0x2) return 256;
+    for (int32_t cand : order) {
+        if (mask & prio_to_mask_bit(cand)) return cand;
+    }
+    return 256;
 }
 
 template <size_t N>
@@ -416,6 +482,12 @@ int vkn_ctx_ensure_instance(std::string& err_out) {
     if (pfn_enum_ver(&inst_api) != VK_SUCCESS || inst_api < VK_API_VERSION_1_2) {
         err_out = std::string(k_no_gpu_error) + " (Vulkan 1.2+ instance required)";
         return -1;
+    }
+    if (const char* cap_env = std::getenv("VKDATA_MAX_API_VERSION"); cap_env && cap_env[0]) {
+        uint32_t cap_ver = parse_max_api_version(cap_env);
+        if (cap_ver >= VK_API_VERSION_1_2 && cap_ver < inst_api) {
+            inst_api = cap_ver;
+        }
     }
 
     uint32_t ext_cnt = 0;
@@ -933,6 +1005,10 @@ int vkn_ctx_init_device(uint32_t dev_idx, ggml_backend_t* out_ggml_backend, std:
     VkPhysicalDeviceMaintenance6FeaturesKHR m6_feats{};
     m6_feats.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_MAINTENANCE_6_FEATURES_KHR;
 #endif
+#ifdef VK_KHR_global_priority
+    VkPhysicalDeviceGlobalPriorityQueryFeaturesKHR gpq_feats{};
+    gpq_feats.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_GLOBAL_PRIORITY_QUERY_FEATURES_KHR;
+#endif
 
     VkPhysicalDeviceCooperativeMatrixFeaturesKHR cm_feats{};
     cm_feats.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_COOPERATIVE_MATRIX_FEATURES_KHR;
@@ -1013,6 +1089,7 @@ int vkn_ctx_init_device(uint32_t dev_idx, ggml_backend_t* out_ggml_backend, std:
     const bool adv_pipe_robust     = !use_vk14 && adv("VK_EXT_pipeline_robustness");
     const bool adv_maint5          = !use_vk14 && use_vk13 && adv("VK_KHR_maintenance5");
     const bool adv_maint6          = !use_vk14 && adv("VK_KHR_maintenance6");
+    const bool adv_gp              = !use_vk14 && adv("VK_KHR_global_priority");
 
     const bool disable_coopmat     = (std::getenv("GGML_VK_DISABLE_COOPMAT") != nullptr);
     const bool disable_coopmat2    = (std::getenv("GGML_VK_DISABLE_COOPMAT2") != nullptr);
@@ -1069,6 +1146,9 @@ int vkn_ctx_init_device(uint32_t dev_idx, ggml_backend_t* out_ggml_backend, std:
 #endif
 #ifdef VK_KHR_maintenance6
     if (adv_maint6) chain_struct(ft, &m6_feats);
+#endif
+#ifdef VK_KHR_global_priority
+    if (adv_gp) chain_struct(ft, &gpq_feats);
 #endif
     if (adv_coopmat) chain_struct(ft, &cm_feats);
     if (adv_bf16) chain_struct(ft, &bf16_feats);
@@ -1145,6 +1225,7 @@ int vkn_ctx_init_device(uint32_t dev_idx, ggml_backend_t* out_ggml_backend, std:
     if (adv_pipe_robust) dev_exts.push_back("VK_EXT_pipeline_robustness");
     if (adv_maint5) dev_exts.push_back("VK_KHR_maintenance5");
     if (adv_maint6) dev_exts.push_back("VK_KHR_maintenance6");
+    if (adv_gp) dev_exts.push_back("VK_KHR_global_priority");
     if (adv_coopmat && cm_feats.cooperativeMatrix) dev_exts.push_back(VK_KHR_COOPERATIVE_MATRIX_EXTENSION_NAME);
     if (adv_bf16) dev_exts.push_back(VK_KHR_SHADER_BFLOAT16_EXTENSION_NAME);
     if (adv_coopmat2) dev_exts.push_back("VK_NV_cooperative_matrix2");
@@ -1196,6 +1277,9 @@ int vkn_ctx_init_device(uint32_t dev_idx, ggml_backend_t* out_ggml_backend, std:
 #ifdef VK_KHR_maintenance6
     if (has_ext_str(dev_exts, "VK_KHR_maintenance6")) chain_struct(ft, &m6_feats);
 #endif
+#ifdef VK_KHR_global_priority
+    if (has_ext_str(dev_exts, "VK_KHR_global_priority") && gpq_feats.globalPriorityQuery) chain_struct(ft, &gpq_feats);
+#endif
     if (has_ext_str(dev_exts, VK_KHR_COOPERATIVE_MATRIX_EXTENSION_NAME)) chain_struct(ft, &cm_feats);
     if (has_ext_str(dev_exts, VK_KHR_SHADER_BFLOAT16_EXTENSION_NAME)) chain_struct(ft, &bf16_feats);
 #ifdef VK_NV_cooperative_matrix2
@@ -1245,6 +1329,78 @@ int vkn_ctx_init_device(uint32_t dev_idx, ggml_backend_t* out_ggml_backend, std:
     const VkDeviceQueueCreateFlags q_flags =
         int_sync_enabled ? VK_DEVICE_QUEUE_CREATE_INTERNALLY_SYNCHRONIZED_BIT_KHR : 0;
 
+    bool has_gp = use_vk14 || has_ext_str(dev_exts, "VK_KHR_global_priority");
+    if (env_truthy("VKDATA_DISABLE_GLOBAL_PRIORITY")) {
+        has_gp = false;
+    }
+    bool has_gpq = false;
+#if defined(VK_VERSION_1_4)
+    if (use_vk14) {
+        has_gpq = (vk14_feats.globalPriorityQuery == VK_TRUE);
+    }
+#endif
+#ifdef VK_KHR_global_priority
+    if (!use_vk14 && has_ext_str(dev_exts, "VK_KHR_global_priority")) {
+        has_gpq = (gpq_feats.globalPriorityQuery == VK_TRUE);
+    }
+#endif
+
+    int32_t supported_prio_mask = 0x2; // MEDIUM
+#if defined(VK_VERSION_1_4) || defined(VK_KHR_global_priority)
+    if (has_gp && has_gpq && qf_cnt > 0 && compute_qf < qf_cnt) {
+        auto pfn_qfp2 = reinterpret_cast<PFN_vkGetPhysicalDeviceQueueFamilyProperties2>(
+            vkGetInstanceProcAddr(g_inst.instance, "vkGetPhysicalDeviceQueueFamilyProperties2"));
+        if (pfn_qfp2) {
+#if defined(VK_VERSION_1_4)
+            using VknQueueGlobalPrioProps = VkQueueFamilyGlobalPriorityProperties;
+            constexpr VkStructureType kQGPType = VK_STRUCTURE_TYPE_QUEUE_FAMILY_GLOBAL_PRIORITY_PROPERTIES;
+#else
+            using VknQueueGlobalPrioProps = VkQueueFamilyGlobalPriorityPropertiesKHR;
+            constexpr VkStructureType kQGPType = VK_STRUCTURE_TYPE_QUEUE_FAMILY_GLOBAL_PRIORITY_PROPERTIES_KHR;
+#endif
+            std::vector<VkQueueFamilyProperties2> qfp2(qf_cnt);
+            std::vector<VknQueueGlobalPrioProps> gpp(qf_cnt);
+            for (uint32_t i = 0; i < qf_cnt; ++i) {
+                qfp2[i] = {};
+                qfp2[i].sType = VK_STRUCTURE_TYPE_QUEUE_FAMILY_PROPERTIES_2;
+                gpp[i] = {};
+                gpp[i].sType = kQGPType;
+                qfp2[i].pNext = &gpp[i];
+            }
+            uint32_t qcnt2 = qf_cnt;
+            pfn_qfp2(phys_dev, &qcnt2, qfp2.data());
+            if (compute_qf < qcnt2 && gpp[compute_qf].priorityCount > 0) {
+                int32_t mask = 0;
+                uint32_t n_p = std::min<uint32_t>(gpp[compute_qf].priorityCount, VK_MAX_GLOBAL_PRIORITY_SIZE);
+                for (uint32_t i = 0; i < n_p; ++i) {
+                    mask |= prio_to_mask_bit(static_cast<int32_t>(gpp[compute_qf].priorities[i]));
+                }
+                if (mask != 0) {
+                    supported_prio_mask = mask;
+                }
+            }
+        }
+    }
+#endif
+
+    const int32_t req_prio = parse_queue_global_priority(std::getenv("VKDATA_QUEUE_PRIORITY"));
+    int32_t applied_prio = 256;
+    bool gp_applied = false;
+#if defined(VK_VERSION_1_4) || defined(VK_KHR_global_priority)
+#if defined(VK_VERSION_1_4)
+    VkDeviceQueueGlobalPriorityCreateInfo gp_ci{};
+    gp_ci.sType = VK_STRUCTURE_TYPE_DEVICE_QUEUE_GLOBAL_PRIORITY_CREATE_INFO;
+#else
+    VkDeviceQueueGlobalPriorityCreateInfoKHR gp_ci{};
+    gp_ci.sType = VK_STRUCTURE_TYPE_DEVICE_QUEUE_GLOBAL_PRIORITY_CREATE_INFO_KHR;
+#endif
+    if (has_gp && req_prio != 0) {
+        applied_prio = clamp_prio_to_mask(req_prio, supported_prio_mask);
+        gp_ci.globalPriority = static_cast<VkQueueGlobalPriority>(applied_prio);
+        gp_applied = true;
+    }
+#endif
+
     const float priorities[2] = { 1.0f, 1.0f };
     std::vector<VkDeviceQueueCreateInfo> q_cis;
     if (compute_qf != transfer_qf) {
@@ -1280,6 +1436,11 @@ int vkn_ctx_init_device(uint32_t dev_idx, ggml_backend_t* out_ggml_backend, std:
         cq.pQueuePriorities = &priorities[0];
         q_cis.push_back(cq);
     }
+#if defined(VK_VERSION_1_4) || defined(VK_KHR_global_priority)
+    if (gp_applied && !q_cis.empty()) {
+        q_cis[0].pNext = &gp_ci;
+    }
+#endif
 
     VkDeviceCreateInfo dci{};
     dci.sType                   = VK_STRUCTURE_TYPE_DEVICE_CREATE_INFO;
@@ -1291,6 +1452,21 @@ int vkn_ctx_init_device(uint32_t dev_idx, ggml_backend_t* out_ggml_backend, std:
 
     VkDevice dev = VK_NULL_HANDLE;
     VkResult rc = vkCreateDevice(phys_dev, &dci, nullptr, &dev);
+#if defined(VK_VERSION_1_4)
+    const bool not_permitted = (rc == VK_ERROR_NOT_PERMITTED);
+#elif defined(VK_KHR_global_priority)
+    const bool not_permitted = (rc == VK_ERROR_NOT_PERMITTED_KHR);
+#else
+    const bool not_permitted = false;
+#endif
+#if defined(VK_VERSION_1_4) || defined(VK_KHR_global_priority)
+    if (not_permitted && gp_applied && (applied_prio == 512 || applied_prio == 1024)) {
+        applied_prio = 256;
+        gp_ci.globalPriority = static_cast<VkQueueGlobalPriority>(applied_prio);
+        dev = VK_NULL_HANDLE;
+        rc = vkCreateDevice(phys_dev, &dci, nullptr, &dev);
+    }
+#endif
     if (rc != VK_SUCCESS || dev == VK_NULL_HANDLE) {
         err_out = "vkCreateDevice failed (VkResult=" + std::to_string(static_cast<int>(rc)) + ")";
         return -1;
@@ -1301,10 +1477,28 @@ int vkn_ctx_init_device(uint32_t dev_idx, ggml_backend_t* out_ggml_backend, std:
     disp.getDeviceQueue2 = reinterpret_cast<PFN_vkGetDeviceQueue2>(vkGetDeviceProcAddr(dev, "vkGetDeviceQueue2"));
     disp.deviceWaitIdle  = reinterpret_cast<PFN_vkDeviceWaitIdle>(vkGetDeviceProcAddr(dev, "vkDeviceWaitIdle"));
     disp.queueSubmit     = reinterpret_cast<PFN_vkQueueSubmit>(vkGetDeviceProcAddr(dev, "vkQueueSubmit"));
+    disp.waitSemaphores  = reinterpret_cast<PFN_vkWaitSemaphores>(vkGetDeviceProcAddr(dev, "vkWaitSemaphores"));
+    if (!disp.waitSemaphores) {
+        disp.waitSemaphores = reinterpret_cast<PFN_vkWaitSemaphores>(vkGetDeviceProcAddr(dev, "vkWaitSemaphoresKHR"));
+    }
+    disp.getSemaphoreCounterValue = reinterpret_cast<PFN_vkGetSemaphoreCounterValue>(vkGetDeviceProcAddr(dev, "vkGetSemaphoreCounterValue"));
+    if (!disp.getSemaphoreCounterValue) {
+        disp.getSemaphoreCounterValue = reinterpret_cast<PFN_vkGetSemaphoreCounterValue>(vkGetDeviceProcAddr(dev, "vkGetSemaphoreCounterValueKHR"));
+    }
+    disp.signalSemaphore = reinterpret_cast<PFN_vkSignalSemaphore>(vkGetDeviceProcAddr(dev, "vkSignalSemaphore"));
+    if (!disp.signalSemaphore) {
+        disp.signalSemaphore = reinterpret_cast<PFN_vkSignalSemaphore>(vkGetDeviceProcAddr(dev, "vkSignalSemaphoreKHR"));
+    }
     disp.getBufferDeviceAddress = reinterpret_cast<PFN_vkGetBufferDeviceAddress>(vkGetDeviceProcAddr(dev, "vkGetBufferDeviceAddress"));
 #if defined(VK_VERSION_1_3) || defined(VK_KHR_synchronization2)
     disp.queueSubmit2        = reinterpret_cast<PFN_vkQueueSubmit2>(vkGetDeviceProcAddr(dev, "vkQueueSubmit2"));
+    if (!disp.queueSubmit2) {
+        disp.queueSubmit2 = reinterpret_cast<PFN_vkQueueSubmit2>(vkGetDeviceProcAddr(dev, "vkQueueSubmit2KHR"));
+    }
     disp.cmdPipelineBarrier2 = reinterpret_cast<PFN_vkCmdPipelineBarrier2>(vkGetDeviceProcAddr(dev, "vkCmdPipelineBarrier2"));
+    if (!disp.cmdPipelineBarrier2) {
+        disp.cmdPipelineBarrier2 = reinterpret_cast<PFN_vkCmdPipelineBarrier2>(vkGetDeviceProcAddr(dev, "vkCmdPipelineBarrier2KHR"));
+    }
 #endif
 #if defined(VK_VERSION_1_4) || defined(VK_KHR_push_descriptor)
     disp.cmdPushDescriptorSet = reinterpret_cast<PFN_vkCmdPushDescriptorSet>(vkGetDeviceProcAddr(dev, "vkCmdPushDescriptorSet"));
@@ -1317,6 +1511,24 @@ int vkn_ctx_init_device(uint32_t dev_idx, ggml_backend_t* out_ggml_backend, std:
     if (!disp.cmdPushDescriptorSet2) {
         disp.cmdPushDescriptorSet2 = reinterpret_cast<PFN_vkCmdPushDescriptorSet2>(vkGetDeviceProcAddr(dev, "vkCmdPushDescriptorSet2KHR"));
     }
+#endif
+#if defined(VK_VERSION_1_4)
+    disp.copyMemoryToImage = reinterpret_cast<PFN_vkCopyMemoryToImage>(vkGetDeviceProcAddr(dev, "vkCopyMemoryToImage"));
+    if (!disp.copyMemoryToImage) {
+        disp.copyMemoryToImage = reinterpret_cast<PFN_vkCopyMemoryToImage>(vkGetDeviceProcAddr(dev, "vkCopyMemoryToImageEXT"));
+    }
+    disp.copyImageToMemory = reinterpret_cast<PFN_vkCopyImageToMemory>(vkGetDeviceProcAddr(dev, "vkCopyImageToMemory"));
+    if (!disp.copyImageToMemory) {
+        disp.copyImageToMemory = reinterpret_cast<PFN_vkCopyImageToMemory>(vkGetDeviceProcAddr(dev, "vkCopyImageToMemoryEXT"));
+    }
+    disp.transitionImageLayout = reinterpret_cast<PFN_vkTransitionImageLayout>(vkGetDeviceProcAddr(dev, "vkTransitionImageLayout"));
+    if (!disp.transitionImageLayout) {
+        disp.transitionImageLayout = reinterpret_cast<PFN_vkTransitionImageLayout>(vkGetDeviceProcAddr(dev, "vkTransitionImageLayoutEXT"));
+    }
+#elif defined(VK_EXT_host_image_copy)
+    disp.copyMemoryToImage     = reinterpret_cast<PFN_vkCopyMemoryToImageEXT>(vkGetDeviceProcAddr(dev, "vkCopyMemoryToImageEXT"));
+    disp.copyImageToMemory     = reinterpret_cast<PFN_vkCopyImageToMemoryEXT>(vkGetDeviceProcAddr(dev, "vkCopyImageToMemoryEXT"));
+    disp.transitionImageLayout = reinterpret_cast<PFN_vkTransitionImageLayoutEXT>(vkGetDeviceProcAddr(dev, "vkTransitionImageLayoutEXT"));
 #endif
 
     VkQueue compute_q = VK_NULL_HANDLE;
@@ -1384,6 +1596,9 @@ int vkn_ctx_init_device(uint32_t dev_idx, ggml_backend_t* out_ggml_backend, std:
     en.khr_shader_float16_int8        = has_ext_str(dev_exts, "VK_KHR_shader_float16_int8");
     en.khr_maintenance4               = (use_vk13 && vk13_feats.maintenance4) || has_ext_str(dev_exts, "VK_KHR_maintenance4");
     en.ext_subgroup_size_control      = (use_vk13 && vk13_feats.subgroupSizeControl) || has_ext_str(dev_exts, VK_EXT_SUBGROUP_SIZE_CONTROL_EXTENSION_NAME);
+    en.compute_full_subgroups         = (use_vk13 && vk13_feats.computeFullSubgroups) ||
+                                        (has_ext_str(dev_exts, VK_EXT_SUBGROUP_SIZE_CONTROL_EXTENSION_NAME) && sg_feats.computeFullSubgroups);
+    en.khr_timeline_semaphore         = (vk12_feats.timelineSemaphore == VK_TRUE);
     en.khr_shader_integer_dot_product = (use_vk13 && vk13_feats.shaderIntegerDotProduct) || has_ext_str(dev_exts, VK_KHR_SHADER_INTEGER_DOT_PRODUCT_EXTENSION_NAME);
     en.khr_synchronization2           = (use_vk13 && vk13_feats.synchronization2);
 #if defined(VK_VERSION_1_4)
@@ -1391,6 +1606,7 @@ int vkn_ctx_init_device(uint32_t dev_idx, ggml_backend_t* out_ggml_backend, std:
     en.khr_maintenance6               = (use_vk14 && vk14_feats.maintenance6) || has_ext_str(dev_exts, "VK_KHR_maintenance6");
     en.khr_push_descriptor            = (use_vk14 && vk14_feats.pushDescriptor) || has_ext_str(dev_exts, "VK_KHR_push_descriptor");
     en.khr_shader_subgroup_rotate     = (use_vk14 && vk14_feats.shaderSubgroupRotate);
+    en.khr_shader_subgroup_rotate_clustered = (use_vk14 && vk14_feats.shaderSubgroupRotateClustered);
     en.khr_shader_float_controls2     = (use_vk14 && vk14_feats.shaderFloatControls2);
     en.khr_shader_expect_assume       = (use_vk14 && vk14_feats.shaderExpectAssume);
     en.ext_host_image_copy            = (use_vk14 && vk14_feats.hostImageCopy);
@@ -1401,6 +1617,8 @@ int vkn_ctx_init_device(uint32_t dev_idx, ggml_backend_t* out_ggml_backend, std:
     en.khr_push_descriptor            = has_ext_str(dev_exts, "VK_KHR_push_descriptor");
     en.ext_pipeline_robustness        = has_ext_str(dev_exts, "VK_EXT_pipeline_robustness");
 #endif
+    en.robust_buffer_access           = (feats2.features.robustBufferAccess == VK_TRUE);
+    en.khr_global_priority            = has_gp;
     en.khr_cooperative_matrix         = has_ext_str(dev_exts, VK_KHR_COOPERATIVE_MATRIX_EXTENSION_NAME);
     en.nv_cooperative_matrix2         = has_ext_str(dev_exts, "VK_NV_cooperative_matrix2");
     en.ext_cooperative_matrix_maint1  = has_ext_str(dev_exts, "VK_EXT_cooperative_matrix_maintenance1");
@@ -1445,8 +1663,11 @@ int vkn_ctx_init_device(uint32_t dev_idx, ggml_backend_t* out_ggml_backend, std:
     g_dev.enabled_exts          = en;
     g_dev.dispatch              = disp;
     g_dev.memory                = mem;
-    g_dev.coopmat_enabled       = accel_cm_hw ? 1 : 0;
-    g_dev.dp4a_enabled          = (en.khr_shader_integer_dot_product && !disable_idp && (idp_signed || idp_mixed)) ? 1 : 0;
+    g_dev.coopmat_enabled                  = accel_cm_hw ? 1 : 0;
+    g_dev.dp4a_enabled                     = (en.khr_shader_integer_dot_product && !disable_idp && (idp_signed || idp_mixed)) ? 1 : 0;
+    g_dev.global_priority_applied          = gp_applied;
+    g_dev.compute_queue_global_priority    = applied_prio;
+    g_dev.supported_global_priorities_mask = supported_prio_mask;
 
     g_dev.queues.compute_queue_family    = compute_qf;
     g_dev.queues.compute_queue_index     = compute_qi;
@@ -1521,8 +1742,11 @@ void vkn_ctx_destroy_device(void) {
     g_dev.enabled_exts          = VknEnabledExtensions{};
     g_dev.dispatch              = VknDeviceDispatch{};
     g_dev.memory                = VknMemoryProfile{};
-    g_dev.coopmat_enabled       = 0;
-    g_dev.dp4a_enabled          = 0;
+    g_dev.coopmat_enabled                  = 0;
+    g_dev.dp4a_enabled                     = 0;
+    g_dev.global_priority_applied          = false;
+    g_dev.compute_queue_global_priority    = 256;
+    g_dev.supported_global_priorities_mask = 0x2;
     g_dev.queues.compute_queue_family  = UINT32_MAX;
     g_dev.queues.compute_queue_index   = 0;
     g_dev.queues.compute_queue         = VK_NULL_HANDLE;
@@ -1543,6 +1767,17 @@ uint32_t vkn_ctx_active_device_index(void) { return g_dev.active_device_index; }
 uint64_t vkn_ctx_device_generation(void) { return g_dev.device_generation; }
 uint32_t vkn_ctx_compute_queue_family(void) { return g_dev.queues.compute_queue_family; }
 VkQueue vkn_ctx_compute_queue(void) { return g_dev.queues.compute_queue; }
+uint32_t vkn_ctx_transfer_queue_family(void) { return g_dev.queues.transfer_queue_family; }
+VkQueue vkn_ctx_transfer_queue(void) { return g_dev.queues.transfer_queue; }
+bool vkn_ctx_has_dedicated_transfer_queue(void) {
+    return g_dev.active &&
+           !g_dev.queues.single_queue &&
+           g_dev.queues.transfer_queue != VK_NULL_HANDLE &&
+           g_dev.queues.transfer_queue != g_dev.queues.compute_queue;
+}
+int32_t vkn_ctx_compute_queue_global_priority(void) { return g_dev.compute_queue_global_priority; }
+int32_t vkn_ctx_supported_global_priorities_mask(void) { return g_dev.supported_global_priorities_mask; }
+bool vkn_ctx_global_priority_applied(void) { return g_dev.global_priority_applied; }
 std::mutex* vkn_ctx_compute_submit_mutex(void) { return &g_dev.queues.compute_submit_mutex; }
 const VknMemoryProfile* vkn_ctx_memory_profile(void) { return &g_dev.memory; }
 const VknEnabledExtensions* vkn_ctx_enabled_extensions(void) { return &g_dev.enabled_exts; }
@@ -1555,6 +1790,108 @@ const char* vkn_ctx_device_name(uint32_t dev_idx) {
         return g_inst.devices[dev_idx].properties.deviceName;
     }
     return "uninitialized";
+}
+
+static VkPipelineStageFlags map_stage2_to_stage1(uint64_t s2) {
+    if (s2 == 0) return VK_PIPELINE_STAGE_ALL_COMMANDS_BIT;
+    VkPipelineStageFlags out = 0;
+#if defined(VK_VERSION_1_3) || defined(VK_KHR_synchronization2)
+    if (s2 & VK_PIPELINE_STAGE_2_COMPUTE_SHADER_BIT) out |= VK_PIPELINE_STAGE_COMPUTE_SHADER_BIT;
+    if (s2 & (VK_PIPELINE_STAGE_2_COPY_BIT | VK_PIPELINE_STAGE_2_TRANSFER_BIT |
+              VK_PIPELINE_STAGE_2_CLEAR_BIT | VK_PIPELINE_STAGE_2_BLIT_BIT |
+              VK_PIPELINE_STAGE_2_RESOLVE_BIT | VK_PIPELINE_STAGE_2_ALL_TRANSFER_BIT)) {
+        out |= VK_PIPELINE_STAGE_TRANSFER_BIT;
+    }
+    if (s2 & VK_PIPELINE_STAGE_2_DRAW_INDIRECT_BIT) out |= VK_PIPELINE_STAGE_DRAW_INDIRECT_BIT;
+    if (s2 & VK_PIPELINE_STAGE_2_HOST_BIT) out |= VK_PIPELINE_STAGE_HOST_BIT;
+#endif
+    return out ? out : VK_PIPELINE_STAGE_ALL_COMMANDS_BIT;
+}
+
+static int submit_queue_sync2(
+    VkQueue         q,
+    std::mutex&     mtx,
+    VkCommandBuffer cmd_buf,
+    VkSemaphore     wait_sem,
+    uint64_t        wait_value,
+    uint64_t        wait_stage_mask,
+    VkSemaphore     signal_sem,
+    uint64_t        signal_value,
+    uint64_t        signal_stage_mask,
+    VkFence         fence,
+    bool            allow_sync2
+) {
+    if (!g_dev.active || g_dev.device == VK_NULL_HANDLE || q == VK_NULL_HANDLE || !cmd_buf) {
+        return -1;
+    }
+
+    std::lock_guard<std::mutex> q_guard(mtx);
+
+#if defined(VK_VERSION_1_3) || defined(VK_KHR_synchronization2)
+    if (allow_sync2 && g_dev.enabled_exts.khr_synchronization2 && g_dev.dispatch.queueSubmit2) {
+        VkCommandBufferSubmitInfo cmd_info{};
+        cmd_info.sType         = VK_STRUCTURE_TYPE_COMMAND_BUFFER_SUBMIT_INFO;
+        cmd_info.commandBuffer = cmd_buf;
+
+        VkSemaphoreSubmitInfo wait_info{};
+        if (wait_sem != VK_NULL_HANDLE) {
+            wait_info.sType     = VK_STRUCTURE_TYPE_SEMAPHORE_SUBMIT_INFO;
+            wait_info.semaphore = wait_sem;
+            wait_info.value     = wait_value;
+            wait_info.stageMask = wait_stage_mask
+                ? static_cast<VkPipelineStageFlags2>(wait_stage_mask)
+                : VK_PIPELINE_STAGE_2_ALL_COMMANDS_BIT;
+        }
+
+        VkSemaphoreSubmitInfo signal_info{};
+        if (signal_sem != VK_NULL_HANDLE) {
+            signal_info.sType     = VK_STRUCTURE_TYPE_SEMAPHORE_SUBMIT_INFO;
+            signal_info.semaphore = signal_sem;
+            signal_info.value     = signal_value;
+            signal_info.stageMask = signal_stage_mask
+                ? static_cast<VkPipelineStageFlags2>(signal_stage_mask)
+                : VK_PIPELINE_STAGE_2_ALL_COMMANDS_BIT;
+        }
+
+        VkSubmitInfo2 si2{};
+        si2.sType                    = VK_STRUCTURE_TYPE_SUBMIT_INFO_2;
+        si2.waitSemaphoreInfoCount   = (wait_sem != VK_NULL_HANDLE) ? 1u : 0u;
+        si2.pWaitSemaphoreInfos      = (wait_sem != VK_NULL_HANDLE) ? &wait_info : nullptr;
+        si2.commandBufferInfoCount   = 1u;
+        si2.pCommandBufferInfos      = &cmd_info;
+        si2.signalSemaphoreInfoCount = (signal_sem != VK_NULL_HANDLE) ? 1u : 0u;
+        si2.pSignalSemaphoreInfos    = (signal_sem != VK_NULL_HANDLE) ? &signal_info : nullptr;
+
+        VkResult rc = g_dev.dispatch.queueSubmit2(q, 1, &si2, fence);
+        return (rc == VK_SUCCESS) ? 0 : -1;
+    }
+#else
+    (void)signal_stage_mask;
+    (void)allow_sync2;
+#endif
+
+    VkPipelineStageFlags wait_stage = map_stage2_to_stage1(wait_stage_mask);
+    VkTimelineSemaphoreSubmitInfo tsi{};
+    tsi.sType                     = VK_STRUCTURE_TYPE_TIMELINE_SEMAPHORE_SUBMIT_INFO;
+    tsi.waitSemaphoreValueCount   = (wait_sem != VK_NULL_HANDLE) ? 1u : 0u;
+    tsi.pWaitSemaphoreValues      = (wait_sem != VK_NULL_HANDLE) ? &wait_value : nullptr;
+    tsi.signalSemaphoreValueCount = (signal_sem != VK_NULL_HANDLE) ? 1u : 0u;
+    tsi.pSignalSemaphoreValues    = (signal_sem != VK_NULL_HANDLE) ? &signal_value : nullptr;
+
+    VkSubmitInfo si{};
+    si.sType                = VK_STRUCTURE_TYPE_SUBMIT_INFO;
+    si.pNext                = (wait_sem != VK_NULL_HANDLE || signal_sem != VK_NULL_HANDLE) ? &tsi : nullptr;
+    si.waitSemaphoreCount   = (wait_sem != VK_NULL_HANDLE) ? 1u : 0u;
+    si.pWaitSemaphores      = (wait_sem != VK_NULL_HANDLE) ? &wait_sem : nullptr;
+    si.pWaitDstStageMask    = (wait_sem != VK_NULL_HANDLE) ? &wait_stage : nullptr;
+    si.commandBufferCount   = 1u;
+    si.pCommandBuffers      = &cmd_buf;
+    si.signalSemaphoreCount = (signal_sem != VK_NULL_HANDLE) ? 1u : 0u;
+    si.pSignalSemaphores    = (signal_sem != VK_NULL_HANDLE) ? &signal_sem : nullptr;
+
+    PFN_vkQueueSubmit submit_fn = g_dev.dispatch.queueSubmit ? g_dev.dispatch.queueSubmit : &vkQueueSubmit;
+    VkResult rc = submit_fn(q, 1, &si, fence);
+    return (rc == VK_SUCCESS) ? 0 : -1;
 }
 
 int vkn_ctx_submit_compute(VkCommandBuffer cmd_buf, VkFence fence) {
@@ -1570,6 +1907,62 @@ int vkn_ctx_submit_compute(VkCommandBuffer cmd_buf, VkFence fence) {
     PFN_vkQueueSubmit submit_fn = g_dev.dispatch.queueSubmit ? g_dev.dispatch.queueSubmit : &vkQueueSubmit;
     VkResult rc = submit_fn(g_dev.queues.compute_queue, 1, &si, fence);
     return (rc == VK_SUCCESS) ? 0 : -1;
+}
+
+int vkn_ctx_submit_compute_sync2(
+    VkCommandBuffer cmd_buf,
+    VkSemaphore     wait_sem,
+    uint64_t        wait_value,
+    uint64_t        wait_stage_mask,
+    VkSemaphore     signal_sem,
+    uint64_t        signal_value,
+    uint64_t        signal_stage_mask,
+    VkFence         fence,
+    bool            allow_sync2
+) {
+    return submit_queue_sync2(
+        g_dev.queues.compute_queue,
+        g_dev.queues.compute_submit_mutex,
+        cmd_buf,
+        wait_sem,
+        wait_value,
+        wait_stage_mask,
+        signal_sem,
+        signal_value,
+        signal_stage_mask,
+        fence,
+        allow_sync2
+    );
+}
+
+int vkn_ctx_submit_transfer_sync2(
+    VkCommandBuffer cmd_buf,
+    VkSemaphore     wait_sem,
+    uint64_t        wait_value,
+    uint64_t        wait_stage_mask,
+    VkSemaphore     signal_sem,
+    uint64_t        signal_value,
+    uint64_t        signal_stage_mask,
+    VkFence         fence,
+    bool            allow_sync2
+) {
+    std::mutex& mtx = (!g_dev.queues.single_queue &&
+                       g_dev.queues.compute_queue_family != g_dev.queues.transfer_queue_family)
+        ? g_dev.queues.transfer_submit_mutex
+        : g_dev.queues.compute_submit_mutex;
+    return submit_queue_sync2(
+        g_dev.queues.transfer_queue,
+        mtx,
+        cmd_buf,
+        wait_sem,
+        wait_value,
+        wait_stage_mask,
+        signal_sem,
+        signal_value,
+        signal_stage_mask,
+        fence,
+        allow_sync2
+    );
 }
 
 void vkn_ctx_device_wait_idle(void) {

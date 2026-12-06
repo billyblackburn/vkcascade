@@ -134,7 +134,51 @@ bool vkn_vma_init(ggml_backend_t backend) {
         ci.flags |= VMA_ALLOCATOR_CREATE_BUFFER_DEVICE_ADDRESS_BIT;
     }
     if (mp->has_memory_budget) {
-        ci.flags |= VMA_ALLOCATOR_CREATE_EXT_MEMORY_BUDGET_BIT;
+        // Guard against CPU/software drivers (notably Mesa Lavapipe / llvmpipe)
+        // whose VK_EXT_memory_budget puts system-wide used RAM into heapUsage
+        // instead of per-process usage. When host RAM is >50% full,
+        // heapUsage >= heapBudget at startup, causing VMA to see 0 free memory
+        // and fall back to a dedicated VkDeviceMemory allocation per buffer.
+        bool use_budget = true;
+        auto pfn_gpdp = reinterpret_cast<PFN_vkGetPhysicalDeviceProperties>(
+            vkGetInstanceProcAddr(inst, "vkGetPhysicalDeviceProperties"));
+        if (pfn_gpdp) {
+            VkPhysicalDeviceProperties dev_props{};
+            pfn_gpdp(phys_dev, &dev_props);
+            if (dev_props.deviceType == VK_PHYSICAL_DEVICE_TYPE_CPU) {
+                use_budget = false;
+            }
+        }
+        if (use_budget) {
+            auto pfn_gmp2 = reinterpret_cast<PFN_vkGetPhysicalDeviceMemoryProperties2>(
+                vkGetInstanceProcAddr(inst, "vkGetPhysicalDeviceMemoryProperties2"));
+            if (pfn_gmp2) {
+                VkPhysicalDeviceMemoryBudgetPropertiesEXT budget{};
+                budget.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_MEMORY_BUDGET_PROPERTIES_EXT;
+                VkPhysicalDeviceMemoryProperties2 mp2{};
+                mp2.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_MEMORY_PROPERTIES_2;
+                mp2.pNext = &budget;
+                pfn_gmp2(phys_dev, &mp2);
+                bool any_device_local = false;
+                bool any_free_budget = false;
+                for (uint32_t i = 0; i < mp2.memoryProperties.memoryHeapCount && i < VK_MAX_MEMORY_HEAPS; ++i) {
+                    const VkMemoryHeap& h = mp2.memoryProperties.memoryHeaps[i];
+                    if (h.flags & VK_MEMORY_HEAP_DEVICE_LOCAL_BIT) {
+                        any_device_local = true;
+                        VkDeviceSize b = std::min(budget.heapBudget[i], h.size);
+                        if (b > budget.heapUsage[i]) {
+                            any_free_budget = true;
+                        }
+                    }
+                }
+                if (any_device_local && !any_free_budget) {
+                    use_budget = false;
+                }
+            }
+        }
+        if (use_budget) {
+            ci.flags |= VMA_ALLOCATOR_CREATE_EXT_MEMORY_BUDGET_BIT;
+        }
     }
 #if VMA_KHR_MAINTENANCE5
     // VK_KHR_maintenance5 is core in Vulkan 1.4 (or enabled as an extension by VknContext)
@@ -212,11 +256,21 @@ ggml_backend_buffer_t vkn_vma_alloc_buffer(size_t alloc_size, std::string& err_o
     bci.size        = static_cast<VkDeviceSize>(alloc_size);
     bci.usage       = VK_BUFFER_USAGE_STORAGE_BUFFER_BIT |
                       VK_BUFFER_USAGE_TRANSFER_SRC_BIT |
-                      VK_BUFFER_USAGE_TRANSFER_DST_BIT;
+                      VK_BUFFER_USAGE_TRANSFER_DST_BIT |
+                      VK_BUFFER_USAGE_INDIRECT_BUFFER_BIT;
     if (bda) {
         bci.usage |= VK_BUFFER_USAGE_SHADER_DEVICE_ADDRESS_BIT;
     }
-    bci.sharingMode = VK_SHARING_MODE_EXCLUSIVE;
+    const uint32_t compute_qf  = vkn_ctx_compute_queue_family();
+    const uint32_t transfer_qf = vkn_ctx_transfer_queue_family();
+    const uint32_t concurrent_qfs[2] = { compute_qf, transfer_qf };
+    if (compute_qf != UINT32_MAX && transfer_qf != UINT32_MAX && compute_qf != transfer_qf) {
+        bci.sharingMode           = VK_SHARING_MODE_CONCURRENT;
+        bci.queueFamilyIndexCount = 2;
+        bci.pQueueFamilyIndices   = concurrent_qfs;
+    } else {
+        bci.sharingMode = VK_SHARING_MODE_EXCLUSIVE;
+    }
 
     std::vector<AllocCandidate> candidates;
     if (prefer_host) {
@@ -327,6 +381,126 @@ ggml_backend_buffer_t vkn_vma_alloc_buffer(size_t alloc_size, std::string& err_o
         return nullptr;
     }
     return wrapped;
+}
+
+bool vkn_vma_alloc_staging(size_t nbytes, VknVmaStagingBuf* out) {
+    if (!out) return false;
+    *out = VknVmaStagingBuf{};
+    size_t alloc_size = nbytes > 0 ? nbytes : 64;
+
+    std::lock_guard<std::mutex> lock(g_vma.mutex);
+    if (!g_vma.active || g_vma.allocator == VK_NULL_HANDLE) {
+        return false;
+    }
+
+    VkBufferCreateInfo bci{};
+    bci.sType       = VK_STRUCTURE_TYPE_BUFFER_CREATE_INFO;
+    bci.size        = static_cast<VkDeviceSize>(alloc_size);
+    bci.usage       = VK_BUFFER_USAGE_TRANSFER_SRC_BIT | VK_BUFFER_USAGE_TRANSFER_DST_BIT;
+    bci.sharingMode = VK_SHARING_MODE_EXCLUSIVE;
+
+    VmaAllocationCreateInfo aci{};
+    aci.usage          = VMA_MEMORY_USAGE_UNKNOWN;
+    aci.requiredFlags  = VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT | VK_MEMORY_PROPERTY_HOST_COHERENT_BIT;
+    aci.preferredFlags = VK_MEMORY_PROPERTY_HOST_CACHED_BIT;
+    aci.flags          = VMA_ALLOCATION_CREATE_MAPPED_BIT;
+
+    VkBuffer          vk_buf     = VK_NULL_HANDLE;
+    VmaAllocation     allocation = VK_NULL_HANDLE;
+    VmaAllocationInfo alloc_info{};
+    VkResult rc = vmaCreateBuffer(g_vma.allocator, &bci, &aci, &vk_buf, &allocation, &alloc_info);
+    if (rc != VK_SUCCESS || vk_buf == VK_NULL_HANDLE || allocation == VK_NULL_HANDLE || !alloc_info.pMappedData) {
+        if (vk_buf != VK_NULL_HANDLE && allocation != VK_NULL_HANDLE) {
+            vmaDestroyBuffer(g_vma.allocator, vk_buf, allocation);
+        }
+        return false;
+    }
+
+    out->buffer     = vk_buf;
+    out->allocation = static_cast<void*>(allocation);
+    out->mapped     = alloc_info.pMappedData;
+    out->size       = alloc_size;
+    return true;
+}
+
+void vkn_vma_free_staging(VknVmaStagingBuf* buf) {
+    if (!buf) return;
+    std::lock_guard<std::mutex> lock(g_vma.mutex);
+    if (g_vma.allocator != VK_NULL_HANDLE &&
+        buf->buffer != VK_NULL_HANDLE &&
+        buf->allocation != nullptr) {
+        vmaDestroyBuffer(
+            g_vma.allocator,
+            buf->buffer,
+            static_cast<VmaAllocation>(buf->allocation)
+        );
+    }
+    *buf = VknVmaStagingBuf{};
+}
+
+bool vkn_vma_create_image2d(
+    uint32_t          width,
+    uint32_t          height,
+    VkFormat          format,
+    VkImageUsageFlags usage,
+    VkImage*          out_image,
+    void**            out_allocation
+) {
+    if (!out_image || !out_allocation || width == 0 || height == 0) {
+        return false;
+    }
+    *out_image = VK_NULL_HANDLE;
+    *out_allocation = nullptr;
+
+    std::lock_guard<std::mutex> lock(g_vma.mutex);
+    if (!g_vma.active || g_vma.allocator == VK_NULL_HANDLE) {
+        return false;
+    }
+
+    VkImageCreateInfo ici{};
+    ici.sType         = VK_STRUCTURE_TYPE_IMAGE_CREATE_INFO;
+    ici.imageType     = VK_IMAGE_TYPE_2D;
+    ici.format        = format;
+    ici.extent        = { width, height, 1 };
+    ici.mipLevels     = 1;
+    ici.arrayLayers   = 1;
+    ici.samples       = VK_SAMPLE_COUNT_1_BIT;
+    ici.tiling        = VK_IMAGE_TILING_OPTIMAL;
+    ici.usage         = usage;
+    ici.sharingMode   = VK_SHARING_MODE_EXCLUSIVE;
+    ici.initialLayout = VK_IMAGE_LAYOUT_UNDEFINED;
+
+    VmaAllocationCreateInfo aci{};
+    aci.usage         = VMA_MEMORY_USAGE_UNKNOWN;
+    aci.requiredFlags = VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT;
+
+    VkImage       img   = VK_NULL_HANDLE;
+    VmaAllocation alloc = VK_NULL_HANDLE;
+    VkResult rc = vmaCreateImage(g_vma.allocator, &ici, &aci, &img, &alloc, nullptr);
+    if (rc != VK_SUCCESS) {
+        aci.requiredFlags  = 0;
+        aci.preferredFlags = VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT;
+        img = VK_NULL_HANDLE;
+        alloc = VK_NULL_HANDLE;
+        rc = vmaCreateImage(g_vma.allocator, &ici, &aci, &img, &alloc, nullptr);
+    }
+    if (rc != VK_SUCCESS || img == VK_NULL_HANDLE || alloc == nullptr) {
+        return false;
+    }
+
+    *out_image = img;
+    *out_allocation = static_cast<void*>(alloc);
+    return true;
+}
+
+void vkn_vma_destroy_image2d(VkImage image, void* allocation) {
+    if (image == VK_NULL_HANDLE || allocation == nullptr) {
+        return;
+    }
+    std::lock_guard<std::mutex> lock(g_vma.mutex);
+    if (g_vma.allocator != VK_NULL_HANDLE) {
+        vmaDestroyImage(g_vma.allocator, image, static_cast<VmaAllocation>(allocation));
+    }
 }
 
 extern "C" {

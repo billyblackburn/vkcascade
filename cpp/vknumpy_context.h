@@ -32,12 +32,16 @@ struct VknEnabledExtensions {
     bool khr_push_descriptor              = false;
     bool khr_synchronization2             = false;
     bool ext_subgroup_size_control        = false;
+    bool compute_full_subgroups           = false;
+    bool khr_timeline_semaphore           = false;
     bool khr_shader_integer_dot_product   = false;
     bool khr_shader_subgroup_rotate       = false;
+    bool khr_shader_subgroup_rotate_clustered = false;
     bool khr_shader_float_controls2       = false;
     bool khr_shader_expect_assume         = false;
     bool ext_host_image_copy              = false;
     bool ext_pipeline_robustness          = false;
+    bool robust_buffer_access             = false;
     bool khr_global_priority              = false;
 
     bool khr_cooperative_matrix           = false;
@@ -75,6 +79,9 @@ struct VknDeviceDispatch {
     PFN_vkGetDeviceQueue2            getDeviceQueue2            = nullptr;
     PFN_vkDeviceWaitIdle             deviceWaitIdle             = nullptr;
     PFN_vkQueueSubmit                queueSubmit                = nullptr;
+    PFN_vkWaitSemaphores             waitSemaphores             = nullptr;
+    PFN_vkGetSemaphoreCounterValue   getSemaphoreCounterValue   = nullptr;
+    PFN_vkSignalSemaphore            signalSemaphore            = nullptr;
 #if defined(VK_VERSION_1_3) || defined(VK_KHR_synchronization2)
     PFN_vkQueueSubmit2               queueSubmit2               = nullptr;
     PFN_vkCmdPipelineBarrier2        cmdPipelineBarrier2        = nullptr;
@@ -84,6 +91,15 @@ struct VknDeviceDispatch {
 #endif
 #if defined(VK_VERSION_1_4) || defined(VK_KHR_maintenance6)
     PFN_vkCmdPushDescriptorSet2      cmdPushDescriptorSet2      = nullptr;
+#endif
+#if defined(VK_VERSION_1_4)
+    PFN_vkCopyMemoryToImage          copyMemoryToImage          = nullptr;
+    PFN_vkCopyImageToMemory          copyImageToMemory          = nullptr;
+    PFN_vkTransitionImageLayout      transitionImageLayout      = nullptr;
+#elif defined(VK_EXT_host_image_copy)
+    PFN_vkCopyMemoryToImageEXT       copyMemoryToImage          = nullptr;
+    PFN_vkCopyImageToMemoryEXT       copyImageToMemory          = nullptr;
+    PFN_vkTransitionImageLayoutEXT   transitionImageLayout      = nullptr;
 #endif
     PFN_vkGetBufferDeviceAddress     getBufferDeviceAddress     = nullptr;
 };
@@ -114,6 +130,12 @@ uint32_t                     vkn_ctx_active_device_index(void);
 uint64_t                     vkn_ctx_device_generation(void);
 uint32_t                     vkn_ctx_compute_queue_family(void);
 VkQueue                      vkn_ctx_compute_queue(void);
+uint32_t                     vkn_ctx_transfer_queue_family(void);
+VkQueue                      vkn_ctx_transfer_queue(void);
+bool                         vkn_ctx_has_dedicated_transfer_queue(void);
+int32_t                      vkn_ctx_compute_queue_global_priority(void);
+int32_t                      vkn_ctx_supported_global_priorities_mask(void);
+bool                         vkn_ctx_global_priority_applied(void);
 std::mutex*                  vkn_ctx_compute_submit_mutex(void);
 const VknMemoryProfile*      vkn_ctx_memory_profile(void);
 const VknEnabledExtensions*  vkn_ctx_enabled_extensions(void);
@@ -125,6 +147,28 @@ void                         vkn_ctx_query_device_memory(uint32_t dev_idx, size_
 
 /* Queue submission, wait, & deterministic downstream teardown hooks */
 int  vkn_ctx_submit_compute(VkCommandBuffer cmd_buf, VkFence fence);
+int  vkn_ctx_submit_compute_sync2(
+    VkCommandBuffer cmd_buf,
+    VkSemaphore     wait_sem,
+    uint64_t        wait_value,
+    uint64_t        wait_stage_mask,
+    VkSemaphore     signal_sem,
+    uint64_t        signal_value,
+    uint64_t        signal_stage_mask,
+    VkFence         fence,
+    bool            allow_sync2
+);
+int  vkn_ctx_submit_transfer_sync2(
+    VkCommandBuffer cmd_buf,
+    VkSemaphore     wait_sem,
+    uint64_t        wait_value,
+    uint64_t        wait_stage_mask,
+    VkSemaphore     signal_sem,
+    uint64_t        signal_value,
+    uint64_t        signal_stage_mask,
+    VkFence         fence,
+    bool            allow_sync2
+);
 void vkn_ctx_device_wait_idle(void);
 int  vkn_ctx_register_shutdown_hook(void (*fn)(void));
 void vkn_ctx_run_shutdown_hooks(void);

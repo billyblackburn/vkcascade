@@ -20,6 +20,18 @@ _initialized: bool = False
 _last_device_gen: int = 0
 _scratch_stats: Optional[vnp.ndarray] = None
 _scratch_cdf: Optional[vnp.ndarray] = None
+_BLOOM_SCRATCH: dict = {}
+_HIC_IMAGE_CACHE: dict[Tuple[int, int], object] = {}
+_HIC_STATS = {"uploads": 0, "downloads": 0}
+
+
+def _close_hic_cache() -> None:
+    for img in _HIC_IMAGE_CACHE.values():
+        try:
+            img.close()
+        except Exception:
+            pass
+    _HIC_IMAGE_CACHE.clear()
 
 
 def _reset_vkshader() -> None:
@@ -30,6 +42,8 @@ def _reset_vkshader() -> None:
     _last_device_gen = 0
     _scratch_stats = None
     _scratch_cdf = None
+    _BLOOM_SCRATCH.clear()
+    _close_hic_cache()
     for mod_name, attr_name in (
         ("vkshader.basemap", "_MOSAIC_GPU_CACHE"),
         ("vkshader.canvas", "_CAT_CODES_CACHE"),
@@ -473,7 +487,102 @@ def render_3d_gpu(
     return out
 
 
-_BLOOM_SCRATCH: dict = {}
+def _should_use_hic(override: Optional[bool] = None) -> bool:
+    if override is not None:
+        return bool(override)
+    env = os.environ.get("VKSHADER_HOST_IMAGE_COPY", "").strip().lower()
+    if env in ("0", "false", "no", "off"):
+        return False
+    if env in ("1", "true", "yes", "on"):
+        return True
+    try:
+        from vknumpy._backend import spv_runtime_info
+
+        return bool(spv_runtime_info().get("host_image_copy_active", False))
+    except Exception:
+        return False
+
+
+def _acquire_hic_image(width: int, height: int):
+    from vknumpy._backend import HostImage2D
+
+    _ensure_init()
+    key = (int(height), int(width))
+    img = _HIC_IMAGE_CACHE.get(key)
+    if img is not None:
+        return img
+    if len(_HIC_IMAGE_CACHE) >= 8:
+        old_key = next(iter(_HIC_IMAGE_CACHE))
+        old_img = _HIC_IMAGE_CACHE.pop(old_key)
+        try:
+            old_img.close()
+        except Exception:
+            pass
+    img = HostImage2D(width, height, "rgba8_unorm")
+    _HIC_IMAGE_CACHE[key] = img
+    return img
+
+
+def upload_rgba_gpu(
+    rgba: _np.ndarray,
+    *,
+    use_host_image_copy: Optional[bool] = None,
+) -> vnp.ndarray:
+    """Upload an ``(H, W, 4)`` uint8 RGBA image into a packed ``(H, W)`` int32 GPU array."""
+    arr = _np.ascontiguousarray(rgba, dtype=_np.uint8)
+    if arr.ndim != 3 or arr.shape[2] != 4:
+        raise ValueError(f"Expected (H, W, 4) uint8 RGBA array, got shape={arr.shape}")
+    height, width = int(arr.shape[0]), int(arr.shape[1])
+
+    if _should_use_hic(use_host_image_copy):
+        _ensure_init()
+        img = _acquire_hic_image(width, height)
+        img.upload(arr)
+        out = vnp.ndarray._empty_uninit((height, width), _np.int32)
+        img.copy_to_buffer(out)
+        _HIC_STATS["uploads"] += 1
+        return out
+
+    packed = arr.view(_np.int32).reshape(height, width)
+    return vnp.array(packed, dtype=_np.int32)
+
+
+def download_rgba_gpu(
+    rgba_gpu: vnp.ndarray,
+    *,
+    use_host_image_copy: Optional[bool] = None,
+) -> _np.ndarray:
+    """Download a packed ``(H, W)`` int32 GPU RGBA image to ``(H, W, 4)`` uint8 NumPy array."""
+    g = vnp.asarray(rgba_gpu, dtype=_np.int32).contiguous()
+    if g.ndim != 2:
+        raise ValueError(f"Expected 2D packed (H, W) int32 GPU buffer, got shape={g.shape}")
+    height, width = int(g.shape[0]), int(g.shape[1])
+
+    if _should_use_hic(use_host_image_copy):
+        _ensure_init()
+        img = _acquire_hic_image(width, height)
+        img.copy_from_buffer(g)
+        out = img.download()
+        _HIC_STATS["downloads"] += 1
+        return out
+
+    return g.to_numpy().view(_np.uint8).reshape(height, width, 4)
+
+
+def image_io_info() -> dict[str, object]:
+    """Return ``VK_EXT_host_image_copy`` status & transfer counters for ``vkshader``."""
+    from vknumpy._backend import spv_runtime_info
+
+    try:
+        rt_hic = bool(spv_runtime_info().get("host_image_copy_active", False))
+    except Exception:
+        rt_hic = False
+    return {
+        "host_image_copy_active": rt_hic and _should_use_hic(),
+        "uploads": int(_HIC_STATS["uploads"]),
+        "downloads": int(_HIC_STATS["downloads"]),
+        "cached_images": len(_HIC_IMAGE_CACHE),
+    }
 
 
 def hdr_bloom_rgba_gpu(
@@ -545,15 +654,15 @@ def hdr_bloom(
     from .canvas import ShadedImage
 
     if isinstance(img, ShadedImage):
-        packed = _np.ascontiguousarray(img.rgba, dtype=_np.uint8).view(_np.int32).reshape(img.rgba.shape[0], img.rgba.shape[1])
-        out_gpu = hdr_bloom_rgba_gpu(vnp.array(packed, dtype=_np.int32), intensity=intensity, exposure=exposure, threshold=threshold, hdr_lift=hdr_lift)
-        out_rgba = out_gpu.to_numpy().view(_np.uint8).reshape(img.rgba.shape[0], img.rgba.shape[1], 4)
+        in_gpu = upload_rgba_gpu(img.rgba)
+        out_gpu = hdr_bloom_rgba_gpu(in_gpu, intensity=intensity, exposure=exposure, threshold=threshold, hdr_lift=hdr_lift)
+        out_rgba = download_rgba_gpu(out_gpu)
         return ShadedImage(rgba=out_rgba, x_range=img.x_range, y_range=img.y_range)
     if isinstance(img, vnp.ndarray):
         return hdr_bloom_rgba_gpu(img, intensity=intensity, exposure=exposure, threshold=threshold, hdr_lift=hdr_lift)
     arr = _np.ascontiguousarray(img, dtype=_np.uint8)
     if arr.ndim == 3 and arr.shape[2] == 4:
-        packed = arr.view(_np.int32).reshape(arr.shape[0], arr.shape[1])
-        out_gpu = hdr_bloom_rgba_gpu(vnp.array(packed, dtype=_np.int32), intensity=intensity, exposure=exposure, threshold=threshold, hdr_lift=hdr_lift)
-        return out_gpu.to_numpy().view(_np.uint8).reshape(arr.shape[0], arr.shape[1], 4)
+        in_gpu = upload_rgba_gpu(arr)
+        out_gpu = hdr_bloom_rgba_gpu(in_gpu, intensity=intensity, exposure=exposure, threshold=threshold, hdr_lift=hdr_lift)
+        return download_rgba_gpu(out_gpu)
     raise ValueError(f"Expected ShadedImage, (H, W, 4) uint8 RGBA array, or (H, W) int32 vnp.ndarray; got {type(img)}")

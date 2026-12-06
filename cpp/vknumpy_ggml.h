@@ -631,7 +631,29 @@ void     vkn_vk_synchronize(void);
 uint64_t vkn_vk_device_generation(void);
 int      vkn_vk_register_shutdown_hook(void (*fn)(void));
 
-/* Generic cached SPIR-V compute dispatcher with per-buffer byte offsets & async batching */
+/* Generic cached SPIR-V compute dispatcher with per-buffer byte offsets, specialization constants, subgroup control, Sync2 & async batching */
+typedef enum {
+    VKN_ROBUSTNESS_DEFAULT = 0,
+    VKN_ROBUSTNESS_OFF     = 1,
+    VKN_ROBUSTNESS_BOUNDS  = 2,
+} VknRobustnessMode;
+
+typedef struct {
+    uint32_t constant_id;
+    uint32_t offset;
+    size_t   size;
+} VknSpecMapEntry;
+
+typedef struct {
+    const VknSpecMapEntry* spec_entries;
+    uint32_t               spec_entry_count;
+    const void*            spec_data;
+    size_t                 spec_data_bytes;
+    uint32_t               required_subgroup_size;
+    int32_t                require_full_subgroups;
+    int32_t                robustness_mode;
+} VknDispatchOptions;
+
 int vkn_dispatch_spv(
     const uint32_t* spv_words,
     size_t spv_bytes,
@@ -644,10 +666,104 @@ int vkn_dispatch_spv(
     uint32_t gy,
     uint32_t gz
 );
-int vkn_spv_begin_batch(void);
-int vkn_spv_end_batch(void);
-int vkn_spv_flush(void);
-int vkn_spv_pending(void);
+int vkn_dispatch_spv_ex(
+    const uint32_t* spv_words,
+    size_t spv_bytes,
+    const VknBuffer* const* bufs,
+    const size_t* offsets,
+    uint32_t num_bufs,
+    const void* push_data,
+    uint32_t push_bytes,
+    uint32_t gx,
+    uint32_t gy,
+    uint32_t gz,
+    const VknDispatchOptions* opts
+);
+int vkn_dispatch_spv_indirect(
+    const uint32_t* spv_words,
+    size_t spv_bytes,
+    const VknBuffer* const* bufs,
+    const size_t* offsets,
+    uint32_t num_bufs,
+    const void* push_data,
+    uint32_t push_bytes,
+    const VknBuffer* indirect_buf,
+    size_t indirect_offset,
+    const VknDispatchOptions* opts
+);
+uint64_t vkn_buf_device_address(const VknBuffer* buf, size_t offset);
+int      vkn_spv_begin_batch(void);
+int      vkn_spv_end_batch(void);
+int      vkn_spv_flush(void);
+int      vkn_spv_pending(void);
+int      vkn_spv_submit_async(uint64_t* out_ticket);
+int      vkn_spv_wait_timeline(uint64_t ticket);
+uint64_t vkn_spv_completed_timeline(void);
+
+/* Async transfer queue & Vulkan 1.4 VK_EXT_host_image_copy helpers */
+int vkn_buf_upload_async(VknBuffer* buf, size_t offset, const void* src, size_t nbytes, uint64_t* out_ticket);
+int vkn_buf_download_async(const VknBuffer* buf, size_t offset, void* dst, size_t nbytes, uint64_t* out_ticket);
+int vkn_transfer_wait(uint64_t ticket);
+int vkn_transfer_wait_all(void);
+
+typedef enum {
+    VKN_IMG_RGBA8_UNORM  = 0,
+    VKN_IMG_R32_SFLOAT   = 1,
+    VKN_IMG_RGBA32_SFLOAT = 2,
+} VknImageFormat;
+
+typedef struct VknImage2D VknImage2D;
+
+VknImage2D* vkn_image2d_create(uint32_t width, uint32_t height, int format);
+void        vkn_image2d_destroy(VknImage2D* img);
+int         vkn_image2d_upload(VknImage2D* img, const void* host_data, size_t nbytes);
+int         vkn_image2d_download(const VknImage2D* img, void* host_data, size_t nbytes);
+int         vkn_image2d_copy_from_buffer(VknImage2D* img, const VknBuffer* buf, size_t offset);
+int         vkn_image2d_copy_to_buffer(const VknImage2D* img, VknBuffer* buf, size_t offset);
+int         vkn_image2d_uses_host_copy(const VknImage2D* img);
+
+typedef struct {
+    int32_t  push_descriptor_active;
+    int32_t  push_descriptor2_active;
+    uint32_t max_push_descriptors;
+    int32_t  inline_shader_module_active;
+    int32_t  pipeline_cache_active;
+    uint64_t pipeline_cache_loaded_bytes;
+    uint64_t push_descriptor_dispatches;
+    uint64_t pool_descriptor_dispatches;
+    uint64_t inline_pipelines_created;
+    uint64_t module_pipelines_created;
+    char     pipeline_cache_path[512];
+    int32_t  sync2_active;
+    int32_t  timeline_semaphore_active;
+    int32_t  subgroup_size_control_active;
+    int32_t  compute_full_subgroups_active;
+    int32_t  dedicated_transfer_queue_active;
+    int32_t  host_image_copy_active;
+    uint32_t min_subgroup_size;
+    uint32_t max_subgroup_size;
+    uint64_t sync2_submits;
+    uint64_t legacy_submits;
+    uint64_t indirect_dispatches;
+    uint64_t specialized_pipelines_created;
+    uint64_t subgroup_size_controlled_pipelines;
+    uint64_t ggml_syncs_skipped;
+    uint64_t async_transfer_submits;
+    uint64_t host_image_copy_ops;
+    int32_t  subgroup_rotate_active;
+    int32_t  subgroup_rotate_clustered_active;
+    int32_t  float_controls2_active;
+    int32_t  expect_assume_active;
+    int32_t  pipeline_robustness_active;
+    int32_t  global_priority_active;
+    int32_t  compute_queue_global_priority;
+    int32_t  supported_global_priorities_mask;
+    uint64_t robust_bounds_pipelines_created;
+    uint64_t robust_disabled_pipelines_created;
+} VknSpvRuntimeInfo;
+
+int vkn_spv_runtime_info(VknSpvRuntimeInfo* out);
+int vkn_spv_save_pipeline_cache(void);
 
 /* Multi-op persistent ggml_cgraph builder & replay engine (llama.cpp / CUDA-Graph style) */
 typedef struct VknGraph VknGraph;

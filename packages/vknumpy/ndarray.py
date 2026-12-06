@@ -112,6 +112,11 @@ class ndarray:
         return "vulkan" if is_vulkan_available() else "cpu"
 
     @property
+    def device_address(self) -> int:
+        """Return the 64-bit Vulkan Buffer Device Address for this array view (0 if unsupported)."""
+        return self._buf.device_address(self._offset)
+
+    @property
     def _storage_shape(self) -> Tuple[int, ...]:
         if self._transposed_last2 and len(self._shape) >= 2:
             return self._shape[:-2] + (self._shape[-1], self._shape[-2])

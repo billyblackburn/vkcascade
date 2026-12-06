@@ -3,16 +3,21 @@
 from __future__ import annotations
 
 import ast
+import atexit
+import ctypes
+import ctypes.util
 import hashlib
 import inspect
 import os
 import shutil
 import struct
 import subprocess
+import sys
 import tempfile
 import textwrap
+import threading
 from pathlib import Path
-from typing import Dict, List, Optional, Tuple
+from typing import Any, Dict, List, Optional, Tuple, Union
 
 import numpy as _np
 
@@ -59,6 +64,8 @@ def group_size_y() -> int: raise RuntimeError("Call inside a @vnp.kernel functio
 def group_size_z() -> int: raise RuntimeError("Call inside a @vnp.kernel function")
 def barrier() -> None: raise RuntimeError("Call inside a @vnp.kernel function")
 def shared_array(size: int, dtype: str = "float"): raise RuntimeError("Call inside a @vnp.kernel function")
+def assume(cond: bool) -> None: raise RuntimeError("Call inside a @vnp.kernel function")
+def expect(val: Any, expected: Any): raise RuntimeError("Call inside a @vnp.kernel function")
 
 
 def _binop_str(op: ast.AST) -> str:
@@ -79,9 +86,22 @@ def _cmpop_str(op: ast.AST) -> str:
 class _GLSLTranspiler:
     """Translates a restricted Python AST function into a Vulkan GLSL 450 compute shader."""
 
-    def __init__(self, func_def: ast.FunctionDef, local_size: Tuple[int, int, int]) -> None:
+    def __init__(
+        self,
+        func_def: ast.FunctionDef,
+        local_size: Tuple[int, int, int],
+        *,
+        fp_mode: str = "default",
+        expect_assume: bool = False,
+    ) -> None:
+        from ._spirv_rewrite import is_expect_assume_active, is_float_controls2_active, normalize_fp_mode
+
         self.func_def = func_def
         self.local_size = local_size
+        self.fp_mode = normalize_fp_mode(fp_mode)
+        self.expect_assume = bool(expect_assume)
+        self._use_expect_assume = bool(self.expect_assume and is_expect_assume_active())
+        self._use_precise = (self.fp_mode == "strict" and not is_float_controls2_active())
         self.buf_params: List[Tuple[str, str]] = []     # (name, glsl_elem_type)
         self.scalar_params: List[Tuple[str, str]] = []  # (name, glsl_type)
         self.shared_decls: List[str] = []
@@ -124,9 +144,13 @@ class _GLSLTranspiler:
         lx, ly, lz = self.local_size
         lines = [
             "#version 450",
+        ]
+        if self._use_expect_assume:
+            lines.append("#extension GL_EXT_expect_assume : require")
+        lines.extend([
             f"layout(local_size_x = {lx}, local_size_y = {ly}, local_size_z = {lz}) in;",
             "",
-        ]
+        ])
         for idx, (bname, etype) in enumerate(self.buf_params):
             gb = _safe_id(bname)
             lines.append(f"layout(set = 0, binding = {idx}) buffer Buf_{gb} {{ {etype} {gb}[]; }};")
@@ -174,7 +198,8 @@ class _GLSLTranspiler:
                 vname = tgt.id
                 if vname not in self.var_types:
                     self.var_types[vname] = rhs_t
-                    self.body_lines.append(f"{pad}{rhs_t} {vname} = {rhs_code};")
+                    qual = "precise " if (self._use_precise and rhs_t == "float") else ""
+                    self.body_lines.append(f"{pad}{qual}{rhs_t} {vname} = {rhs_code};")
                 else:
                     self.body_lines.append(f"{pad}{vname} = {rhs_code};")
             elif isinstance(tgt, ast.Subscript):
@@ -241,6 +266,14 @@ class _GLSLTranspiler:
         elif isinstance(stmt, ast.Expr) and isinstance(stmt.value, ast.Call):
             if isinstance(stmt.value.func, ast.Name) and stmt.value.func.id == "barrier":
                 self.body_lines.append(f"{pad}barrier();")
+            elif isinstance(stmt.value.func, ast.Name) and stmt.value.func.id == "assume":
+                if len(stmt.value.args) != 1:
+                    raise SyntaxError("assume(cond) expects 1 argument")
+                cond_c, _ = self._expr(stmt.value.args[0])
+                if self._use_expect_assume:
+                    self.body_lines.append(f"{pad}assumeEXT({cond_c});")
+                else:
+                    self.body_lines.append(f"{pad}/* assume({cond_c}); */")
             else:
                 c, _ = self._expr(stmt.value)
                 self.body_lines.append(f"{pad}{c};")
@@ -317,6 +350,14 @@ class _GLSLTranspiler:
             fname = node.func.id
             if fname in _INTRINSICS:
                 return _INTRINSICS[fname]
+            if fname == "expect":
+                if len(node.args) != 2:
+                    raise SyntaxError("expect(val, expected) expects 2 arguments")
+                vc, vt = self._expr(node.args[0])
+                ec, _ = self._expr(node.args[1])
+                if self._use_expect_assume:
+                    return f"expectEXT({vc}, {ec})", vt
+                return f"({vc})", vt
             if fname in ("float", "float32"):
                 ac, _ = self._expr(node.args[0])
                 return f"float({ac})", "float"
@@ -332,6 +373,75 @@ class _GLSLTranspiler:
 
 
 _SPV_MEM_CACHE: Dict[str, bytes] = {}
+_RESOLVED_TARGET_ENV: Optional[str] = None
+_RESET_HOOK_REGISTERED: bool = False
+
+# target_env -> (shaderc_env_version, shaderc_spirv_version, human_spirv_str)
+_SPIRV_TARGET_SPECS: Dict[str, Tuple[int, int, str]] = {
+    "vulkan1.4": ((1 << 22) | (4 << 12), 0x010600, "1.6"),
+    "vulkan1.3": ((1 << 22) | (3 << 12), 0x010600, "1.6"),
+    "vulkan1.2": ((1 << 22) | (2 << 12), 0x010500, "1.5"),
+    "vulkan1.1": ((1 << 22) | (1 << 12), 0x010300, "1.3"),
+}
+
+_SHADERC_TARGET_ENV_VULKAN = 0
+_SHADERC_GLSL_COMPUTE_SHADER = 2
+_SHADERC_STATUS_SUCCESS = 0
+_SHADERC_STATUS_CONFIG_ERROR = 8
+
+
+def _reset_resolved_target_env() -> None:
+    global _RESOLVED_TARGET_ENV
+    _RESOLVED_TARGET_ENV = None
+
+
+def resolve_spirv_target_env() -> str:
+    """Return the active SPIR-V compiler target env (``vulkan1.4`` .. ``vulkan1.1``)."""
+    override = os.environ.get("VKDATA_SPIRV_TARGET_ENV", "").strip().lower()
+    if override:
+        if override not in _SPIRV_TARGET_SPECS:
+            raise ValueError(
+                f"Unsupported VKDATA_SPIRV_TARGET_ENV={override!r}; "
+                f"expected one of {tuple(_SPIRV_TARGET_SPECS)}"
+            )
+        return override
+
+    global _RESOLVED_TARGET_ENV, _RESET_HOOK_REGISTERED
+    if _RESOLVED_TARGET_ENV is not None:
+        return _RESOLVED_TARGET_ENV
+
+    try:
+        from ._backend import VknDeviceCapabilitiesC, lib, register_device_reset_hook
+
+        if not _RESET_HOOK_REGISTERED:
+            register_device_reset_hook(_reset_resolved_target_env)
+            _RESET_HOOK_REGISTERED = True
+
+        caps = VknDeviceCapabilitiesC()
+        rc = int(lib().vkn_device_capabilities(ctypes.byref(caps)))
+        if rc == 0 and caps.effective_api_version:
+            ver = int(caps.effective_api_version)
+            major = (ver >> 22) & 0x7F
+            minor = (ver >> 12) & 0x3FF
+            if (major, minor) >= (1, 4):
+                resolved = "vulkan1.4"
+            elif (major, minor) >= (1, 3):
+                resolved = "vulkan1.3"
+            elif (major, minor) >= (1, 2):
+                resolved = "vulkan1.2"
+            else:
+                resolved = "vulkan1.1"
+            _RESOLVED_TARGET_ENV = resolved
+            return resolved
+    except Exception:
+        pass
+    return "vulkan1.1"
+
+
+def _spv_cache_key(glsl_src: str, target_env: str) -> str:
+    """Compute a memory/disk cache key partitioned by target environment."""
+    digest = hashlib.sha256(f"{target_env}\0{glsl_src}".encode("utf-8")).hexdigest()
+    return f"{target_env}_{digest}"
 
 
 def _spv_cache_dir() -> Optional[Path]:
@@ -346,24 +456,205 @@ def _spv_cache_dir() -> Optional[Path]:
         return None
 
 
-def _compile_glsl_to_spirv(glsl_src: str) -> bytes:
-    """Compile GLSL 450 compute shader source to SPIR-V bytes via glslangValidator (with mem + disk cache)."""
-    key = hashlib.sha256(glsl_src.encode("utf-8")).hexdigest()
-    cached = _SPV_MEM_CACHE.get(key)
-    if cached is not None:
-        return cached
+class _ShadercBackend:
+    """Thread-safe in-process libshaderc compiler loaded lazily via ctypes."""
 
-    cdir = _spv_cache_dir()
-    cpath = (cdir / f"{key}.spv") if cdir is not None else None
-    if cpath is not None and cpath.is_file():
-        try:
-            data = cpath.read_bytes()
-            if len(data) >= 20 and data[:4] in (b"\x03\x02\x23\x07", b"\x07\x23\x02\x03"):
-                _SPV_MEM_CACHE[key] = data
-                return data
-        except OSError:
-            pass
+    def __init__(self) -> None:
+        self._lock = threading.Lock()
+        self._loaded = False
+        self._lib: Optional[ctypes.CDLL] = None
+        self._compiler: Optional[int] = None
+        self.library_path: Optional[str] = None
 
+    @staticmethod
+    def _candidate_paths() -> List[str]:
+        cands: List[str] = []
+        prefix = Path(sys.prefix)
+        for rel in (
+            prefix / "lib" / "libshaderc.so.1",
+            prefix / "lib" / "libshaderc_shared.so.1",
+            prefix / "lib" / "libshaderc.so",
+            prefix / "lib" / "libshaderc_shared.so",
+            prefix / "lib" / "libshaderc_shared.dylib",
+            prefix / "lib" / "libshaderc.dylib",
+            prefix / "Library" / "bin" / "shaderc_shared.dll",
+        ):
+            if rel.is_file():
+                cands.append(str(rel))
+
+        vk_sdk = os.environ.get("VULKAN_SDK")
+        if vk_sdk:
+            sdk_p = Path(vk_sdk)
+            for rel in (
+                sdk_p / "lib" / "libshaderc_shared.so.1",
+                sdk_p / "lib" / "libshaderc_shared.so",
+                sdk_p / "lib" / "libshaderc.so.1",
+                sdk_p / "lib" / "libshaderc.so",
+                sdk_p / "lib" / "libshaderc_shared.dylib",
+                sdk_p / "Bin" / "shaderc_shared.dll",
+            ):
+                if rel.is_file():
+                    cands.append(str(rel))
+
+        for lib_name in ("shaderc_shared", "shaderc"):
+            found = ctypes.util.find_library(lib_name)
+            if found:
+                cands.append(found)
+
+        cands.extend(
+            [
+                "libshaderc.so.1",
+                "libshaderc_shared.so.1",
+                "libshaderc_shared.dylib",
+                "shaderc_shared.dll",
+            ]
+        )
+        # Preserve order while deduplicating
+        deduped: List[str] = []
+        seen = set()
+        for item in cands:
+            if item not in seen:
+                seen.add(item)
+                deduped.append(item)
+        return deduped
+
+    def _ensure_loaded_locked(self) -> bool:
+        if self._loaded:
+            return self._lib is not None and bool(self._compiler)
+        self._loaded = True
+        for path in self._candidate_paths():
+            try:
+                lib = ctypes.CDLL(path)
+                if not hasattr(lib, "shaderc_compile_into_spv"):
+                    continue
+                lib.shaderc_compiler_initialize.argtypes = []
+                lib.shaderc_compiler_initialize.restype = ctypes.c_void_p
+                lib.shaderc_compiler_release.argtypes = [ctypes.c_void_p]
+                lib.shaderc_compiler_release.restype = None
+
+                lib.shaderc_compile_options_initialize.argtypes = []
+                lib.shaderc_compile_options_initialize.restype = ctypes.c_void_p
+                lib.shaderc_compile_options_release.argtypes = [ctypes.c_void_p]
+                lib.shaderc_compile_options_release.restype = None
+                lib.shaderc_compile_options_set_target_env.argtypes = [
+                    ctypes.c_void_p,
+                    ctypes.c_int,
+                    ctypes.c_uint32,
+                ]
+                lib.shaderc_compile_options_set_target_env.restype = None
+                lib.shaderc_compile_options_set_target_spirv.argtypes = [
+                    ctypes.c_void_p,
+                    ctypes.c_int,
+                ]
+                lib.shaderc_compile_options_set_target_spirv.restype = None
+
+                lib.shaderc_compile_into_spv.argtypes = [
+                    ctypes.c_void_p,
+                    ctypes.c_char_p,
+                    ctypes.c_size_t,
+                    ctypes.c_int,
+                    ctypes.c_char_p,
+                    ctypes.c_char_p,
+                    ctypes.c_void_p,
+                ]
+                lib.shaderc_compile_into_spv.restype = ctypes.c_void_p
+
+                lib.shaderc_result_release.argtypes = [ctypes.c_void_p]
+                lib.shaderc_result_release.restype = None
+                lib.shaderc_result_get_compilation_status.argtypes = [ctypes.c_void_p]
+                lib.shaderc_result_get_compilation_status.restype = ctypes.c_int
+                lib.shaderc_result_get_length.argtypes = [ctypes.c_void_p]
+                lib.shaderc_result_get_length.restype = ctypes.c_size_t
+                lib.shaderc_result_get_bytes.argtypes = [ctypes.c_void_p]
+                lib.shaderc_result_get_bytes.restype = ctypes.c_void_p
+                lib.shaderc_result_get_error_message.argtypes = [ctypes.c_void_p]
+                lib.shaderc_result_get_error_message.restype = ctypes.c_char_p
+
+                compiler = lib.shaderc_compiler_initialize()
+                if not compiler:
+                    continue
+                self._lib = lib
+                self._compiler = compiler
+                self.library_path = path
+                atexit.register(self.close)
+                return True
+            except OSError:
+                continue
+        return False
+
+    def available(self) -> bool:
+        with self._lock:
+            return self._ensure_loaded_locked()
+
+    def close(self) -> None:
+        with self._lock:
+            if self._lib is not None and self._compiler:
+                try:
+                    self._lib.shaderc_compiler_release(self._compiler)
+                except Exception:
+                    pass
+                self._compiler = None
+
+    def compile(self, glsl_src: str, target_env: str) -> Optional[bytes]:
+        vk_env_ver, spirv_ver, _ = _SPIRV_TARGET_SPECS[target_env]
+        src_bytes = glsl_src.encode("utf-8")
+        with self._lock:
+            if not self._ensure_loaded_locked():
+                return None
+            assert self._lib is not None and self._compiler is not None
+            lib = self._lib
+            opts = lib.shaderc_compile_options_initialize()
+            if not opts:
+                return None
+            res = None
+            try:
+                lib.shaderc_compile_options_set_target_env(
+                    opts, _SHADERC_TARGET_ENV_VULKAN, vk_env_ver
+                )
+                lib.shaderc_compile_options_set_target_spirv(opts, spirv_ver)
+                res = lib.shaderc_compile_into_spv(
+                    self._compiler,
+                    src_bytes,
+                    len(src_bytes),
+                    _SHADERC_GLSL_COMPUTE_SHADER,
+                    b"kernel.comp",
+                    b"main",
+                    opts,
+                )
+                if not res:
+                    return None
+                status = int(lib.shaderc_result_get_compilation_status(res))
+                if status == _SHADERC_STATUS_SUCCESS:
+                    length = int(lib.shaderc_result_get_length(res))
+                    ptr = lib.shaderc_result_get_bytes(res)
+                    if not ptr or length < 20:
+                        raise RuntimeError("shaderc returned empty SPIR-V output")
+                    return ctypes.string_at(ptr, length)
+                if status == _SHADERC_STATUS_CONFIG_ERROR:
+                    # Older system libshaderc lacks support for newer Vulkan/SPIR-V target; allow fallback.
+                    return None
+                raw_err = lib.shaderc_result_get_error_message(res)
+                err_msg = raw_err.decode("utf-8", errors="replace") if raw_err else ""
+                raise RuntimeError(
+                    f"GLSL -> SPIR-V compilation failed (shaderc status={status}):\n"
+                    f"{err_msg}\n--- Generated GLSL ---\n{glsl_src}"
+                )
+            finally:
+                if res:
+                    lib.shaderc_result_release(res)
+                lib.shaderc_compile_options_release(opts)
+
+
+_SHADERC = _ShadercBackend()
+
+
+def _compile_with_shaderc(glsl_src: str, target_env: str) -> Optional[bytes]:
+    """Compile GLSL 450 compute shader source via in-process libshaderc if available."""
+    return _SHADERC.compile(glsl_src, target_env)
+
+
+def _find_glslang_compiler() -> str:
+    """Locate glslangValidator / glslang executable on PATH or in VULKAN_SDK."""
     compiler = shutil.which("glslangValidator") or shutil.which("glslang")
     if compiler is None:
         vk_sdk = os.environ.get("VULKAN_SDK")
@@ -383,12 +674,18 @@ def _compile_glsl_to_spirv(glsl_src: str) -> bytes:
             "`sudo apt-get install glslang-tools` (Ubuntu/Debian/Colab), "
             "`winget install KhronosGroup.VulkanSDK` (Windows), or via `pixi install`."
         )
+    return compiler
+
+
+def _compile_with_glslang(glsl_src: str, target_env: str) -> bytes:
+    """Compile GLSL 450 compute shader source via glslangValidator subprocess."""
+    compiler = _find_glslang_compiler()
     with tempfile.TemporaryDirectory() as td:
         src_p = Path(td) / "kernel.comp"
         spv_p = Path(td) / "kernel.spv"
         src_p.write_text(glsl_src, encoding="utf-8")
         proc = subprocess.run(
-            [compiler, "-V", "--target-env", "vulkan1.1", "-S", "comp", str(src_p), "-o", str(spv_p)],
+            [compiler, "-V", "--target-env", target_env, "-S", "comp", str(src_p), "-o", str(spv_p)],
             capture_output=True,
             text=True,
         )
@@ -396,37 +693,172 @@ def _compile_glsl_to_spirv(glsl_src: str) -> bytes:
             raise RuntimeError(
                 f"GLSL -> SPIR-V compilation failed:\n{proc.stdout}\n{proc.stderr}\n--- Generated GLSL ---\n{glsl_src}"
             )
-        data = spv_p.read_bytes()
+        return spv_p.read_bytes()
 
-    _SPV_MEM_CACHE[key] = data
-    if cpath is not None:
-        try:
-            tmp = cpath.with_suffix(f".tmp.{os.getpid()}")
-            tmp.write_bytes(data)
-            os.replace(tmp, cpath)
-        except OSError:
-            pass
+
+def shader_compiler_info() -> Dict[str, str]:
+    """Return active GLSL -> SPIR-V compiler backend and capability-selected target."""
+    env = resolve_spirv_target_env()
+    _, _, spv_str = _SPIRV_TARGET_SPECS[env]
+    mode = os.environ.get("VKDATA_SHADER_COMPILER", "auto").strip().lower()
+    if mode != "glslang" and _SHADERC.available():
+        return {
+            "backend": "shaderc",
+            "target_env": env,
+            "spirv_version": spv_str,
+            "library": _SHADERC.library_path or "",
+        }
+    try:
+        compiler_path = _find_glslang_compiler()
+    except RuntimeError:
+        compiler_path = ""
+    return {
+        "backend": "glslang",
+        "target_env": env,
+        "spirv_version": spv_str,
+        "library": compiler_path,
+    }
+
+
+def _compile_glsl_to_spirv(
+    glsl_src: str,
+    *,
+    target_env: Optional[str] = None,
+    use_cache: bool = True,
+) -> bytes:
+    """Compile GLSL 450 compute shader source to SPIR-V bytes (libshaderc or glslangValidator)."""
+    env = target_env or resolve_spirv_target_env()
+    if env not in _SPIRV_TARGET_SPECS:
+        raise ValueError(f"Unsupported SPIR-V target_env={env!r}; expected one of {tuple(_SPIRV_TARGET_SPECS)}")
+
+    key = _spv_cache_key(glsl_src, env)
+    cpath: Optional[Path] = None
+    if use_cache:
+        cached = _SPV_MEM_CACHE.get(key)
+        if cached is not None:
+            return cached
+
+        cdir = _spv_cache_dir()
+        cpath = (cdir / f"{key}.spv") if cdir is not None else None
+        if cpath is not None and cpath.is_file():
+            try:
+                data = cpath.read_bytes()
+                if len(data) >= 20 and data[:4] in (b"\x03\x02\x23\x07", b"\x07\x23\x02\x03"):
+                    _SPV_MEM_CACHE[key] = data
+                    return data
+            except OSError:
+                pass
+
+    mode = os.environ.get("VKDATA_SHADER_COMPILER", "auto").strip().lower()
+    if mode == "auto":
+        data = _compile_with_shaderc(glsl_src, env)
+        if data is None:
+            data = _compile_with_glslang(glsl_src, env)
+    elif mode == "shaderc":
+        data = _compile_with_shaderc(glsl_src, env)
+        if data is None:
+            raise RuntimeError(
+                f"VKDATA_SHADER_COMPILER=shaderc requested, but libshaderc could not compile for {env}"
+            )
+    elif mode == "glslang":
+        data = _compile_with_glslang(glsl_src, env)
+    else:
+        raise ValueError(
+            f"Unsupported VKDATA_SHADER_COMPILER={mode!r}; expected 'auto', 'shaderc', or 'glslang'"
+        )
+
+    if len(data) < 20 or data[:4] not in (b"\x03\x02\x23\x07", b"\x07\x23\x02\x03"):
+        raise RuntimeError("Shader compiler produced invalid SPIR-V header")
+
+    if use_cache:
+        _SPV_MEM_CACHE[key] = data
+        if cpath is not None:
+            try:
+                tmp = cpath.with_suffix(f".tmp.{os.getpid()}")
+                tmp.write_bytes(data)
+                os.replace(tmp, cpath)
+            except OSError:
+                pass
     return data
 
 
 class VulkanKernel:
     """Compiled Python-syntax Vulkan compute kernel (inspectable AST, GLSL, & SPIR-V)."""
 
-    def __init__(self, func, local_size: Tuple[int, int, int] = (64, 1, 1)) -> None:
+    def __init__(
+        self,
+        func,
+        local_size: Tuple[int, int, int] = (64, 1, 1),
+        *,
+        required_subgroup_size: Optional[int] = None,
+        require_full_subgroups: bool = False,
+        fp_mode: str = "default",
+        expect_assume: bool = False,
+        robustness: object = "default",
+    ) -> None:
+        from ._backend import _parse_robustness
+        from ._spirv_rewrite import maybe_apply_float_controls2, normalize_fp_mode
+
         self.func = func
         self.name = func.__name__
         self.local_size = tuple(int(x) for x in local_size)
+        self.required_subgroup_size = (
+            int(required_subgroup_size) if required_subgroup_size is not None else None
+        )
+        self.require_full_subgroups = bool(require_full_subgroups)
+        self.fp_mode = normalize_fp_mode(fp_mode)
+        self.expect_assume = bool(expect_assume)
+        _parse_robustness(robustness)
+        self.robustness = robustness
+
         self.python_source = textwrap.dedent(inspect.getsource(func))
         tree = ast.parse(self.python_source)
         func_def = next(n for n in tree.body if isinstance(n, ast.FunctionDef))
         self.ast_tree = func_def
         self.ast_dump = ast.dump(func_def, indent=2)
 
-        transpiler = _GLSLTranspiler(func_def, self.local_size)
+        transpiler = _GLSLTranspiler(
+            func_def,
+            self.local_size,
+            fp_mode=self.fp_mode,
+            expect_assume=self.expect_assume,
+        )
         self.glsl = transpiler.transpile()
         self.buf_params = transpiler.buf_params
         self.scalar_params = transpiler.scalar_params
-        self.spirv_bytes = _compile_glsl_to_spirv(self.glsl)
+        self._target_env = resolve_spirv_target_env()
+        raw_spv = _compile_glsl_to_spirv(self.glsl, target_env=self._target_env)
+        self.spirv_bytes = maybe_apply_float_controls2(raw_spv, self.fp_mode)
+
+    def _prepare_dispatch(self, args):
+        cur_env = resolve_spirv_target_env()
+        if cur_env != self._target_env:
+            from ._spirv_rewrite import maybe_apply_float_controls2
+
+            transpiler = _GLSLTranspiler(
+                self.ast_tree,
+                self.local_size,
+                fp_mode=self.fp_mode,
+                expect_assume=self.expect_assume,
+            )
+            self.glsl = transpiler.transpile()
+            raw_spv = _compile_glsl_to_spirv(self.glsl, target_env=cur_env)
+            self.spirv_bytes = maybe_apply_float_controls2(raw_spv, self.fp_mode)
+            self._target_env = cur_env
+
+        expected = len(self.buf_params) + len(self.scalar_params)
+        if len(args) != expected:
+            raise TypeError(f"{self.name} expects {expected} arguments, got {len(args)}")
+        n_b = len(self.buf_params)
+        bufs = list(args[:n_b])
+        scalars = args[n_b:]
+        fmt = "<" + "".join("i" if st == "int" else "f" for _, st in self.scalar_params)
+        push_data = (
+            struct.pack(fmt, *[int(v) if st == "int" else float(v) for v, (_, st) in zip(scalars, self.scalar_params)])
+            if scalars
+            else b""
+        )
+        return bufs, push_data
 
     def __getitem__(self, grid):
         """Return a launcher bound to workgroup grid ``gx`` or ``(gx, gy)`` or ``(gx, gy, gz)``."""
@@ -439,23 +871,54 @@ class VulkanKernel:
         else:
             raise ValueError(f"Grid must be int or 2/3-tuple, got {grid!r}")
 
-        def _launch(*args):
+        def _launch(*args, robustness: object = None):
             from ._backend import dispatch_spv_gpu
 
-            expected = len(self.buf_params) + len(self.scalar_params)
-            if len(args) != expected:
-                raise TypeError(f"{self.name} expects {expected} arguments, got {len(args)}")
-            n_b = len(self.buf_params)
-            bufs = list(args[:n_b])
-            scalars = args[n_b:]
-            fmt = "<" + "".join("i" if st == "int" else "f" for _, st in self.scalar_params)
-            push_data = struct.pack(fmt, *[int(v) if st == "int" else float(v) for v, (_, st) in zip(scalars, self.scalar_params)]) if scalars else b""
-            dispatch_spv_gpu(self.spirv_bytes, bufs, push_data, g)
+            bufs, push_data = self._prepare_dispatch(args)
+            dispatch_spv_gpu(
+                self.spirv_bytes,
+                bufs,
+                push_data,
+                g,
+                required_subgroup_size=self.required_subgroup_size,
+                require_full_subgroups=self.require_full_subgroups,
+                robustness=self.robustness if robustness is None else robustness,
+            )
 
         return _launch
 
+    def dispatch_indirect(
+        self,
+        indirect_buf,
+        *args,
+        indirect_offset: int = 0,
+        robustness: object = None,
+    ) -> None:
+        """Dispatch this kernel using workgroup counts stored in ``indirect_buf`` (3x uint32)."""
+        from ._backend import dispatch_spv_indirect_gpu
 
-def kernel(local_size: Tuple[int, int, int] = (64, 1, 1)):
+        bufs, push_data = self._prepare_dispatch(args)
+        dispatch_spv_indirect_gpu(
+            self.spirv_bytes,
+            bufs,
+            indirect_buf,
+            indirect_offset=indirect_offset,
+            push_data=push_data,
+            required_subgroup_size=self.required_subgroup_size,
+            require_full_subgroups=self.require_full_subgroups,
+            robustness=self.robustness if robustness is None else robustness,
+        )
+
+
+def kernel(
+    local_size: Union[int, Tuple[int, ...], Any] = (64, 1, 1),
+    *,
+    required_subgroup_size: Optional[int] = None,
+    require_full_subgroups: bool = False,
+    fp_mode: str = "default",
+    expect_assume: bool = False,
+    robustness: object = "default",
+):
     """Decorator that compiles a Python function via AST -> GLSL 450 -> SPIR-V for zero-copy Vulkan execution."""
     if callable(local_size):
         # Used as @vnp.kernel without parentheses
@@ -468,6 +931,14 @@ def kernel(local_size: Tuple[int, int, int] = (64, 1, 1)):
         ls = (int(local_size[0]), int(local_size[1]), int(local_size[2]))
 
     def _decorator(fn):
-        return VulkanKernel(fn, local_size=ls)
+        return VulkanKernel(
+            fn,
+            local_size=ls,
+            required_subgroup_size=required_subgroup_size,
+            require_full_subgroups=require_full_subgroups,
+            fp_mode=fp_mode,
+            expect_assume=expect_assume,
+            robustness=robustness,
+        )
 
     return _decorator

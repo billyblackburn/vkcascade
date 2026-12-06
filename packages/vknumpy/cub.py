@@ -32,13 +32,14 @@ from typing import Dict, Optional, Tuple
 
 import numpy as _np
 
-from ._backend import dispatch_spv_gpu
-from .kernel import _compile_glsl_to_spirv
+from ._backend import dispatch_spv_gpu, register_device_reset_hook
+from .kernel import _compile_glsl_to_spirv, resolve_spirv_target_env
 from .ndarray import ndarray
 
 __all__ = [
     "inclusive_scan",
     "exclusive_scan",
+    "uses_subgroup_rotate",
     "radix_sort",
     "sort_pairs",
     "sort_by_key",
@@ -57,15 +58,43 @@ _TILE = 1024          # elements per scan tile (256 threads x 4 items)
 _WG = 256             # workgroup size
 _MAX_GX = 65535       # max dispatch groups along X
 
-_SPV: Dict[str, bytes] = {}
+_SPV: Dict[Tuple[str, str], bytes] = {}
+
+
+def _reset_cub_cache() -> None:
+    _SPV.clear()
+
+
+register_device_reset_hook(_reset_cub_cache)
 
 
 def _spv(name: str, src: str) -> bytes:
-    s = _SPV.get(name)
+    env = resolve_spirv_target_env()
+    key = (name, env)
+    s = _SPV.get(key)
     if s is None:
-        s = _compile_glsl_to_spirv(src)
-        _SPV[name] = s
+        s = _compile_glsl_to_spirv(src, target_env=env)
+        _SPV[key] = s
     return s
+
+
+def uses_subgroup_rotate() -> bool:
+    """Return True when Vulkan 1.4 ``VK_KHR_shader_subgroup_rotate`` is active for cub scans."""
+    try:
+        from ._backend import spv_runtime_info
+        from .device import is_vulkan_available
+
+        if not is_vulkan_available():
+            return False
+        rt = spv_runtime_info()
+        min_sg = int(rt.get("min_subgroup_size", 0))
+        return (
+            bool(rt.get("subgroup_rotate_active", False))
+            and 4 <= min_sg <= 64
+            and (min_sg & (min_sg - 1)) == 0
+        )
+    except Exception:
+        return False
 
 
 def _grid(groups: int) -> Tuple[int, int, int]:
@@ -162,6 +191,71 @@ void main() {{
 """
 
 
+def _scan_tile_rotate_src(T: str, expr: str, ident: str) -> str:
+    return f"""#version 450
+#extension GL_KHR_shader_subgroup_basic : require
+#extension GL_KHR_shader_subgroup_rotate : require
+layout(local_size_x = 256) in;
+layout(set = 0, binding = 0) readonly buffer In {{ {T} inp[]; }};
+layout(set = 0, binding = 1) writeonly buffer Out {{ {T} outp[]; }};
+layout(set = 0, binding = 2) writeonly buffer Sums {{ {T} sums[]; }};
+layout(push_constant) uniform PC {{ uint n; uint exclusive; uint write_sums; }} pc;
+shared {T} sg_totals[64];
+shared {T} sg_tile_total;
+{T} OP({T} a, {T} b) {{ return {expr}; }}
+void main() {{
+    {_BLOCK_ID}
+    uint lid = gl_LocalInvocationID.x;
+    uint sg_sz = gl_SubgroupSize;
+    uint lane = gl_SubgroupInvocationID;
+    uint sg_id = gl_SubgroupID;
+    uint num_sg = gl_NumSubgroups;
+    uint base = blk * 1024u + lid * 4u;
+    {T} v[4];
+    {T} acc = {ident};
+    for (uint i = 0u; i < 4u; ++i) {{
+        uint idx = base + i;
+        {T} x = (idx < pc.n) ? inp[idx] : {ident};
+        acc = OP(acc, x);
+        v[i] = acc;
+    }}
+    {T} sg_val = acc;
+    for (uint off = 1u; off < sg_sz; off <<= 1u) {{
+        {T} rot = subgroupRotate(sg_val, sg_sz - off);
+        if (lane >= off) {{
+            sg_val = OP(rot, sg_val);
+        }}
+    }}
+    if (lane == sg_sz - 1u) {{
+        sg_totals[sg_id] = sg_val;
+    }}
+    barrier();
+    if (lid == 0u) {{
+        {T} run = {ident};
+        for (uint s = 0u; s < num_sg; ++s) {{
+            {T} cur = sg_totals[s];
+            sg_totals[s] = run;
+            run = OP(run, cur);
+        }}
+        sg_tile_total = run;
+    }}
+    barrier();
+    {T} sg_base = sg_totals[sg_id];
+    {T} rot_prev = subgroupRotate(sg_val, sg_sz - 1u);
+    {T} sg_excl = (lane > 0u) ? rot_prev : {ident};
+    {T} prefix = OP(sg_base, sg_excl);
+    for (uint i = 0u; i < 4u; ++i) {{
+        uint idx = base + i;
+        if (idx < pc.n) {{
+            {T} prev = (i > 0u) ? v[i - 1u] : {ident};
+            outp[idx] = (pc.exclusive == 1u) ? OP(prefix, prev) : OP(prefix, v[i]);
+        }}
+    }}
+    if (pc.write_sums == 1u && lid == 0u) sums[blk] = sg_tile_total;
+}}
+"""
+
+
 def _scan_add_src(T: str, expr: str) -> str:
     return f"""#version 450
 layout(local_size_x = 256) in;
@@ -182,15 +276,18 @@ void main() {{
 def _scan_into(x: ndarray, out: ndarray, op: str, exclusive: bool) -> None:
     n = x.size
     T, expr, ident, tag = _type_info(x.dtype, op)
+    use_rot = uses_subgroup_rotate()
+    tile_name = f"scan_tile_rot_{tag}_{op}" if use_rot else f"scan_tile_{tag}_{op}"
+    tile_src = _scan_tile_rotate_src(T, expr, ident) if use_rot else _scan_tile_src(T, expr, ident)
     tiles = (n + _TILE - 1) // _TILE
     if tiles == 1:
         dummy = out
         pc = struct.pack("<III", n, 1 if exclusive else 0, 0)
-        _launch(f"scan_tile_{tag}_{op}", _scan_tile_src(T, expr, ident), [x, out, dummy], pc, 1)
+        _launch(tile_name, tile_src, [x, out, dummy], pc, 1)
         return
     sums = ndarray._empty_uninit((tiles,), x.dtype)
     pc = struct.pack("<III", n, 1 if exclusive else 0, 1)
-    _launch(f"scan_tile_{tag}_{op}", _scan_tile_src(T, expr, ident), [x, out, sums], pc, tiles)
+    _launch(tile_name, tile_src, [x, out, sums], pc, tiles)
     sums_scan = ndarray._empty_uninit((tiles,), x.dtype)
     _scan_into(sums, sums_scan, op, exclusive=False)
     _launch(

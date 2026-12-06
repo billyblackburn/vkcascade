@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import ctypes
+import os
 import shutil
 import subprocess
 
@@ -294,17 +295,27 @@ def test_live_device_info_schema_and_consistency():
         vk_txt = subprocess.check_output(["vulkaninfo"], text=True, stderr=subprocess.DEVNULL, timeout=10)
         assert info["vendor_id"].lower() in vk_txt.lower()
         if info["vendor"] == "AMD" and "RADV VANGOGH" in info["name"]:
-            # Steam Deck APU (RDNA2 RADV): DP4a signed/unsigned yes (mixed no), no coopmat, Vulkan 1.4 active
+            # Steam Deck APU (RDNA2 RADV): DP4a signed/unsigned yes (mixed no), no coopmat
             assert info["architecture"] == "AMD RDNA2"
             assert info["cooperative_matrix"] is False
             assert info["dp4a"] is True
             assert dp4a["signed_4x8"] is True
             assert dp4a["unsigned_4x8"] is True
             assert dp4a["mixed_4x8"] is False
-            assert info["vulkan_1_4"] is True
-            assert info["push_descriptor"] is True
-            assert info["max_push_descriptors"] >= 32
-            assert vk14["maintenance5_enabled"] is True
+            cap_ver = os.environ.get("VKDATA_MAX_API_VERSION", "").strip()
+            cap_parts = (
+                tuple(int(x) for x in cap_ver.split(".")[:2])
+                if cap_ver and all(x.isdigit() for x in cap_ver.split(".")[:2])
+                else None
+            )
+            if cap_parts is not None and cap_parts < (1, 4):
+                assert info["vulkan_1_4"] is False
+                assert info["vulkan_1_3"] is True
+            else:
+                assert info["vulkan_1_4"] is True
+                assert info["push_descriptor"] is True
+                assert info["max_push_descriptors"] >= 32
+                assert vk14["maintenance5_enabled"] is True
 
 
 # ---------------------------------------------------------------------------

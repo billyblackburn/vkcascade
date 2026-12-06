@@ -196,3 +196,46 @@ def test_fuse_cpu_fallback(monkeypatch):
 
     np.testing.assert_allclose(y.to_numpy(), np.exp(-x_np * x_np), atol=1e-5)
     np.testing.assert_allclose(float(s.item()), float(np.mean(np.exp(-x_np * x_np))), atol=1e-5)
+
+
+def test_fuse_dynamic_256_byte_push_constants_and_cache_hit(monkeypatch):
+    from vknumpy.fuse import max_push_constant_slots
+
+    info = vnp.device_info()
+    expected_slots = max(32, min(int(info["max_push_constants_size"]) // 4, 256))
+    assert max_push_constant_slots() == expected_slots
+
+    x_np = np.linspace(0.0, 3.0, 256, dtype=np.float32)
+    x = vnp.array(x_np)
+    scalars1 = [0.01 * (i + 1) for i in range(45)]
+    scalars2 = [0.02 * (i + 2) for i in range(45)]
+
+    if expected_slots >= 64:
+        with vnp.fuse() as f1:
+            acc1 = x
+            for c in scalars1:
+                acc1 = acc1 + c
+
+        assert f1.last_glsl is not None
+        assert "layout(push_constant) uniform PC" in f1.last_glsl
+        # pc.n + 45 runtime float push constants = 184 bytes (> 128B legacy cap)
+        assert f1.last_glsl.count("float s") == 45
+        np.testing.assert_allclose(acc1.to_numpy(), x_np + sum(scalars1), rtol=1e-5, atol=1e-5)
+
+        with vnp.fuse() as f2:
+            acc2 = x
+            for c in scalars2:
+                acc2 = acc2 + c
+        assert f2.stats["shaders_cached"] >= 1
+        np.testing.assert_allclose(acc2.to_numpy(), x_np + sum(scalars2), rtol=1e-5, atol=1e-5)
+
+    # Verify 128B cap override still executes accurately via inline scalar overflow fallback
+    monkeypatch.setenv("VKDATA_MAX_PUSH_CONSTANT_BYTES", "128")
+    assert max_push_constant_slots() == 32
+    with vnp.fuse() as f3:
+        acc3 = x
+        for c in scalars1:
+            acc3 = acc3 + c
+    assert f3.last_glsl is not None
+    assert f3.last_glsl.count("float s") <= 30
+    np.testing.assert_allclose(acc3.to_numpy(), x_np + sum(scalars1), rtol=1e-5, atol=1e-5)

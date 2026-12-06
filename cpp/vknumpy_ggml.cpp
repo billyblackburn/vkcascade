@@ -8,6 +8,7 @@
 #include "ggml-cpu.h"
 #include "ggml-vulkan.h"
 
+#include <atomic>
 #include <cstdio>
 #include <cstring>
 #include <exception>
@@ -34,6 +35,7 @@ struct VknGraph {
 namespace {
 
 std::mutex g_mutex;
+std::atomic<uint64_t> g_ggml_submit_epoch{0};
 ggml_backend_t g_backend = nullptr;
 ggml_backend_buffer_type_t g_buft = nullptr;
 ggml_gallocr_t g_galloc = nullptr;
@@ -93,6 +95,7 @@ extern "C" int vkn_internal_flush_spv_gmutex_held(void);
 
 int run_graph(ggml_context* ctx, ggml_tensor* output_node) {
     vkn_internal_flush_spv_gmutex_held();
+    vkn_internal_transfer_wait_all_unlocked();
     ggml_cgraph* gf = ggml_new_graph(ctx);
     ggml_build_forward_expand(gf, output_node);
 
@@ -102,6 +105,7 @@ int run_graph(ggml_context* ctx, ggml_tensor* output_node) {
     }
 
     ggml_status status = ggml_backend_graph_compute(g_backend, gf);
+    g_ggml_submit_epoch.fetch_add(1, std::memory_order_release);
     if (status != GGML_STATUS_SUCCESS) {
         set_error("ggml_backend_graph_compute failed");
         return -2;
@@ -149,6 +153,7 @@ int ensure_init_locked() {
 void teardown_device_locked(bool destroy_instance) {
     // 1. Flush & idle all GPU work
     vkn_internal_flush_spv_gmutex_held();
+    vkn_internal_transfer_wait_all_unlocked();
     if (g_backend) {
         ggml_backend_synchronize(g_backend);
     }
@@ -157,8 +162,9 @@ void teardown_device_locked(bool destroy_instance) {
     // 2. Tear down downstream libraries (vkshader, vkspatial) in reverse hook registration order
     vkn_ctx_run_shutdown_hooks();
 
-    // 3. Tear down vknumpy direct/SPIR-V pipelines, pools, & fences
+    // 3. Tear down vknumpy direct/SPIR-V pipelines, pools, & transfer runtime before freeing buffers/VMA
     vkn_direct_shutdown();
+    vkn_transfer_shutdown();
 
     // 4. Free live VknGraphs, VknBuffers, & g_galloc BEFORE vkn_vma_shutdown
     for (VknGraph* g : g_live_graphs) {
@@ -316,6 +322,7 @@ int vkn_set_device(int device_idx) {
         return 0;
     }
     vkn_internal_flush_spv_gmutex_held();
+    vkn_internal_transfer_wait_all_unlocked();
     if (!g_live_buffers.empty() || !g_live_graphs.empty()) {
         set_error(
             "Cannot switch Vulkan device while " + std::to_string(g_live_buffers.size()) +
@@ -387,6 +394,7 @@ int vkn_buf_upload(VknBuffer* buf, size_t offset, const void* src, size_t nbytes
     if (!buf || (!src && nbytes > 0)) return -1;
     if (nbytes == 0) return 0;
     vkn_spv_flush();
+    vkn_internal_transfer_wait_all_unlocked();
     std::lock_guard<std::mutex> lock(g_mutex);
     if (ensure_init_locked() != 0) return -1;
 
@@ -394,6 +402,7 @@ int vkn_buf_upload(VknBuffer* buf, size_t offset, const void* src, size_t nbytes
     ggml_tensor* t = ggml_new_tensor_1d(ctx, GGML_TYPE_I8, static_cast<int64_t>(nbytes));
     bind_tensor(t, buf, offset);
     ggml_backend_tensor_set(t, src, 0, nbytes);
+    g_ggml_submit_epoch.fetch_add(1, std::memory_order_release);
     ggml_free(ctx);
     return 0;
 }
@@ -402,6 +411,7 @@ int vkn_buf_download(const VknBuffer* buf, size_t offset, void* dst, size_t nbyt
     if (!buf || (!dst && nbytes > 0)) return -1;
     if (nbytes == 0) return 0;
     vkn_spv_flush();
+    vkn_internal_transfer_wait_all_unlocked();
     std::lock_guard<std::mutex> lock(g_mutex);
     if (ensure_init_locked() != 0) return -1;
 
@@ -409,6 +419,7 @@ int vkn_buf_download(const VknBuffer* buf, size_t offset, void* dst, size_t nbyt
     ggml_tensor* t = ggml_new_tensor_1d(ctx, GGML_TYPE_I8, static_cast<int64_t>(nbytes));
     bind_tensor(t, buf, offset);
     ggml_backend_tensor_get(t, dst, 0, nbytes);
+    g_ggml_submit_epoch.fetch_add(1, std::memory_order_release);
     ggml_free(ctx);
     return 0;
 }
@@ -434,12 +445,15 @@ int vkn_buf_copy(const VknBuffer* src, size_t src_off, VknBuffer* dst, size_t ds
     }
 
     // General byte-level fallback via ggml_backend_tensor_copy
+    vkn_internal_flush_spv_gmutex_held();
+    vkn_internal_transfer_wait_all_unlocked();
     ggml_context* ctx = make_graph_ctx();
     ggml_tensor* s = ggml_new_tensor_1d(ctx, GGML_TYPE_I8, static_cast<int64_t>(nbytes));
     ggml_tensor* d = ggml_new_tensor_1d(ctx, GGML_TYPE_I8, static_cast<int64_t>(nbytes));
     bind_tensor(s, src, src_off);
     bind_tensor(d, dst, dst_off);
     ggml_backend_tensor_copy(s, d);
+    g_ggml_submit_epoch.fetch_add(1, std::memory_order_release);
     ggml_free(ctx);
     return 0;
 }
@@ -1845,7 +1859,9 @@ int vkn_graph_execute(VknGraph* g) {
     if (!g || !g->compiled || !g->gf) return -1;
     std::lock_guard<std::mutex> lock(g_mutex);
     vkn_internal_flush_spv_gmutex_held();
+    vkn_internal_transfer_wait_all_unlocked();
     ggml_status status = ggml_backend_graph_compute(g_backend, g->gf);
+    g_ggml_submit_epoch.fetch_add(1, std::memory_order_release);
     if (status != GGML_STATUS_SUCCESS) {
         set_error("vkn_graph_execute: ggml_backend_graph_compute failed");
         return -2;
@@ -1868,4 +1884,8 @@ ggml_backend_t vkn_internal_get_backend() {
 
 ggml_backend_buffer_t vkn_internal_get_buffer(const VknBuffer* buf) {
     return buf ? buf->buf : nullptr;
+}
+
+uint64_t vkn_internal_ggml_epoch() {
+    return g_ggml_submit_epoch.load(std::memory_order_acquire);
 }

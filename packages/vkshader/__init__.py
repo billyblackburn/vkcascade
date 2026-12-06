@@ -1,6 +1,6 @@
 """vkshader: Zero-copy Vulkan GPU Datashader-style visualization on vknumpy."""
 
-from ._backend import hdr_bloom
+from ._backend import download_rgba_gpu, hdr_bloom, image_io_info, upload_rgba_gpu
 from .basemap import get_esri_mosaic_gpu
 from .canvas import AggResult, Canvas, ShadedImage, SpatialPoints, encode_jpeg, shade
 from .viewer import interact
@@ -11,11 +11,14 @@ __all__ = [
     "Canvas",
     "ShadedImage",
     "SpatialPoints",
+    "download_rgba_gpu",
     "encode_jpeg",
     "get_esri_mosaic_gpu",
     "hdr_bloom",
+    "image_io_info",
     "interact",
     "interact_3d",
     "render_3d",
     "shade",
+    "upload_rgba_gpu",
 ]

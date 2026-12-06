@@ -19,14 +19,29 @@ _VALIDATION_RE = re.compile(r"Validation Error:|VUID-[A-Za-z0-9_-]+", re.IGNOREC
 
 
 def _find_lavapipe_icd() -> str | None:
-    for d in ("/usr/share/vulkan/icd.d", "/etc/vulkan/icd.d"):
-        p = Path(d)
+    for p in (
+        Path(sys.prefix) / "share" / "vulkan" / "icd.d",
+        Path("/usr/share/vulkan/icd.d"),
+        Path("/etc/vulkan/icd.d"),
+    ):
         if not p.is_dir():
             continue
         for cand in sorted(p.glob("lvp_icd*.json")):
             if cand.is_file():
                 return str(cand)
     return None
+
+
+def _inject_vvl_layer_path(env: dict[str, str]) -> None:
+    if not env.get("VK_INSTANCE_LAYERS"):
+        return
+    layer_dir = Path(sys.prefix) / "share" / "vulkan" / "explicit_layer.d"
+    if not layer_dir.is_dir():
+        return
+    existing = env.get("VK_ADD_LAYER_PATH", "")
+    parts = [p for p in existing.split(os.pathsep) if p] if existing else []
+    if str(layer_dir) not in parts:
+        env["VK_ADD_LAYER_PATH"] = f"{layer_dir}{os.pathsep}{existing}" if existing else str(layer_dir)
 
 
 def _run_py_subprocess(code: str, env_overrides: dict[str, str | None]) -> subprocess.CompletedProcess[str]:
@@ -38,6 +53,7 @@ def _run_py_subprocess(code: str, env_overrides: dict[str, str | None]) -> subpr
             env.pop(k, None)
         else:
             env[k] = v
+    _inject_vvl_layer_path(env)
     return subprocess.run(
         [sys.executable, "-c", code],
         cwd=str(_REPO_ROOT),
@@ -196,6 +212,7 @@ print("REPEATED_CYCLES_OK")
     env["PYTHONPATH"] = f"{_PACKAGES_DIR}{os.pathsep}{existing_pp}" if existing_pp else str(_PACKAGES_DIR)
     env["VK_INSTANCE_LAYERS"] = "VK_LAYER_KHRONOS_validation"
     env["VKDATA_ALLOW_CPU_VULKAN"] = "1"
+    _inject_vvl_layer_path(env)
     proc = subprocess.run(
         [sys.executable, str(script)],
         cwd=str(_REPO_ROOT),

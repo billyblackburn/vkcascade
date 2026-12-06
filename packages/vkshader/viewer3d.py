@@ -11,7 +11,7 @@ import numpy as np
 import traitlets
 import vknumpy as vnp
 
-from ._backend import render_3d_gpu
+from ._backend import download_rgba_gpu, render_3d_gpu
 from .basemap import get_esri_mosaic_gpu
 from .canvas import ShadedImage, _CAT_CODES_CACHE, _build_palette_gpu, _extract_gpu_col
 
@@ -189,7 +189,7 @@ def render_3d(
         alpha=float(alpha) / 255.0,
         bg=bg_gpu, uv_rect=uv_rect,
     )
-    rgba = rgba_gpu.to_numpy().view(np.uint8).reshape(height, width, 4)
+    rgba = download_rgba_gpu(rgba_gpu)
     return ShadedImage(rgba=rgba, x_range=sq_xr, y_range=sq_yr)
 
 

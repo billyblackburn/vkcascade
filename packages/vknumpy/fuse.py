@@ -14,8 +14,10 @@ compute shader with:
 
 from __future__ import annotations
 
+import ctypes
 import functools
 import math
+import os
 import struct
 import threading
 import weakref
@@ -23,7 +25,12 @@ from typing import Any, Dict, List, Optional, Sequence, Tuple, Union
 
 import numpy as _np
 
-from ._backend import DeviceBuffer
+from ._backend import (
+    DeviceBuffer,
+    VknDeviceCapabilitiesC,
+    lib,
+    register_device_reset_hook,
+)
 from .device import is_vulkan_available
 from .kernel import _compile_glsl_to_spirv
 from .ndarray import ndarray
@@ -31,6 +38,54 @@ from .ndarray import ndarray
 _TLS = threading.local()
 
 _MAX_PC_SLOTS = 32  # Vulkan guaranteed minimum maxPushConstantsSize = 128 bytes (32 x 4B)
+_MIN_PC_SLOTS = 32
+_MAX_PC_SLOTS_CAP = 256
+_RESOLVED_MAX_PC_SLOTS: Optional[int] = None
+_PC_RESET_HOOK_REGISTERED = False
+
+
+_FUSE_FP_SPV_CACHE: Dict[Tuple[str, str], bytes] = {}
+
+
+def _reset_max_pc_slots() -> None:
+    global _RESOLVED_MAX_PC_SLOTS
+    _RESOLVED_MAX_PC_SLOTS = None
+    _FUSE_FP_SPV_CACHE.clear()
+
+
+def max_push_constant_slots() -> int:
+    """Return the active 4-byte push-constant slot budget for fused shaders."""
+    override = os.environ.get("VKDATA_MAX_PUSH_CONSTANT_BYTES", "").strip()
+    if override:
+        try:
+            byte_limit = int(override)
+        except ValueError as exc:
+            raise ValueError(
+                f"Invalid VKDATA_MAX_PUSH_CONSTANT_BYTES={override!r}; expected integer bytes"
+            ) from exc
+        return max(_MIN_PC_SLOTS, min(byte_limit // 4, _MAX_PC_SLOTS_CAP))
+
+    global _RESOLVED_MAX_PC_SLOTS, _PC_RESET_HOOK_REGISTERED
+    if _RESOLVED_MAX_PC_SLOTS is not None:
+        return _RESOLVED_MAX_PC_SLOTS
+
+    try:
+        if not _PC_RESET_HOOK_REGISTERED:
+            register_device_reset_hook(_reset_max_pc_slots)
+            _PC_RESET_HOOK_REGISTERED = True
+
+        caps = VknDeviceCapabilitiesC()
+        rc = int(lib().vkn_device_capabilities(ctypes.byref(caps)))
+        if rc == 0 and caps.max_push_constants_size >= 128:
+            slots = max(
+                _MIN_PC_SLOTS,
+                min(int(caps.max_push_constants_size) // 4, _MAX_PC_SLOTS_CAP),
+            )
+            _RESOLVED_MAX_PC_SLOTS = slots
+            return slots
+    except Exception:
+        pass
+    return _MIN_PC_SLOTS
 _REDUCE_WG = 256
 
 _REDUCE_OPS = {"reduce_sum", "reduce_mean", "reduce_max", "reduce_min", "reduce_prod"}
@@ -357,9 +412,18 @@ def _fmt_float(val: float) -> str:
 class _ShaderBuilder:
     """Lowers an elementwise or reduction subgraph into GLSL 450 + runtime push constants."""
 
-    def __init__(self, out_shape: Tuple[int, ...], index_expr: str = "idx") -> None:
+    def __init__(
+        self,
+        out_shape: Tuple[int, ...],
+        index_expr: str = "idx",
+        *,
+        max_pc_slots: Optional[int] = None,
+        precise_floats: bool = False,
+    ) -> None:
         self.out_shape = out_shape
         self.index_expr = index_expr
+        self.max_pc_slots = int(max_pc_slots) if max_pc_slots is not None else max_push_constant_slots()
+        self._float_kw = "precise float" if precise_floats else "float"
         self.inputs: List[ndarray] = []
         self._input_map: Dict[Tuple[int, int, Tuple[int, ...], str], int] = {}
         self.pc_fields: List[Tuple[str, str, Any]] = []  # (name, "int"|"float", runtime_val)
@@ -374,7 +438,7 @@ class _ShaderBuilder:
         return f"v{self._var_counter}"
 
     def add_pc(self, name: str, glsl_type: str, val: Any) -> str:
-        if len(self.pc_fields) < _MAX_PC_SLOTS:
+        if len(self.pc_fields) < self.max_pc_slots:
             self.pc_fields.append((name, glsl_type, val))
             return f"pc.{name}"
         if glsl_type == "int":
@@ -428,7 +492,7 @@ class _ShaderBuilder:
 
     def emit_value(self, x: Any) -> str:
         if _is_scalar(x):
-            if self._inline_scalars or len(self.pc_fields) >= _MAX_PC_SLOTS - 2:
+            if self._inline_scalars or len(self.pc_fields) >= self.max_pc_slots - 2:
                 return _fmt_float(float(x))
             return self.add_pc(f"s{len(self.pc_fields)}", "float", float(x))
 
@@ -436,7 +500,7 @@ class _ShaderBuilder:
         if x._lazy is None:
             v = self._new_var()
             expr = self.bind_input(x)
-            self.lines.append(f"    float {v} = {expr};")
+            self.lines.append(f"    {self._float_kw} {v} = {expr};")
             return v
 
         node = x._lazy
@@ -449,14 +513,14 @@ class _ShaderBuilder:
             realize(x)
             v = self._new_var()
             expr = self.bind_input(x)
-            self.lines.append(f"    float {v} = {expr};")
+            self.lines.append(f"    {self._float_kw} {v} = {expr};")
             return v
 
         self.nodes_fused += 1
         a_vars = [self.emit_value(arg) for arg in node.args]
         v = self._new_var()
         expr = self._op_expr(node.op, a_vars)
-        self.lines.append(f"    float {v} = {expr};")
+        self.lines.append(f"    {self._float_kw} {v} = {expr};")
         self._cse[nid] = v
         return v
 
@@ -557,12 +621,32 @@ def _record_shader_stats(glsl: str, nodes_fused: int, n_outputs: int, was_cached
         ctx.stats["shaders_compiled"] += 1
 
 
-def _compile_cached(glsl: str) -> Tuple[bytes, bool]:
-    import hashlib
-    from .kernel import _SPV_MEM_CACHE
-    key = hashlib.sha256(glsl.encode("utf-8")).hexdigest()
+def _active_fuse_options() -> Tuple[str, bool, object]:
+    ctx = _active_ctx()
+    if ctx is None:
+        return "default", False, "default"
+    return ctx.fp_mode, ctx.expect_assume, ctx.robustness
+
+
+def _compile_cached(glsl: str, fp_mode: str = "default") -> Tuple[bytes, bool]:
+    from ._spirv_rewrite import is_float_controls2_active, maybe_apply_float_controls2, normalize_fp_mode
+    from .kernel import _SPV_MEM_CACHE, _spv_cache_key, resolve_spirv_target_env
+
+    mode = normalize_fp_mode(fp_mode)
+    target_env = resolve_spirv_target_env()
+    key = _spv_cache_key(glsl, target_env)
+    if mode != "default" and is_float_controls2_active():
+        fp_key = (key, mode)
+        cached_fp = _FUSE_FP_SPV_CACHE.get(fp_key)
+        if cached_fp is not None:
+            return cached_fp, True
+        raw_spv = _compile_glsl_to_spirv(glsl, target_env=target_env)
+        rewritten = maybe_apply_float_controls2(raw_spv, mode)
+        _FUSE_FP_SPV_CACHE[fp_key] = rewritten
+        return rewritten, False
+
     was_cached = key in _SPV_MEM_CACHE
-    spv = _compile_glsl_to_spirv(glsl)
+    spv = _compile_glsl_to_spirv(glsl, target_env=target_env)
     return spv, was_cached
 
 
@@ -589,8 +673,14 @@ def _realize_elementwise_group(targets: List[ndarray]) -> None:
             t._lazy = None
         return
 
+    from ._spirv_rewrite import is_expect_assume_active, is_float_controls2_active
+
+    fp_mode, req_ea, robustness = _active_fuse_options()
+    use_ea = bool(req_ea and is_expect_assume_active())
+    use_precise = (fp_mode == "strict" and not is_float_controls2_active())
+
     try:
-        builder = _ShaderBuilder(out_shape, index_expr="idx")
+        builder = _ShaderBuilder(out_shape, index_expr="idx", precise_floats=use_precise)
         builder.add_pc("n", "int", n_elems)
         out_vars = [builder.emit_value(t) for t in targets]
     except NotImplementedError:
@@ -606,40 +696,34 @@ def _realize_elementwise_group(targets: List[ndarray]) -> None:
             t._lazy = None
         return
 
+    n_in = len(builder.inputs)
+    pc_lines = builder.pc_block()
     lines = [
-        "#version 450",
+        *(["#version 450", "#extension GL_EXT_expect_assume : require"] if use_ea else ["#version 450"]),
         "layout(local_size_x = 256, local_size_y = 1, local_size_z = 1) in;",
         "",
-    ]
-    n_in = len(builder.inputs)
-    for i in range(n_in):
-        lines.append(f"layout(set = 0, binding = {i}) readonly buffer In{i} {{ float in{i}[]; }};")
-    for j in range(len(targets)):
-        lines.append(f"layout(set = 0, binding = {n_in + j}) writeonly buffer Out{j} {{ float out{j}[]; }};")
-    pc_lines = builder.pc_block()
-    if pc_lines:
-        lines.append("")
-        lines.extend(pc_lines)
-    lines.extend([
+        *[f"layout(set = 0, binding = {i}) readonly buffer In{i} {{ float in{i}[]; }};" for i in range(n_in)],
+        *[f"layout(set = 0, binding = {n_in + j}) writeonly buffer Out{j} {{ float out{j}[]; }};" for j in range(len(targets))],
+        *(["", *pc_lines] if pc_lines else []),
         "",
         "void main() {",
         "    int idx = int(gl_GlobalInvocationID.x);",
-        "    if (idx >= pc.n) return;",
-    ])
+        *(["    assumeEXT(pc.n > 0);", "    if (!expectEXT(idx < pc.n, true)) return;"] if use_ea else ["    if (idx >= pc.n) return;"]),
+    ]
     lines.extend(builder.lines)
     for j, ov in enumerate(out_vars):
         lines.append(f"    out{j}[idx] = {ov};")
     lines.append("}")
     glsl = "\n".join(lines) + "\n"
 
-    spv, was_cached = _compile_cached(glsl)
+    spv, was_cached = _compile_cached(glsl, fp_mode=fp_mode)
     out_arrs = [ndarray._empty_uninit(out_shape, _np.float32) for _ in targets]
     buf_args = list(builder.inputs) + out_arrs
     push_data = builder.pack_push_constants()
     gx = (n_elems + 255) // 256
 
     from ._backend import dispatch_spv_gpu
-    dispatch_spv_gpu(spv, buf_args, push_data, (gx, 1, 1))
+    dispatch_spv_gpu(spv, buf_args, push_data, (gx, 1, 1), robustness=robustness)
 
     for t, out_a in zip(targets, out_arrs):
         if t._lazy is not None:
@@ -684,13 +768,17 @@ def _realize_reduction(target: ndarray) -> None:
     is_mean = op == "reduce_mean"
 
     from ._backend import dispatch_spv_gpu
+    from ._spirv_rewrite import is_float_controls2_active
+
+    fp_mode, _, robustness = _active_fuse_options()
+    use_precise = (fp_mode == "strict" and not is_float_controls2_active())
 
     if axis is not None:
         # Last-axis row reduction: 1 workgroup of 256 threads per row
         cols = src._shape[-1]
         rows = src.size // cols
         try:
-            builder = _ShaderBuilder(src._shape, index_expr="idx")
+            builder = _ShaderBuilder(src._shape, index_expr="idx", precise_floats=use_precise)
             builder.add_pc("rows", "int", rows)
             builder.add_pc("cols", "int", cols)
             val_var = builder.emit_value(src)
@@ -746,9 +834,9 @@ def _realize_reduction(target: ndarray) -> None:
             "}",
         ])
         glsl = "\n".join(lines) + "\n"
-        spv, was_cached = _compile_cached(glsl)
+        spv, was_cached = _compile_cached(glsl, fp_mode=fp_mode)
         out_arr = ndarray._empty_uninit(target._shape, _np.float32)
-        dispatch_spv_gpu(spv, list(builder.inputs) + [out_arr], builder.pack_push_constants(), (rows, 1, 1))
+        dispatch_spv_gpu(spv, list(builder.inputs) + [out_arr], builder.pack_push_constants(), (rows, 1, 1), robustness=robustness)
         node.realized_buf = out_arr._buf_storage
         target._buf_storage = out_arr._buf_storage
         target._lazy = None
@@ -761,7 +849,7 @@ def _realize_reduction(target: ndarray) -> None:
     num_groups = min(256, (n_elems + _REDUCE_WG - 1) // _REDUCE_WG) if two_stage else 1
 
     try:
-        builder = _ShaderBuilder(src._shape, index_expr="idx")
+        builder = _ShaderBuilder(src._shape, index_expr="idx", precise_floats=use_precise)
         builder.add_pc("n", "int", n_elems)
         val_var = builder.emit_value(src)
     except NotImplementedError:
@@ -817,11 +905,11 @@ def _realize_reduction(target: ndarray) -> None:
         lines.append(f"        out0[0] = {'sdata[0] / float(pc.n)' if is_mean else 'sdata[0]'};")
     lines.extend(["    }", "}"])
     glsl = "\n".join(lines) + "\n"
-    spv, was_cached = _compile_cached(glsl)
+    spv, was_cached = _compile_cached(glsl, fp_mode=fp_mode)
 
     if not two_stage:
         out_arr = ndarray._empty_uninit(target._shape, _np.float32)
-        dispatch_spv_gpu(spv, list(builder.inputs) + [out_arr], builder.pack_push_constants(), (1, 1, 1))
+        dispatch_spv_gpu(spv, list(builder.inputs) + [out_arr], builder.pack_push_constants(), (1, 1, 1), robustness=robustness)
         node.realized_buf = out_arr._buf_storage
         target._buf_storage = out_arr._buf_storage
         target._lazy = None
@@ -830,7 +918,7 @@ def _realize_reduction(target: ndarray) -> None:
 
     # Stage 1 -> tiny ~1 KB partial buffer
     partials = ndarray._empty_uninit((num_groups,), _np.float32)
-    dispatch_spv_gpu(spv, list(builder.inputs) + [partials], builder.pack_push_constants(), (num_groups, 1, 1))
+    dispatch_spv_gpu(spv, list(builder.inputs) + [partials], builder.pack_push_constants(), (num_groups, 1, 1), robustness=robustness)
     _record_shader_stats(glsl, builder.nodes_fused + 1, 0, was_cached)
 
     # Stage 2 -> reduce <= 256 partials into final scalar
@@ -864,9 +952,9 @@ def _realize_reduction(target: ndarray) -> None:
         "}",
     ]
     s2_glsl = "\n".join(s2_lines) + "\n"
-    s2_spv, s2_cached = _compile_cached(s2_glsl)
+    s2_spv, s2_cached = _compile_cached(s2_glsl, fp_mode=fp_mode)
     out_arr = ndarray._empty_uninit(target._shape, _np.float32)
-    dispatch_spv_gpu(s2_spv, [partials, out_arr], struct.pack("<ii", num_groups, n_elems), (1, 1, 1))
+    dispatch_spv_gpu(s2_spv, [partials, out_arr], struct.pack("<ii", num_groups, n_elems), (1, 1, 1), robustness=robustness)
     node.realized_buf = out_arr._buf_storage
     target._buf_storage = out_arr._buf_storage
     target._lazy = None
@@ -929,8 +1017,22 @@ class fuse:
             return vnp.exp(-((x - mu) ** 2) / (2.0 * s ** 2))
     """
 
-    def __init__(self, fn: Optional[Any] = None) -> None:
+    def __init__(
+        self,
+        fn: Optional[Any] = None,
+        *,
+        fp_mode: str = "default",
+        expect_assume: bool = False,
+        robustness: object = "default",
+    ) -> None:
+        from ._backend import _parse_robustness
+        from ._spirv_rewrite import normalize_fp_mode
+
         self._fn = fn
+        self.fp_mode = normalize_fp_mode(fp_mode)
+        self.expect_assume = bool(expect_assume)
+        _parse_robustness(robustness)
+        self.robustness = robustness
         self._tracked: List[weakref.ref] = []
         self.last_glsl: Optional[str] = None
         self.generated_shaders: List[str] = []
@@ -977,11 +1079,20 @@ class fuse:
 
     def __call__(self, *args: Any, **kwargs: Any) -> Any:
         if self._fn is None:
-            # Used as @vnp.fuse()
+            # Used as @vnp.fuse(...)
             if len(args) == 1 and callable(args[0]) and not kwargs:
-                return fuse(args[0])
+                return fuse(
+                    args[0],
+                    fp_mode=self.fp_mode,
+                    expect_assume=self.expect_assume,
+                    robustness=self.robustness,
+                )
             raise TypeError("fuse() expects a callable when used as a decorator")
-        with fuse() as ctx:
+        with fuse(
+            fp_mode=self.fp_mode,
+            expect_assume=self.expect_assume,
+            robustness=self.robustness,
+        ) as ctx:
             res = self._fn(*args, **kwargs)
             if isinstance(res, ndarray):
                 realize(res)

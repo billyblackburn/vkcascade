@@ -214,7 +214,9 @@ from .ops import (
 )
 from .kernel import (
     VulkanKernel,
+    assume,
     barrier,
+    expect,
     global_id_x,
     global_id_y,
     global_id_z,
@@ -230,12 +232,22 @@ from .kernel import (
     local_id_z,
     shared_array,
 )
+from .slang import (
+    SlangKernel,
+    compile_slang_to_spirv,
+    compile_slang_with_reflection,
+    is_slang_available,
+    load_slang_kernel,
+    slang_compiler_info,
+    slang_kernel,
+)
 from .fuse import (
     fuse,
     is_fusing,
     realize,
 )
 from ._backend import (
+    HostImage2D,
     batch,
     flush,
 )

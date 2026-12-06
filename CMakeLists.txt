@@ -19,14 +19,19 @@ set(GGML_BUILD_TESTS OFF CACHE BOOL "" FORCE)
 set(GGML_BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
 set(GGML_STATIC ON CACHE BOOL "" FORCE)
 
+if(NOT Vulkan_INCLUDE_DIR AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/third_party/vulkan-include/vulkan/vulkan.h")
+    set(Vulkan_INCLUDE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/third_party/vulkan-include" CACHE PATH "Vulkan 1.4+ headers")
+endif()
+
 add_subdirectory(third_party/llama.cpp/ggml)
 
 find_program(GLSLANG_VALIDATOR glslangValidator REQUIRED)
+set(VKN_SHADER_TARGET_ENV "vulkan1.2" CACHE STRING "glslangValidator --target-env for built-in AOT shaders (vulkan1.2 preserves 1.2/1.3/MoltenVK fallback; override with vulkan1.3/vulkan1.4 as needed)")
 
 function(vkn_add_shader SHADER_SRC VAR_NAME OUT_HEADER)
     add_custom_command(
         OUTPUT "${OUT_HEADER}"
-        COMMAND "${GLSLANG_VALIDATOR}" -V --vn "${VAR_NAME}" -o "${OUT_HEADER}" "${SHADER_SRC}"
+        COMMAND "${GLSLANG_VALIDATOR}" -V --target-env "${VKN_SHADER_TARGET_ENV}" --vn "${VAR_NAME}" -o "${OUT_HEADER}" "${SHADER_SRC}"
         DEPENDS "${SHADER_SRC}"
         COMMENT "Compiling Vulkan shader ${SHADER_SRC} -> ${OUT_HEADER}"
     )
@@ -47,6 +52,7 @@ set(VKNUMPY_SOURCES
     cpp/vknumpy_context.cpp
     cpp/vknumpy_ggml.cpp
     cpp/vknumpy_ncnn.cpp
+    cpp/vknumpy_transfer.cpp
     cpp/vknumpy_vk_direct.cpp
     cpp/vknumpy_vma.cpp
     cpp/vknumpy_caps.cpp

@@ -11,7 +11,7 @@ import numpy as np
 from PIL import Image
 import vknumpy as vnp
 
-from ._backend import raster_lines_gpu, shade_aux_rgba_gpu, shade_rgba_gpu
+from ._backend import download_rgba_gpu, raster_lines_gpu, shade_aux_rgba_gpu, shade_rgba_gpu
 from .basemap import get_esri_mosaic_gpu, get_tile_mosaic_gpu
 
 _CAT_CODES_CACHE: dict = {}
@@ -384,5 +384,5 @@ def shade(
         )
     else:
         raise ValueError(f"Unsupported agg.mode={agg.mode!r}")
-    rgba = rgba_gpu.to_numpy().view(np.uint8).reshape(h, w, 4)
+    rgba = download_rgba_gpu(rgba_gpu)
     return ShadedImage(rgba=rgba, x_range=agg.x_range, y_range=agg.y_range)
