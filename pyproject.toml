@@ -5,7 +5,7 @@ build-backend = "scikit_build_core.build"
 [project]
 name = "vkcascade"
 version = "0.1.0a2"
-description = "Learn how Machine Learning, Feature Selection, and Deep Learning work on the GPU you already own via Vulkan — no ROCm or modern CUDA GPU required"
+description = "Python packages for hands-on GPU computing with the Khronos Group's Vulkan API and a Pythonic GPU kernel language that targets Khronos SPIR-V through GLSL or Slang"
 readme = "README.md"
 license = { text = "MIT" }
 requires-python = ">=3.10"

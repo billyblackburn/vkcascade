@@ -1,11 +1,11 @@
-# `vkcascade` — Hands-On Machine Learning, Deep Learning & Scientific Computing on Open Vulkan
+# `vkcascade` — Python Packages for Hands-On GPU Computing with the Khronos Group's Vulkan API and a Pythonic GPU Kernel Language that Targets Khronos SPIR-V through GLSL or Slang
 
 [![CI](https://github.com/billyblackburn/vkcascade/actions/workflows/ci.yml/badge.svg)](https://github.com/billyblackburn/vkcascade/actions/workflows/ci.yml)
 
 > **Read the Interactive Online Book:** **[https://billyblackburn.github.io/vkcascade/](https://billyblackburn.github.io/vkcascade/)**  
 > **[API Reference (20 Packages)](https://billyblackburn.github.io/vkcascade/reference.html)** &nbsp;|&nbsp; **[Interactive Glossary](https://billyblackburn.github.io/vkcascade/glossary.html)** &nbsp;|&nbsp; **[GPU Benchmarks vs. NVIDIA](https://billyblackburn.github.io/vkcascade/chapters/bonus_gpu_benchmarks.html)** &nbsp;|&nbsp; **[Roadmap](ROADMAP.md)**
 
-`vkcascade` is a **pure-Vulkan 1.3+** GPU computing toolkit (**20 packages**, zero CUDA, zero ROCm) paired with an interactive, follow-along online book. Everything runs live on the Vulkan GPU you already own — **Steam Deck, AMD APUs/Radeon, Intel Arc/iGPU, NVIDIA, or Apple Silicon (MoltenVK)**.
+`vkcascade` is a **cross-vendor Khronos Vulkan 1.3+** GPU computing toolkit (**20 packages**) paired with an interactive, follow-along online book. Everything runs live on the Vulkan GPU you already own — **Steam Deck, AMD APUs/Radeon, Intel Arc/iGPU, NVIDIA, or Apple Silicon (MoltenVK)**.
 
 ---
 
