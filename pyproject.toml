@@ -3,7 +3,7 @@ requires = ["scikit-build-core>=0.10"]
 build-backend = "scikit_build_core.build"
 
 [project]
-name = "vkdata"
+name = "vkcascade"
 version = "0.1.0a1"
 description = "Learn how Machine Learning, Feature Selection, and Deep Learning work on the GPU you already own via Vulkan — no ROCm or modern CUDA GPU required"
 readme = "README.md"
@@ -32,14 +32,14 @@ viz = ["pillow>=10.0", "requests>=2.31", "ipywidgets>=8.0", "anywidget>=0.9"]
 all = ["pyarrow>=15.0", "pillow>=10.0", "requests>=2.31", "ipywidgets>=8.0", "anywidget>=0.9"]
 
 [project.urls]
-Homepage = "https://github.com/billyblackburn/vkdata"
-Repository = "https://github.com/billyblackburn/vkdata"
+Homepage = "https://github.com/billyblackburn/vkcascade"
+Repository = "https://github.com/billyblackburn/vkcascade"
 
 [tool.scikit-build]
 cmake.version = ">=3.26"
 cmake.build-type = "Release"
 ninja.make-fallback = false
-install.components = ["vkdata"]
+install.components = ["vkcascade"]
 wheel.packages = [
     "packages/vknumpy",
     "packages/vkpandas",

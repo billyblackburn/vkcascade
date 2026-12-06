@@ -420,7 +420,7 @@ def run_interactive_window(n: int = NUM_BODIES, preset: str = "barred_vs_ring") 
     def on_gui(app_, fig_id, ev):
         dvz.gui_pos(dvz.vec2(16, 16), dvz.vec2(0, 0))
         dvz.gui_size(dvz.vec2(290, 315))
-        dvz.gui_begin(b"vkdata + Datoviz HDR N-Body", 0)
+        dvz.gui_begin(b"vkcascade + Datoviz HDR N-Body", 0)
         dvz.gui_checkbox(b"Running", ctypes.byref(c_running))
         dvz.gui_slider(b"Gravity G", 0.005, 0.12, ctypes.byref(c_G))
         dvz.gui_slider(b"Steps/Frame", 1.0, 6.0, ctypes.byref(c_steps))

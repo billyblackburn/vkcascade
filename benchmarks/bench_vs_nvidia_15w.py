@@ -1,4 +1,4 @@
-"""Repeatable Vulkan GPU benchmark comparing vkdata (15W Vulkan) vs. NVIDIA Jetson Orin Nano 8GB (15W Strict FP32 CUDA).
+"""Repeatable Vulkan GPU benchmark comparing vkcascade (15W Vulkan) vs. NVIDIA Jetson Orin Nano 8GB (15W Strict FP32 CUDA).
 
 Run with:
     PYTHONPATH=packages pixi run python benchmarks/bench_vs_nvidia_15w.py

@@ -59,7 +59,7 @@ def _fetch_one_tile(
         resp = _HTTP_SESSION.get(
             url_tpl.format(z=zoom, y=ty, x=tx),
             timeout=5,
-            headers={"User-Agent": "vkdata-vkshader/0.1 (https://github.com/billyblackburn/vkdata)"},
+            headers={"User-Agent": "vkcascade-vkshader/0.1 (https://github.com/billyblackburn/vkcascade)"},
         )
         resp.raise_for_status()
     except requests.RequestException:

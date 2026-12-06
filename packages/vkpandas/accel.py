@@ -112,7 +112,7 @@ def _build_proxy_module(real_pd: types.ModuleType | None) -> types.ModuleType:
     mod.__file__ = __file__
     mod.__package__ = "pandas"
     mod.__path__ = []
-    mod.__vkdata_accel__ = True
+    mod.__vkcascade_accel__ = True
     mod.__version__ = getattr(real_pd, "__version__", f"{_vpd.__version__}+vkpandas")
 
     gpu_exports = {
@@ -208,7 +208,7 @@ def install() -> None:
         return
 
     _orig_pandas = sys.modules.get("pandas")
-    if _orig_pandas is not None and not getattr(_orig_pandas, "__vkdata_accel__", False):
+    if _orig_pandas is not None and not getattr(_orig_pandas, "__vkcascade_accel__", False):
         _real_pandas = _orig_pandas
     else:
         try:

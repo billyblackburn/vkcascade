@@ -211,7 +211,7 @@ print("REPEATED_CYCLES_OK")
     existing_pp = env.get("PYTHONPATH", "")
     env["PYTHONPATH"] = f"{_PACKAGES_DIR}{os.pathsep}{existing_pp}" if existing_pp else str(_PACKAGES_DIR)
     env["VK_INSTANCE_LAYERS"] = "VK_LAYER_KHRONOS_validation"
-    env["VKDATA_ALLOW_CPU_VULKAN"] = "1"
+    env["VKCASCADE_ALLOW_CPU_VULKAN"] = "1"
     _inject_vvl_layer_path(env)
     proc = subprocess.run(
         [sys.executable, str(script)],
@@ -256,7 +256,7 @@ print("PREINIT_ENUM_OK")
         code,
         {
             "VK_INSTANCE_LAYERS": "VK_LAYER_KHRONOS_validation",
-            "VKDATA_ALLOW_CPU_VULKAN": "1",
+            "VKCASCADE_ALLOW_CPU_VULKAN": "1",
         },
     )
     assert proc.returncode == 0, f"Subprocess failed (rc={proc.returncode}):\nSTDOUT:\n{proc.stdout}\nSTDERR:\n{proc.stderr}"
@@ -287,6 +287,8 @@ else:
             "VK_DRIVER_FILES": lvp_icd,
             "VK_ICD_FILENAMES": lvp_icd,
             "VK_INSTANCE_LAYERS": "VK_LAYER_KHRONOS_validation",
+            "VKCASCADE_ALLOW_CPU_VULKAN": None,
+            "VKCASCADE_VISIBLE_DEVICES": None,
             "VKDATA_ALLOW_CPU_VULKAN": None,
             "VKDATA_VISIBLE_DEVICES": None,
             "GGML_VK_VISIBLE_DEVICES": None,
@@ -342,8 +344,8 @@ print("CAT_CODES_RESET_OK")
         code,
         {
             "VK_INSTANCE_LAYERS": "VK_LAYER_KHRONOS_validation",
-            "VKDATA_ALLOW_CPU_VULKAN": "1",
-            "VKDATA_VISIBLE_DEVICES": "0,0",
+            "VKCASCADE_ALLOW_CPU_VULKAN": "1",
+            "VKCASCADE_VISIBLE_DEVICES": "0,0",
         },
     )
     assert proc.returncode == 0, f"Subprocess failed (rc={proc.returncode}):\nSTDOUT:\n{proc.stdout}\nSTDERR:\n{proc.stderr}"

@@ -78,8 +78,16 @@ struct TransferState {
 std::mutex g_transfer_mutex;
 TransferState g_xfer;
 
-bool env_truthy(const char* name) {
-    const char* v = std::getenv(name);
+const char* vkn_getenv(const char* primary, const char* legacy = nullptr) {
+    if (const char* v = std::getenv(primary); v && v[0]) return v;
+    if (legacy) {
+        if (const char* v = std::getenv(legacy); v && v[0]) return v;
+    }
+    return nullptr;
+}
+
+bool env_truthy(const char* name, const char* legacy = nullptr) {
+    const char* v = vkn_getenv(name, legacy);
     if (!v || !v[0]) return false;
     return std::strcmp(v, "1") == 0 ||
            std::strcmp(v, "true") == 0 ||
@@ -113,7 +121,7 @@ bool probe_host_image_copy_layouts(VkInstance inst, VkPhysicalDevice phys, const
     (void)en;
     return false;
 #else
-    if (!en || !en->ext_host_image_copy || env_truthy("VKDATA_DISABLE_HOST_IMAGE_COPY")) {
+    if (!en || !en->ext_host_image_copy || env_truthy("VKCASCADE_DISABLE_HOST_IMAGE_COPY", "VKDATA_DISABLE_HOST_IMAGE_COPY")) {
         return false;
     }
     const VknDeviceDispatch* disp = vkn_ctx_device_dispatch();
@@ -202,10 +210,10 @@ bool ensure_transfer_locked() {
     g_xfer.dedicated_queue = vkn_ctx_has_dedicated_transfer_queue();
     g_xfer.use_sync2 = (en && en->khr_synchronization2 && disp &&
                         disp->cmdPipelineBarrier2 && disp->queueSubmit2 &&
-                        !env_truthy("VKDATA_DISABLE_SYNC2"));
+                        !env_truthy("VKCASCADE_DISABLE_SYNC2", "VKDATA_DISABLE_SYNC2"));
     g_xfer.use_timeline = (en && en->khr_timeline_semaphore && disp &&
                            disp->waitSemaphores && disp->getSemaphoreCounterValue &&
-                           !env_truthy("VKDATA_DISABLE_TIMELINE_SEMAPHORE"));
+                           !env_truthy("VKCASCADE_DISABLE_TIMELINE_SEMAPHORE", "VKDATA_DISABLE_TIMELINE_SEMAPHORE"));
     g_xfer.host_image_copy_ok = probe_host_image_copy_layouts(inst, phys, en);
 
     VkCommandPoolCreateInfo cp_ci{};

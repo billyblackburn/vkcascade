@@ -27,7 +27,7 @@ def load_earthquakes(data_dir: str | Path | None = None):
     cache_dir.mkdir(parents=True, exist_ok=True)
     csv_path = cache_dir / "usgs_earthquakes_2.5_month.csv"
     if not csv_path.exists() or csv_path.stat().st_size < 5000:
-        req = urllib.request.Request(_USGS_URL, headers={"User-Agent": "vkdata-book/1.0"})
+        req = urllib.request.Request(_USGS_URL, headers={"User-Agent": "vkcascade-book/1.0"})
         with urllib.request.urlopen(req, timeout=20) as r:
             csv_path.write_bytes(r.read())
 

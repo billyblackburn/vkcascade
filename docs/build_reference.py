@@ -1,4 +1,4 @@
-"""Generate docs/reference.html: Live, searchable Vulkan Vivid API Reference for all 20 vkdata packages."""
+"""Generate docs/reference.html: Live, searchable Vulkan Vivid API Reference for all 20 vkcascade packages."""
 from __future__ import annotations
 
 import html as html_lib
@@ -553,7 +553,7 @@ def build_reference() -> Tuple[int, int]:
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..600&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
-  <title>vkdata API Reference ({len(PACKAGES)} Vulkan GPU Packages)</title>
+  <title>vkcascade API Reference ({len(PACKAGES)} Vulkan GPU Packages)</title>
   <link rel="stylesheet" href="book.css" />
   <script src="book.js"></script>
   <style>
@@ -658,7 +658,7 @@ def build_reference() -> Tuple[int, int]:
       <div class="nav-group">
         <a href="index.html">&larr; Book Home</a>
       </div>
-      <span class="nav-title">vkdata API Reference &middot; {len(PACKAGES)} Packages</span>
+      <span class="nav-title">vkcascade API Reference &middot; {len(PACKAGES)} Packages</span>
       <div class="nav-group">
         <a class="gloss" href="glossary.html">Acronym Glossary &rarr;</a>
       </div>
@@ -667,7 +667,7 @@ def build_reference() -> Tuple[int, int]:
 
   <main class="wrap">
     <section class="ref-hero">
-      <h1><code>vkdata</code> Toolset API Reference</h1>
+      <h1><code>vkcascade</code> Toolset API Reference</h1>
       <p class="sub">
         Auto-generated directly from live source across all <strong>{len(PACKAGES)} pure-Vulkan GPU packages</strong>
         ({total_entries} top-level classes &amp; functions + {total_methods} class methods).

@@ -60,7 +60,7 @@ test('serves book home, shared theme assets, glossary, reference, and domain-tag
     const chapter = await fetch(`${baseUrl}/chapters/00_the_perceptron.html`);
     assert.equal(chapter.status, 200);
     const chHtml = await chapter.text();
-    assert.match(chHtml, /<title>Foundations &middot; The Perceptron &mdash; vkdata Book<\/title>/);
+    assert.match(chHtml, /<title>Foundations &middot; The Perceptron &mdash; vkcascade Book<\/title>/);
     assert.doesNotMatch(chHtml, /Part [12ABC]:/);
     assert.match(chHtml, /data-domain="foundations"/);
     assert.match(chHtml, /\.\.\/book\.css/);
@@ -73,7 +73,7 @@ test('serves book home, shared theme assets, glossary, reference, and domain-tag
     const quantum = await fetch(`${baseUrl}/chapters/17_quantum_circuits_and_grover.html`);
     assert.equal(quantum.status, 200);
     const qHtml = await quantum.text();
-    assert.match(qHtml, /<title>Quantum Computing &middot; Statevectors, QFT &amp; Grover &mdash; vkdata Book<\/title>/);
+    assert.match(qHtml, /<title>Quantum Computing &middot; Statevectors, QFT &amp; Grover &mdash; vkcascade Book<\/title>/);
     assert.doesNotMatch(qHtml, /Part [12ABC]:/);
     assert.match(qHtml, /data-domain="quantum"/);
     assert.match(qHtml, /#0d1326/);

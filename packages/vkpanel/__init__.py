@@ -1,4 +1,4 @@
-"""vkpanel: Lightweight HoloViz Panel-style reactive dashboards for vkdata."""
+"""vkpanel: Lightweight HoloViz Panel-style reactive dashboards for vkcascade."""
 
 from . import playgrounds, widgets
 from .layout import BoundPane, Card, Column, Markdown, Pane, Row, Tabs, bind

@@ -238,7 +238,7 @@ assert got[0] > 0
 assert info["subgroup_size_controlled_pipelines"] == spv_runtime_info()["subgroup_size_controlled_pipelines"]
 print("SG_DISABLE_OK")
 """
-    proc = _run_subprocess(code, {"VKDATA_DISABLE_SUBGROUP_SIZE_CONTROL": "1"})
+    proc = _run_subprocess(code, {"VKCASCADE_DISABLE_SUBGROUP_SIZE_CONTROL": "1"})
     assert proc.returncode == 0, f"STDERR:\n{proc.stderr}\nSTDOUT:\n{proc.stdout}"
     assert "SG_DISABLE_OK" in proc.stdout
 
@@ -322,8 +322,8 @@ print("SYNC2_DISABLE_OK")
     proc = _run_subprocess(
         code,
         {
-            "VKDATA_DISABLE_SYNC2": "1",
-            "VKDATA_DISABLE_TIMELINE_SEMAPHORE": "1",
+            "VKCASCADE_DISABLE_SYNC2": "1",
+            "VKCASCADE_DISABLE_TIMELINE_SEMAPHORE": "1",
         },
     )
     assert proc.returncode == 0, f"STDERR:\n{proc.stderr}\nSTDOUT:\n{proc.stdout}"
@@ -430,7 +430,7 @@ with HostImage2D(10, 6, "r32f") as img1f:
 assert spv_runtime_info()["host_image_copy_ops"] == 0
 print("HIC_FALLBACK_OK")
 """
-    proc = _run_subprocess(code, {"VKDATA_DISABLE_HOST_IMAGE_COPY": "1"})
+    proc = _run_subprocess(code, {"VKCASCADE_DISABLE_HOST_IMAGE_COPY": "1"})
     assert proc.returncode == 0, f"STDERR:\n{proc.stderr}\nSTDOUT:\n{proc.stdout}"
     assert "HIC_FALLBACK_OK" in proc.stdout
 

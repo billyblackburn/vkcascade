@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Headless Jupyter notebook test runner for vkdata examples.
+"""Headless Jupyter notebook test runner for vkcascade examples.
 
 Executes notebooks sequentially using nbclient without modifying `.ipynb` files
 on disk unless `--in-place` is passed.
@@ -277,7 +277,7 @@ def _format_concise_error(res: NotebookResult) -> str:
 
 def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(
-        description="Run vkdata Jupyter notebooks headless with nbclient."
+        description="Run vkcascade Jupyter notebooks headless with nbclient."
     )
     parser.add_argument(
         "paths",

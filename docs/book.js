@@ -1,5 +1,5 @@
 /* ==========================================================================
-   vkdata Interactive Book — Shared Runtime Enhancements (docs/book.js)
+   vkcascade Interactive Book — Shared Runtime Enhancements (docs/book.js)
    - Vulkan Vivid theme
    - Reading scroll progress bar (compositor-only scaleX)
    - One-click Copy buttons on code blocks & API examples

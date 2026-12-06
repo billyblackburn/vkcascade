@@ -1,9 +1,9 @@
 {
-  "name": "vkdata",
+  "name": "vkcascade",
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Interactive follow-along book and API reference for vkdata — pure-Vulkan ML, Deep Learning & GPU Computing.",
+  "description": "Interactive follow-along book and API reference for vkcascade — pure-Vulkan ML, Deep Learning & GPU Computing.",
   "scripts": {
     "dev": "node server.js",
     "start": "node server.js",

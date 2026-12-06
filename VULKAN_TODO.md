@@ -1,6 +1,6 @@
 # Upstream Vulkan 1.4.x & Full Compute Features TODO
 
-Tracking plan for keeping `vkdata` up to date with **Vulkan 1.4.x** (currently `1.4.370`+) and exposing the full Vulkan compute & ML feature set while preserving `vkdata`'s **zero-template C core** and **Vulkan 1.2/1.3 runtime fallback** (for MoltenVK, older iGPUs, and older distros).
+Tracking plan for keeping `vkcascade` up to date with **Vulkan 1.4.x** (currently `1.4.370`+) and exposing the full Vulkan compute & ML feature set while preserving `vkcascade`'s **zero-template C core** and **Vulkan 1.2/1.3 runtime fallback** (for MoltenVK, older iGPUs, and older distros).
 
 > **Design rule:** Every Vulkan 1.4 core feature and extension below must be **capability-gated** via `vknumpy.device_info()` with clean fallback to the existing Vulkan 1.3 baseline.
 
@@ -31,8 +31,8 @@ Tracking plan for keeping `vkdata` up to date with **Vulkan 1.4.x** (currently `
   - Partitioned memory and `~/.cache/vknumpy/spv/` disk cache keys by target environment (`{target_env}_{sha256}`).
   - Switched runtime compilation to in-process `libshaderc` (`ctypes`) with automatic fallback to `glslangValidator`.
 - [x] **Headless Validation in CI ([`.github/workflows/ci.yml`](.github/workflows/ci.yml), [`cpp/vknumpy_context.cpp`](cpp/vknumpy_context.cpp)):**
-  - Enabled `VKDATA_ALLOW_CPU_VULKAN=1` + `VKDATA_REQUIRE_GPU=1` on `VK_LAYER_KHRONOS_validation` + Mesa `lavapipe` in CI so tests actually run on Lavapipe instead of skipping.
-  - Added `VKDATA_MAX_API_VERSION` cap in `vknumpy_context.cpp` and a dedicated CI step exercising `VKDATA_MAX_API_VERSION=1.3` fallback paths under validation layers.
+  - Enabled `VKCASCADE_ALLOW_CPU_VULKAN=1` + `VKCASCADE_REQUIRE_GPU=1` on `VK_LAYER_KHRONOS_validation` + Mesa `lavapipe` in CI so tests actually run on Lavapipe instead of skipping.
+  - Added `VKCASCADE_MAX_API_VERSION` cap in `vknumpy_context.cpp` and a dedicated CI step exercising `VKCASCADE_MAX_API_VERSION=1.3` fallback paths under validation layers.
 
 ---
 
@@ -41,7 +41,7 @@ Tracking plan for keeping `vkdata` up to date with **Vulkan 1.4.x** (currently `
 - [x] **Push Descriptors (`VK_KHR_push_descriptor`, core in Vulkan 1.4) in [`cpp/vknumpy_vk_direct.cpp`](cpp/vknumpy_vk_direct.cpp):**
   - Uses `cmdPushDescriptorSet2` (`maintenance6`) / `cmdPushDescriptorSet` in `vkn_dispatch_spv` and `dispatch_direct` when `khr_push_descriptor` is active (with automatic fallback to descriptor pools when disabled or `num_bufs > maxPushDescriptors`), eliminating per-dispatch `VkDescriptorSet` allocation, `batch_pool` resets, and the 256-dispatch auto-flush cap.
 - [x] **256-Byte Push Constants ([`packages/vknumpy/fuse.py`](packages/vknumpy/fuse.py)):**
-  - Replaced hardcoded `_MAX_PC_SLOTS = 32` (128B) with dynamic `max_push_constant_slots()` derived from `caps.max_push_constants_size` (256B / 64 slots on Vulkan 1.4 GPUs, clamped to `[32, 256]`, with `VKDATA_MAX_PUSH_CONSTANT_BYTES` override and device-reset invalidation).
+  - Replaced hardcoded `_MAX_PC_SLOTS = 32` (128B) with dynamic `max_push_constant_slots()` derived from `caps.max_push_constants_size` (256B / 64 slots on Vulkan 1.4 GPUs, clamped to `[32, 256]`, with `VKCASCADE_MAX_PUSH_CONSTANT_BYTES` override and device-reset invalidation).
 - [x] **Inline Shader Modules & Persistent `VkPipelineCache` ([`cpp/vknumpy_vk_direct.cpp`](cpp/vknumpy_vk_direct.cpp)):**
   - Uses `VK_KHR_maintenance5` inline `VkShaderModuleCreateInfo` via `VkPipelineShaderStageCreateInfo::pNext` in `create_pipeline` and `create_dyn_pipeline` (skipping `vkCreateShaderModule`), with automatic fallback when unavailable.
   - Persists per-GPU/driver/UUID `VkPipelineCache` binaries under `~/.cache/vknumpy/pipeline_cache/` (atomic temp write + `VKNUMPY_PIPELINE_CACHE_DIR` override) instead of passing `VK_NULL_HANDLE` to `vkCreateComputePipelines`.
@@ -60,13 +60,13 @@ Tracking plan for keeping `vkdata` up to date with **Vulkan 1.4.x** (currently `
 
 ### Vulkan 1.4 Core Compute Features
 - [x] **`VK_KHR_shader_subgroup_rotate`** — accelerate scans, reductions, stencils, and Radix-2 FFTs (`vknumpy.cub`, `vktime`).
-  - Wired `subgroupRotate` 2-barrier tile scans in [`packages/vknumpy/cub.py`](packages/vknumpy/cub.py) (`uses_subgroup_rotate()`) and `subgroupClusteredRotate` Radix-2 FFT (`fft`, `ifft`, `rfft`, GPU `periodogram`) in [`packages/vktime/spectral.py`](packages/vktime/spectral.py) with `VKDATA_DISABLE_SUBGROUP_ROTATE` / Vulkan 1.3 fallbacks.
+  - Wired `subgroupRotate` 2-barrier tile scans in [`packages/vknumpy/cub.py`](packages/vknumpy/cub.py) (`uses_subgroup_rotate()`) and `subgroupClusteredRotate` Radix-2 FFT (`fft`, `ifft`, `rfft`, GPU `periodogram`) in [`packages/vktime/spectral.py`](packages/vktime/spectral.py) with `VKCASCADE_DISABLE_SUBGROUP_ROTATE` / Vulkan 1.3 fallbacks.
 - [x] **`VK_KHR_shader_float_controls2` & `VK_KHR_shader_expect_assume`** — opt-in IEEE-754 strictness vs. fast-math mode (scientific computing vs. ML).
   - Added [`packages/vknumpy/_spirv_rewrite.py`](packages/vknumpy/_spirv_rewrite.py) (`SPV_KHR_float_controls2` `FPFastMathDefault`), `assume`/`expect` builtins (`GL_EXT_expect_assume`), and `fp_mode` (`"default"`, `"strict"`, `"fast"`, `"contract"`) + `expect_assume` across `vnp.fuse()`, `@vnp.kernel`, and `SlangKernel`.
 - [x] **`VK_KHR_global_priority`** — high-priority compute queue selection.
-  - Added `VkQueueFamilyGlobalPriorityProperties` query, `VKDATA_QUEUE_PRIORITY` (`low`/`medium`/`high`/`realtime`) selection with clamping & `VK_ERROR_NOT_PERMITTED` -> `MEDIUM` retry fallback in [`cpp/vknumpy_context.cpp`](cpp/vknumpy_context.cpp), and priority telemetry in `spv_runtime_info()`.
+  - Added `VkQueueFamilyGlobalPriorityProperties` query, `VKCASCADE_QUEUE_PRIORITY` (`low`/`medium`/`high`/`realtime`) selection with clamping & `VK_ERROR_NOT_PERMITTED` -> `MEDIUM` retry fallback in [`cpp/vknumpy_context.cpp`](cpp/vknumpy_context.cpp), and priority telemetry in `spv_runtime_info()`.
 - [x] **`VK_EXT_pipeline_robustness`** — opt-in bounds-checking mode for kernel debugging, zero-overhead mode for release.
-  - Added `VknRobustnessMode` (`DEFAULT`/`OFF`/`BOUNDS`) + `VkPipelineRobustnessCreateInfo` pipeline chaining in [`cpp/vknumpy_vk_direct.cpp`](cpp/vknumpy_vk_direct.cpp), `VKDATA_PIPELINE_ROBUSTNESS`, and `robustness=` across `dispatch_spv_*`, `@vnp.kernel`, `vnp.fuse`, and `SlangKernel`.
+  - Added `VknRobustnessMode` (`DEFAULT`/`OFF`/`BOUNDS`) + `VkPipelineRobustnessCreateInfo` pipeline chaining in [`cpp/vknumpy_vk_direct.cpp`](cpp/vknumpy_vk_direct.cpp), `VKCASCADE_PIPELINE_ROBUSTNESS`, and `robustness=` across `dispatch_spv_*`, `@vnp.kernel`, `vnp.fuse`, and `SlangKernel`.
 - [x] **`VK_EXT_host_image_copy`** — fast CPU↔image upload/download for `vkshader` and vision pipelines.
   - Added `vkn_image2d_copy_from_buffer` / `vkn_image2d_copy_to_buffer` in [`cpp/vknumpy_transfer.cpp`](cpp/vknumpy_transfer.cpp) and pooled `HostImage2D` RGBA I/O (`upload_rgba_gpu`, `download_rgba_gpu`, `image_io_info`) in [`packages/vkshader/_backend.py`](packages/vkshader/_backend.py) wired through `shade()`, `hdr_bloom()`, `render_3d()`, and basemap uploads.
 
@@ -78,18 +78,18 @@ Tracking plan for keeping `vkdata` up to date with **Vulkan 1.4.x** (currently `
 
 ### Numeric Types, Atomics & Execution Control
 - [x] **`VK_EXT_shader_atomic_float` & `VK_EXT_shader_atomic_float2`** — native FP32/FP16/FP64 `atomicAdd`/`atomicMin`/`atomicMax` (replace CAS loops in histograms, `bincount`, `embedding_backward`, and `vksparse`).
-  - Wired `shaderBufferFloat32Atomics`, `shaderSharedFloat32Atomics`, `shaderBufferFloat32AtomicMinMax`, `shaderSharedFloat32AtomicMinMax`, `shaderBufferFloat64AtomicMinMax`, `bincount_wf32_atomic.comp`, `vktorch.fused_embedding_backward`, `vklearn._hist_gpu.build_node_histograms`, and `@vnp.kernel` with automatic portable `atomicCompSwap` CAS fallback when unsupported or disabled via `VKDATA_DISABLE_ATOMIC_FLOAT=1`.
+  - Wired `shaderBufferFloat32Atomics`, `shaderSharedFloat32Atomics`, `shaderBufferFloat32AtomicMinMax`, `shaderSharedFloat32AtomicMinMax`, `shaderBufferFloat64AtomicMinMax`, `bincount_wf32_atomic.comp`, `vktorch.fused_embedding_backward`, `vklearn._hist_gpu.build_node_histograms`, and `@vnp.kernel` with automatic portable `atomicCompSwap` CAS fallback when unsupported or disabled via `VKCASCADE_DISABLE_ATOMIC_FLOAT=1`.
 - [ ] **`VK_KHR_shader_bfloat16`** — already probed; wire `bfloat16` dtype through `VknBuffer`, `ndarray`, and `vktorch`.
 - [ ] **`VK_EXT_shader_float8`** — FP8 (`E4M3` / `E5M2`) storage & compute for quantized ML.
 - [x] **`VK_KHR_shader_atomic_int64`, `shaderInt64`, `shaderFloat64`** — 64-bit scientific compute (`vkscipy`, `vkquantum`).
   - Enabled device features (`shaderFloat64`, `shaderInt64`, `shaderBufferInt64Atomics`, `shaderSharedInt64Atomics`), added native FP64 `complex128`/`float64` simulation + GPU reductions in `vkquantum.StateVector`, FP64 `erf`/`erfc` in `vkscipy.special`, and `f64`/`i64`/`u64` + 64-bit atomics in `@vnp.kernel`.
 - [ ] **`VK_EXT_shader_64bit_indexing`** — clean >4 GiB tensor indexing without manual hi/lo splits.
 - [x] **`VK_KHR_shader_maximal_reconvergence` & `VK_KHR_shader_quad_control`** — well-defined subgroup convergence semantics for warp-level algorithms.
-  - Enabled device features (`VKDATA_DISABLE_MAXIMAL_RECONVERGENCE` / `VKDATA_DISABLE_QUAD_CONTROL` toggles) and added `maximal_reconvergence=True`, `subgroup_quad_all`, `subgroup_quad_any`, and `subgroup_quad_*` to `@vnp.kernel`.
+  - Enabled device features (`VKCASCADE_DISABLE_MAXIMAL_RECONVERGENCE` / `VKCASCADE_DISABLE_QUAD_CONTROL` toggles) and added `maximal_reconvergence=True`, `subgroup_quad_all`, `subgroup_quad_any`, and `subgroup_quad_*` to `@vnp.kernel`.
 - [x] **`VK_KHR_compute_shader_derivatives`** — 2D finite differences / gradients directly in compute shaders.
-  - Enabled `computeDerivativeGroupQuads` / `computeDerivativeGroupLinear` (`VKDATA_DISABLE_COMPUTE_DERIVATIVES` toggle), added `vkscipy.ndimage.gradient_2d` (HW quad derivatives + bit-exact fallback), and exposed `derivative_group` / `dFdx` / `dFdxFine` / `dFdy` / `dFdyFine` / `fwidth` in `@vnp.kernel`.
+  - Enabled `computeDerivativeGroupQuads` / `computeDerivativeGroupLinear` (`VKCASCADE_DISABLE_COMPUTE_DERIVATIVES` toggle), added `vkscipy.ndimage.gradient_2d` (HW quad derivatives + bit-exact fallback), and exposed `derivative_group` / `dFdx` / `dFdxFine` / `dFdy` / `dFdyFine` / `fwidth` in `@vnp.kernel`.
 - [x] **`VK_KHR_shader_clock`** — per-invocation GPU cycle profiling.
-  - Enabled subgroup & device shader clock features (`VKDATA_DISABLE_SHADER_CLOCK` toggle), exposed telemetry in `spv_runtime_info()`, and added `shader_clock()` / `shader_clock_device()` to `@vnp.kernel`.
+  - Enabled subgroup & device shader clock features (`VKCASCADE_DISABLE_SHADER_CLOCK` toggle), exposed telemetry in `spv_runtime_info()`, and added `shader_clock()` / `shader_clock_device()` to `@vnp.kernel`.
 
 ### Python Frontend & Shader Language
 - [ ] **Expand `@vnp.kernel` ([`packages/vknumpy/kernel.py`](packages/vknumpy/kernel.py)):** add `fp16`/`bf16`/`int8`/`fp8` dtypes, subgroup intrinsics (`subgroupAdd`, `subgroupShuffle`, `subgroupRotate`), float/int64 atomics, BDA pointers, and cooperative matrix/vector helpers.

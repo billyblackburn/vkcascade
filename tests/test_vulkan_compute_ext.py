@@ -185,7 +185,7 @@ np.testing.assert_allclose(mn.to_numpy()[0], -13.5, atol=1e-6)
 np.testing.assert_allclose(mx.to_numpy()[0], 19.25, atol=1e-6)
 print("OK")
 """,
-        {"VKDATA_DISABLE_ATOMIC_FLOAT": "1"},
+        {"VKCASCADE_DISABLE_ATOMIC_FLOAT": "1"},
     )
     assert proc.returncode == 0, f"stderr:\n{proc.stderr}\nstdout:\n{proc.stdout}"
 
@@ -277,7 +277,7 @@ def test_atomic_float_add_paths_and_fallback(tmp_path: Path):
     np.testing.assert_allclose(Hh_gpu, Hh_cpu, atol=1e-4)
     assert hist_uses_atomic_float() == rt["atomic_shared_float32_add_active"]
 
-    # 5. Subprocess with VKDATA_DISABLE_ATOMIC_FLOAT=1 checks all CAS fallbacks
+    # 5. Subprocess with VKCASCADE_DISABLE_ATOMIC_FLOAT=1 checks all CAS fallbacks
     proc = _run_subprocess_script(
         tmp_path / "sub_atomic_add_fallback.py",
         """from __future__ import annotations
@@ -345,7 +345,7 @@ np.testing.assert_allclose(Gg, Gc, atol=1e-5)
 np.testing.assert_allclose(Hg, Hc, atol=1e-5)
 print("OK")
 """,
-        {"VKDATA_DISABLE_ATOMIC_FLOAT": "1"},
+        {"VKCASCADE_DISABLE_ATOMIC_FLOAT": "1"},
     )
     assert proc.returncode == 0, f"stderr:\n{proc.stderr}\nstdout:\n{proc.stdout}"
 
@@ -551,7 +551,7 @@ assert rt["maximal_reconvergence_active"] is False
 assert rt["quad_control_active"] is False
 print("OK")
 """,
-            {"VKDATA_DISABLE_MAXIMAL_RECONVERGENCE": "1"},
+            {"VKCASCADE_DISABLE_MAXIMAL_RECONVERGENCE": "1"},
         )
         assert proc.returncode == 0, f"stderr:\n{proc.stderr}\nstdout:\n{proc.stdout}"
 
@@ -640,7 +640,7 @@ except RuntimeError:
     pass
 print("OK")
 """,
-        {"VKDATA_DISABLE_SHADER_CLOCK": "1"},
+        {"VKCASCADE_DISABLE_SHADER_CLOCK": "1"},
     )
     assert proc.returncode == 0, f"stderr:\n{proc.stderr}\nstdout:\n{proc.stdout}"
 
@@ -712,7 +712,7 @@ def test_compute_shader_derivatives_and_gradient_2d(tmp_path: Path):
         np.testing.assert_allclose(gy_g.to_numpy(), ry, atol=1e-6)
         np.testing.assert_allclose(mag_g.to_numpy(), rmag, atol=1e-6)
 
-    # Portable fallback under VKDATA_DISABLE_COMPUTE_DERIVATIVES=1
+    # Portable fallback under VKCASCADE_DISABLE_COMPUTE_DERIVATIVES=1
     proc = _run_subprocess_script(
         tmp_path / "sub_no_derivs.py",
         """from __future__ import annotations
@@ -732,6 +732,6 @@ assert gy_n[0, 0] == 7.0 and gy_n[4, 0] == 0.0
 np.testing.assert_allclose(mag_n, np.abs(gx_n) + np.abs(gy_n), atol=1e-6)
 print("OK")
 """,
-        {"VKDATA_DISABLE_COMPUTE_DERIVATIVES": "1"},
+        {"VKCASCADE_DISABLE_COMPUTE_DERIVATIVES": "1"},
     )
     assert proc.returncode == 0, f"stderr:\n{proc.stderr}\nstdout:\n{proc.stdout}"

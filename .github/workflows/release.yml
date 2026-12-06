@@ -10,7 +10,7 @@ jobs:
   build-wheel:
     runs-on: ubuntu-22.04
     steps:
-      - name: Checkout vkdata
+      - name: Checkout vkcascade
         uses: actions/checkout@v4
 
       - name: Install Vulkan loader, glslang, gcc & patchelf
@@ -71,7 +71,7 @@ jobs:
   build-windows-wheel:
     runs-on: windows-latest
     steps:
-      - name: Checkout vkdata
+      - name: Checkout vkcascade
         uses: actions/checkout@v4
 
       - name: Setup Python 3.12
@@ -183,7 +183,7 @@ jobs:
           WHEELS=$(ls dist/*.whl | xargs -n1 basename | tr '\n' ' ')
           gh release view "$TAG" --repo "${{ github.repository }}" >/dev/null 2>&1 || \
             gh release create "$TAG" --repo "${{ github.repository }}" \
-              --title "vkdata $TAG (Prebuilt Linux & Windows Vulkan Wheels)" \
+              --title "vkcascade $TAG (Prebuilt Linux & Windows Vulkan Wheels)" \
               --notes "Prebuilt universal Python 3.10–3.13 Vulkan wheels ($WHEELS) for Steam Deck, Google Colab T4, Linux, and native Windows (no CUDA or WSL2 required)."
           gh release upload "$TAG" dist/*.whl --repo "${{ github.repository }}" --clobber
 
@@ -193,7 +193,7 @@ jobs:
     runs-on: ubuntu-latest
     environment:
       name: pypi
-      url: https://pypi.org/p/vkdata
+      url: https://pypi.org/p/vkcascade
     permissions:
       id-token: write
     steps:

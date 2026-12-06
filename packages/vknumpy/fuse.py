@@ -55,13 +55,17 @@ def _reset_max_pc_slots() -> None:
 
 def max_push_constant_slots() -> int:
     """Return the active 4-byte push-constant slot budget for fused shaders."""
-    override = os.environ.get("VKDATA_MAX_PUSH_CONSTANT_BYTES", "").strip()
+    override = (
+        os.environ.get("VKCASCADE_MAX_PUSH_CONSTANT_BYTES")
+        or os.environ.get("VKDATA_MAX_PUSH_CONSTANT_BYTES")
+        or ""
+    ).strip()
     if override:
         try:
             byte_limit = int(override)
         except ValueError as exc:
             raise ValueError(
-                f"Invalid VKDATA_MAX_PUSH_CONSTANT_BYTES={override!r}; expected integer bytes"
+                f"Invalid VKCASCADE_MAX_PUSH_CONSTANT_BYTES={override!r}; expected integer bytes"
             ) from exc
         return max(_MIN_PC_SLOTS, min(byte_limit // 4, _MAX_PC_SLOTS_CAP))
 

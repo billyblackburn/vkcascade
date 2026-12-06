@@ -302,7 +302,7 @@ def test_live_device_info_schema_and_consistency():
             assert dp4a["signed_4x8"] is True
             assert dp4a["unsigned_4x8"] is True
             assert dp4a["mixed_4x8"] is False
-            cap_ver = os.environ.get("VKDATA_MAX_API_VERSION", "").strip()
+            cap_ver = os.environ.get("VKCASCADE_MAX_API_VERSION", "").strip()
             cap_parts = (
                 tuple(int(x) for x in cap_ver.split(".")[:2])
                 if cap_ver and all(x.isdigit() for x in cap_ver.split(".")[:2])

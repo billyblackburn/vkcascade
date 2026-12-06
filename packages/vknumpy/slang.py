@@ -47,16 +47,18 @@ def _valid_spirv(data: bytes) -> bool:
 def _find_tool_binary(
     name: str,
     *,
-    env_override: Optional[str] = None,
+    env_override: Optional[Union[str, Tuple[str, ...]]] = None,
     extra_win_name: Optional[str] = None,
 ) -> Optional[str]:
     """Search env override, PATH, current Python prefix, and VULKAN_SDK for a CLI binary."""
     if env_override:
-        raw = os.environ.get(env_override, "").strip()
-        if raw:
-            p = Path(raw)
-            if p.is_file():
-                return str(p)
+        keys = (env_override,) if isinstance(env_override, str) else tuple(env_override)
+        for key in keys:
+            raw = os.environ.get(key, "").strip()
+            if raw:
+                p = Path(raw)
+                if p.is_file():
+                    return str(p)
 
     found = shutil.which(name)
     if found:
@@ -90,14 +92,14 @@ def find_slangc() -> str:
     """Locate the ``slangc`` executable or raise RuntimeError with install guidance."""
     compiler = _find_tool_binary(
         "slangc",
-        env_override="VKDATA_SLANGC",
+        env_override=("VKCASCADE_SLANGC", "VKDATA_SLANGC"),
         extra_win_name="slangc.exe",
     )
     if compiler is None:
         raise RuntimeError(
             "slangc executable not found — install `shader-slang` (e.g. via `pixi install`, "
             "`conda install -c conda-forge shader-slang`, or the Khronos Vulkan SDK) "
-            "or set VKDATA_SLANGC=/path/to/slangc."
+            "or set VKCASCADE_SLANGC=/path/to/slangc."
         )
     return compiler
 

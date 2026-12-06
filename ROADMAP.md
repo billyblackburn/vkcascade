@@ -1,6 +1,6 @@
-# `vkdata` Book & Vulkan GPU Toolkit Roadmap
+# `vkcascade` Book & Vulkan GPU Toolkit Roadmap
 
-This roadmap tracks what is complete and where to pick up next for both the **interactive follow-along book** ([billyblackburn.github.io/vkdata](https://billyblackburn.github.io/vkdata/)) and the bundled **pure-Vulkan GPU toolkit** (**20 packages · zero CUDA / zero ROCm / zero `ncnn`**).
+This roadmap tracks what is complete and where to pick up next for both the **interactive follow-along book** ([billyblackburn.github.io/vkcascade](https://billyblackburn.github.io/vkcascade/)) and the bundled **pure-Vulkan GPU toolkit** (**20 packages · zero CUDA / zero ROCm / zero `ncnn`**).
 
 ---
 
