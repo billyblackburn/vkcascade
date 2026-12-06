@@ -40,13 +40,15 @@ endfunction()
 set(VKN_SPV_HEADERS
     "${CMAKE_CURRENT_BINARY_DIR}/vkn_spv_bincount_i32.h"
     "${CMAKE_CURRENT_BINARY_DIR}/vkn_spv_bincount_wf32.h"
+    "${CMAKE_CURRENT_BINARY_DIR}/vkn_spv_bincount_wf32_atomic.h"
     "${CMAKE_CURRENT_BINARY_DIR}/vkn_spv_histogram2d_f32.h"
     "${CMAKE_CURRENT_BINARY_DIR}/vkn_spv_histogram1d_f32.h"
 )
-vkn_add_shader("${CMAKE_CURRENT_SOURCE_DIR}/cpp/shaders/bincount_i32.comp"    vkn_spv_bincount_i32    "${CMAKE_CURRENT_BINARY_DIR}/vkn_spv_bincount_i32.h")
-vkn_add_shader("${CMAKE_CURRENT_SOURCE_DIR}/cpp/shaders/bincount_wf32.comp"   vkn_spv_bincount_wf32   "${CMAKE_CURRENT_BINARY_DIR}/vkn_spv_bincount_wf32.h")
-vkn_add_shader("${CMAKE_CURRENT_SOURCE_DIR}/cpp/shaders/histogram2d_f32.comp" vkn_spv_histogram2d_f32 "${CMAKE_CURRENT_BINARY_DIR}/vkn_spv_histogram2d_f32.h")
-vkn_add_shader("${CMAKE_CURRENT_SOURCE_DIR}/cpp/shaders/histogram1d_f32.comp" vkn_spv_histogram1d_f32 "${CMAKE_CURRENT_BINARY_DIR}/vkn_spv_histogram1d_f32.h")
+vkn_add_shader("${CMAKE_CURRENT_SOURCE_DIR}/cpp/shaders/bincount_i32.comp"         vkn_spv_bincount_i32         "${CMAKE_CURRENT_BINARY_DIR}/vkn_spv_bincount_i32.h")
+vkn_add_shader("${CMAKE_CURRENT_SOURCE_DIR}/cpp/shaders/bincount_wf32.comp"        vkn_spv_bincount_wf32        "${CMAKE_CURRENT_BINARY_DIR}/vkn_spv_bincount_wf32.h")
+vkn_add_shader("${CMAKE_CURRENT_SOURCE_DIR}/cpp/shaders/bincount_wf32_atomic.comp" vkn_spv_bincount_wf32_atomic "${CMAKE_CURRENT_BINARY_DIR}/vkn_spv_bincount_wf32_atomic.h")
+vkn_add_shader("${CMAKE_CURRENT_SOURCE_DIR}/cpp/shaders/histogram2d_f32.comp"      vkn_spv_histogram2d_f32      "${CMAKE_CURRENT_BINARY_DIR}/vkn_spv_histogram2d_f32.h")
+vkn_add_shader("${CMAKE_CURRENT_SOURCE_DIR}/cpp/shaders/histogram1d_f32.comp"      vkn_spv_histogram1d_f32      "${CMAKE_CURRENT_BINARY_DIR}/vkn_spv_histogram1d_f32.h")
 
 set(VKNUMPY_SOURCES
     cpp/vknumpy_context.cpp

@@ -1072,6 +1072,18 @@ int vkn_ctx_init_device(uint32_t dev_idx, ggml_backend_t* out_ggml_backend, std:
     VkPhysicalDeviceShaderAtomicFloat2FeaturesEXT af2_feats{};
     af2_feats.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SHADER_ATOMIC_FLOAT_2_FEATURES_EXT;
 #endif
+#ifdef VK_KHR_shader_maximal_reconvergence
+    VkPhysicalDeviceShaderMaximalReconvergenceFeaturesKHR mr_feats{};
+    mr_feats.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SHADER_MAXIMAL_RECONVERGENCE_FEATURES_KHR;
+#endif
+#ifdef VK_KHR_shader_quad_control
+    VkPhysicalDeviceShaderQuadControlFeaturesKHR qc_feats{};
+    qc_feats.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SHADER_QUAD_CONTROL_FEATURES_KHR;
+#endif
+#ifdef VK_KHR_compute_shader_derivatives
+    VkPhysicalDeviceComputeShaderDerivativesFeaturesKHR csd_feats{};
+    csd_feats.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_COMPUTE_SHADER_DERIVATIVES_FEATURES_KHR;
+#endif
     struct LocalIntSyncFeats {
         VkStructureType sType;
         void*           pNext;
@@ -1097,7 +1109,8 @@ int vkn_ctx_init_device(uint32_t dev_idx, ggml_backend_t* out_ggml_backend, std:
     const bool disable_dv          = (std::getenv("GGML_VK_DISABLE_COOPMAT2_DECODE_VECTOR") != nullptr);
     const bool disable_bf16        = (std::getenv("GGML_VK_DISABLE_BFLOAT16") != nullptr);
     const bool disable_idp         = (std::getenv("GGML_VK_DISABLE_INTEGER_DOT_PRODUCT") != nullptr);
-    const bool disable_clock       = (std::getenv("GGML_VK_DISABLE_SHADER_CLOCK") != nullptr);
+    const bool disable_clock       = (std::getenv("GGML_VK_DISABLE_SHADER_CLOCK") != nullptr) ||
+                                     env_truthy("VKDATA_DISABLE_SHADER_CLOCK");
     const bool disable_dot2        = (std::getenv("GGML_VK_DISABLE_DOT2") != nullptr);
     const bool enable_mem_prio     = (std::getenv("GGML_VK_ENABLE_MEMORY_PRIORITY") != nullptr);
     const bool disable_f16         = (std::getenv("GGML_VK_DISABLE_F16") != nullptr);
@@ -1120,8 +1133,15 @@ int vkn_ctx_init_device(uint32_t dev_idx, ggml_backend_t* out_ggml_backend, std:
     const bool adv_ext_mem_host    = adv("VK_EXT_external_memory_host");
     const bool adv_ext_sem_fd      = adv("VK_KHR_external_semaphore_fd");
     const bool adv_int_sync        = adv(VK_KHR_INTERNALLY_SYNCHRONIZED_QUEUES_EXTENSION_NAME);
-    const bool adv_atomic_float    = adv("VK_EXT_shader_atomic_float");
-    const bool adv_atomic_float2   = adv_atomic_float && adv("VK_EXT_shader_atomic_float2");
+    const bool disable_atomic_flt  = env_truthy("VKDATA_DISABLE_ATOMIC_FLOAT");
+    const bool adv_atomic_float    = !disable_atomic_flt && adv("VK_EXT_shader_atomic_float");
+    const bool adv_atomic_float2   = !disable_atomic_flt && adv_atomic_float && adv("VK_EXT_shader_atomic_float2");
+    const bool adv_max_reconv      = !env_truthy("VKDATA_DISABLE_MAXIMAL_RECONVERGENCE") &&
+                                     adv("VK_KHR_shader_maximal_reconvergence");
+    const bool adv_quad_control    = !env_truthy("VKDATA_DISABLE_QUAD_CONTROL") &&
+                                     adv_max_reconv && adv("VK_KHR_shader_quad_control");
+    const bool adv_compute_derivs  = !env_truthy("VKDATA_DISABLE_COMPUTE_DERIVATIVES") &&
+                                     adv("VK_KHR_compute_shader_derivatives");
 
     VkBaseOutStructure* ft = reinterpret_cast<VkBaseOutStructure*>(&feats2);
     chain_struct(ft, &vk11_feats);
@@ -1194,6 +1214,15 @@ int vkn_ctx_init_device(uint32_t dev_idx, ggml_backend_t* out_ggml_backend, std:
 #ifdef VK_EXT_shader_atomic_float2
     if (adv_atomic_float2) chain_struct(ft, &af2_feats);
 #endif
+#ifdef VK_KHR_shader_maximal_reconvergence
+    if (adv_max_reconv) chain_struct(ft, &mr_feats);
+#endif
+#ifdef VK_KHR_shader_quad_control
+    if (adv_quad_control) chain_struct(ft, &qc_feats);
+#endif
+#ifdef VK_KHR_compute_shader_derivatives
+    if (adv_compute_derivs) chain_struct(ft, &csd_feats);
+#endif
     if (adv_int_sync) chain_struct(ft, &int_sync_feats);
 
     if (pfn_gf2) pfn_gf2(phys_dev, &feats2);
@@ -1235,7 +1264,11 @@ int vkn_ctx_init_device(uint32_t dev_idx, ggml_backend_t* out_ggml_backend, std:
     if (adv_ocp) dev_exts.push_back("VK_EXT_shader_ocp_microscaling_types");
     if (adv_idx64) dev_exts.push_back("VK_EXT_shader_64bit_indexing");
     if (adv_wgml) dev_exts.push_back("VK_KHR_workgroup_memory_explicit_layout");
-    if (adv_clock) dev_exts.push_back("VK_KHR_shader_clock");
+#ifdef VK_KHR_shader_clock
+    if (adv_clock && (clock_feats.shaderSubgroupClock || clock_feats.shaderDeviceClock)) {
+        dev_exts.push_back("VK_KHR_shader_clock");
+    }
+#endif
     if (adv_pep) dev_exts.push_back("VK_KHR_pipeline_executable_properties");
     if (adv_dot2) dev_exts.push_back("VK_VALVE_shader_mixed_float_dot_product");
     if (adv_mem_prio) dev_exts.push_back("VK_EXT_memory_priority");
@@ -1248,6 +1281,26 @@ int vkn_ctx_init_device(uint32_t dev_idx, ggml_backend_t* out_ggml_backend, std:
     }
     if (adv_atomic_float) dev_exts.push_back("VK_EXT_shader_atomic_float");
     if (adv_atomic_float2) dev_exts.push_back("VK_EXT_shader_atomic_float2");
+#ifdef VK_KHR_shader_maximal_reconvergence
+    if (adv_max_reconv && mr_feats.shaderMaximalReconvergence) {
+        dev_exts.push_back("VK_KHR_shader_maximal_reconvergence");
+    }
+#endif
+#ifdef VK_KHR_shader_quad_control
+    if (adv_quad_control &&
+        has_ext_str(dev_exts, "VK_KHR_shader_maximal_reconvergence") &&
+        qc_feats.shaderQuadControl &&
+        (vk12_feats.vulkanMemoryModel == VK_TRUE) &&
+        (vk11_props.subgroupQuadOperationsInAllStages == VK_TRUE)) {
+        dev_exts.push_back("VK_KHR_shader_quad_control");
+    }
+#endif
+#ifdef VK_KHR_compute_shader_derivatives
+    if (adv_compute_derivs &&
+        (csd_feats.computeDerivativeGroupQuads || csd_feats.computeDerivativeGroupLinear)) {
+        dev_exts.push_back("VK_KHR_compute_shader_derivatives");
+    }
+#endif
 
     const bool int_sync_enabled = has_ext_str(dev_exts, VK_KHR_INTERNALLY_SYNCHRONIZED_QUEUES_EXTENSION_NAME);
 
@@ -1323,6 +1376,15 @@ int vkn_ctx_init_device(uint32_t dev_idx, ggml_backend_t* out_ggml_backend, std:
 #endif
 #ifdef VK_EXT_shader_atomic_float2
     if (has_ext_str(dev_exts, "VK_EXT_shader_atomic_float2")) chain_struct(ft, &af2_feats);
+#endif
+#ifdef VK_KHR_shader_maximal_reconvergence
+    if (has_ext_str(dev_exts, "VK_KHR_shader_maximal_reconvergence")) chain_struct(ft, &mr_feats);
+#endif
+#ifdef VK_KHR_shader_quad_control
+    if (has_ext_str(dev_exts, "VK_KHR_shader_quad_control")) chain_struct(ft, &qc_feats);
+#endif
+#ifdef VK_KHR_compute_shader_derivatives
+    if (has_ext_str(dev_exts, "VK_KHR_compute_shader_derivatives")) chain_struct(ft, &csd_feats);
 #endif
     if (int_sync_enabled) chain_struct(ft, &int_sync_feats);
 
@@ -1639,6 +1701,44 @@ int vkn_ctx_init_device(uint32_t dev_idx, ggml_backend_t* out_ggml_backend, std:
     en.ext_device_fault               = has_ext_str(dev_exts, "VK_EXT_device_fault");
     en.ext_shader_atomic_float        = has_ext_str(dev_exts, "VK_EXT_shader_atomic_float");
     en.ext_shader_atomic_float2       = has_ext_str(dev_exts, "VK_EXT_shader_atomic_float2");
+    en.khr_shader_maximal_reconvergence = has_ext_str(dev_exts, "VK_KHR_shader_maximal_reconvergence");
+    en.khr_shader_quad_control        = has_ext_str(dev_exts, "VK_KHR_shader_quad_control");
+    en.khr_compute_shader_derivatives = has_ext_str(dev_exts, "VK_KHR_compute_shader_derivatives");
+
+    en.shader_float64                 = (feats2.features.shaderFloat64 == VK_TRUE);
+    en.shader_int64                   = (feats2.features.shaderInt64 == VK_TRUE);
+    en.shader_float16                 = (vk12_feats.shaderFloat16 == VK_TRUE);
+    en.shader_int8                    = (vk12_feats.shaderInt8 == VK_TRUE);
+    en.storage_buffer_8bit_access     = (vk12_feats.storageBuffer8BitAccess == VK_TRUE);
+    en.shader_buffer_int64_atomics    = (vk12_feats.shaderBufferInt64Atomics == VK_TRUE);
+    en.shader_shared_int64_atomics    = (vk12_feats.shaderSharedInt64Atomics == VK_TRUE);
+#ifdef VK_EXT_shader_atomic_float
+    if (en.ext_shader_atomic_float) {
+        en.atomic_float32_add        = (af_feats.shaderBufferFloat32AtomicAdd == VK_TRUE);
+        en.atomic_shared_float32_add = (af_feats.shaderSharedFloat32AtomicAdd == VK_TRUE);
+        en.atomic_float64_add        = en.shader_float64 && (af_feats.shaderBufferFloat64AtomicAdd == VK_TRUE);
+    }
+#endif
+#ifdef VK_EXT_shader_atomic_float2
+    if (en.ext_shader_atomic_float2) {
+        en.atomic_float16_add           = en.shader_float16 && (af2_feats.shaderBufferFloat16AtomicAdd == VK_TRUE);
+        en.atomic_float32_minmax        = (af2_feats.shaderBufferFloat32AtomicMinMax == VK_TRUE);
+        en.atomic_shared_float32_minmax = (af2_feats.shaderSharedFloat32AtomicMinMax == VK_TRUE);
+        en.atomic_float64_minmax        = en.shader_float64 && (af2_feats.shaderBufferFloat64AtomicMinMax == VK_TRUE);
+    }
+#endif
+#ifdef VK_KHR_shader_clock
+    if (en.khr_shader_clock) {
+        en.shader_subgroup_clock = (clock_feats.shaderSubgroupClock == VK_TRUE);
+        en.shader_device_clock   = (clock_feats.shaderDeviceClock == VK_TRUE);
+    }
+#endif
+#ifdef VK_KHR_compute_shader_derivatives
+    if (en.khr_compute_shader_derivatives) {
+        en.compute_derivative_group_quads  = (csd_feats.computeDerivativeGroupQuads == VK_TRUE);
+        en.compute_derivative_group_linear = (csd_feats.computeDerivativeGroupLinear == VK_TRUE);
+    }
+#endif
 
     uint32_t min_sg = use_vk13 ? vk13_props.minSubgroupSize : (adv_sg_ctrl ? sg_props.minSubgroupSize : vk11_props.subgroupSize);
     uint32_t max_sg = use_vk13 ? vk13_props.maxSubgroupSize : (adv_sg_ctrl ? sg_props.maxSubgroupSize : vk11_props.subgroupSize);

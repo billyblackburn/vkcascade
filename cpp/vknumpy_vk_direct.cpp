@@ -9,6 +9,7 @@
 
 #include "vkn_spv_bincount_i32.h"
 #include "vkn_spv_bincount_wf32.h"
+#include "vkn_spv_bincount_wf32_atomic.h"
 #include "vkn_spv_histogram2d_f32.h"
 #include "vkn_spv_histogram1d_f32.h"
 
@@ -168,8 +169,30 @@ struct DirectState {
     uint64_t         robust_bounds_pipelines_created   = 0;
     uint64_t         robust_disabled_pipelines_created = 0;
 
+    bool             use_fp64                     = false;
+    bool             use_int64                    = false;
+    bool             use_fp16                     = false;
+    bool             use_int8                     = false;
+    bool             use_storage_8bit             = false;
+    bool             use_int64_atomics            = false;
+    bool             use_shared_int64_atomics     = false;
+    bool             use_atomic_float32_add       = false;
+    bool             use_atomic_shared_f32_add    = false;
+    bool             use_atomic_float64_add       = false;
+    bool             use_atomic_float16_add       = false;
+    bool             use_atomic_float32_minmax    = false;
+    bool             use_atomic_shared_f32_minmax = false;
+    bool             use_atomic_float64_minmax    = false;
+    bool             use_shader_subgroup_clock    = false;
+    bool             use_shader_device_clock      = false;
+    bool             use_maximal_reconvergence    = false;
+    bool             use_quad_control             = false;
+    bool             use_compute_derivs_quads     = false;
+    bool             use_compute_derivs_linear    = false;
+
     DirectPipeline p_bincount_i32;
     DirectPipeline p_bincount_wf32;
+    DirectPipeline p_bincount_wf32_atomic;
     DirectPipeline p_hist2d_f32;
     DirectPipeline p_hist1d_f32;
 
@@ -609,6 +632,34 @@ bool ensure_direct_locked(ggml_backend_t backend) {
         g_state.use_pipeline_robustness ? parse_robustness_mode(std::getenv("VKDATA_PIPELINE_ROBUSTNESS"))
                                         : VKN_ROBUSTNESS_DEFAULT;
 
+    const bool disable_af = env_truthy("VKDATA_DISABLE_ATOMIC_FLOAT");
+    const bool disable_cd = env_truthy("VKDATA_DISABLE_COMPUTE_DERIVATIVES");
+    const bool disable_mr = env_truthy("VKDATA_DISABLE_MAXIMAL_RECONVERGENCE");
+    const bool disable_qc = disable_mr || env_truthy("VKDATA_DISABLE_QUAD_CONTROL");
+    const bool disable_ck = env_truthy("VKDATA_DISABLE_SHADER_CLOCK") ||
+                            (std::getenv("GGML_VK_DISABLE_SHADER_CLOCK") != nullptr);
+
+    g_state.use_fp64                  = (en && en->shader_float64);
+    g_state.use_int64                 = (en && en->shader_int64);
+    g_state.use_fp16                  = (en && en->shader_float16);
+    g_state.use_int8                  = (en && en->shader_int8);
+    g_state.use_storage_8bit          = (en && en->storage_buffer_8bit_access);
+    g_state.use_int64_atomics         = (en && en->shader_int64 && en->shader_buffer_int64_atomics);
+    g_state.use_shared_int64_atomics  = (en && en->shader_int64 && en->shader_shared_int64_atomics);
+    g_state.use_atomic_float32_add    = (en && en->atomic_float32_add && !disable_af);
+    g_state.use_atomic_shared_f32_add = (en && en->atomic_shared_float32_add && !disable_af);
+    g_state.use_atomic_float64_add    = (en && en->atomic_float64_add && !disable_af);
+    g_state.use_atomic_float16_add    = (en && en->atomic_float16_add && !disable_af);
+    g_state.use_atomic_float32_minmax = (en && en->atomic_float32_minmax && !disable_af);
+    g_state.use_atomic_shared_f32_minmax = (en && en->atomic_shared_float32_minmax && !disable_af);
+    g_state.use_atomic_float64_minmax = (en && en->atomic_float64_minmax && !disable_af);
+    g_state.use_shader_subgroup_clock = (en && en->shader_subgroup_clock && !disable_ck);
+    g_state.use_shader_device_clock   = (en && en->shader_device_clock && !disable_ck);
+    g_state.use_maximal_reconvergence = (en && en->khr_shader_maximal_reconvergence && !disable_mr);
+    g_state.use_quad_control          = (en && en->khr_shader_quad_control && !disable_qc);
+    g_state.use_compute_derivs_quads  = (en && en->compute_derivative_group_quads && !disable_cd);
+    g_state.use_compute_derivs_linear = (en && en->compute_derivative_group_linear && !disable_cd);
+
     // Create persistent VkPipelineCache (loading prior GPU/driver-matched cache if present)
     g_state.pipeline_cache_path = resolve_pipeline_cache_path(props2.properties);
     g_state.pipeline_cache_loaded_bytes = 0;
@@ -708,6 +759,16 @@ bool ensure_direct_locked(ggml_backend_t backend) {
         3, 5 * sizeof(uint32_t),
         g_state.p_bincount_wf32
     );
+    if (g_state.use_atomic_float32_add) {
+        if (!create_pipeline(
+                g_state,
+                vkn_spv_bincount_wf32_atomic, sizeof(vkn_spv_bincount_wf32_atomic),
+                3, 5 * sizeof(uint32_t),
+                g_state.p_bincount_wf32_atomic
+            )) {
+            destroy_direct_pipeline(g_state.dev, g_state.p_bincount_wf32_atomic);
+        }
+    }
     bool ok3 = create_pipeline(
         g_state,
         vkn_spv_histogram2d_f32, sizeof(vkn_spv_histogram2d_f32),
@@ -1185,8 +1246,13 @@ int vkn_vk_bincount_weighted_f32(
         static_cast<uint32_t>(out_off / 4),
     };
 
+    DirectPipeline& wf32_pipe =
+        (g_state.use_atomic_float32_add && g_state.p_bincount_wf32_atomic.pipeline != VK_NULL_HANDLE)
+            ? g_state.p_bincount_wf32_atomic
+            : g_state.p_bincount_wf32;
+
     return dispatch_direct(
-        backend, g_state.p_bincount_wf32,
+        backend, wf32_pipe,
         { xb, wb, ob }, ob, out_off, static_cast<size_t>(out_len) * 4,
         &pc, sizeof(pc), n
     );
@@ -1693,8 +1759,30 @@ int vkn_spv_runtime_info(VknSpvRuntimeInfo* out) {
     out->global_priority_active            = g_state.use_global_priority ? 1 : 0;
     out->compute_queue_global_priority     = vkn_ctx_compute_queue_global_priority();
     out->supported_global_priorities_mask  = vkn_ctx_supported_global_priorities_mask();
-    out->robust_bounds_pipelines_created   = g_state.robust_bounds_pipelines_created;
-    out->robust_disabled_pipelines_created = g_state.robust_disabled_pipelines_created;
+    out->robust_bounds_pipelines_created     = g_state.robust_bounds_pipelines_created;
+    out->robust_disabled_pipelines_created   = g_state.robust_disabled_pipelines_created;
+    out->fp64_active                         = g_state.use_fp64 ? 1 : 0;
+    out->int64_active                        = g_state.use_int64 ? 1 : 0;
+    out->fp16_active                         = g_state.use_fp16 ? 1 : 0;
+    out->int8_active                         = g_state.use_int8 ? 1 : 0;
+    out->storage_8bit_active                 = g_state.use_storage_8bit ? 1 : 0;
+    out->int64_atomics_active                = g_state.use_int64_atomics ? 1 : 0;
+    out->shared_int64_atomics_active         = g_state.use_shared_int64_atomics ? 1 : 0;
+    out->atomic_float32_add_active           = g_state.use_atomic_float32_add ? 1 : 0;
+    out->atomic_shared_float32_add_active    = g_state.use_atomic_shared_f32_add ? 1 : 0;
+    out->atomic_float64_add_active           = g_state.use_atomic_float64_add ? 1 : 0;
+    out->atomic_float16_add_active           = g_state.use_atomic_float16_add ? 1 : 0;
+    out->atomic_float32_minmax_active        = g_state.use_atomic_float32_minmax ? 1 : 0;
+    out->atomic_shared_float32_minmax_active = g_state.use_atomic_shared_f32_minmax ? 1 : 0;
+    out->atomic_float64_minmax_active        = g_state.use_atomic_float64_minmax ? 1 : 0;
+    out->shader_subgroup_clock_active        = g_state.use_shader_subgroup_clock ? 1 : 0;
+    out->shader_device_clock_active          = g_state.use_shader_device_clock ? 1 : 0;
+    out->maximal_reconvergence_active        = g_state.use_maximal_reconvergence ? 1 : 0;
+    out->quad_control_active                 = g_state.use_quad_control ? 1 : 0;
+    out->compute_derivatives_quads_active    = g_state.use_compute_derivs_quads ? 1 : 0;
+    out->compute_derivatives_linear_active   = g_state.use_compute_derivs_linear ? 1 : 0;
+    out->bincount_wf32_uses_atomic_float     =
+        (g_state.use_atomic_float32_add && g_state.p_bincount_wf32_atomic.pipeline != VK_NULL_HANDLE) ? 1 : 0;
     return 0;
 }
 
@@ -2045,6 +2133,7 @@ void vkn_direct_shutdown() {
 
         destroy_direct_pipeline(dev, g_state.p_bincount_i32);
         destroy_direct_pipeline(dev, g_state.p_bincount_wf32);
+        destroy_direct_pipeline(dev, g_state.p_bincount_wf32_atomic);
         destroy_direct_pipeline(dev, g_state.p_hist2d_f32);
         destroy_direct_pipeline(dev, g_state.p_hist1d_f32);
 
@@ -2136,6 +2225,26 @@ void vkn_direct_shutdown() {
     g_state.default_robustness_mode = VKN_ROBUSTNESS_DEFAULT;
     g_state.robust_bounds_pipelines_created = 0;
     g_state.robust_disabled_pipelines_created = 0;
+    g_state.use_fp64 = false;
+    g_state.use_int64 = false;
+    g_state.use_fp16 = false;
+    g_state.use_int8 = false;
+    g_state.use_storage_8bit = false;
+    g_state.use_int64_atomics = false;
+    g_state.use_shared_int64_atomics = false;
+    g_state.use_atomic_float32_add = false;
+    g_state.use_atomic_shared_f32_add = false;
+    g_state.use_atomic_float64_add = false;
+    g_state.use_atomic_float16_add = false;
+    g_state.use_atomic_float32_minmax = false;
+    g_state.use_atomic_shared_f32_minmax = false;
+    g_state.use_atomic_float64_minmax = false;
+    g_state.use_shader_subgroup_clock = false;
+    g_state.use_shader_device_clock = false;
+    g_state.use_maximal_reconvergence = false;
+    g_state.use_quad_control = false;
+    g_state.use_compute_derivs_quads = false;
+    g_state.use_compute_derivs_linear = false;
     g_state.deferred_frees.clear();
     g_state.ok = false;
     g_state.initialized = false;

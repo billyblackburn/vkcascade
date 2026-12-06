@@ -760,6 +760,27 @@ typedef struct {
     int32_t  supported_global_priorities_mask;
     uint64_t robust_bounds_pipelines_created;
     uint64_t robust_disabled_pipelines_created;
+    int32_t  fp64_active;
+    int32_t  int64_active;
+    int32_t  fp16_active;
+    int32_t  int8_active;
+    int32_t  storage_8bit_active;
+    int32_t  int64_atomics_active;
+    int32_t  shared_int64_atomics_active;
+    int32_t  atomic_float32_add_active;
+    int32_t  atomic_shared_float32_add_active;
+    int32_t  atomic_float64_add_active;
+    int32_t  atomic_float16_add_active;
+    int32_t  atomic_float32_minmax_active;
+    int32_t  atomic_shared_float32_minmax_active;
+    int32_t  atomic_float64_minmax_active;
+    int32_t  shader_subgroup_clock_active;
+    int32_t  shader_device_clock_active;
+    int32_t  maximal_reconvergence_active;
+    int32_t  quad_control_active;
+    int32_t  compute_derivatives_quads_active;
+    int32_t  compute_derivatives_linear_active;
+    int32_t  bincount_wf32_uses_atomic_float;
 } VknSpvRuntimeInfo;
 
 int vkn_spv_runtime_info(VknSpvRuntimeInfo* out);

@@ -20,10 +20,20 @@ _OP_EXECUTION_MODE_ID = 331
 
 _DECORATION_NO_CONTRACTION = 42
 
-_CAP_FLOAT_CONTROLS2 = 6029
+_CAP_INT64_ATOMICS = 12
+_CAP_SHADER_CLOCK_KHR = 5055
+_CAP_QUAD_CONTROL_KHR = 5087
+_CAP_COMPUTE_DERIV_QUADS_KHR = 5288
+_CAP_COMPUTE_DERIV_LINEAR_KHR = 5350
+_CAP_ATOMIC_FLOAT32_MINMAX_EXT = 5612
 _CAP_EXPECT_ASSUME_KHR = 5629
+_CAP_FLOAT_CONTROLS2 = 6029
+_CAP_ATOMIC_FLOAT32_ADD_EXT = 6033
 
 _EXEC_MODE_CONTRACTION_OFF = 31
+_EXEC_MODE_DERIV_QUADS_KHR = 5289
+_EXEC_MODE_DERIV_LINEAR_KHR = 5290
+_EXEC_MODE_MAXIMALLY_RECONVERGES_KHR = 6023
 _EXEC_MODE_FP_FAST_MATH_DEFAULT = 6028
 
 _EXT_FLOAT_CONTROLS2 = "SPV_KHR_float_controls2"
@@ -248,13 +258,82 @@ def has_float_controls2(spv_bytes: bytes) -> Optional[int]:
     return None
 
 
-def has_expect_assume(spv_bytes: bytes) -> bool:
-    """Return True if the SPIR-V module declares ``OpCapability ExpectAssumeKHR``."""
+def _has_capability(spv_bytes: bytes, cap_id: int) -> bool:
     parsed = _parse_stream(spv_bytes)
     if parsed is None:
         return False
     _, insts = parsed
-    return any(op == _OP_CAPABILITY and len(w) >= 2 and w[1] == _CAP_EXPECT_ASSUME_KHR for op, w in insts)
+    return any(op == _OP_CAPABILITY and len(w) >= 2 and w[1] == cap_id for op, w in insts)
+
+
+def _has_extension(spv_bytes: bytes, ext_name: str) -> bool:
+    parsed = _parse_stream(spv_bytes)
+    if parsed is None:
+        return False
+    _, insts = parsed
+    return any(
+        op == _OP_EXTENSION and len(w) >= 2 and _decode_str_words(w[1:]) == ext_name
+        for op, w in insts
+    )
+
+
+def _has_exec_mode(spv_bytes: bytes, mode_id: int) -> bool:
+    parsed = _parse_stream(spv_bytes)
+    if parsed is None:
+        return False
+    _, insts = parsed
+    return any(op == _OP_EXECUTION_MODE and len(w) >= 3 and w[2] == mode_id for op, w in insts)
+
+
+def has_expect_assume(spv_bytes: bytes) -> bool:
+    """Return True if the SPIR-V module declares ``OpCapability ExpectAssumeKHR``."""
+    return _has_capability(spv_bytes, _CAP_EXPECT_ASSUME_KHR)
+
+
+def has_maximal_reconvergence(spv_bytes: bytes) -> bool:
+    """Return True if the SPIR-V module declares ``MaximallyReconvergesKHR``."""
+    return (
+        _has_exec_mode(spv_bytes, _EXEC_MODE_MAXIMALLY_RECONVERGES_KHR)
+        or _has_extension(spv_bytes, "SPV_KHR_maximal_reconvergence")
+    )
+
+
+def has_quad_control(spv_bytes: bytes) -> bool:
+    """Return True if the SPIR-V module declares ``OpCapability QuadControlKHR``."""
+    return _has_capability(spv_bytes, _CAP_QUAD_CONTROL_KHR)
+
+
+def has_compute_derivatives(spv_bytes: bytes) -> Optional[str]:
+    """Return ``'quads'``, ``'linear'``, or None based on compute derivative execution mode."""
+    if _has_exec_mode(spv_bytes, _EXEC_MODE_DERIV_QUADS_KHR) or _has_capability(
+        spv_bytes, _CAP_COMPUTE_DERIV_QUADS_KHR
+    ):
+        return "quads"
+    if _has_exec_mode(spv_bytes, _EXEC_MODE_DERIV_LINEAR_KHR) or _has_capability(
+        spv_bytes, _CAP_COMPUTE_DERIV_LINEAR_KHR
+    ):
+        return "linear"
+    return None
+
+
+def has_shader_clock(spv_bytes: bytes) -> bool:
+    """Return True if the SPIR-V module declares ``OpCapability ShaderClockKHR``."""
+    return _has_capability(spv_bytes, _CAP_SHADER_CLOCK_KHR)
+
+
+def has_atomic_float_add(spv_bytes: bytes) -> bool:
+    """Return True if the SPIR-V module declares ``OpCapability AtomicFloat32AddEXT``."""
+    return _has_capability(spv_bytes, _CAP_ATOMIC_FLOAT32_ADD_EXT)
+
+
+def has_atomic_float_minmax(spv_bytes: bytes) -> bool:
+    """Return True if the SPIR-V module declares ``OpCapability AtomicFloat32MinMaxEXT``."""
+    return _has_capability(spv_bytes, _CAP_ATOMIC_FLOAT32_MINMAX_EXT)
+
+
+def has_int64_atomics(spv_bytes: bytes) -> bool:
+    """Return True if the SPIR-V module declares ``OpCapability Int64Atomics``."""
+    return _has_capability(spv_bytes, _CAP_INT64_ATOMICS)
 
 
 def _spv_runtime_flag(key: str) -> bool:
@@ -291,8 +370,15 @@ def maybe_apply_float_controls2(spv_bytes: bytes, fp_mode: Optional[str]) -> byt
 
 __all__ = [
     "apply_float_controls2",
+    "has_atomic_float_add",
+    "has_atomic_float_minmax",
+    "has_compute_derivatives",
     "has_expect_assume",
     "has_float_controls2",
+    "has_int64_atomics",
+    "has_maximal_reconvergence",
+    "has_quad_control",
+    "has_shader_clock",
     "is_expect_assume_active",
     "is_float_controls2_active",
     "maybe_apply_float_controls2",

@@ -73,6 +73,27 @@ struct VknEnabledExtensions {
     bool ext_descriptor_heap              = false;
     bool ext_shader_object                = false;
     bool ext_device_generated_commands    = false;
+
+    bool shader_float64                   = false;
+    bool shader_int64                     = false;
+    bool shader_float16                   = false;
+    bool shader_int8                      = false;
+    bool storage_buffer_8bit_access       = false;
+    bool shader_buffer_int64_atomics      = false;
+    bool shader_shared_int64_atomics      = false;
+
+    bool atomic_float32_add               = false;
+    bool atomic_shared_float32_add        = false;
+    bool atomic_float64_add               = false;
+    bool atomic_float16_add               = false;
+    bool atomic_float32_minmax            = false;
+    bool atomic_shared_float32_minmax     = false;
+    bool atomic_float64_minmax            = false;
+
+    bool shader_subgroup_clock            = false;
+    bool shader_device_clock              = false;
+    bool compute_derivative_group_quads   = false;
+    bool compute_derivative_group_linear  = false;
 };
 
 struct VknDeviceDispatch {

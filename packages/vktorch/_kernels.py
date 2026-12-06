@@ -7,11 +7,21 @@ from typing import Dict, Optional, Tuple
 
 import numpy as _np
 import vknumpy as vnp
-from vknumpy.kernel import _compile_glsl_to_spirv
-from vknumpy._backend import dispatch_spv_gpu
+from vknumpy.kernel import _compile_glsl_to_spirv, resolve_spirv_target_env
+from vknumpy._backend import dispatch_spv_gpu, register_device_reset_hook, spv_runtime_info
 
-_SPV_CACHE: Dict[str, bytes] = {}
+_SPV_CACHE: Dict[Tuple[str, str], bytes] = {}
 _DUMMY_F32: Optional[vnp.ndarray] = None
+_ATOMIC_FLOAT_ADD_CACHE: Optional[bool] = None
+
+
+def _reset_vktorch_kernels_cache() -> None:
+    global _ATOMIC_FLOAT_ADD_CACHE
+    _ATOMIC_FLOAT_ADD_CACHE = None
+    _SPV_CACHE.clear()
+
+
+register_device_reset_hook(_reset_vktorch_kernels_cache)
 
 
 def _dummy_f32() -> vnp.ndarray:
@@ -697,10 +707,12 @@ void main() {
 
 
 def _get_spv(key: str, glsl: str) -> bytes:
-    spv = _SPV_CACHE.get(key)
+    env = resolve_spirv_target_env()
+    ckey = (key, env)
+    spv = _SPV_CACHE.get(ckey)
     if spv is None:
-        spv = _compile_glsl_to_spirv(glsl)
-        _SPV_CACHE[key] = spv
+        spv = _compile_glsl_to_spirv(glsl, target_env=env)
+        _SPV_CACHE[ckey] = spv
     return spv
 
 
@@ -1361,6 +1373,45 @@ void main() {
 """
 
 
+_GLSL_EMBEDDING_BW_ATOMIC = """#version 450
+#extension GL_EXT_shader_atomic_float : require
+layout(local_size_x = 256) in;
+layout(set = 0, binding = 0) readonly buffer InGrad { float g_out[]; };
+layout(set = 0, binding = 1) readonly buffer InIdx  { int   idx[];   };
+layout(set = 0, binding = 2) buffer OutDW           { float dw[];    };
+layout(push_constant) uniform PC {
+    int n_tokens;
+    int dim;
+    int vocab_size;
+} pc;
+void main() {
+    int tid = int(gl_GlobalInvocationID.x);
+    int total = pc.n_tokens * pc.dim;
+    if (tid >= total) return;
+    int row = tid / pc.dim;
+    int col = tid - row * pc.dim;
+    int tok = idx[row];
+    if (tok < 0 || tok >= pc.vocab_size) return;
+    float add_v = g_out[tid];
+    if (add_v == 0.0) return;
+    atomicAdd(dw[tok * pc.dim + col], add_v);
+}
+"""
+
+
+def embedding_backward_uses_atomic_float() -> bool:
+    """Return True when native storage-buffer float32 atomicAdd is active for ``fused_embedding_backward``."""
+    global _ATOMIC_FLOAT_ADD_CACHE
+    if _ATOMIC_FLOAT_ADD_CACHE is None:
+        try:
+            _ATOMIC_FLOAT_ADD_CACHE = bool(
+                vnp.is_vulkan_available() and spv_runtime_info().get("atomic_float32_add_active", False)
+            )
+        except Exception:
+            _ATOMIC_FLOAT_ADD_CACHE = False
+    return _ATOMIC_FLOAT_ADD_CACHE
+
+
 _GLSL_ZERO_F32 = """#version 450
 layout(local_size_x = 256) in;
 layout(set = 0, binding = 0) writeonly buffer Out { float y[]; };
@@ -1378,7 +1429,7 @@ def fused_embedding_backward(
     vocab_size: int,
     dim: int,
 ) -> vnp.ndarray:
-    """Zero-copy Vulkan SPIR-V scatter-add backward pass for ``nn.Embedding`` (portable float32 CAS)."""
+    """Zero-copy Vulkan SPIR-V scatter-add backward pass for ``nn.Embedding`` (native atomic float or CAS)."""
     gc = grad_out.contiguous()
     ic = idx_i32.contiguous()
     dw = vnp.ndarray._empty_uninit((vocab_size, dim), _np.float32)
@@ -1389,7 +1440,10 @@ def fused_embedding_backward(
     n_tokens = int(ic.size)
     total = n_tokens * dim
     if total > 0:
-        spv = _get_spv("embedding_bw", _GLSL_EMBEDDING_BW)
+        if embedding_backward_uses_atomic_float():
+            spv = _get_spv("embedding_bw_atomic", _GLSL_EMBEDDING_BW_ATOMIC)
+        else:
+            spv = _get_spv("embedding_bw", _GLSL_EMBEDDING_BW)
         pc = struct.pack("<iii", n_tokens, int(dim), int(vocab_size))
         dispatch_spv_gpu(spv, [gc, ic, dw], pc, ((total + 255) // 256, 1, 1))
     return dw

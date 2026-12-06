@@ -10,7 +10,7 @@ from __future__ import annotations
 from . import bloch, circuit, state, vqe
 from .bloch import BlochWidget, bloch_vector, interact_bloch, render_bloch_3d
 from .circuit import QuantumCircuit, grover_search
-from .state import StateVector
+from .state import StateVector, fp64_supported
 from .vqe import Hamiltonian, h2_hamiltonian, parameter_shift_grad, vqe_optimize
 
 __all__ = [
@@ -19,6 +19,7 @@ __all__ = [
     "vqe",
     "bloch",
     "StateVector",
+    "fp64_supported",
     "QuantumCircuit",
     "grover_search",
     "Hamiltonian",

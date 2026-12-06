@@ -77,17 +77,23 @@ Tracking plan for keeping `vkdata` up to date with **Vulkan 1.4.x** (currently `
 - [ ] **`VK_EXT_cooperative_vector`** *(Vulkan 1.4.370)* — multi-vendor per-invocation matrix-vector multiplies & outer-product accumulation for small MLPs / neural shaders.
 
 ### Numeric Types, Atomics & Execution Control
-- [ ] **`VK_EXT_shader_atomic_float` & `VK_EXT_shader_atomic_float2`** — native FP32/FP16/FP64 `atomicAdd`/`atomicMin`/`atomicMax` (replace CAS loops in histograms, `bincount`, `embedding_backward`, and `vksparse`).
+- [x] **`VK_EXT_shader_atomic_float` & `VK_EXT_shader_atomic_float2`** — native FP32/FP16/FP64 `atomicAdd`/`atomicMin`/`atomicMax` (replace CAS loops in histograms, `bincount`, `embedding_backward`, and `vksparse`).
+  - Wired `shaderBufferFloat32Atomics`, `shaderSharedFloat32Atomics`, `shaderBufferFloat32AtomicMinMax`, `shaderSharedFloat32AtomicMinMax`, `shaderBufferFloat64AtomicMinMax`, `bincount_wf32_atomic.comp`, `vktorch.fused_embedding_backward`, `vklearn._hist_gpu.build_node_histograms`, and `@vnp.kernel` with automatic portable `atomicCompSwap` CAS fallback when unsupported or disabled via `VKDATA_DISABLE_ATOMIC_FLOAT=1`.
 - [ ] **`VK_KHR_shader_bfloat16`** — already probed; wire `bfloat16` dtype through `VknBuffer`, `ndarray`, and `vktorch`.
 - [ ] **`VK_EXT_shader_float8`** — FP8 (`E4M3` / `E5M2`) storage & compute for quantized ML.
-- [ ] **`VK_KHR_shader_atomic_int64`, `shaderInt64`, `shaderFloat64`** — 64-bit scientific compute (`vkscipy`, `vkquantum`).
+- [x] **`VK_KHR_shader_atomic_int64`, `shaderInt64`, `shaderFloat64`** — 64-bit scientific compute (`vkscipy`, `vkquantum`).
+  - Enabled device features (`shaderFloat64`, `shaderInt64`, `shaderBufferInt64Atomics`, `shaderSharedInt64Atomics`), added native FP64 `complex128`/`float64` simulation + GPU reductions in `vkquantum.StateVector`, FP64 `erf`/`erfc` in `vkscipy.special`, and `f64`/`i64`/`u64` + 64-bit atomics in `@vnp.kernel`.
 - [ ] **`VK_EXT_shader_64bit_indexing`** — clean >4 GiB tensor indexing without manual hi/lo splits.
-- [ ] **`VK_KHR_shader_maximal_reconvergence` & `VK_KHR_shader_quad_control`** — well-defined subgroup convergence semantics for warp-level algorithms.
-- [ ] **`VK_KHR_compute_shader_derivatives`** — 2D finite differences / gradients directly in compute shaders.
-- [ ] **`VK_KHR_shader_clock`** — per-invocation GPU cycle profiling.
+- [x] **`VK_KHR_shader_maximal_reconvergence` & `VK_KHR_shader_quad_control`** — well-defined subgroup convergence semantics for warp-level algorithms.
+  - Enabled device features (`VKDATA_DISABLE_MAXIMAL_RECONVERGENCE` / `VKDATA_DISABLE_QUAD_CONTROL` toggles) and added `maximal_reconvergence=True`, `subgroup_quad_all`, `subgroup_quad_any`, and `subgroup_quad_*` to `@vnp.kernel`.
+- [x] **`VK_KHR_compute_shader_derivatives`** — 2D finite differences / gradients directly in compute shaders.
+  - Enabled `computeDerivativeGroupQuads` / `computeDerivativeGroupLinear` (`VKDATA_DISABLE_COMPUTE_DERIVATIVES` toggle), added `vkscipy.ndimage.gradient_2d` (HW quad derivatives + bit-exact fallback), and exposed `derivative_group` / `dFdx` / `dFdxFine` / `dFdy` / `dFdyFine` / `fwidth` in `@vnp.kernel`.
+- [x] **`VK_KHR_shader_clock`** — per-invocation GPU cycle profiling.
+  - Enabled subgroup & device shader clock features (`VKDATA_DISABLE_SHADER_CLOCK` toggle), exposed telemetry in `spv_runtime_info()`, and added `shader_clock()` / `shader_clock_device()` to `@vnp.kernel`.
 
 ### Python Frontend & Shader Language
 - [ ] **Expand `@vnp.kernel` ([`packages/vknumpy/kernel.py`](packages/vknumpy/kernel.py)):** add `fp16`/`bf16`/`int8`/`fp8` dtypes, subgroup intrinsics (`subgroupAdd`, `subgroupShuffle`, `subgroupRotate`), float/int64 atomics, BDA pointers, and cooperative matrix/vector helpers.
+  - Implemented `fp16`/`int8`/`uint8`/`fp64`/`int64`/`uint64` dtypes, subgroup ops (`subgroup_add`, `subgroup_inclusive_add`, `subgroup_shuffle*`, `subgroup_rotate`, `subgroup_clustered_rotate`, `subgroup_quad_*`), float/int64 atomics with CAS fallback, zero-descriptor BDA pointers (`*_ptr`), `shader_clock*`, `maximal_reconvergence`, and `derivative_group` (remaining: hardware-gated `bf16`/`fp8` and cooperative matrix/vector helpers).
 - [x] **Optional Slang Shader Frontend:** support Slang alongside GLSL for newer extensions (e.g., `VK_EXT_cooperative_vector`, `VK_EXT_descriptor_heap`) where Slang receives first-class vendor/Khronos support.
   - Added `shader-slang` (`>=2026.14`) to `pixi.toml`, [`packages/vknumpy/slang.py`](packages/vknumpy/slang.py) (`slang_kernel`, `load_slang_kernel`, `compile_slang_to_spirv`, reflection + target-keyed disk cache, push descriptors, specialization constants, subgroup control, indirect dispatch, and zero-descriptor BDA pointers), and [`tests/test_slang.py`](tests/test_slang.py).
 

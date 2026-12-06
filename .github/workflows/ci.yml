@@ -72,7 +72,8 @@ jobs:
             tests/test_phase2_batch2.py \
             tests/test_async_and_zerocopy.py \
             tests/test_slang.py \
-            tests/test_vulkan14_core.py
+            tests/test_vulkan14_core.py \
+            tests/test_vulkan_compute_ext.py
 
       - name: Build & repair manylinux wheel (scikit-build-core + auditwheel)
         run: pixi run wheel

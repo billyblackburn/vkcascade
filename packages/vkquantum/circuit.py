@@ -3,8 +3,9 @@
 from __future__ import annotations
 
 import math
-from typing import Dict, List, Optional, Sequence, Tuple, Union
+from typing import Any, Dict, List, Optional, Sequence, Tuple, Union
 
+import numpy as _np
 import vknumpy as vnp
 from vknumpy.ndarray import ndarray
 
@@ -66,9 +67,9 @@ class QuantumCircuit:
                 self.swap(qs[i], qs[n - 1 - i])
         return self
 
-    def run(self, initial_state: Optional[StateVector] = None, batched: bool = True) -> StateVector:
+    def run(self, initial_state: Optional[StateVector] = None, batched: bool = True, dtype: Any = None) -> StateVector:
         """Execute the circuit on Vulkan GPU and return the resulting :class:`StateVector`."""
-        sv = StateVector(self.n_qubits) if initial_state is None else initial_state.copy()
+        sv = StateVector(self.n_qubits, dtype=dtype) if initial_state is None else initial_state.copy()
 
         def _exec_ops() -> None:
             for op in self.ops:
@@ -166,7 +167,12 @@ class QuantumCircuit:
         return "\n".join(wires)
 
 
-def grover_search(n_qubits: int, target: int, iterations: Optional[int] = None) -> Tuple[StateVector, int]:
+def grover_search(
+    n_qubits: int,
+    target: int,
+    iterations: Optional[int] = None,
+    dtype: Any = _np.float32,
+) -> Tuple[StateVector, int]:
     """Run Grover's Quantum Search on Vulkan GPU for a marked item ``target`` in ``2**n_qubits`` items.
 
     Returns ``(final_statevector, num_iterations)``.
@@ -175,7 +181,7 @@ def grover_search(n_qubits: int, target: int, iterations: Optional[int] = None) 
     if not 0 <= int(target) < N:
         raise ValueError(f"target {target} out of range for {n_qubits} qubits (0..{N - 1})")
     iters = int(round((math.pi / 4.0) * math.sqrt(N))) if iterations is None else int(iterations)
-    sv = StateVector(n_qubits)
+    sv = StateVector(n_qubits, dtype=dtype)
     with vnp.batch():
         for q in range(n_qubits):
             sv.h(q)

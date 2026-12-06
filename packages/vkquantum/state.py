@@ -17,10 +17,19 @@ from typing import Dict, List, Optional, Sequence, Tuple
 import numpy as _np
 
 import vknumpy as vnp
+from vknumpy._backend import spv_runtime_info
 from vknumpy.cub import _WG, _launch
 from vknumpy.ndarray import ndarray
 
-__all__ = ["StateVector"]
+__all__ = ["StateVector", "fp64_supported"]
+
+
+def fp64_supported() -> bool:
+    """Return True when the active Vulkan device supports IEEE-754 ``shaderFloat64``."""
+    try:
+        return bool(vnp.is_vulkan_available() and spv_runtime_info().get("fp64_active", False))
+    except Exception:
+        return False
 
 _BID = "uint blk = gl_WorkGroupID.y * gl_NumWorkGroups.x + gl_WorkGroupID.x;"
 
@@ -201,6 +210,264 @@ void main() {{
 }}
 """
 
+# ----------------------------------------------------------------------
+# Native Vulkan shaderFloat64 (dvec2 / complex128) SPIR-V kernels
+# ----------------------------------------------------------------------
+
+_GLSL_INIT_ZERO_F64 = f"""#version 450
+#extension GL_ARB_gpu_shader_fp64 : require
+layout(local_size_x = 256) in;
+layout(set = 0, binding = 0) writeonly buffer SV {{ dvec2 sv[]; }};
+layout(push_constant) uniform PC {{ uint N; }} pc;
+void main() {{
+    {_BID}
+    uint i = blk * 256u + gl_LocalInvocationID.x;
+    if (i < pc.N) sv[i] = (i == 0u) ? dvec2(1.0lf, 0.0lf) : dvec2(0.0lf, 0.0lf);
+}}
+"""
+
+_GLSL_GATE_1Q_F64 = f"""#version 450
+#extension GL_ARB_gpu_shader_fp64 : require
+layout(local_size_x = 256) in;
+layout(set = 0, binding = 0) buffer SV {{ dvec2 sv[]; }};
+layout(std430, push_constant) uniform PC {{
+    double u00r; double u00i;
+    double u01r; double u01i;
+    double u10r; double u10i;
+    double u11r; double u11i;
+    uint half_n;
+    uint bit;
+}} pc;
+dvec2 cmul(dvec2 a, dvec2 b) {{ return dvec2(a.x * b.x - a.y * b.y, a.x * b.y + a.y * b.x); }}
+void main() {{
+    {_BID}
+    uint tid = blk * 256u + gl_LocalInvocationID.x;
+    if (tid >= pc.half_n) return;
+    uint mask = (1u << pc.bit) - 1u;
+    uint i0 = ((tid & ~mask) << 1u) | (tid & mask);
+    uint i1 = i0 | (1u << pc.bit);
+    dvec2 a0 = sv[i0];
+    dvec2 a1 = sv[i1];
+    sv[i0] = cmul(dvec2(pc.u00r, pc.u00i), a0) + cmul(dvec2(pc.u01r, pc.u01i), a1);
+    sv[i1] = cmul(dvec2(pc.u10r, pc.u10i), a0) + cmul(dvec2(pc.u11r, pc.u11i), a1);
+}}
+"""
+
+_GLSL_GATE_C1Q_F64 = f"""#version 450
+#extension GL_ARB_gpu_shader_fp64 : require
+layout(local_size_x = 256) in;
+layout(set = 0, binding = 0) buffer SV {{ dvec2 sv[]; }};
+layout(std430, push_constant) uniform PC {{
+    double u00r; double u00i;
+    double u01r; double u01i;
+    double u10r; double u10i;
+    double u11r; double u11i;
+    uint half_n;
+    uint ctrl_bit;
+    uint targ_bit;
+}} pc;
+dvec2 cmul(dvec2 a, dvec2 b) {{ return dvec2(a.x * b.x - a.y * b.y, a.x * b.y + a.y * b.x); }}
+void main() {{
+    {_BID}
+    uint tid = blk * 256u + gl_LocalInvocationID.x;
+    if (tid >= pc.half_n) return;
+    uint mask = (1u << pc.targ_bit) - 1u;
+    uint i0 = ((tid & ~mask) << 1u) | (tid & mask);
+    if (((i0 >> pc.ctrl_bit) & 1u) == 0u) return;
+    uint i1 = i0 | (1u << pc.targ_bit);
+    dvec2 a0 = sv[i0];
+    dvec2 a1 = sv[i1];
+    sv[i0] = cmul(dvec2(pc.u00r, pc.u00i), a0) + cmul(dvec2(pc.u01r, pc.u01i), a1);
+    sv[i1] = cmul(dvec2(pc.u10r, pc.u10i), a0) + cmul(dvec2(pc.u11r, pc.u11i), a1);
+}}
+"""
+
+_GLSL_GATE_RZZ_F64 = f"""#version 450
+#extension GL_ARB_gpu_shader_fp64 : require
+layout(local_size_x = 256) in;
+layout(set = 0, binding = 0) buffer SV {{ dvec2 sv[]; }};
+layout(std430, push_constant) uniform PC {{
+    double cos_h;
+    double sin_h;
+    uint N;
+    uint bit_a;
+    uint bit_b;
+}} pc;
+void main() {{
+    {_BID}
+    uint i = blk * 256u + gl_LocalInvocationID.x;
+    if (i >= pc.N) return;
+    uint parity = ((i >> pc.bit_a) ^ (i >> pc.bit_b)) & 1u;
+    double s = (parity == 0u) ? -pc.sin_h : pc.sin_h;
+    dvec2 a = sv[i];
+    sv[i] = dvec2(a.x * pc.cos_h - a.y * s, a.x * s + a.y * pc.cos_h);
+}}
+"""
+
+_GLSL_GATE_SWAP_F64 = f"""#version 450
+#extension GL_ARB_gpu_shader_fp64 : require
+layout(local_size_x = 256) in;
+layout(set = 0, binding = 0) buffer SV {{ dvec2 sv[]; }};
+layout(push_constant) uniform PC {{ uint N; uint bit_a; uint bit_b; }} pc;
+void main() {{
+    {_BID}
+    uint i = blk * 256u + gl_LocalInvocationID.x;
+    if (i >= pc.N) return;
+    uint ba = (i >> pc.bit_a) & 1u;
+    uint bb = (i >> pc.bit_b) & 1u;
+    if (ba == 0u && bb == 1u) {{
+        uint j = (i | (1u << pc.bit_a)) & ~(1u << pc.bit_b);
+        dvec2 tmp = sv[i];
+        sv[i] = sv[j];
+        sv[j] = tmp;
+    }}
+}}
+"""
+
+_GLSL_PROBS_F64 = f"""#version 450
+#extension GL_ARB_gpu_shader_fp64 : require
+layout(local_size_x = 256) in;
+layout(set = 0, binding = 0) readonly buffer SV {{ dvec2 sv[]; }};
+layout(set = 0, binding = 1) writeonly buffer P {{ double probs[]; }};
+layout(push_constant) uniform PC {{ uint N; }} pc;
+void main() {{
+    {_BID}
+    uint i = blk * 256u + gl_LocalInvocationID.x;
+    if (i < pc.N) {{
+        dvec2 a = sv[i];
+        probs[i] = a.x * a.x + a.y * a.y;
+    }}
+}}
+"""
+
+_GLSL_ORACLE_FLIP_F64 = """#version 450
+#extension GL_ARB_gpu_shader_fp64 : require
+layout(local_size_x = 1) in;
+layout(set = 0, binding = 0) buffer SV { dvec2 sv[]; };
+layout(push_constant) uniform PC { uint target; } pc;
+void main() {
+    sv[pc.target] = -sv[pc.target];
+}
+"""
+
+_GLSL_DIFFUSER_STEP_F64 = f"""#version 450
+#extension GL_ARB_gpu_shader_fp64 : require
+layout(local_size_x = 256) in;
+layout(set = 0, binding = 0) buffer SV {{ dvec2 sv[]; }};
+layout(std430, push_constant) uniform PC {{
+    double mean_r;
+    double mean_i;
+    uint N;
+}} pc;
+void main() {{
+    {_BID}
+    uint i = blk * 256u + gl_LocalInvocationID.x;
+    if (i < pc.N) {{
+        sv[i] = dvec2(2.0lf * pc.mean_r, 2.0lf * pc.mean_i) - sv[i];
+    }}
+}}
+"""
+
+_GLSL_EXPECT_Z_F64 = f"""#version 450
+#extension GL_ARB_gpu_shader_fp64 : require
+layout(local_size_x = 256) in;
+layout(set = 0, binding = 0) readonly buffer SV {{ dvec2 sv[]; }};
+layout(set = 0, binding = 1) writeonly buffer Out {{ double terms[]; }};
+layout(push_constant) uniform PC {{ uint N; uint z_mask; }} pc;
+void main() {{
+    {_BID}
+    uint i = blk * 256u + gl_LocalInvocationID.x;
+    if (i < pc.N) {{
+        dvec2 a = sv[i];
+        double p = a.x * a.x + a.y * a.y;
+        uint par = uint(bitCount(i & pc.z_mask)) & 1u;
+        terms[i] = (par == 0u) ? p : -p;
+    }}
+}}
+"""
+
+_GLSL_REDUCE_SUM_F64 = """#version 450
+#extension GL_ARB_gpu_shader_fp64 : require
+layout(local_size_x = 256) in;
+layout(set = 0, binding = 0) readonly buffer In { double src[]; };
+layout(set = 0, binding = 1) writeonly buffer Out { double dst[]; };
+layout(push_constant) uniform PC { uint n; } pc;
+shared double sdata[256];
+void main() {
+    uint tid = gl_LocalInvocationID.x;
+    uint gid = gl_GlobalInvocationID.x;
+    uint stride = gl_NumWorkGroups.x * 256u;
+    double acc = 0.0lf;
+    for (uint i = gid; i < pc.n; i += stride) {
+        acc += src[i];
+    }
+    sdata[tid] = acc;
+    barrier();
+    for (uint s = 128u; s > 0u; s >>= 1u) {
+        if (tid < s) sdata[tid] += sdata[tid + s];
+        barrier();
+    }
+    if (tid == 0u) dst[gl_WorkGroupID.x] = sdata[0];
+}
+"""
+
+_GLSL_REDUCE_SUM_DVEC2 = """#version 450
+#extension GL_ARB_gpu_shader_fp64 : require
+layout(local_size_x = 256) in;
+layout(set = 0, binding = 0) readonly buffer In { dvec2 src[]; };
+layout(set = 0, binding = 1) writeonly buffer Out { dvec2 dst[]; };
+layout(push_constant) uniform PC { uint n; } pc;
+shared double srx[256];
+shared double sry[256];
+void main() {
+    uint tid = gl_LocalInvocationID.x;
+    uint gid = gl_GlobalInvocationID.x;
+    uint stride = gl_NumWorkGroups.x * 256u;
+    dvec2 acc = dvec2(0.0lf, 0.0lf);
+    for (uint i = gid; i < pc.n; i += stride) {
+        acc += src[i];
+    }
+    srx[tid] = acc.x;
+    sry[tid] = acc.y;
+    barrier();
+    for (uint s = 128u; s > 0u; s >>= 1u) {
+        if (tid < s) {
+            srx[tid] += srx[tid + s];
+            sry[tid] += sry[tid + s];
+        }
+        barrier();
+    }
+    if (tid == 0u) dst[gl_WorkGroupID.x] = dvec2(srx[0], sry[0]);
+}
+"""
+
+
+def _sum_f64_gpu(arr: ndarray) -> float:
+    n = int(arr.size)
+    if n == 0:
+        return 0.0
+    groups = min(256, max(1, (n + 255) // 256))
+    part = ndarray._empty_uninit((groups,), _np.float64)
+    _launch("vq_red_f64", _GLSL_REDUCE_SUM_F64, [arr, part], struct.pack("<I", n), groups)
+    if groups > 1:
+        out = ndarray._empty_uninit((1,), _np.float64)
+        _launch("vq_red_f64", _GLSL_REDUCE_SUM_F64, [part, out], struct.pack("<I", groups), 1)
+        return float(out.item())
+    return float(part.item())
+
+
+def _mean_ri_f64_gpu(arr: ndarray, dim: int) -> Tuple[float, float]:
+    groups = min(256, max(1, (dim + 255) // 256))
+    part = ndarray._empty_uninit((groups, 2), _np.float64)
+    _launch("vq_red_dv2", _GLSL_REDUCE_SUM_DVEC2, [arr, part], struct.pack("<I", dim), groups)
+    if groups > 1:
+        out = ndarray._empty_uninit((1, 2), _np.float64)
+        _launch("vq_red_dv2", _GLSL_REDUCE_SUM_DVEC2, [part, out], struct.pack("<I", groups), 1)
+        tot = out.to_numpy()[0]
+    else:
+        tot = part.to_numpy()[0]
+    return float(tot[0]) / float(dim), float(tot[1]) / float(dim)
+
 _INV_SQRT2 = 1.0 / math.sqrt(2.0)
 
 # Standard 2x2 unitary gate matrices (flattened: u00r, u00i, u01r, u01i, u10r, u10i, u11r, u11i)
@@ -232,6 +499,19 @@ def gate_phase(phi: float) -> Tuple[float, ...]:
     return (1.0, 0.0, 0.0, 0.0, 0.0, 0.0, math.cos(phi), math.sin(phi))
 
 
+def _resolve_sv_dtype(dtype: Any) -> Tuple[_np.dtype, _np.dtype]:
+    if dtype is None:
+        return _np.dtype(_np.float32), _np.dtype(_np.complex64)
+    dt = _np.dtype(dtype)
+    if dt in (_np.dtype(_np.float32), _np.dtype(_np.complex64)):
+        return _np.dtype(_np.float32), _np.dtype(_np.complex64)
+    if dt in (_np.dtype(_np.float64), _np.dtype(_np.complex128)):
+        return _np.dtype(_np.float64), _np.dtype(_np.complex128)
+    raise ValueError(
+        f"Unsupported StateVector dtype={dtype!r}; expected float32/complex64 or float64/complex128"
+    )
+
+
 class StateVector:
     """Pure-Vulkan GPU Quantum Statevector (``cuStateVec`` style).
 
@@ -241,19 +521,31 @@ class StateVector:
     to bit position ``(n_qubits - 1 - q)``.
     """
 
-    def __init__(self, n_qubits: int, data: Optional[ndarray] = None) -> None:
+    def __init__(
+        self,
+        n_qubits: int,
+        data: Optional[ndarray] = None,
+        dtype: Any = _np.float32,
+    ) -> None:
         if not 1 <= int(n_qubits) <= 24:
             raise ValueError(f"n_qubits must be in 1..24, got {n_qubits}")
+        self.dtype, self.complex_dtype = _resolve_sv_dtype(dtype)
+        self._is_f64 = self.dtype == _np.dtype(_np.float64)
+        if self._is_f64 and not fp64_supported():
+            raise RuntimeError("float64 StateVector requires Vulkan shaderFloat64 capability")
+
         self.n_qubits = int(n_qubits)
         self.dim = 1 << self.n_qubits
         if data is not None:
-            arr = vnp.asarray(data, dtype=_np.float32).contiguous()
+            arr = vnp.asarray(data, dtype=self.dtype).contiguous()
             if arr.shape != (self.dim, 2):
                 raise ValueError(f"Expected statevector shape {(self.dim, 2)}, got {arr.shape}")
             self.data = arr
         else:
-            self.data = ndarray._empty_uninit((self.dim, 2), _np.float32)
-            _launch("vq_init0", _GLSL_INIT_ZERO, [self.data], struct.pack("<I", self.dim), _groups(self.dim))
+            self.data = ndarray._empty_uninit((self.dim, 2), self.dtype)
+            shader = _GLSL_INIT_ZERO_F64 if self._is_f64 else _GLSL_INIT_ZERO
+            name = "vq_init0_f64" if self._is_f64 else "vq_init0"
+            _launch(name, shader, [self.data], struct.pack("<I", self.dim), _groups(self.dim))
 
     def _bit(self, q: int) -> int:
         qi = int(q)
@@ -262,13 +554,17 @@ class StateVector:
         return self.n_qubits - 1 - qi
 
     def copy(self) -> "StateVector":
-        return StateVector(self.n_qubits, data=self.data.copy())
+        return StateVector(self.n_qubits, data=self.data.copy(), dtype=self.dtype)
 
     def apply_1q(self, u8: Tuple[float, ...], target: int) -> "StateVector":
         bit = self._bit(target)
         half_n = self.dim >> 1
-        pc = struct.pack("<II8f", half_n, bit, *u8)
-        _launch("vq_1q", _GLSL_GATE_1Q, [self.data], pc, _groups(half_n))
+        if self._is_f64:
+            pc = struct.pack("<8dII", *u8, half_n, bit)
+            _launch("vq_1q_f64", _GLSL_GATE_1Q_F64, [self.data], pc, _groups(half_n))
+        else:
+            pc = struct.pack("<II8f", half_n, bit, *u8)
+            _launch("vq_1q", _GLSL_GATE_1Q, [self.data], pc, _groups(half_n))
         return self
 
     def apply_c1q(self, u8: Tuple[float, ...], control: int, target: int) -> "StateVector":
@@ -277,8 +573,12 @@ class StateVector:
         cbit = self._bit(control)
         tbit = self._bit(target)
         half_n = self.dim >> 1
-        pc = struct.pack("<III8f", half_n, cbit, tbit, *u8)
-        _launch("vq_c1q", _GLSL_GATE_C1Q, [self.data], pc, _groups(half_n))
+        if self._is_f64:
+            pc = struct.pack("<8dIII", *u8, half_n, cbit, tbit)
+            _launch("vq_c1q_f64", _GLSL_GATE_C1Q_F64, [self.data], pc, _groups(half_n))
+        else:
+            pc = struct.pack("<III8f", half_n, cbit, tbit, *u8)
+            _launch("vq_c1q", _GLSL_GATE_C1Q, [self.data], pc, _groups(half_n))
         return self
 
     # Standard 1-qubit gates
@@ -304,34 +604,50 @@ class StateVector:
 
     def rzz(self, theta: float, qa: int, qb: int) -> "StateVector":
         ba, bb = self._bit(qa), self._bit(qb)
-        pc = struct.pack("<IIIff", self.dim, ba, bb, math.cos(0.5 * theta), math.sin(0.5 * theta))
-        _launch("vq_rzz", _GLSL_GATE_RZZ, [self.data], pc, _groups(self.dim))
+        c, s = math.cos(0.5 * theta), math.sin(0.5 * theta)
+        if self._is_f64:
+            pc = struct.pack("<2dIII", c, s, self.dim, ba, bb)
+            _launch("vq_rzz_f64", _GLSL_GATE_RZZ_F64, [self.data], pc, _groups(self.dim))
+        else:
+            pc = struct.pack("<IIIff", self.dim, ba, bb, c, s)
+            _launch("vq_rzz", _GLSL_GATE_RZZ, [self.data], pc, _groups(self.dim))
         return self
 
     def swap(self, qa: int, qb: int) -> "StateVector":
         if int(qa) == int(qb):
             return self
         ba, bb = self._bit(qa), self._bit(qb)
-        _launch("vq_swap", _GLSL_GATE_SWAP, [self.data], struct.pack("<III", self.dim, ba, bb), _groups(self.dim))
+        shader = _GLSL_GATE_SWAP_F64 if self._is_f64 else _GLSL_GATE_SWAP
+        name = "vq_swap_f64" if self._is_f64 else "vq_swap"
+        _launch(name, shader, [self.data], struct.pack("<III", self.dim, ba, bb), _groups(self.dim))
         return self
 
     def oracle_phase_flip(self, target_index: int) -> "StateVector":
         """Flip the sign of basis state ``|target_index>`` in O(1) GPU work (Grover oracle)."""
-        _launch("vq_oracle", _GLSL_ORACLE_FLIP, [self.data], struct.pack("<I", int(target_index)), 1)
+        shader = _GLSL_ORACLE_FLIP_F64 if self._is_f64 else _GLSL_ORACLE_FLIP
+        name = "vq_oracle_f64" if self._is_f64 else "vq_oracle"
+        _launch(name, shader, [self.data], struct.pack("<I", int(target_index)), 1)
         return self
 
     def grover_diffuser(self) -> "StateVector":
         """Apply Grover's inversion-about-the-mean diffuser on GPU."""
-        mean_ri = vnp.mean(self.data, axis=0).to_numpy()
-        pc = struct.pack("<Iff", self.dim, float(mean_ri[0]), float(mean_ri[1]))
-        _launch("vq_diff", _GLSL_DIFFUSER_STEP, [self.data], pc, _groups(self.dim))
+        if self._is_f64:
+            mr, mi = _mean_ri_f64_gpu(self.data, self.dim)
+            pc = struct.pack("<2dI", mr, mi, self.dim)
+            _launch("vq_diff_f64", _GLSL_DIFFUSER_STEP_F64, [self.data], pc, _groups(self.dim))
+        else:
+            mean_ri = vnp.mean(self.data, axis=0).to_numpy()
+            pc = struct.pack("<Iff", self.dim, float(mean_ri[0]), float(mean_ri[1]))
+            _launch("vq_diff", _GLSL_DIFFUSER_STEP, [self.data], pc, _groups(self.dim))
         return self
 
     # Measurements, probabilities, and Pauli expectations
     def probabilities(self) -> ndarray:
-        """Return exact Born measurement probabilities ``|alpha_i|^2`` as a 1D float32 GPU array."""
-        out = ndarray._empty_uninit((self.dim,), _np.float32)
-        _launch("vq_probs", _GLSL_PROBS, [self.data, out], struct.pack("<I", self.dim), _groups(self.dim))
+        """Return exact Born measurement probabilities ``|alpha_i|^2`` as a 1D GPU array."""
+        out = ndarray._empty_uninit((self.dim,), self.dtype)
+        shader = _GLSL_PROBS_F64 if self._is_f64 else _GLSL_PROBS
+        name = "vq_probs_f64" if self._is_f64 else "vq_probs"
+        _launch(name, shader, [self.data, out], struct.pack("<I", self.dim), _groups(self.dim))
         return out
 
     def qubit_prob_one(self, q: int) -> float:
@@ -379,11 +695,14 @@ class StateVector:
                 z_mask |= 1 << self._bit(q)
             else:
                 raise ValueError(f"Invalid Pauli character '{ch}' (expected I/X/Y/Z)")
-        terms = ndarray._empty_uninit((self.dim,), _np.float32)
+        terms = ndarray._empty_uninit((self.dim,), self.dtype)
+        if self._is_f64:
+            _launch("vq_expz_f64", _GLSL_EXPECT_Z_F64, [sv.data, terms], struct.pack("<II", self.dim, z_mask), _groups(self.dim))
+            return _sum_f64_gpu(terms)
         _launch("vq_expz", _GLSL_EXPECT_Z, [sv.data, terms], struct.pack("<II", self.dim, z_mask), _groups(self.dim))
         return float(vnp.sum(terms).item())
 
     def to_complex_numpy(self) -> _np.ndarray:
-        """Download statevector to CPU as a 1D ``complex64`` NumPy array."""
+        """Download statevector to CPU as a 1D ``complex64`` or ``complex128`` NumPy array."""
         ri = self.data.to_numpy()
-        return (ri[:, 0] + 1j * ri[:, 1]).astype(_np.complex64)
+        return (ri[:, 0] + 1j * ri[:, 1]).astype(self.complex_dtype)

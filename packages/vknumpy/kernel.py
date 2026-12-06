@@ -17,24 +17,217 @@ import tempfile
 import textwrap
 import threading
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Tuple, Union
+from typing import Any, Dict, List, Optional, Set, Tuple, Union
 
 import numpy as _np
 
 # --- Built-in kernel intrinsics (recognized by the AST transpiler) ---
 _INTRINSICS: Dict[str, Tuple[str, str]] = {
-    "global_id_x":  ("int(gl_GlobalInvocationID.x)", "int"),
-    "global_id_y":  ("int(gl_GlobalInvocationID.y)", "int"),
-    "global_id_z":  ("int(gl_GlobalInvocationID.z)", "int"),
-    "local_id_x":   ("int(gl_LocalInvocationID.x)",  "int"),
-    "local_id_y":   ("int(gl_LocalInvocationID.y)",  "int"),
-    "local_id_z":   ("int(gl_LocalInvocationID.z)",  "int"),
-    "group_id_x":   ("int(gl_WorkGroupID.x)",        "int"),
-    "group_id_y":   ("int(gl_WorkGroupID.y)",        "int"),
-    "group_id_z":   ("int(gl_WorkGroupID.z)",        "int"),
-    "group_size_x": ("int(gl_WorkGroupSize.x)",      "int"),
-    "group_size_y": ("int(gl_WorkGroupSize.y)",      "int"),
-    "group_size_z": ("int(gl_WorkGroupSize.z)",      "int"),
+    "global_id_x":            ("int(gl_GlobalInvocationID.x)", "int"),
+    "global_id_y":            ("int(gl_GlobalInvocationID.y)", "int"),
+    "global_id_z":            ("int(gl_GlobalInvocationID.z)", "int"),
+    "local_id_x":             ("int(gl_LocalInvocationID.x)",  "int"),
+    "local_id_y":             ("int(gl_LocalInvocationID.y)",  "int"),
+    "local_id_z":             ("int(gl_LocalInvocationID.z)",  "int"),
+    "group_id_x":             ("int(gl_WorkGroupID.x)",        "int"),
+    "group_id_y":             ("int(gl_WorkGroupID.y)",        "int"),
+    "group_id_z":             ("int(gl_WorkGroupID.z)",        "int"),
+    "group_size_x":           ("int(gl_WorkGroupSize.x)",      "int"),
+    "group_size_y":           ("int(gl_WorkGroupSize.y)",      "int"),
+    "group_size_z":           ("int(gl_WorkGroupSize.z)",      "int"),
+}
+
+_SUBGROUP_NULLARY: Dict[str, Tuple[str, str, str]] = {
+    "subgroup_id":            ("int(gl_SubgroupID)",           "int", "basic"),
+    "subgroup_size":          ("int(gl_SubgroupSize)",         "int", "basic"),
+    "subgroup_lane_id":       ("int(gl_SubgroupInvocationID)", "int", "basic"),
+    "subgroup_invocation_id": ("int(gl_SubgroupInvocationID)", "int", "basic"),
+    "num_subgroups":          ("int(gl_NumSubgroups)",         "int", "basic"),
+}
+
+_SUBGROUP_UNARY_SAME: Dict[str, Tuple[str, str]] = {
+    "subgroup_add":                  ("subgroupAdd",                "arithmetic"),
+    "subgroupAdd":                   ("subgroupAdd",                "arithmetic"),
+    "subgroup_min":                  ("subgroupMin",                "arithmetic"),
+    "subgroupMin":                   ("subgroupMin",                "arithmetic"),
+    "subgroup_max":                  ("subgroupMax",                "arithmetic"),
+    "subgroupMax":                   ("subgroupMax",                "arithmetic"),
+    "subgroup_mul":                  ("subgroupMul",                "arithmetic"),
+    "subgroupMul":                   ("subgroupMul",                "arithmetic"),
+    "subgroup_inclusive_add":        ("subgroupInclusiveAdd",       "arithmetic"),
+    "subgroupInclusiveAdd":          ("subgroupInclusiveAdd",       "arithmetic"),
+    "subgroup_exclusive_add":        ("subgroupExclusiveAdd",       "arithmetic"),
+    "subgroupExclusiveAdd":          ("subgroupExclusiveAdd",       "arithmetic"),
+    "subgroup_quad_swap_horizontal": ("subgroupQuadSwapHorizontal", "quad"),
+    "subgroupQuadSwapHorizontal":    ("subgroupQuadSwapHorizontal", "quad"),
+    "subgroup_quad_swap_vertical":   ("subgroupQuadSwapVertical",   "quad"),
+    "subgroupQuadSwapVertical":      ("subgroupQuadSwapVertical",   "quad"),
+    "subgroup_quad_swap_diagonal":   ("subgroupQuadSwapDiagonal",   "quad"),
+    "subgroupQuadSwapDiagonal":      ("subgroupQuadSwapDiagonal",   "quad"),
+}
+
+_SUBGROUP_UNARY_BOOL: Dict[str, Tuple[str, str, bool]] = {
+    "subgroup_all":       ("subgroupAll",      "vote",         True),
+    "subgroupAll":        ("subgroupAll",      "vote",         True),
+    "subgroup_any":       ("subgroupAny",      "vote",         True),
+    "subgroupAny":        ("subgroupAny",      "vote",         True),
+    "subgroup_all_equal": ("subgroupAllEqual", "vote",         False),
+    "subgroupAllEqual":   ("subgroupAllEqual", "vote",         False),
+    "subgroup_quad_all":  ("subgroupQuadAll",  "quad_control", True),
+    "subgroupQuadAll":    ("subgroupQuadAll",  "quad_control", True),
+    "subgroup_quad_any":  ("subgroupQuadAny",  "quad_control", True),
+    "subgroupQuadAny":    ("subgroupQuadAny",  "quad_control", True),
+}
+
+_SUBGROUP_BINARY_UINT: Dict[str, Tuple[str, str]] = {
+    "subgroup_shuffle":      ("subgroupShuffle",      "shuffle"),
+    "subgroupShuffle":       ("subgroupShuffle",      "shuffle"),
+    "subgroup_shuffle_xor":  ("subgroupShuffleXor",   "shuffle"),
+    "subgroupShuffleXor":    ("subgroupShuffleXor",   "shuffle"),
+    "subgroup_shuffle_up":   ("subgroupShuffleUp",    "shuffle_rel"),
+    "subgroupShuffleUp":     ("subgroupShuffleUp",    "shuffle_rel"),
+    "subgroup_shuffle_down": ("subgroupShuffleDown",  "shuffle_rel"),
+    "subgroupShuffleDown":   ("subgroupShuffleDown",  "shuffle_rel"),
+    "subgroup_quad_broadcast": ("subgroupQuadBroadcast", "quad"),
+    "subgroupQuadBroadcast":   ("subgroupQuadBroadcast", "quad"),
+    "subgroup_rotate":       ("subgroupRotate",       "rotate"),
+    "subgroupRotate":        ("subgroupRotate",       "rotate"),
+}
+
+_DERIV_FUNCS: Dict[str, str] = {
+    "dfdx": "dFdx", "dFdx": "dFdx",
+    "dfdy": "dFdy", "dFdy": "dFdy",
+    "dfdx_fine": "dFdxFine", "dFdxFine": "dFdxFine",
+    "dfdy_fine": "dFdyFine", "dFdyFine": "dFdyFine",
+    "fwidth": "fwidth",
+}
+
+_ATOMIC_FUNCS: Dict[str, Tuple[str, str, int]] = {
+    "atomic_add":       ("atomicAdd",      "add",      2),
+    "atomicAdd":        ("atomicAdd",      "add",      2),
+    "atomic_min":       ("atomicMin",      "min",      2),
+    "atomicMin":        ("atomicMin",      "min",      2),
+    "atomic_max":       ("atomicMax",      "max",      2),
+    "atomicMax":        ("atomicMax",      "max",      2),
+    "atomic_exchange":  ("atomicExchange", "exchange", 2),
+    "atomicExchange":   ("atomicExchange", "exchange", 2),
+    "atomic_comp_swap": ("atomicCompSwap", "cas",      3),
+    "atomicCompSwap":   ("atomicCompSwap", "cas",      3),
+}
+
+_CAST_TYPES: Dict[str, str] = {
+    "bool":    "bool",
+    "float":   "float",
+    "float32": "float",
+    "float64": "double",
+    "double":  "double",
+    "float16": "float16_t",
+    "int":     "int",
+    "int32":   "int",
+    "uint":    "uint",
+    "uint32":  "uint",
+    "int64":   "int64_t",
+    "uint64":  "uint64_t",
+    "int8":    "int8_t",
+    "uint8":   "uint8_t",
+}
+
+_SHARED_ELEM_TYPES: Dict[str, str] = {
+    "float":     "float",
+    "float32":   "float",
+    "f32":       "float",
+    "double":    "double",
+    "float64":   "double",
+    "f64":       "double",
+    "float16":   "float16_t",
+    "float16_t": "float16_t",
+    "f16":       "float16_t",
+    "int":       "int",
+    "int32":     "int",
+    "i32":       "int",
+    "uint":      "uint",
+    "uint32":    "uint",
+    "u32":       "uint",
+    "int64":     "int64_t",
+    "int64_t":   "int64_t",
+    "i64":       "int64_t",
+    "uint64":    "uint64_t",
+    "uint64_t":  "uint64_t",
+    "u64":       "uint64_t",
+    "int8":      "int8_t",
+    "int8_t":    "int8_t",
+    "i8":        "int8_t",
+    "uint8":     "uint8_t",
+    "uint8_t":   "uint8_t",
+    "u8":        "uint8_t",
+}
+
+# scalar_ann -> (logical_glsl_type, pc_glsl_type, pc_bytes, struct_char)
+_SCALAR_ANN: Dict[str, Tuple[str, str, int, str]] = {
+    "int":     ("int",       "int",      4, "i"),
+    "int32":   ("int",       "int",      4, "i"),
+    "uint":    ("uint",      "uint",     4, "I"),
+    "uint32":  ("uint",      "uint",     4, "I"),
+    "float":   ("float",     "float",    4, "f"),
+    "float32": ("float",     "float",    4, "f"),
+    "float64": ("double",    "double",   8, "d"),
+    "double":  ("double",    "double",   8, "d"),
+    "int64":   ("int64_t",   "int64_t",  8, "q"),
+    "uint64":  ("uint64_t",  "uint64_t", 8, "Q"),
+    "float16": ("float16_t", "float",    4, "f"),
+    "int8":    ("int8_t",    "int",      4, "i"),
+    "uint8":   ("uint8_t",   "uint",     4, "I"),
+}
+
+_BUF_ANN: Dict[Optional[str], str] = {
+    None:          "float",
+    "float_buf":   "float",
+    "f32":         "float",
+    "f32_buf":     "float",
+    "float32_buf": "float",
+    "int_buf":     "int",
+    "i32":         "int",
+    "i32_buf":     "int",
+    "int32_buf":   "int",
+    "uint_buf":    "uint",
+    "u32":         "uint",
+    "u32_buf":     "uint",
+    "uint32_buf":  "uint",
+    "f16":         "float16_t",
+    "f16_buf":     "float16_t",
+    "float16_buf": "float16_t",
+    "i8":          "int8_t",
+    "i8_buf":      "int8_t",
+    "int8_buf":    "int8_t",
+    "u8":          "uint8_t",
+    "u8_buf":      "uint8_t",
+    "uint8_buf":   "uint8_t",
+    "f64":         "double",
+    "f64_buf":     "double",
+    "float64_buf": "double",
+    "i64":         "int64_t",
+    "i64_buf":     "int64_t",
+    "int64_buf":   "int64_t",
+    "u64":         "uint64_t",
+    "u64_buf":     "uint64_t",
+    "uint64_buf":  "uint64_t",
+}
+
+_PTR_ANN: Dict[str, Tuple[str, int]] = {
+    "f32_ptr": "float",     "ptr_f32": "float",     "float_ptr": "float",    "float32_ptr": "float",
+    "f64_ptr": "double",    "ptr_f64": "double",    "double_ptr": "double",  "float64_ptr": "double",
+    "f16_ptr": "float16_t", "ptr_f16": "float16_t", "float16_ptr": "float16_t",
+    "i32_ptr": "int",       "ptr_i32": "int",       "int_ptr": "int",        "int32_ptr": "int",
+    "u32_ptr": "uint",      "ptr_u32": "uint",      "uint_ptr": "uint",      "uint32_ptr": "uint",
+    "i64_ptr": "int64_t",   "ptr_i64": "int64_t",   "int64_ptr": "int64_t",
+    "u64_ptr": "uint64_t",  "ptr_u64": "uint64_t",  "uint64_ptr": "uint64_t",
+    "i8_ptr":  "int8_t",    "ptr_i8":  "int8_t",    "int8_ptr":  "int8_t",
+    "u8_ptr":  "uint8_t",   "ptr_u8":  "uint8_t",   "uint8_ptr": "uint8_t",
+}
+_PTR_ALIGN: Dict[str, int] = {
+    "float": 4, "int": 4, "uint": 4,
+    "double": 8, "int64_t": 8, "uint64_t": 8,
+    "float16_t": 2, "int8_t": 1, "uint8_t": 1,
 }
 
 _MATH_FUNCS = {"exp", "log", "sqrt", "sin", "cos", "tan", "abs", "min", "max", "floor", "ceil", "pow", "clamp"}
@@ -50,22 +243,104 @@ def _safe_id(name: str) -> str:
     return f"_{name}" if name in _GLSL_RESERVED else name
 
 
-def global_id_x() -> int: raise RuntimeError("Call inside a @vnp.kernel function")
-def global_id_y() -> int: raise RuntimeError("Call inside a @vnp.kernel function")
-def global_id_z() -> int: raise RuntimeError("Call inside a @vnp.kernel function")
-def local_id_x() -> int: raise RuntimeError("Call inside a @vnp.kernel function")
-def local_id_y() -> int: raise RuntimeError("Call inside a @vnp.kernel function")
-def local_id_z() -> int: raise RuntimeError("Call inside a @vnp.kernel function")
-def group_id_x() -> int: raise RuntimeError("Call inside a @vnp.kernel function")
-def group_id_y() -> int: raise RuntimeError("Call inside a @vnp.kernel function")
-def group_id_z() -> int: raise RuntimeError("Call inside a @vnp.kernel function")
-def group_size_x() -> int: raise RuntimeError("Call inside a @vnp.kernel function")
-def group_size_y() -> int: raise RuntimeError("Call inside a @vnp.kernel function")
-def group_size_z() -> int: raise RuntimeError("Call inside a @vnp.kernel function")
-def barrier() -> None: raise RuntimeError("Call inside a @vnp.kernel function")
-def shared_array(size: int, dtype: str = "float"): raise RuntimeError("Call inside a @vnp.kernel function")
-def assume(cond: bool) -> None: raise RuntimeError("Call inside a @vnp.kernel function")
-def expect(val: Any, expected: Any): raise RuntimeError("Call inside a @vnp.kernel function")
+def _stub_err() -> RuntimeError:
+    return RuntimeError("Call inside a @vnp.kernel function")
+
+
+def global_id_x() -> int: raise _stub_err()
+def global_id_y() -> int: raise _stub_err()
+def global_id_z() -> int: raise _stub_err()
+def local_id_x() -> int: raise _stub_err()
+def local_id_y() -> int: raise _stub_err()
+def local_id_z() -> int: raise _stub_err()
+def group_id_x() -> int: raise _stub_err()
+def group_id_y() -> int: raise _stub_err()
+def group_id_z() -> int: raise _stub_err()
+def group_size_x() -> int: raise _stub_err()
+def group_size_y() -> int: raise _stub_err()
+def group_size_z() -> int: raise _stub_err()
+def barrier() -> None: raise _stub_err()
+def shared_array(size: int, dtype: str = "float"): raise _stub_err()
+def assume(cond: bool) -> None: raise _stub_err()
+def expect(val: Any, expected: Any): raise _stub_err()
+
+# Subgroup intrinsics (snake_case & camelCase aliases)
+def subgroup_id() -> int: raise _stub_err()
+def subgroup_size() -> int: raise _stub_err()
+def subgroup_lane_id() -> int: raise _stub_err()
+def subgroup_invocation_id() -> int: raise _stub_err()
+def num_subgroups() -> int: raise _stub_err()
+def subgroup_barrier() -> None: raise _stub_err()
+def subgroupBarrier() -> None: raise _stub_err()
+def subgroup_add(x): raise _stub_err()
+def subgroupAdd(x): raise _stub_err()
+def subgroup_min(x): raise _stub_err()
+def subgroupMin(x): raise _stub_err()
+def subgroup_max(x): raise _stub_err()
+def subgroupMax(x): raise _stub_err()
+def subgroup_mul(x): raise _stub_err()
+def subgroupMul(x): raise _stub_err()
+def subgroup_inclusive_add(x): raise _stub_err()
+def subgroupInclusiveAdd(x): raise _stub_err()
+def subgroup_exclusive_add(x): raise _stub_err()
+def subgroupExclusiveAdd(x): raise _stub_err()
+def subgroup_shuffle(x, id_): raise _stub_err()
+def subgroupShuffle(x, id_): raise _stub_err()
+def subgroup_shuffle_xor(x, mask): raise _stub_err()
+def subgroupShuffleXor(x, mask): raise _stub_err()
+def subgroup_shuffle_up(x, delta): raise _stub_err()
+def subgroupShuffleUp(x, delta): raise _stub_err()
+def subgroup_shuffle_down(x, delta): raise _stub_err()
+def subgroupShuffleDown(x, delta): raise _stub_err()
+def subgroup_all(cond: bool) -> bool: raise _stub_err()
+def subgroupAll(cond: bool) -> bool: raise _stub_err()
+def subgroup_any(cond: bool) -> bool: raise _stub_err()
+def subgroupAny(cond: bool) -> bool: raise _stub_err()
+def subgroup_all_equal(x) -> bool: raise _stub_err()
+def subgroupAllEqual(x) -> bool: raise _stub_err()
+def subgroup_rotate(x, delta): raise _stub_err()
+def subgroupRotate(x, delta): raise _stub_err()
+def subgroup_clustered_rotate(x, delta, cluster_size): raise _stub_err()
+def subgroupClusteredRotate(x, delta, cluster_size): raise _stub_err()
+def subgroup_quad_broadcast(x, id_): raise _stub_err()
+def subgroupQuadBroadcast(x, id_): raise _stub_err()
+def subgroup_quad_swap_horizontal(x): raise _stub_err()
+def subgroupQuadSwapHorizontal(x): raise _stub_err()
+def subgroup_quad_swap_vertical(x): raise _stub_err()
+def subgroupQuadSwapVertical(x): raise _stub_err()
+def subgroup_quad_swap_diagonal(x): raise _stub_err()
+def subgroupQuadSwapDiagonal(x): raise _stub_err()
+def subgroup_quad_all(cond: bool) -> bool: raise _stub_err()
+def subgroupQuadAll(cond: bool) -> bool: raise _stub_err()
+def subgroup_quad_any(cond: bool) -> bool: raise _stub_err()
+def subgroupQuadAny(cond: bool) -> bool: raise _stub_err()
+
+# Atomics (snake_case & camelCase aliases)
+def atomic_add(target, val): raise _stub_err()
+def atomicAdd(target, val): raise _stub_err()
+def atomic_min(target, val): raise _stub_err()
+def atomicMin(target, val): raise _stub_err()
+def atomic_max(target, val): raise _stub_err()
+def atomicMax(target, val): raise _stub_err()
+def atomic_exchange(target, val): raise _stub_err()
+def atomicExchange(target, val): raise _stub_err()
+def atomic_comp_swap(target, compare, val): raise _stub_err()
+def atomicCompSwap(target, compare, val): raise _stub_err()
+
+# Clock & compute shader derivative intrinsics
+def shader_clock() -> int: raise _stub_err()
+def clock_subgroup() -> int: raise _stub_err()
+def shader_clock_device() -> int: raise _stub_err()
+def clock_device() -> int: raise _stub_err()
+def dfdx(x) -> float: raise _stub_err()
+def dFdx(x) -> float: raise _stub_err()
+def dfdy(x) -> float: raise _stub_err()
+def dFdy(x) -> float: raise _stub_err()
+def dfdx_fine(x) -> float: raise _stub_err()
+def dFdxFine(x) -> float: raise _stub_err()
+def dfdy_fine(x) -> float: raise _stub_err()
+def dFdyFine(x) -> float: raise _stub_err()
+def fwidth(x) -> float: raise _stub_err()
 
 
 def _binop_str(op: ast.AST) -> str:
@@ -83,6 +358,53 @@ def _cmpop_str(op: ast.AST) -> str:
     }[type(op)]
 
 
+def _common_numeric_type(lt: str, rt: str, op: Optional[ast.AST] = None) -> str:
+    """Resolve promoted GLSL scalar type for binary/ternary expressions."""
+    if isinstance(op, (ast.LShift, ast.RShift)):
+        return lt
+    if "double" in (lt, rt):
+        return "double"
+    if isinstance(op, ast.Div) or "float" in (lt, rt):
+        return "float"
+    if "float16_t" in (lt, rt):
+        if any(t in ("int", "uint", "int64_t", "uint64_t") for t in (lt, rt)):
+            return "float"
+        return "float16_t"
+    if "uint64_t" in (lt, rt):
+        return "uint64_t"
+    if "int64_t" in (lt, rt):
+        return "int64_t"
+    if "uint" in (lt, rt):
+        return "uint"
+    if "int" in (lt, rt):
+        return "int"
+    if "uint8_t" in (lt, rt) and "int8_t" in (lt, rt):
+        return "int"
+    if "uint8_t" in (lt, rt):
+        return "uint8_t"
+    if "int8_t" in (lt, rt):
+        return "int8_t"
+    return "int"
+
+
+def _cast_expr(expr_c: str, cur_t: str, dst_t: str) -> str:
+    if cur_t == dst_t:
+        return expr_c
+    return f"{dst_t}({expr_c})"
+
+
+def _runtime_caps() -> Dict[str, Any]:
+    try:
+        from ._backend import spv_runtime_info
+        from .device import is_vulkan_available
+
+        if not is_vulkan_available():
+            return {}
+        return spv_runtime_info()
+    except Exception:
+        return {}
+
+
 class _GLSLTranspiler:
     """Translates a restricted Python AST function into a Vulkan GLSL 450 compute shader."""
 
@@ -93,37 +415,104 @@ class _GLSLTranspiler:
         *,
         fp_mode: str = "default",
         expect_assume: bool = False,
+        maximal_reconvergence: bool = False,
+        derivative_group: Optional[str] = None,
     ) -> None:
-        from ._spirv_rewrite import is_expect_assume_active, is_float_controls2_active, normalize_fp_mode
+        from ._spirv_rewrite import normalize_fp_mode
 
         self.func_def = func_def
         self.local_size = local_size
         self.fp_mode = normalize_fp_mode(fp_mode)
         self.expect_assume = bool(expect_assume)
-        self._use_expect_assume = bool(self.expect_assume and is_expect_assume_active())
-        self._use_precise = (self.fp_mode == "strict" and not is_float_controls2_active())
-        self.buf_params: List[Tuple[str, str]] = []     # (name, glsl_elem_type)
-        self.scalar_params: List[Tuple[str, str]] = []  # (name, glsl_type)
+        self._rt = _runtime_caps()
+        self._use_expect_assume = bool(self.expect_assume and self._rt.get("expect_assume_active", False))
+        self._use_precise = (self.fp_mode == "strict" and not self._rt.get("float_controls2_active", False))
+
+        self.maximal_reconvergence = bool(maximal_reconvergence)
+        self.derivative_group: Optional[str] = None
+        if derivative_group is not None:
+            dg = str(derivative_group).strip().lower()
+            if dg not in ("quads", "linear"):
+                raise ValueError(f"Unsupported derivative_group={derivative_group!r}; expected None, 'quads', or 'linear'")
+            lx, ly, lz = self.local_size
+            if dg == "quads" and (lx % 2 != 0 or ly % 2 != 0):
+                raise ValueError(f"derivative_group='quads' requires local_size_x and local_size_y multiples of 2, got {self.local_size}")
+            if dg == "linear" and ((lx * ly * lz) % 4 != 0):
+                raise ValueError(f"derivative_group='linear' requires total local_size multiple of 4, got {self.local_size}")
+            self.derivative_group = dg
+
+        # Parameter tables
+        self.args_spec: List[Tuple[int, str, str, str]] = []  # (arg_idx, kind, name, elem_type)
+        self.buf_params: List[Tuple[str, str]] = []          # [(name, elem_type)]
+        self.ptr_params: List[Tuple[str, str, int]] = []     # [(name, elem_type, align)]
+        self.scalar_params: List[Tuple[str, str]] = []       # [(name, logical_glsl_type)]
+        # (kind, name, logical_t, pc_t, size_bytes, struct_ch, align)
+        self.pc_fields: List[Tuple[str, str, str, str, int, str, int]] = []
+        self.pc_map: Dict[str, Tuple[str, str]] = {}         # name -> (pc_access_expr, logical_t)
         self.shared_decls: List[str] = []
-        self.var_types: Dict[str, str] = {}             # local variable -> "int" | "float" | "bool"
+        self.var_types: Dict[str, str] = {}
         self.body_lines: List[str] = []
+        self._ptr_info: Dict[str, Tuple[str, int]] = {}
+        self._shared_names: Set[str] = set()
 
-        for arg in func_def.args.args:
+        # Feature / extension tracking flags
+        self._uses_fp64 = False
+        self._uses_int64 = False
+        self._uses_fp16 = False
+        self._uses_int8 = False
+        self._uses_bda = False
+        self._uses_int64_atomics = False
+        self._uses_native_atomic_float = False
+        self._uses_native_atomic_float_add = False
+        self._uses_native_atomic_float_minmax = False
+        self._uses_subgroup_basic = False
+        self._uses_subgroup_arith = False
+        self._uses_subgroup_shuffle = False
+        self._uses_subgroup_shuffle_rel = False
+        self._uses_subgroup_vote = False
+        self._uses_subgroup_quad = False
+        self._uses_subgroup_rotate = False
+        self._uses_subgroup_rotate_clustered = False
+        self._uses_quad_control = False
+        self._uses_shader_clock_sg = False
+        self._uses_shader_clock_dev = False
+        self._uses_compute_derivs = False
+
+        for idx, arg in enumerate(func_def.args.args):
             ann = self._ann_name(arg.annotation)
-            if ann in ("int", "int32"):
-                self.scalar_params.append((arg.arg, "int"))
-                self.var_types[arg.arg] = "int"
-            elif ann in ("float", "float32"):
-                self.scalar_params.append((arg.arg, "float"))
-                self.var_types[arg.arg] = "float"
-            elif ann in ("int_buf", "i32"):
-                self.buf_params.append((arg.arg, "int"))
+            if ann in _SCALAR_ANN:
+                lt, pc_t, sz, sch = _SCALAR_ANN[ann]
+                self.scalar_params.append((arg.arg, lt))
+                self.args_spec.append((idx, "scalar", arg.arg, lt))
+                self.pc_fields.append(("scalar", arg.arg, lt, pc_t, sz, sch, sz))
+                acc = f"pc.{_safe_id(arg.arg)}" if lt == pc_t else f"{lt}(pc.{_safe_id(arg.arg)})"
+                self.pc_map[arg.arg] = (acc, lt)
+                self._mark_type(lt)
+            elif isinstance(ann, str) and ann in _PTR_ANN:
+                et = _PTR_ANN[ann]
+                align = _PTR_ALIGN[et]
+                self.ptr_params.append((arg.arg, et, align))
+                self.args_spec.append((idx, "ptr", arg.arg, et))
+                self.pc_fields.append(("ptr", arg.arg, "uint64_t", "uint64_t", 8, "Q", 8))
+                self.pc_map[arg.arg] = (f"pc.{_safe_id(arg.arg)}", et)
+                self._ptr_info[arg.arg] = (et, align)
+                self._uses_bda = True
+                self._uses_int64 = True
+                self._mark_type(et)
+            elif ann in _BUF_ANN:
+                et = _BUF_ANN[ann]
+                self.buf_params.append((arg.arg, et))
+                self.args_spec.append((idx, "buf", arg.arg, et))
+                self._mark_type(et)
             else:
-                # Unannotated or float_buf -> float32 Vulkan SSBO
-                self.buf_params.append((arg.arg, "float"))
+                raise SyntaxError(f"Unsupported parameter annotation {ann!r} on '{arg.arg}' in @vnp.kernel")
 
-        self.scalar_names = {name for name, _ in self.scalar_params}
         self.buf_types = {name: et for name, et in self.buf_params}
+        for name, (et, _) in self._ptr_info.items():
+            self.buf_types[name] = et
+
+        self._cas_f32_targets: Set[str] = set()
+        self._cas_helpers: Dict[str, str] = {}
 
     @staticmethod
     def _ann_name(ann: Optional[ast.AST]) -> Optional[str]:
@@ -133,38 +522,242 @@ class _GLSLTranspiler:
             return ann.id
         if isinstance(ann, ast.Constant) and isinstance(ann.value, str):
             return ann.value
+        if isinstance(ann, ast.Attribute):
+            return ann.attr
         return None
 
+    def _mark_type(self, glsl_t: str) -> None:
+        if glsl_t == "double":
+            self._uses_fp64 = True
+        elif glsl_t in ("int64_t", "uint64_t"):
+            self._uses_int64 = True
+        elif glsl_t == "float16_t":
+            self._uses_fp16 = True
+        elif glsl_t in ("int8_t", "uint8_t"):
+            self._uses_int8 = True
+
+    def _pre_scan_statements(self) -> None:
+        """Collect shared array declarations & identify float arrays needing atomicCompSwap CAS wrapping."""
+        shared_types: Dict[str, str] = {}
+        for node in ast.walk(self.func_def):
+            if (
+                isinstance(node, ast.Assign)
+                and len(node.targets) == 1
+                and isinstance(node.targets[0], ast.Name)
+                and isinstance(node.value, ast.Call)
+                and isinstance(node.value.func, ast.Name)
+                and node.value.func.id == "shared_array"
+            ):
+                raw_et = "float"
+                if len(node.value.args) > 1:
+                    raw_et = str(ast.literal_eval(node.value.args[1]))
+                et = _SHARED_ELEM_TYPES.get(raw_et, raw_et)
+                shared_types[node.targets[0].id] = et
+
+        all_arr_types = dict(self.buf_types)
+        all_arr_types.update(shared_types)
+
+        for node in ast.walk(self.func_def):
+            if isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.func.id in _ATOMIC_FUNCS:
+                _, kind, _ = _ATOMIC_FUNCS[node.func.id]
+                if not node.args or not isinstance(node.args[0], ast.Subscript):
+                    continue
+                tgt_arr = node.args[0].value
+                if not isinstance(tgt_arr, ast.Name):
+                    continue
+                tname = tgt_arr.id
+                et = all_arr_types.get(tname, "float")
+                is_shared = tname in shared_types
+                if et == "float":
+                    if kind == "add":
+                        key = "atomic_shared_float32_add_active" if is_shared else "atomic_float32_add_active"
+                        if not self._rt.get(key, False):
+                            self._cas_f32_targets.add(tname)
+                    elif kind in ("min", "max"):
+                        key = "atomic_shared_float32_minmax_active" if is_shared else "atomic_float32_minmax_active"
+                        if not self._rt.get(key, False):
+                            self._cas_f32_targets.add(tname)
+                    else:
+                        self._cas_f32_targets.add(tname)
+
+    def _emit_cas_helper(self, tname: str, kind: str) -> str:
+        is_ptr = tname in self._ptr_info
+        safe = _safe_id(tname)
+        key = f"{tname}__{kind}"
+        fn_name = f"_vkn_cas_{kind}_{safe}"
+        if key in self._cas_helpers:
+            return fn_name
+
+        if is_ptr:
+            ref_name = f"VknRefCas_{safe}"
+            target_expr = f"{ref_name}(addr).data[idx]"
+            sig_args = "uint64_t addr, int idx"
+        elif tname in self._shared_names:
+            target_expr = f"_raw_{safe}[idx]"
+            sig_args = "int idx"
+        else:
+            target_expr = f"_raw_{safe}[idx]"
+            sig_args = "int idx"
+
+        if kind == "add":
+            fn = (
+                f"float {fn_name}({sig_args}, float val) {{\n"
+                f"    uint old_u = {target_expr};\n"
+                f"    if (val == 0.0) return uintBitsToFloat(old_u);\n"
+                f"    for (;;) {{\n"
+                f"        uint next_u = floatBitsToUint(uintBitsToFloat(old_u) + val);\n"
+                f"        uint prev = atomicCompSwap({target_expr}, old_u, next_u);\n"
+                f"        if (prev == old_u) return uintBitsToFloat(old_u);\n"
+                f"        old_u = prev;\n"
+                f"    }}\n"
+                f"}}"
+            )
+        elif kind in ("min", "max"):
+            cmp_op = "min" if kind == "min" else "max"
+            fn = (
+                f"float {fn_name}({sig_args}, float val) {{\n"
+                f"    uint old_u = {target_expr};\n"
+                f"    for (;;) {{\n"
+                f"        float cur_f = uintBitsToFloat(old_u);\n"
+                f"        uint next_u = floatBitsToUint({cmp_op}(cur_f, val));\n"
+                f"        uint prev = atomicCompSwap({target_expr}, old_u, next_u);\n"
+                f"        if (prev == old_u) return cur_f;\n"
+                f"        old_u = prev;\n"
+                f"    }}\n"
+                f"}}"
+            )
+        elif kind == "exchange":
+            fn = (
+                f"float {fn_name}({sig_args}, float val) {{\n"
+                f"    return uintBitsToFloat(atomicExchange({target_expr}, floatBitsToUint(val)));\n"
+                f"}}"
+            )
+        else:  # cas
+            fn = (
+                f"float {fn_name}({sig_args}, float cmp_v, float val) {{\n"
+                f"    return uintBitsToFloat(atomicCompSwap({target_expr}, floatBitsToUint(cmp_v), floatBitsToUint(val)));\n"
+                f"}}"
+            )
+        self._cas_helpers[key] = fn
+        return fn_name
+
     def transpile(self) -> str:
+        self._pre_scan_statements()
         for stmt in self.func_def.body:
             if isinstance(stmt, ast.Expr) and isinstance(stmt.value, ast.Constant) and isinstance(stmt.value.value, str):
                 continue  # skip docstring
             self._emit_stmt(stmt, indent=1)
 
+        if self._uses_shader_clock_sg and not self._rt.get("shader_subgroup_clock_active", False):
+            raise RuntimeError("shader_clock() requires Vulkan VK_KHR_shader_clock (shaderSubgroupClock)")
+        if self._uses_shader_clock_dev and not self._rt.get("shader_device_clock_active", False):
+            raise RuntimeError("shader_clock_device() requires Vulkan VK_KHR_shader_clock (shaderDeviceClock)")
+        if self._uses_subgroup_rotate and not self._rt.get("subgroup_rotate_active", False):
+            raise RuntimeError("subgroup_rotate() requires Vulkan 1.4 shaderSubgroupRotate")
+        if self._uses_subgroup_rotate_clustered and not self._rt.get("subgroup_rotate_clustered_active", False):
+            raise RuntimeError("subgroup_clustered_rotate() requires Vulkan 1.4 shaderSubgroupRotateClustered")
+        if self._uses_quad_control:
+            if not self._rt.get("quad_control_active", False):
+                raise RuntimeError("subgroup_quad_all/any require Vulkan VK_KHR_shader_quad_control")
+            self.maximal_reconvergence = True
+        if self.maximal_reconvergence and not self._rt.get("maximal_reconvergence_active", False):
+            raise RuntimeError("maximal_reconvergence=True requires Vulkan VK_KHR_shader_maximal_reconvergence")
+        if self.derivative_group or self._uses_compute_derivs:
+            if self.derivative_group == "linear":
+                if not self._rt.get("compute_derivatives_linear_active", False):
+                    raise RuntimeError("derivative_group='linear' requires VK_KHR_compute_shader_derivatives")
+            else:
+                if not self._rt.get("compute_derivatives_quads_active", False):
+                    raise RuntimeError("Compute derivatives require derivative_group='quads' or 'linear' with VK_KHR_compute_shader_derivatives")
+            if self.derivative_group is None:
+                self.derivative_group = "quads"
+
         lx, ly, lz = self.local_size
-        lines = [
-            "#version 450",
-        ]
+        lines = ["#version 450"]
         if self._use_expect_assume:
             lines.append("#extension GL_EXT_expect_assume : require")
-        lines.extend([
-            f"layout(local_size_x = {lx}, local_size_y = {ly}, local_size_z = {lz}) in;",
-            "",
-        ])
+        if self._uses_fp64:
+            lines.append("#extension GL_ARB_gpu_shader_fp64 : require")
+        if self._uses_fp16:
+            lines.append("#extension GL_EXT_shader_explicit_arithmetic_types_float16 : require")
+            lines.append("#extension GL_EXT_shader_16bit_storage : require")
+        if self._uses_int8:
+            lines.append("#extension GL_EXT_shader_explicit_arithmetic_types_int8 : require")
+            lines.append("#extension GL_EXT_shader_8bit_storage : require")
+        if self._uses_int64:
+            lines.append("#extension GL_EXT_shader_explicit_arithmetic_types_int64 : require")
+        if self._uses_int64_atomics:
+            lines.append("#extension GL_EXT_shader_atomic_int64 : require")
+        if self._uses_native_atomic_float_add or self._uses_native_atomic_float_minmax:
+            lines.append("#extension GL_EXT_shader_atomic_float : require")
+        if self._uses_native_atomic_float_minmax:
+            lines.append("#extension GL_EXT_shader_atomic_float2 : require")
+        if self._uses_bda:
+            lines.append("#extension GL_EXT_buffer_reference : require")
+        if self._uses_subgroup_basic or self._uses_quad_control:
+            lines.append("#extension GL_KHR_shader_subgroup_basic : require")
+        if self._uses_subgroup_arith:
+            lines.append("#extension GL_KHR_shader_subgroup_arithmetic : require")
+        if self._uses_subgroup_shuffle:
+            lines.append("#extension GL_KHR_shader_subgroup_shuffle : require")
+        if self._uses_subgroup_shuffle_rel:
+            lines.append("#extension GL_KHR_shader_subgroup_shuffle_relative : require")
+        if self._uses_subgroup_vote:
+            lines.append("#extension GL_KHR_shader_subgroup_vote : require")
+        if self._uses_subgroup_quad:
+            lines.append("#extension GL_KHR_shader_subgroup_quad : require")
+        if self._uses_subgroup_rotate:
+            lines.append("#extension GL_KHR_shader_subgroup_rotate : require")
+        if self.maximal_reconvergence:
+            lines.append("#extension GL_EXT_maximal_reconvergence : require")
+        if self._uses_quad_control:
+            lines.append("#extension GL_EXT_shader_quad_control : require")
+        if self._uses_shader_clock_sg:
+            lines.append("#extension GL_ARB_shader_clock : require")
+        if self._uses_shader_clock_dev:
+            lines.append("#extension GL_EXT_shader_realtime_clock : require")
+        if self.derivative_group:
+            lines.append("#extension GL_KHR_compute_shader_derivatives : require")
+
+        lines.append(f"layout(local_size_x = {lx}, local_size_y = {ly}, local_size_z = {lz}) in;")
+        if self.derivative_group == "quads":
+            lines.append("layout(derivative_group_quadsKHR) in;")
+        elif self.derivative_group == "linear":
+            lines.append("layout(derivative_group_linearKHR) in;")
+        lines.append("")
+
+        for pname, etype, align in self.ptr_params:
+            safe = _safe_id(pname)
+            if pname in self._cas_f32_targets:
+                lines.append(f"layout(buffer_reference, std430, buffer_reference_align = 4) buffer VknRefCas_{safe} {{ uint data[]; }};")
+            else:
+                lines.append(f"layout(buffer_reference, std430, buffer_reference_align = {align}) buffer VknRef_{safe} {{ {etype} data[]; }};")
+
         for idx, (bname, etype) in enumerate(self.buf_params):
             gb = _safe_id(bname)
-            lines.append(f"layout(set = 0, binding = {idx}) buffer Buf_{gb} {{ {etype} {gb}[]; }};")
-        if self.scalar_params:
+            if bname in self._cas_f32_targets:
+                lines.append(f"layout(set = 0, binding = {idx}) buffer Buf__raw_{gb} {{ uint _raw_{gb}[]; }};")
+            else:
+                lines.append(f"layout(set = 0, binding = {idx}) buffer Buf_{gb} {{ {etype} {gb}[]; }};")
+
+        if self.pc_fields:
             lines.append("")
-            lines.append("layout(push_constant) uniform PC {")
-            for sname, stype in self.scalar_params:
-                lines.append(f"    {stype} {_safe_id(sname)};")
+            lines.append("layout(std430, push_constant) uniform PC {")
+            for _, fname, _, pc_t, _, _, _ in self.pc_fields:
+                lines.append(f"    {pc_t} {_safe_id(fname)};")
             lines.append("} pc;")
+
         if self.shared_decls:
             lines.append("")
             lines.extend(self.shared_decls)
+
+        if self._cas_helpers:
+            lines.append("")
+            lines.extend(self._cas_helpers.values())
+
         lines.append("")
-        lines.append("void main() {")
+        entry_hdr = "void main() [[maximally_reconverges]] {" if self.maximal_reconvergence else "void main() {"
+        lines.append(entry_hdr)
         lines.extend(self.body_lines)
         lines.append("}")
         return "\n".join(lines) + "\n"
@@ -172,7 +765,6 @@ class _GLSLTranspiler:
     def _emit_stmt(self, stmt: ast.AST, indent: int) -> None:
         pad = "    " * indent
 
-        # shared_array declaration: tile = shared_array(256)
         if (
             isinstance(stmt, ast.Assign)
             and len(stmt.targets) == 1
@@ -182,12 +774,19 @@ class _GLSLTranspiler:
             and stmt.value.func.id == "shared_array"
         ):
             name = stmt.targets[0].id
+            safe = _safe_id(name)
             sz = int(ast.literal_eval(stmt.value.args[0]))
-            etype = "float"
+            raw_et = "float"
             if len(stmt.value.args) > 1:
-                etype = str(ast.literal_eval(stmt.value.args[1]))
-            self.shared_decls.append(f"shared {etype} {name}[{sz}];")
+                raw_et = str(ast.literal_eval(stmt.value.args[1]))
+            etype = _SHARED_ELEM_TYPES.get(raw_et, raw_et)
+            self._mark_type(etype)
+            self._shared_names.add(name)
             self.buf_types[name] = etype
+            if name in self._cas_f32_targets:
+                self.shared_decls.append(f"shared uint _raw_{safe}[{sz}];")
+            else:
+                self.shared_decls.append(f"shared {etype} {safe}[{sz}];")
             return
 
         if isinstance(stmt, ast.Assign):
@@ -196,23 +795,66 @@ class _GLSLTranspiler:
             rhs_code, rhs_t = self._expr(stmt.value)
             if isinstance(tgt, ast.Name):
                 vname = tgt.id
+                sv = _safe_id(vname)
                 if vname not in self.var_types:
                     self.var_types[vname] = rhs_t
                     qual = "precise " if (self._use_precise and rhs_t == "float") else ""
-                    self.body_lines.append(f"{pad}{qual}{rhs_t} {vname} = {rhs_code};")
+                    self.body_lines.append(f"{pad}{qual}{rhs_t} {sv} = {rhs_code};")
                 else:
-                    self.body_lines.append(f"{pad}{vname} = {rhs_code};")
+                    lhs_t = self.var_types[vname]
+                    self.body_lines.append(f"{pad}{sv} = {_cast_expr(rhs_code, rhs_t, lhs_t)};")
             elif isinstance(tgt, ast.Subscript):
-                lhs_code, _ = self._expr(tgt)
-                self.body_lines.append(f"{pad}{lhs_code} = {rhs_code};")
+                raw_name = tgt.value.id if isinstance(tgt.value, ast.Name) else ""
+                idx_code, _ = self._expr(tgt.slice)
+                lhs_t = self.buf_types.get(raw_name, "float")
+                val_c = _cast_expr(rhs_code, rhs_t, lhs_t)
+                safe = _safe_id(raw_name)
+                if raw_name in self._cas_f32_targets:
+                    if raw_name in self._ptr_info:
+                        self.body_lines.append(f"{pad}VknRefCas_{safe}(pc.{safe}).data[{idx_code}] = floatBitsToUint({val_c});")
+                    else:
+                        self.body_lines.append(f"{pad}_raw_{safe}[{idx_code}] = floatBitsToUint({val_c});")
+                elif raw_name in self._ptr_info:
+                    self.body_lines.append(f"{pad}VknRef_{safe}(pc.{safe}).data[{idx_code}] = {val_c};")
+                else:
+                    lhs_code, _ = self._expr(tgt)
+                    self.body_lines.append(f"{pad}{lhs_code} = {val_c};")
             else:
                 raise SyntaxError(f"Unsupported assignment target: {ast.dump(tgt)}")
 
         elif isinstance(stmt, ast.AugAssign):
-            lhs_code, _ = self._expr(stmt.target)
-            rhs_code, _ = self._expr(stmt.value)
             op = _binop_str(stmt.op)
-            self.body_lines.append(f"{pad}{lhs_code} {op}= {rhs_code};")
+            rhs_code, rhs_t = self._expr(stmt.value)
+            if isinstance(stmt.target, ast.Subscript) and isinstance(stmt.target.value, ast.Name):
+                raw_name = stmt.target.value.id
+                idx_code, _ = self._expr(stmt.target.slice)
+                lhs_t = self.buf_types.get(raw_name, "float")
+                safe = _safe_id(raw_name)
+                if raw_name in self._cas_f32_targets:
+                    cur_val = self._read_subscript(raw_name, idx_code)
+                    new_val = _cast_expr(f"({cur_val} {op} {_cast_expr(rhs_code, rhs_t, 'float')})", "float", "float")
+                    if raw_name in self._ptr_info:
+                        self.body_lines.append(f"{pad}VknRefCas_{safe}(pc.{safe}).data[{idx_code}] = floatBitsToUint({new_val});")
+                    else:
+                        self.body_lines.append(f"{pad}_raw_{safe}[{idx_code}] = floatBitsToUint({new_val});")
+                    return
+                lhs_code, _ = self._expr(stmt.target)
+                if rhs_t != lhs_t:
+                    ct = _common_numeric_type(lhs_t, rhs_t, stmt.op)
+                    self.body_lines.append(
+                        f"{pad}{lhs_code} = {_cast_expr(f'({_cast_expr(lhs_code, lhs_t, ct)} {op} {_cast_expr(rhs_code, rhs_t, ct)})', ct, lhs_t)};"
+                    )
+                else:
+                    self.body_lines.append(f"{pad}{lhs_code} {op}= {rhs_code};")
+            else:
+                lhs_code, lhs_t = self._expr(stmt.target)
+                if rhs_t != lhs_t:
+                    ct = _common_numeric_type(lhs_t, rhs_t, stmt.op)
+                    self.body_lines.append(
+                        f"{pad}{lhs_code} = {_cast_expr(f'({_cast_expr(lhs_code, lhs_t, ct)} {op} {_cast_expr(rhs_code, rhs_t, ct)})', ct, lhs_t)};"
+                    )
+                else:
+                    self.body_lines.append(f"{pad}{lhs_code} {op}= {rhs_code};")
 
         elif isinstance(stmt, ast.If):
             cond, _ = self._expr(stmt.test)
@@ -236,13 +878,16 @@ class _GLSLTranspiler:
             ivar = stmt.target.id
             rargs = stmt.iter.args
             if len(rargs) == 1:
-                start_c, stop_c, step_c = "0", self._expr(rargs[0])[0], "1"
+                start_c, stop_c, step_c = "0", _cast_expr(*self._expr(rargs[0]), "int"), "1"
             elif len(rargs) == 2:
-                start_c, stop_c, step_c = self._expr(rargs[0])[0], self._expr(rargs[1])[0], "1"
+                start_c, stop_c, step_c = _cast_expr(*self._expr(rargs[0]), "int"), _cast_expr(*self._expr(rargs[1]), "int"), "1"
             else:
-                start_c, stop_c, step_c = self._expr(rargs[0])[0], self._expr(rargs[1])[0], self._expr(rargs[2])[0]
+                start_c = _cast_expr(*self._expr(rargs[0]), "int")
+                stop_c = _cast_expr(*self._expr(rargs[1]), "int")
+                step_c = _cast_expr(*self._expr(rargs[2]), "int")
             self.var_types[ivar] = "int"
-            self.body_lines.append(f"{pad}for (int {ivar} = {start_c}; {ivar} < {stop_c}; {ivar} += {step_c}) {{")
+            svar = _safe_id(ivar)
+            self.body_lines.append(f"{pad}for (int {svar} = {start_c}; {svar} < {stop_c}; {svar} += {step_c}) {{")
             for s in stmt.body:
                 self._emit_stmt(s, indent + 1)
             self.body_lines.append(f"{pad}}}")
@@ -266,6 +911,9 @@ class _GLSLTranspiler:
         elif isinstance(stmt, ast.Expr) and isinstance(stmt.value, ast.Call):
             if isinstance(stmt.value.func, ast.Name) and stmt.value.func.id == "barrier":
                 self.body_lines.append(f"{pad}barrier();")
+            elif isinstance(stmt.value.func, ast.Name) and stmt.value.func.id in ("subgroup_barrier", "subgroupBarrier"):
+                self._uses_subgroup_basic = True
+                self.body_lines.append(f"{pad}subgroupBarrier();")
             elif isinstance(stmt.value.func, ast.Name) and stmt.value.func.id == "assume":
                 if len(stmt.value.args) != 1:
                     raise SyntaxError("assume(cond) expects 1 argument")
@@ -280,34 +928,106 @@ class _GLSLTranspiler:
         else:
             raise SyntaxError(f"Unsupported statement in @vnp.kernel: {ast.dump(stmt)}")
 
+    def _read_subscript(self, raw_name: str, idx_code: str) -> str:
+        safe = _safe_id(raw_name)
+        if raw_name in self._cas_f32_targets:
+            if raw_name in self._ptr_info:
+                return f"uintBitsToFloat(VknRefCas_{safe}(pc.{safe}).data[{idx_code}])"
+            return f"uintBitsToFloat(_raw_{safe}[{idx_code}])"
+        if raw_name in self._ptr_info:
+            return f"VknRef_{safe}(pc.{safe}).data[{idx_code}]"
+        return f"{safe}[{idx_code}]"
+
+    def _emit_atomic_call(self, fname: str, args: List[ast.AST]) -> Tuple[str, str]:
+        glsl_op, kind, nargs = _ATOMIC_FUNCS[fname]
+        if len(args) != nargs:
+            raise SyntaxError(f"{fname} expects {nargs} arguments, got {len(args)}")
+        tgt = args[0]
+        if not isinstance(tgt, ast.Subscript) or not isinstance(tgt.value, ast.Name):
+            raise SyntaxError(f"{fname} target must be a buffer or shared_array subscript")
+        tname = tgt.value.id
+        idx_code, _ = self._expr(tgt.slice)
+        et = self.buf_types.get(tname, "float")
+        is_shared = tname in self._shared_names
+        is_ptr = tname in self._ptr_info
+        safe = _safe_id(tname)
+
+        vals = []
+        for a in args[1:]:
+            ac, at = self._expr(a)
+            vals.append(_cast_expr(ac, at, et))
+
+        if et == "float":
+            if tname in self._cas_f32_targets:
+                fn = self._emit_cas_helper(tname, kind)
+                if is_ptr:
+                    return f"{fn}(pc.{safe}, int({idx_code}), {', '.join(vals)})", "float"
+                return f"{fn}(int({idx_code}), {', '.join(vals)})", "float"
+            self._uses_native_atomic_float = True
+            if kind == "add":
+                self._uses_native_atomic_float_add = True
+            elif kind in ("min", "max"):
+                self._uses_native_atomic_float_minmax = True
+            ref = self._read_subscript(tname, idx_code)
+            return f"{glsl_op}({ref}, {', '.join(vals)})", "float"
+
+        if et in ("int64_t", "uint64_t"):
+            req_key = "shared_int64_atomics_active" if is_shared else "int64_atomics_active"
+            if not self._rt.get(req_key, False):
+                raise RuntimeError(f"{fname} on {et} requires Vulkan shaderInt64Atomics ({req_key})")
+            self._uses_int64 = True
+            self._uses_int64_atomics = True
+            ref = self._read_subscript(tname, idx_code)
+            return f"{glsl_op}({ref}, {', '.join(vals)})", et
+
+        if et in ("int", "uint"):
+            ref = self._read_subscript(tname, idx_code)
+            return f"{glsl_op}({ref}, {', '.join(vals)})", et
+
+        raise SyntaxError(f"{fname} does not support buffer element type {et}")
+
     def _expr(self, node: ast.AST) -> Tuple[str, str]:
         if isinstance(node, ast.Constant):
             if isinstance(node.value, bool):
                 return ("true" if node.value else "false"), "bool"
             if isinstance(node.value, int):
-                return str(node.value), "int"
+                v = node.value
+                if -(1 << 31) <= v <= (1 << 31) - 1:
+                    return str(v), "int"
+                if 0 <= v < (1 << 32):
+                    return f"{v}u", "uint"
+                if -(1 << 63) <= v <= (1 << 63) - 1:
+                    self._uses_int64 = True
+                    return f"{v}l", "int64_t"
+                if 0 <= v < (1 << 64):
+                    self._uses_int64 = True
+                    return f"{v}ul", "uint64_t"
+                raise SyntaxError(f"Integer literal {v} exceeds 64 bits")
             if isinstance(node.value, float):
                 return repr(float(node.value)), "float"
             raise SyntaxError(f"Unsupported constant: {node.value!r}")
 
         if isinstance(node, ast.Name):
-            if node.id in self.scalar_names:
-                return f"pc.{_safe_id(node.id)}", self.var_types[node.id]
+            if node.id in self.pc_map:
+                return self.pc_map[node.id]
             return _safe_id(node.id), self.var_types.get(node.id, "float")
 
         if isinstance(node, ast.Subscript):
             raw_name = node.value.id if isinstance(node.value, ast.Name) else ""
-            arr_code, _ = self._expr(node.value)
             idx_code, _ = self._expr(node.slice)
             etype = self.buf_types.get(raw_name, "float")
-            return f"{arr_code}[{idx_code}]", etype
+            return self._read_subscript(raw_name, idx_code), etype
 
         if isinstance(node, ast.UnaryOp):
             val, vt = self._expr(node.operand)
             if isinstance(node.op, ast.USub):
                 return f"(-{val})", vt
+            if isinstance(node.op, ast.UAdd):
+                return f"(+{val})", vt
             if isinstance(node.op, ast.Not):
                 return f"(!({val}))", "bool"
+            if isinstance(node.op, ast.Invert):
+                return f"(~({val}))", vt
             raise SyntaxError(f"Unsupported unary op: {type(node.op)}")
 
         if isinstance(node, ast.BinOp):
@@ -315,14 +1035,15 @@ class _GLSLTranspiler:
             rc, rt = self._expr(node.right)
             op = _binop_str(node.op)
             if isinstance(node.op, ast.FloorDiv):
-                return f"({lc} / {rc})", "int"
-            res_t = "float" if ("float" in (lt, rt) or isinstance(node.op, ast.Div)) else "int"
-            if res_t == "float":
-                if lt == "int":
-                    lc = f"float({lc})"
-                if rt == "int":
-                    rc = f"float({rc})"
-            return f"({lc} {op} {rc})", res_t
+                res_t = _common_numeric_type(lt, rt, ast.Add())
+                if res_t in ("float", "double", "float16_t"):
+                    res_t = "int"
+                return f"({_cast_expr(lc, lt, res_t)} / {_cast_expr(rc, rt, res_t)})", res_t
+            res_t = _common_numeric_type(lt, rt, node.op)
+            self._mark_type(res_t)
+            if isinstance(node.op, (ast.LShift, ast.RShift)):
+                return f"({lc} {op} {_cast_expr(rc, rt, 'int')})", res_t
+            return f"({_cast_expr(lc, lt, res_t)} {op} {_cast_expr(rc, rt, res_t)})", res_t
 
         if isinstance(node, ast.BoolOp):
             op = " && " if isinstance(node.op, ast.And) else " || "
@@ -330,44 +1051,141 @@ class _GLSLTranspiler:
             return f"({op.join(parts)})", "bool"
 
         if isinstance(node, ast.Compare):
-            lc, _ = self._expr(node.left)
+            lc, lt = self._expr(node.left)
             comps = []
-            cur = lc
+            cur_c, cur_t = lc, lt
             for op, comp in zip(node.ops, node.comparators):
-                rc, _ = self._expr(comp)
-                comps.append(f"({cur} {_cmpop_str(op)} {rc})")
-                cur = rc
+                rc, rt = self._expr(comp)
+                if cur_t != rt:
+                    ct = _common_numeric_type(cur_t, rt)
+                    c1, c2 = _cast_expr(cur_c, cur_t, ct), _cast_expr(rc, rt, ct)
+                else:
+                    c1, c2 = cur_c, rc
+                comps.append(f"({c1} {_cmpop_str(op)} {c2})")
+                cur_c, cur_t = rc, rt
             return f"({' && '.join(comps)})", "bool"
 
         if isinstance(node, ast.IfExp):
             cond, _ = self._expr(node.test)
             tc, tt = self._expr(node.body)
             fc, ft = self._expr(node.orelse)
-            res_t = "float" if "float" in (tt, ft) else tt
-            return f"(({cond}) ? ({tc}) : ({fc}))", res_t
+            if tt == ft:
+                return f"(({cond}) ? ({tc}) : ({fc}))", tt
+            res_t = _common_numeric_type(tt, ft)
+            return f"(({cond}) ? ({_cast_expr(tc, tt, res_t)}) : ({_cast_expr(fc, ft, res_t)}))", res_t
 
-        if isinstance(node, ast.Call) and isinstance(node.func, ast.Name):
-            fname = node.func.id
-            if fname in _INTRINSICS:
-                return _INTRINSICS[fname]
-            if fname == "expect":
-                if len(node.args) != 2:
-                    raise SyntaxError("expect(val, expected) expects 2 arguments")
-                vc, vt = self._expr(node.args[0])
-                ec, _ = self._expr(node.args[1])
-                if self._use_expect_assume:
-                    return f"expectEXT({vc}, {ec})", vt
-                return f"({vc})", vt
-            if fname in ("float", "float32"):
-                ac, _ = self._expr(node.args[0])
-                return f"float({ac})", "float"
-            if fname in ("int", "int32"):
-                ac, _ = self._expr(node.args[0])
-                return f"int({ac})", "int"
-            if fname in _MATH_FUNCS:
-                args_c = [self._expr(a)[0] for a in node.args]
-                return f"{fname}({', '.join(args_c)})", "float"
-            raise SyntaxError(f"Unsupported function call '{fname}' in @vnp.kernel")
+        if isinstance(node, ast.Call):
+            fname: Optional[str] = None
+            if isinstance(node.func, ast.Name):
+                fname = node.func.id
+            elif isinstance(node.func, ast.Attribute) and isinstance(node.func.value, ast.Name):
+                if node.func.value.id in ("vnp", "np", "_np") and node.func.attr in _CAST_TYPES:
+                    fname = node.func.attr
+
+            if fname is not None:
+                if fname in _INTRINSICS:
+                    return _INTRINSICS[fname]
+                if fname in _SUBGROUP_NULLARY:
+                    code, rt, flag = _SUBGROUP_NULLARY[fname]
+                    if flag == "basic":
+                        self._uses_subgroup_basic = True
+                    return code, rt
+                if fname in ("shader_clock", "clock_subgroup"):
+                    self._uses_int64 = True
+                    self._uses_shader_clock_sg = True
+                    return "clockARB()", "uint64_t"
+                if fname in ("shader_clock_device", "clock_device"):
+                    self._uses_int64 = True
+                    self._uses_shader_clock_dev = True
+                    return "clockRealtimeEXT()", "uint64_t"
+                if fname in _SUBGROUP_UNARY_SAME:
+                    if len(node.args) != 1:
+                        raise SyntaxError(f"{fname} expects 1 argument")
+                    fn_g, flag = _SUBGROUP_UNARY_SAME[fname]
+                    if flag == "arithmetic":
+                        self._uses_subgroup_arith = True
+                    elif flag == "quad":
+                        self._uses_subgroup_quad = True
+                    ac, at = self._expr(node.args[0])
+                    self._mark_type(at)
+                    return f"{fn_g}({ac})", at
+                if fname in _SUBGROUP_UNARY_BOOL:
+                    if len(node.args) != 1:
+                        raise SyntaxError(f"{fname} expects 1 argument")
+                    fn_g, flag, force_bool = _SUBGROUP_UNARY_BOOL[fname]
+                    if flag == "vote":
+                        self._uses_subgroup_vote = True
+                    elif flag == "quad_control":
+                        self._uses_quad_control = True
+                        self._uses_subgroup_quad = True
+                        self._uses_subgroup_vote = True
+                    ac, at = self._expr(node.args[0])
+                    arg_s = _cast_expr(ac, at, "bool") if force_bool else ac
+                    return f"{fn_g}({arg_s})", "bool"
+                if fname in _SUBGROUP_BINARY_UINT:
+                    if len(node.args) != 2:
+                        raise SyntaxError(f"{fname} expects 2 arguments")
+                    fn_g, flag = _SUBGROUP_BINARY_UINT[fname]
+                    if flag == "shuffle":
+                        self._uses_subgroup_shuffle = True
+                    elif flag == "shuffle_rel":
+                        self._uses_subgroup_shuffle_rel = True
+                    elif flag == "quad":
+                        self._uses_subgroup_quad = True
+                    elif flag == "rotate":
+                        self._uses_subgroup_rotate = True
+                    vc, vt = self._expr(node.args[0])
+                    ic, it = self._expr(node.args[1])
+                    self._mark_type(vt)
+                    return f"{fn_g}({vc}, {_cast_expr(ic, it, 'uint')})", vt
+                if fname in ("subgroup_clustered_rotate", "subgroupClusteredRotate"):
+                    if len(node.args) != 3:
+                        raise SyntaxError(f"{fname} expects 3 arguments")
+                    self._uses_subgroup_rotate = True
+                    self._uses_subgroup_rotate_clustered = True
+                    vc, vt = self._expr(node.args[0])
+                    dc, dt = self._expr(node.args[1])
+                    cc, ct = self._expr(node.args[2])
+                    return f"subgroupClusteredRotate({vc}, {_cast_expr(dc, dt, 'uint')}, {_cast_expr(cc, ct, 'uint')})", vt
+                if fname in _DERIV_FUNCS:
+                    if len(node.args) != 1:
+                        raise SyntaxError(f"{fname} expects 1 argument")
+                    self._uses_compute_derivs = True
+                    ac, at = self._expr(node.args[0])
+                    return f"{_DERIV_FUNCS[fname]}({_cast_expr(ac, at, 'float')})", "float"
+                if fname in _ATOMIC_FUNCS:
+                    return self._emit_atomic_call(fname, node.args)
+                if fname == "expect":
+                    if len(node.args) != 2:
+                        raise SyntaxError("expect(val, expected) expects 2 arguments")
+                    vc, vt = self._expr(node.args[0])
+                    ec, _ = self._expr(node.args[1])
+                    if self._use_expect_assume:
+                        return f"expectEXT({vc}, {ec})", vt
+                    return f"({vc})", vt
+                if fname in _CAST_TYPES:
+                    if len(node.args) != 1:
+                        raise SyntaxError(f"{fname}(x) expects 1 argument")
+                    dst_t = _CAST_TYPES[fname]
+                    self._mark_type(dst_t)
+                    ac, at = self._expr(node.args[0])
+                    return _cast_expr(ac, at, dst_t), dst_t
+                if fname in _MATH_FUNCS:
+                    evaluated = [self._expr(a) for a in node.args]
+                    if fname in ("min", "max", "clamp", "abs", "sign") and evaluated:
+                        res_t = evaluated[0][1]
+                        for _, at in evaluated[1:]:
+                            res_t = _common_numeric_type(res_t, at)
+                        self._mark_type(res_t)
+                        args_c = [_cast_expr(ac, at, res_t) if at != res_t else ac for ac, at in evaluated]
+                        return f"{fname}({', '.join(args_c)})", res_t
+                    res_t = "float"
+                    for _, at in evaluated:
+                        if at == "double":
+                            res_t = "double"
+                    args_c = [_cast_expr(ac, at, res_t) if res_t == "double" and at != "double" else ac for ac, at in evaluated]
+                    return f"{fname}({', '.join(args_c)})", res_t
+                raise SyntaxError(f"Unsupported function call '{fname}' in @vnp.kernel")
 
         raise SyntaxError(f"Unsupported expression in @vnp.kernel: {ast.dump(node)}")
 
@@ -795,9 +1613,11 @@ class VulkanKernel:
         fp_mode: str = "default",
         expect_assume: bool = False,
         robustness: object = "default",
+        maximal_reconvergence: bool = False,
+        derivative_group: Optional[str] = None,
     ) -> None:
         from ._backend import _parse_robustness
-        from ._spirv_rewrite import maybe_apply_float_controls2, normalize_fp_mode
+        from ._spirv_rewrite import normalize_fp_mode
 
         self.func = func
         self.name = func.__name__
@@ -808,6 +1628,8 @@ class VulkanKernel:
         self.require_full_subgroups = bool(require_full_subgroups)
         self.fp_mode = normalize_fp_mode(fp_mode)
         self.expect_assume = bool(expect_assume)
+        self.maximal_reconvergence = bool(maximal_reconvergence)
+        self.derivative_group = derivative_group
         _parse_robustness(robustness)
         self.robustness = robustness
 
@@ -816,49 +1638,104 @@ class VulkanKernel:
         func_def = next(n for n in tree.body if isinstance(n, ast.FunctionDef))
         self.ast_tree = func_def
         self.ast_dump = ast.dump(func_def, indent=2)
+        self._compile_sig: Optional[Tuple[Any, ...]] = None
+        self._compile_kernel()
 
+    @staticmethod
+    def _runtime_sig(target_env: str) -> Tuple[Any, ...]:
+        rt = _runtime_caps()
+        return (
+            target_env,
+            bool(rt.get("float_controls2_active", False)),
+            bool(rt.get("expect_assume_active", False)),
+            bool(rt.get("atomic_float32_add_active", False)),
+            bool(rt.get("atomic_shared_float32_add_active", False)),
+            bool(rt.get("atomic_float32_minmax_active", False)),
+            bool(rt.get("atomic_shared_float32_minmax_active", False)),
+            bool(rt.get("subgroup_rotate_active", False)),
+            bool(rt.get("subgroup_rotate_clustered_active", False)),
+            bool(rt.get("maximal_reconvergence_active", False)),
+            bool(rt.get("quad_control_active", False)),
+            bool(rt.get("compute_derivatives_quads_active", False)),
+            bool(rt.get("compute_derivatives_linear_active", False)),
+            bool(rt.get("shader_subgroup_clock_active", False)),
+            bool(rt.get("shader_device_clock_active", False)),
+        )
+
+    def _compile_kernel(self) -> None:
+        from ._spirv_rewrite import maybe_apply_float_controls2
+
+        cur_env = resolve_spirv_target_env()
         transpiler = _GLSLTranspiler(
-            func_def,
+            self.ast_tree,
             self.local_size,
             fp_mode=self.fp_mode,
             expect_assume=self.expect_assume,
+            maximal_reconvergence=self.maximal_reconvergence,
+            derivative_group=self.derivative_group,
         )
         self.glsl = transpiler.transpile()
         self.buf_params = transpiler.buf_params
+        self.ptr_params = transpiler.ptr_params
         self.scalar_params = transpiler.scalar_params
-        self._target_env = resolve_spirv_target_env()
-        raw_spv = _compile_glsl_to_spirv(self.glsl, target_env=self._target_env)
+        self._args_spec = transpiler.args_spec
+        self._pc_fields = transpiler.pc_fields
+        self.uses_bda = bool(transpiler._uses_bda)
+        self.uses_native_atomic_float = bool(transpiler._uses_native_atomic_float)
+        self.uses_subgroup_rotate = bool(transpiler._uses_subgroup_rotate)
+        self.uses_maximal_reconvergence = bool(transpiler.maximal_reconvergence)
+        self.uses_quad_control = bool(transpiler._uses_quad_control)
+        self.uses_compute_derivatives = bool(transpiler.derivative_group)
+        self.uses_shader_clock = bool(transpiler._uses_shader_clock_sg or transpiler._uses_shader_clock_dev)
+
+        self._target_env = cur_env
+        raw_spv = _compile_glsl_to_spirv(self.glsl, target_env=cur_env)
         self.spirv_bytes = maybe_apply_float_controls2(raw_spv, self.fp_mode)
+        self._compile_sig = self._runtime_sig(cur_env)
 
     def _prepare_dispatch(self, args):
         cur_env = resolve_spirv_target_env()
-        if cur_env != self._target_env:
-            from ._spirv_rewrite import maybe_apply_float_controls2
+        if self._runtime_sig(cur_env) != self._compile_sig:
+            self._compile_kernel()
 
-            transpiler = _GLSLTranspiler(
-                self.ast_tree,
-                self.local_size,
-                fp_mode=self.fp_mode,
-                expect_assume=self.expect_assume,
-            )
-            self.glsl = transpiler.transpile()
-            raw_spv = _compile_glsl_to_spirv(self.glsl, target_env=cur_env)
-            self.spirv_bytes = maybe_apply_float_controls2(raw_spv, self.fp_mode)
-            self._target_env = cur_env
-
-        expected = len(self.buf_params) + len(self.scalar_params)
+        expected = len(self._args_spec)
         if len(args) != expected:
             raise TypeError(f"{self.name} expects {expected} arguments, got {len(args)}")
-        n_b = len(self.buf_params)
-        bufs = list(args[:n_b])
-        scalars = args[n_b:]
-        fmt = "<" + "".join("i" if st == "int" else "f" for _, st in self.scalar_params)
-        push_data = (
-            struct.pack(fmt, *[int(v) if st == "int" else float(v) for v, (_, st) in zip(scalars, self.scalar_params)])
-            if scalars
-            else b""
-        )
-        return bufs, push_data
+
+        bufs = []
+        pc_chunks: List[bytes] = []
+        pc_pos = 0
+        pc_idx = 0
+        max_align = 1
+        for arg_idx, kind, name, _ in self._args_spec:
+            val = args[arg_idx]
+            if kind == "buf":
+                bufs.append(val)
+                continue
+            _, _, _, _, sz, sch, align = self._pc_fields[pc_idx]
+            pc_idx += 1
+            max_align = max(max_align, align)
+            pad = (-pc_pos) & (align - 1)
+            if pad:
+                pc_chunks.append(b"\x00" * pad)
+                pc_pos += pad
+            if kind == "ptr":
+                if isinstance(val, int):
+                    addr = int(val)
+                else:
+                    addr = int(val.device_address)
+                if addr == 0:
+                    raise RuntimeError(f"Zero device_address for BDA pointer argument '{name}'")
+                pc_chunks.append(struct.pack("<Q", addr))
+            elif sch in ("f", "d"):
+                pc_chunks.append(struct.pack(f"<{sch}", float(val)))
+            else:
+                pc_chunks.append(struct.pack(f"<{sch}", int(val)))
+            pc_pos += sz
+        tail = (-pc_pos) & (max_align - 1)
+        if tail:
+            pc_chunks.append(b"\x00" * tail)
+        return bufs, b"".join(pc_chunks)
 
     def __getitem__(self, grid):
         """Return a launcher bound to workgroup grid ``gx`` or ``(gx, gy)`` or ``(gx, gy, gz)``."""
@@ -918,6 +1795,8 @@ def kernel(
     fp_mode: str = "default",
     expect_assume: bool = False,
     robustness: object = "default",
+    maximal_reconvergence: bool = False,
+    derivative_group: Optional[str] = None,
 ):
     """Decorator that compiles a Python function via AST -> GLSL 450 -> SPIR-V for zero-copy Vulkan execution."""
     if callable(local_size):
@@ -939,6 +1818,8 @@ def kernel(
             fp_mode=fp_mode,
             expect_assume=expect_assume,
             robustness=robustness,
+            maximal_reconvergence=maximal_reconvergence,
+            derivative_group=derivative_group,
         )
 
     return _decorator

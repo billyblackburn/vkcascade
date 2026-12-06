@@ -14,8 +14,8 @@ from typing import Dict, List, Optional, Tuple
 
 import numpy as np
 import vknumpy as vnp
-from vknumpy._backend import dispatch_spv_gpu
-from vknumpy.kernel import _compile_glsl_to_spirv
+from vknumpy._backend import dispatch_spv_gpu, register_device_reset_hook, spv_runtime_info
+from vknumpy.kernel import _compile_glsl_to_spirv, resolve_spirv_target_env
 
 
 _GLSL_GBDT_HIST_CHUNK = """#version 450
@@ -97,6 +97,66 @@ void main() {
 }
 """
 
+_GLSL_GBDT_HIST_CHUNK_ATOMIC = """#version 450
+#extension GL_EXT_shader_atomic_float : require
+layout(local_size_x = 256) in;
+
+layout(set = 0, binding = 0) readonly buffer BinsBuf  { int   B_mat[]; };
+layout(set = 0, binding = 1) readonly buffer GradBuf  { float G_arr[]; };
+layout(set = 0, binding = 2) readonly buffer HessBuf  { float H_arr[]; };
+layout(set = 0, binding = 3) readonly buffer IdxBuf   { int   node_idx[]; };
+layout(set = 0, binding = 4) readonly buffer FeatBuf  { int   feat_idx[]; };
+layout(set = 0, binding = 5) writeonly buffer PartG   { float partG[]; };
+layout(set = 0, binding = 6) writeonly buffer PartH   { float partH[]; };
+
+layout(push_constant) uniform PC {
+    int n_node;
+    int n_feats;
+    int F_tot;
+    int stride;
+    int n_chunks;
+};
+
+shared float sG[257];
+shared float sH[257];
+
+void main() {
+    int chunk_id = int(gl_WorkGroupID.x);
+    int f_pos = int(gl_WorkGroupID.y);
+    int tid = int(gl_LocalInvocationID.x);
+    if (f_pos >= n_feats || chunk_id >= n_chunks) return;
+
+    for (int b = tid; b < stride; b += 256) {
+        sG[b] = 0.0;
+        sH[b] = 0.0;
+    }
+    barrier();
+
+    int feat = feat_idx[f_pos];
+    int chunk_size = (n_node + n_chunks - 1) / n_chunks;
+    int start = chunk_id * chunk_size;
+    int end = min(n_node, start + chunk_size);
+
+    for (int k = start + tid; k < end; k += 256) {
+        int row = node_idx[k];
+        int b = B_mat[row * F_tot + feat];
+        if (b >= 0 && b < stride) {
+            float g_v = G_arr[row];
+            float h_v = H_arr[row];
+            if (g_v != 0.0) atomicAdd(sG[b], g_v);
+            if (h_v != 0.0) atomicAdd(sH[b], h_v);
+        }
+    }
+    barrier();
+
+    for (int b = tid; b < stride; b += 256) {
+        int out_i = (f_pos * n_chunks + chunk_id) * stride + b;
+        partG[out_i] = sG[b];
+        partH[out_i] = sH[b];
+    }
+}
+"""
+
 _GLSL_GBDT_HIST_REDUCE = """#version 450
 layout(local_size_x = 256) in;
 
@@ -131,14 +191,39 @@ void main() {
 }
 """
 
-_SPV_CACHE: Dict[str, bytes] = {}
+_SPV_CACHE: Dict[Tuple[str, str], bytes] = {}
+_SHARED_ATOMIC_FLOAT_CACHE: Optional[bool] = None
+
+
+def _reset_hist_gpu_cache() -> None:
+    global _SHARED_ATOMIC_FLOAT_CACHE
+    _SHARED_ATOMIC_FLOAT_CACHE = None
+    _SPV_CACHE.clear()
+
+
+register_device_reset_hook(_reset_hist_gpu_cache)
+
+
+def hist_uses_atomic_float() -> bool:
+    """Return True when native shared-memory float32 atomicAdd is active for GBDT histograms."""
+    global _SHARED_ATOMIC_FLOAT_CACHE
+    if _SHARED_ATOMIC_FLOAT_CACHE is None:
+        try:
+            _SHARED_ATOMIC_FLOAT_CACHE = bool(
+                vnp.is_vulkan_available() and spv_runtime_info().get("atomic_shared_float32_add_active", False)
+            )
+        except Exception:
+            _SHARED_ATOMIC_FLOAT_CACHE = False
+    return _SHARED_ATOMIC_FLOAT_CACHE
 
 
 def _get_spv(name: str, glsl: str) -> bytes:
-    spv = _SPV_CACHE.get(name)
+    env = resolve_spirv_target_env()
+    ckey = (name, env)
+    spv = _SPV_CACHE.get(ckey)
     if spv is None:
-        spv = _compile_glsl_to_spirv(glsl)
-        _SPV_CACHE[name] = spv
+        spv = _compile_glsl_to_spirv(glsl, target_env=env)
+        _SPV_CACHE[ckey] = spv
     return spv
 
 
@@ -208,7 +293,11 @@ def build_node_histograms(
         part_g = vnp.ndarray._empty_uninit((n_feats, n_chunks, stride), np.float32)
         part_h = vnp.ndarray._empty_uninit((n_feats, n_chunks, stride), np.float32)
 
-        spv_chunk = _get_spv("gbdt_hist_chunk", _GLSL_GBDT_HIST_CHUNK)
+        spv_chunk = (
+            _get_spv("gbdt_hist_chunk_atomic", _GLSL_GBDT_HIST_CHUNK_ATOMIC)
+            if hist_uses_atomic_float()
+            else _get_spv("gbdt_hist_chunk", _GLSL_GBDT_HIST_CHUNK)
+        )
         pc_chunk = struct.pack("<iiiii", n_node, n_feats, f_tot, stride, n_chunks)
         bufs_chunk = [B_gpu, g_gpu, h_gpu, idx_gpu, feats_gpu, part_g, part_h]
         dispatch_spv_gpu(
