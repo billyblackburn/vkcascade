@@ -134,7 +134,8 @@ def main() -> None:
     print(f"  Device Name         : {dev.get('name', 'Unknown')}")
     if "vendor" in dev:
         print(f"  Vendor / Arch       : {dev['vendor']} · {dev.get('architecture', 'Unknown')} ({dev.get('vendor_id', '')})")
-    print(f"  Backend             : {dev.get('backend', 'ggml-vulkan')} (Vulkan 1.3+)")
+    api_tag = "Vulkan 1.4" if dev.get("vulkan_1_4") else "Vulkan 1.3+"
+    print(f"  Backend             : {dev.get('backend', 'ggml-vulkan')} ({api_tag})")
     dev_type = dev.get("device_type") or vk.get("device_type")
     if dev_type:
         print(f"  Device Type         : {str(dev_type).upper()}")
@@ -175,6 +176,18 @@ def main() -> None:
     else:
         print("  DP4a (Int8 DotProd) : NO")
     print(f"  Precision Support   : FP16={dev.get('fp16_compute', False)}, INT8={dev.get('int8_compute', False)}, BF16={dev.get('bf16_compute', False)}")
+    vk14 = caps.get("vulkan_1_4", {}) if isinstance(caps.get("vulkan_1_4"), dict) else {}
+    cext = caps.get("compute_extensions", {}) if isinstance(caps.get("compute_extensions"), dict) else {}
+    if vk14 or cext:
+        push_str = (
+            f"YES (max={dev.get('max_push_descriptors', vk14.get('max_push_descriptors', 0))})"
+            if dev.get("push_descriptor")
+            else "NO"
+        )
+        m56 = f"M5={bool(vk14.get('maintenance5_enabled'))}/M6={bool(vk14.get('maintenance6_enabled'))}"
+        sgr = bool(vk14.get("shader_subgroup_rotate"))
+        af32 = bool(cext.get("atomic_float32_add"))
+        print(f"  Vulkan 1.4 Compute  : PushDesc={push_str}, {m56}, SubgroupRotate={sgr}, AtomicF32={af32}")
     print("-" * 66)
     print("  Compute & Workgroup Limits (used in Part II GPU Puzzles & vktorch)")
     sg_range = f" (min={min_sg}, max={max_sg})" if min_sg != max_sg else ""

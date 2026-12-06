@@ -21,7 +21,7 @@ Tracking plan for keeping `vkdata` up to date with **Vulkan 1.4.x** (currently `
 - [ ] **Headers & Toolchain ([`pixi.toml`](pixi.toml)):**
   - Bump `vulkan-headers` floor to `>=1.4` (and keep `third_party/vulkan-include` tracking latest `KhronosGroup/Vulkan-Headers`).
   - Keep `spirv-headers`, `glslang`, and `shaderc` aligned for SPIR-V 1.6 + new extensions.
-- [ ] **Capability Probing ([`cpp/vknumpy_caps.cpp`](cpp/vknumpy_caps.cpp), [`cpp/vknumpy_ggml.h`](cpp/vknumpy_ggml.h), [`packages/vknumpy/device.py`](packages/vknumpy/device.py)):**
+- [x] **Capability Probing ([`cpp/vknumpy_caps.cpp`](cpp/vknumpy_caps.cpp), [`cpp/vknumpy_ggml.h`](cpp/vknumpy_ggml.h), [`packages/vknumpy/device.py`](packages/vknumpy/device.py)):**
   - Detect `eff_api >= VK_API_VERSION_1_4` and chain `VkPhysicalDeviceVulkan14Features` / `VkPhysicalDeviceVulkan14Properties` (guarding against duplicate KHR/EXT structs when on 1.4, matching the existing `use_vk13` pattern).
   - Probe and expose 1.4 core + Tier 2/3 compute extensions in `VknDeviceCapabilities` and `vknumpy.device_info()`.
 - [x] **VMA 1.4 Support ([`cpp/vknumpy_vma.cpp`](cpp/vknumpy_vma.cpp)):**

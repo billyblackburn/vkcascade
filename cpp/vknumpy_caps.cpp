@@ -181,6 +181,57 @@ void vkn_eval_device_capabilities(const VknRawCapProbe* probe, VknDeviceCapabili
     out->int8_compute          = probe->int8_compute ? 1 : 0;
     out->bf16_compute          = probe->bf16_compute ? 1 : 0;
 
+    out->effective_api_version = probe->effective_api_version ? probe->effective_api_version : probe->api_version;
+    out->vk13_enabled          = (probe->vk13_enabled || out->effective_api_version >= VK_API_VERSION_1_3) ? 1 : 0;
+#if defined(VK_VERSION_1_4)
+    out->vk14_enabled          = (probe->vk14_enabled || out->effective_api_version >= VK_API_VERSION_1_4) ? 1 : 0;
+#else
+    out->vk14_enabled          = probe->vk14_enabled ? 1 : 0;
+#endif
+    out->max_push_descriptors  = probe->max_push_descriptors;
+
+#define VKN_COPY_FLAG(field) out->field = probe->field ? 1 : 0
+    VKN_COPY_FLAG(synchronization2);
+    VKN_COPY_FLAG(maintenance4);
+    VKN_COPY_FLAG(subgroup_size_control);
+    VKN_COPY_FLAG(compute_full_subgroups);
+    VKN_COPY_FLAG(timeline_semaphore);
+    VKN_COPY_FLAG(push_descriptor);
+    VKN_COPY_FLAG(push_descriptor_enabled);
+    VKN_COPY_FLAG(maintenance5);
+    VKN_COPY_FLAG(maintenance5_enabled);
+    VKN_COPY_FLAG(maintenance6);
+    VKN_COPY_FLAG(maintenance6_enabled);
+    VKN_COPY_FLAG(shader_subgroup_rotate);
+    VKN_COPY_FLAG(shader_subgroup_rotate_clustered);
+    VKN_COPY_FLAG(shader_float_controls2);
+    VKN_COPY_FLAG(shader_expect_assume);
+    VKN_COPY_FLAG(host_image_copy);
+    VKN_COPY_FLAG(pipeline_robustness);
+    VKN_COPY_FLAG(global_priority_query);
+    VKN_COPY_FLAG(fp64_compute);
+    VKN_COPY_FLAG(int64_compute);
+    VKN_COPY_FLAG(int64_atomics);
+    VKN_COPY_FLAG(fp8_compute);
+    VKN_COPY_FLAG(fp8_coopmat);
+    VKN_COPY_FLAG(shader_atomic_float32_add);
+    VKN_COPY_FLAG(shader_atomic_float16_add);
+    VKN_COPY_FLAG(shader_atomic_float32_minmax);
+    VKN_COPY_FLAG(shader_atomic_float64_add);
+    VKN_COPY_FLAG(shader_64bit_indexing);
+    VKN_COPY_FLAG(coopmat_maintenance1);
+    VKN_COPY_FLAG(cooperative_vector);
+    VKN_COPY_FLAG(shader_maximal_reconvergence);
+    VKN_COPY_FLAG(shader_quad_control);
+    VKN_COPY_FLAG(compute_shader_derivatives);
+    VKN_COPY_FLAG(shader_clock);
+    VKN_COPY_FLAG(workgroup_memory_explicit_layout);
+    VKN_COPY_FLAG(descriptor_heap);
+    VKN_COPY_FLAG(shader_object);
+    VKN_COPY_FLAG(device_generated_commands);
+    VKN_COPY_FLAG(external_memory);
+#undef VKN_COPY_FLAG
+
     copy_cstr(out->driver_name, probe->driver_name);
     copy_cstr(out->driver_info, probe->driver_info);
 
@@ -333,14 +384,21 @@ int vkn_device_capabilities(VknDeviceCapabilities* out) {
     const int bda = mp->buffer_device_address ? 1 : 0;
     const int coopmat_enabled = vkn_ctx_coopmat_enabled();
     const int int_dot_enabled = vkn_ctx_dp4a_enabled();
+    const VknEnabledExtensions* en = vkn_ctx_enabled_extensions();
+    const VknDeviceDispatch* disp = vkn_ctx_device_dispatch();
 
     {
         std::lock_guard<std::mutex> lock(g_caps_mutex);
         if (g_caps_cached) {
             *out = g_cached_caps;
-            out->vma_active      = vkn_vma_is_active() ? 1 : 0;
-            out->coopmat_enabled = coopmat_enabled ? 1 : 0;
-            out->dp4a_enabled    = int_dot_enabled ? 1 : 0;
+            out->vma_active              = vkn_vma_is_active() ? 1 : 0;
+            out->coopmat_enabled         = coopmat_enabled ? 1 : 0;
+            out->dp4a_enabled            = int_dot_enabled ? 1 : 0;
+            out->vk13_enabled            = (en && en->vk_13) ? 1 : 0;
+            out->vk14_enabled            = (en && en->vk_14) ? 1 : 0;
+            out->push_descriptor_enabled = (en && en->khr_push_descriptor && disp && disp->cmdPushDescriptorSet != nullptr) ? 1 : 0;
+            out->maintenance5_enabled    = (en && en->khr_maintenance5) ? 1 : 0;
+            out->maintenance6_enabled    = (en && en->khr_maintenance6) ? 1 : 0;
             return 0;
         }
     }
@@ -356,6 +414,11 @@ int vkn_device_capabilities(VknDeviceCapabilities* out) {
 
     const uint32_t eff_api = vkn_ctx_effective_api_version();
     const bool use_vk13 = (eff_api >= VK_API_VERSION_1_3);
+#if defined(VK_VERSION_1_4)
+    const bool use_vk14 = (eff_api >= VK_API_VERSION_1_4);
+#else
+    const bool use_vk14 = false;
+#endif
 
     uint32_t ext_count = 0;
     std::vector<VkExtensionProperties> exts;
@@ -374,28 +437,86 @@ int vkn_device_capabilities(VknDeviceCapabilities* out) {
     bool ext_amd_shader_core = false;
     bool ext_nv_sm_builtins = false;
     bool ext_shader_float8 = false;
+    bool ext_synchronization2 = false;
+    bool ext_maintenance4 = false;
+    bool ext_push_descriptor = false;
+    bool ext_maintenance5 = false;
+    bool ext_maintenance6 = false;
+    bool ext_subgroup_rotate = false;
+    bool ext_float_controls2 = false;
+    bool ext_expect_assume = false;
+    bool ext_host_image_copy = false;
+    bool ext_pipeline_robustness = false;
+    bool ext_global_priority = false;
+    bool ext_global_priority_query = false;
+    bool ext_atomic_float = false;
+    bool ext_atomic_float2 = false;
+    bool ext_shader_64bit_indexing = false;
+    bool ext_coopmat_maint1 = false;
+    bool ext_coop_vec_ext = false;
+    bool ext_coop_vec_nv = false;
+    bool ext_max_reconvergence = false;
+    bool ext_quad_control = false;
+    bool ext_compute_derivs = false;
+    bool ext_shader_clock = false;
+    bool ext_wg_explicit_layout = false;
+    bool ext_descriptor_heap = false;
+    bool ext_shader_object = false;
+    bool ext_dgc = false;
+    bool ext_external_memory = false;
+    bool ext_external_memory_host = false;
+
+    const struct {
+        const char* name;
+        bool* flag;
+    } kExtTable[] = {
+        { VK_KHR_COOPERATIVE_MATRIX_EXTENSION_NAME,            &ext_coopmat },
+        { "VK_NV_cooperative_matrix2",                         &ext_coopmat2 },
+        { VK_KHR_SHADER_INTEGER_DOT_PRODUCT_EXTENSION_NAME,    &ext_integer_dot_product },
+        { VK_EXT_SUBGROUP_SIZE_CONTROL_EXTENSION_NAME,         &ext_subgroup_size_control },
+        { VK_KHR_SHADER_BFLOAT16_EXTENSION_NAME,               &ext_bfloat16 },
+        { VK_AMD_SHADER_CORE_PROPERTIES_EXTENSION_NAME,        &ext_amd_shader_core },
+        { VK_NV_SHADER_SM_BUILTINS_EXTENSION_NAME,             &ext_nv_sm_builtins },
+        { "VK_EXT_shader_float8",                              &ext_shader_float8 },
+        { "VK_KHR_synchronization2",                           &ext_synchronization2 },
+        { "VK_KHR_maintenance4",                               &ext_maintenance4 },
+        { "VK_KHR_push_descriptor",                            &ext_push_descriptor },
+        { "VK_KHR_maintenance5",                               &ext_maintenance5 },
+        { "VK_KHR_maintenance6",                               &ext_maintenance6 },
+        { "VK_KHR_shader_subgroup_rotate",                     &ext_subgroup_rotate },
+        { "VK_KHR_shader_float_controls2",                     &ext_float_controls2 },
+        { "VK_KHR_shader_expect_assume",                       &ext_expect_assume },
+        { "VK_EXT_host_image_copy",                            &ext_host_image_copy },
+        { "VK_EXT_pipeline_robustness",                        &ext_pipeline_robustness },
+        { "VK_KHR_global_priority",                            &ext_global_priority },
+        { "VK_EXT_global_priority_query",                      &ext_global_priority_query },
+        { "VK_EXT_shader_atomic_float",                        &ext_atomic_float },
+        { "VK_EXT_shader_atomic_float2",                       &ext_atomic_float2 },
+        { "VK_EXT_shader_64bit_indexing",                      &ext_shader_64bit_indexing },
+        { "VK_EXT_cooperative_matrix_maintenance1",            &ext_coopmat_maint1 },
+        { "VK_EXT_cooperative_vector",                         &ext_coop_vec_ext },
+        { "VK_NV_cooperative_vector",                          &ext_coop_vec_nv },
+        { "VK_KHR_shader_maximal_reconvergence",               &ext_max_reconvergence },
+        { "VK_KHR_shader_quad_control",                        &ext_quad_control },
+        { "VK_KHR_compute_shader_derivatives",                 &ext_compute_derivs },
+        { "VK_KHR_shader_clock",                               &ext_shader_clock },
+        { "VK_KHR_workgroup_memory_explicit_layout",           &ext_wg_explicit_layout },
+        { "VK_EXT_descriptor_heap",                            &ext_descriptor_heap },
+        { "VK_EXT_shader_object",                              &ext_shader_object },
+        { "VK_EXT_device_generated_commands",                  &ext_dgc },
+        { "VK_KHR_external_memory",                            &ext_external_memory },
+        { "VK_EXT_external_memory_host",                       &ext_external_memory_host },
+    };
 
     for (const auto& e : exts) {
-        if (std::strcmp(e.extensionName, VK_KHR_COOPERATIVE_MATRIX_EXTENSION_NAME) == 0) {
-            ext_coopmat = true;
-        } else if (std::strcmp(e.extensionName, "VK_NV_cooperative_matrix2") == 0) {
-            ext_coopmat2 = true;
-        } else if (std::strcmp(e.extensionName, VK_KHR_SHADER_INTEGER_DOT_PRODUCT_EXTENSION_NAME) == 0) {
-            ext_integer_dot_product = true;
-        } else if (std::strcmp(e.extensionName, VK_EXT_SUBGROUP_SIZE_CONTROL_EXTENSION_NAME) == 0) {
-            ext_subgroup_size_control = true;
-        } else if (std::strcmp(e.extensionName, VK_KHR_SHADER_BFLOAT16_EXTENSION_NAME) == 0) {
-            ext_bfloat16 = true;
-        } else if (std::strcmp(e.extensionName, VK_AMD_SHADER_CORE_PROPERTIES_EXTENSION_NAME) == 0) {
-            ext_amd_shader_core = true;
-        } else if (std::strcmp(e.extensionName, VK_NV_SHADER_SM_BUILTINS_EXTENSION_NAME) == 0) {
-            ext_nv_sm_builtins = true;
-        } else if (std::strcmp(e.extensionName, "VK_EXT_shader_float8") == 0) {
-            ext_shader_float8 = true;
+        for (const auto& item : kExtTable) {
+            if (std::strcmp(e.extensionName, item.name) == 0) {
+                *item.flag = true;
+            }
         }
     }
 
-    // Properties2 query (strictly avoid chaining Vulkan13Properties alongside KHR/EXT equivalents)
+    // Properties2 query (strictly avoid chaining Vulkan13/14Properties alongside KHR/EXT equivalents)
     VkPhysicalDeviceProperties2 props2{};
     props2.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_PROPERTIES_2;
 
@@ -408,11 +529,23 @@ int vkn_device_capabilities(VknDeviceCapabilities* out) {
     VkPhysicalDeviceVulkan13Properties vk13_props{};
     vk13_props.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VULKAN_1_3_PROPERTIES;
 
+#if defined(VK_VERSION_1_4)
+    VkPhysicalDeviceVulkan14Properties vk14_props{};
+    vk14_props.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VULKAN_1_4_PROPERTIES;
+    vk14_props.pCopySrcLayouts = nullptr;
+    vk14_props.pCopyDstLayouts = nullptr;
+#endif
+
     VkPhysicalDeviceSubgroupSizeControlPropertiesEXT sg_ctrl_props{};
     sg_ctrl_props.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SUBGROUP_SIZE_CONTROL_PROPERTIES_EXT;
 
     VkPhysicalDeviceShaderIntegerDotProductPropertiesKHR idp_props{};
     idp_props.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SHADER_INTEGER_DOT_PRODUCT_PROPERTIES_KHR;
+
+#ifdef VK_KHR_push_descriptor
+    VkPhysicalDevicePushDescriptorPropertiesKHR push_desc_props{};
+    push_desc_props.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_PUSH_DESCRIPTOR_PROPERTIES_KHR;
+#endif
 
     VkPhysicalDeviceCooperativeMatrixPropertiesKHR cm_props_hdr{};
     cm_props_hdr.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_COOPERATIVE_MATRIX_PROPERTIES_KHR;
@@ -436,6 +569,17 @@ int vkn_device_capabilities(VknDeviceCapabilities* out) {
             chain_struct(prop_tail, &idp_props);
         }
     }
+    if (use_vk14) {
+#if defined(VK_VERSION_1_4)
+        chain_struct(prop_tail, &vk14_props);
+#endif
+    } else {
+#ifdef VK_KHR_push_descriptor
+        if (ext_push_descriptor) {
+            chain_struct(prop_tail, &push_desc_props);
+        }
+#endif
+    }
     if (ext_coopmat) {
         chain_struct(prop_tail, &cm_props_hdr);
     }
@@ -454,7 +598,7 @@ int vkn_device_capabilities(VknDeviceCapabilities* out) {
         vkGetPhysicalDeviceProperties2(phys_dev, &props2);
     }
 
-    // Features2 query (strictly avoid chaining Vulkan13Features alongside KHR/EXT equivalents)
+    // Features2 query (strictly avoid chaining Vulkan13/14Features alongside KHR/EXT equivalents)
     VkPhysicalDeviceFeatures2 feats2{};
     feats2.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_FEATURES_2;
 
@@ -464,8 +608,56 @@ int vkn_device_capabilities(VknDeviceCapabilities* out) {
     VkPhysicalDeviceVulkan13Features vk13_feats{};
     vk13_feats.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VULKAN_1_3_FEATURES;
 
+#if defined(VK_VERSION_1_4)
+    VkPhysicalDeviceVulkan14Features vk14_feats{};
+    vk14_feats.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VULKAN_1_4_FEATURES;
+#endif
+
+#ifdef VK_KHR_synchronization2
+    VkPhysicalDeviceSynchronization2FeaturesKHR sync2_feats{};
+    sync2_feats.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SYNCHRONIZATION_2_FEATURES_KHR;
+#endif
+    VkPhysicalDeviceMaintenance4Features maint4_feats{};
+    maint4_feats.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_MAINTENANCE_4_FEATURES;
+
+    VkPhysicalDeviceSubgroupSizeControlFeaturesEXT sg_ctrl_feats{};
+    sg_ctrl_feats.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SUBGROUP_SIZE_CONTROL_FEATURES_EXT;
+
     VkPhysicalDeviceShaderIntegerDotProductFeaturesKHR idp_feats{};
     idp_feats.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SHADER_INTEGER_DOT_PRODUCT_FEATURES_KHR;
+
+#ifdef VK_KHR_maintenance5
+    VkPhysicalDeviceMaintenance5FeaturesKHR m5_feats{};
+    m5_feats.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_MAINTENANCE_5_FEATURES_KHR;
+#endif
+#ifdef VK_KHR_maintenance6
+    VkPhysicalDeviceMaintenance6FeaturesKHR m6_feats{};
+    m6_feats.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_MAINTENANCE_6_FEATURES_KHR;
+#endif
+#ifdef VK_KHR_shader_subgroup_rotate
+    VkPhysicalDeviceShaderSubgroupRotateFeaturesKHR sgr_feats{};
+    sgr_feats.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SHADER_SUBGROUP_ROTATE_FEATURES_KHR;
+#endif
+#ifdef VK_KHR_shader_float_controls2
+    VkPhysicalDeviceShaderFloatControls2FeaturesKHR fc2_feats{};
+    fc2_feats.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SHADER_FLOAT_CONTROLS_2_FEATURES_KHR;
+#endif
+#ifdef VK_KHR_shader_expect_assume
+    VkPhysicalDeviceShaderExpectAssumeFeaturesKHR ea_feats{};
+    ea_feats.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SHADER_EXPECT_ASSUME_FEATURES_KHR;
+#endif
+#ifdef VK_EXT_host_image_copy
+    VkPhysicalDeviceHostImageCopyFeaturesEXT hic_feats{};
+    hic_feats.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_HOST_IMAGE_COPY_FEATURES_EXT;
+#endif
+#ifdef VK_EXT_pipeline_robustness
+    VkPhysicalDevicePipelineRobustnessFeaturesEXT pr_feats{};
+    pr_feats.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_PIPELINE_ROBUSTNESS_FEATURES_EXT;
+#endif
+#ifdef VK_KHR_global_priority
+    VkPhysicalDeviceGlobalPriorityQueryFeaturesKHR gpq_feats{};
+    gpq_feats.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_GLOBAL_PRIORITY_QUERY_FEATURES_KHR;
+#endif
 
     VkPhysicalDeviceCooperativeMatrixFeaturesKHR cm_feats{};
     cm_feats.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_COOPERATIVE_MATRIX_FEATURES_KHR;
@@ -473,19 +665,149 @@ int vkn_device_capabilities(VknDeviceCapabilities* out) {
     VkPhysicalDeviceShaderBfloat16FeaturesKHR bf16_feats{};
     bf16_feats.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SHADER_BFLOAT16_FEATURES_KHR;
 
+#ifdef VK_EXT_shader_atomic_float
+    VkPhysicalDeviceShaderAtomicFloatFeaturesEXT af_feats{};
+    af_feats.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SHADER_ATOMIC_FLOAT_FEATURES_EXT;
+#endif
+#ifdef VK_EXT_shader_atomic_float2
+    VkPhysicalDeviceShaderAtomicFloat2FeaturesEXT af2_feats{};
+    af2_feats.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SHADER_ATOMIC_FLOAT_2_FEATURES_EXT;
+#endif
+#ifdef VK_EXT_shader_float8
+    VkPhysicalDeviceShaderFloat8FeaturesEXT fp8_feats{};
+    fp8_feats.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SHADER_FLOAT8_FEATURES_EXT;
+#endif
+#ifdef VK_EXT_shader_64bit_indexing
+    VkPhysicalDeviceShader64BitIndexingFeaturesEXT idx64_feats{};
+    idx64_feats.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SHADER_64_BIT_INDEXING_FEATURES_EXT;
+#endif
+#ifdef VK_EXT_cooperative_matrix_maintenance1
+    VkPhysicalDeviceCooperativeMatrixMaintenance1FeaturesEXT cmm1_feats{};
+    cmm1_feats.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_COOPERATIVE_MATRIX_MAINTENANCE_1_FEATURES_EXT;
+#endif
+#ifdef VK_NV_cooperative_vector
+    VkPhysicalDeviceCooperativeVectorFeaturesNV cv_nv_feats{};
+    cv_nv_feats.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_COOPERATIVE_VECTOR_FEATURES_NV;
+#endif
+#ifdef VK_KHR_shader_maximal_reconvergence
+    VkPhysicalDeviceShaderMaximalReconvergenceFeaturesKHR mr_feats{};
+    mr_feats.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SHADER_MAXIMAL_RECONVERGENCE_FEATURES_KHR;
+#endif
+#ifdef VK_KHR_shader_quad_control
+    VkPhysicalDeviceShaderQuadControlFeaturesKHR qc_feats{};
+    qc_feats.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SHADER_QUAD_CONTROL_FEATURES_KHR;
+#endif
+#ifdef VK_KHR_compute_shader_derivatives
+    VkPhysicalDeviceComputeShaderDerivativesFeaturesKHR csd_feats{};
+    csd_feats.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_COMPUTE_SHADER_DERIVATIVES_FEATURES_KHR;
+#endif
+#ifdef VK_KHR_shader_clock
+    VkPhysicalDeviceShaderClockFeaturesKHR clk_feats{};
+    clk_feats.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SHADER_CLOCK_FEATURES_KHR;
+#endif
+#ifdef VK_KHR_workgroup_memory_explicit_layout
+    VkPhysicalDeviceWorkgroupMemoryExplicitLayoutFeaturesKHR wgml_feats{};
+    wgml_feats.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_WORKGROUP_MEMORY_EXPLICIT_LAYOUT_FEATURES_KHR;
+#endif
+#ifdef VK_EXT_descriptor_heap
+    VkPhysicalDeviceDescriptorHeapFeaturesEXT dh_feats{};
+    dh_feats.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_DESCRIPTOR_HEAP_FEATURES_EXT;
+#endif
+#ifdef VK_EXT_shader_object
+    VkPhysicalDeviceShaderObjectFeaturesEXT so_feats{};
+    so_feats.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SHADER_OBJECT_FEATURES_EXT;
+#endif
+#ifdef VK_EXT_device_generated_commands
+    VkPhysicalDeviceDeviceGeneratedCommandsFeaturesEXT dgc_feats{};
+    dgc_feats.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_DEVICE_GENERATED_COMMANDS_FEATURES_EXT;
+#endif
+
     VkBaseOutStructure* feat_tail = reinterpret_cast<VkBaseOutStructure*>(&feats2);
     chain_struct(feat_tail, &vk12_feats);
     if (use_vk13) {
         chain_struct(feat_tail, &vk13_feats);
-    } else if (ext_integer_dot_product) {
-        chain_struct(feat_tail, &idp_feats);
+    } else {
+#ifdef VK_KHR_synchronization2
+        if (ext_synchronization2) chain_struct(feat_tail, &sync2_feats);
+#endif
+        if (ext_maintenance4) chain_struct(feat_tail, &maint4_feats);
+        if (ext_subgroup_size_control) chain_struct(feat_tail, &sg_ctrl_feats);
+        if (ext_integer_dot_product) chain_struct(feat_tail, &idp_feats);
     }
-    if (ext_coopmat) {
-        chain_struct(feat_tail, &cm_feats);
+    if (use_vk14) {
+#if defined(VK_VERSION_1_4)
+        chain_struct(feat_tail, &vk14_feats);
+#endif
+    } else {
+#ifdef VK_KHR_maintenance5
+        if (ext_maintenance5) chain_struct(feat_tail, &m5_feats);
+#endif
+#ifdef VK_KHR_maintenance6
+        if (ext_maintenance6) chain_struct(feat_tail, &m6_feats);
+#endif
+#ifdef VK_KHR_shader_subgroup_rotate
+        if (ext_subgroup_rotate) chain_struct(feat_tail, &sgr_feats);
+#endif
+#ifdef VK_KHR_shader_float_controls2
+        if (ext_float_controls2) chain_struct(feat_tail, &fc2_feats);
+#endif
+#ifdef VK_KHR_shader_expect_assume
+        if (ext_expect_assume) chain_struct(feat_tail, &ea_feats);
+#endif
+#ifdef VK_EXT_host_image_copy
+        if (ext_host_image_copy) chain_struct(feat_tail, &hic_feats);
+#endif
+#ifdef VK_EXT_pipeline_robustness
+        if (ext_pipeline_robustness) chain_struct(feat_tail, &pr_feats);
+#endif
+#ifdef VK_KHR_global_priority
+        if (ext_global_priority || ext_global_priority_query) chain_struct(feat_tail, &gpq_feats);
+#endif
     }
-    if (ext_bfloat16) {
-        chain_struct(feat_tail, &bf16_feats);
-    }
+    if (ext_coopmat) chain_struct(feat_tail, &cm_feats);
+    if (ext_bfloat16) chain_struct(feat_tail, &bf16_feats);
+#ifdef VK_EXT_shader_atomic_float
+    if (ext_atomic_float) chain_struct(feat_tail, &af_feats);
+#endif
+#ifdef VK_EXT_shader_atomic_float2
+    if (ext_atomic_float2) chain_struct(feat_tail, &af2_feats);
+#endif
+#ifdef VK_EXT_shader_float8
+    if (ext_shader_float8) chain_struct(feat_tail, &fp8_feats);
+#endif
+#ifdef VK_EXT_shader_64bit_indexing
+    if (ext_shader_64bit_indexing) chain_struct(feat_tail, &idx64_feats);
+#endif
+#ifdef VK_EXT_cooperative_matrix_maintenance1
+    if (ext_coopmat_maint1) chain_struct(feat_tail, &cmm1_feats);
+#endif
+#ifdef VK_NV_cooperative_vector
+    if (ext_coop_vec_nv) chain_struct(feat_tail, &cv_nv_feats);
+#endif
+#ifdef VK_KHR_shader_maximal_reconvergence
+    if (ext_max_reconvergence) chain_struct(feat_tail, &mr_feats);
+#endif
+#ifdef VK_KHR_shader_quad_control
+    if (ext_quad_control) chain_struct(feat_tail, &qc_feats);
+#endif
+#ifdef VK_KHR_compute_shader_derivatives
+    if (ext_compute_derivs) chain_struct(feat_tail, &csd_feats);
+#endif
+#ifdef VK_KHR_shader_clock
+    if (ext_shader_clock) chain_struct(feat_tail, &clk_feats);
+#endif
+#ifdef VK_KHR_workgroup_memory_explicit_layout
+    if (ext_wg_explicit_layout) chain_struct(feat_tail, &wgml_feats);
+#endif
+#ifdef VK_EXT_descriptor_heap
+    if (ext_descriptor_heap) chain_struct(feat_tail, &dh_feats);
+#endif
+#ifdef VK_EXT_shader_object
+    if (ext_shader_object) chain_struct(feat_tail, &so_feats);
+#endif
+#ifdef VK_EXT_device_generated_commands
+    if (ext_dgc) chain_struct(feat_tail, &dgc_feats);
+#endif
 
     auto pfn_get_feats2 = reinterpret_cast<PFN_vkGetPhysicalDeviceFeatures2>(
         vkGetInstanceProcAddr(inst, "vkGetPhysicalDeviceFeatures2"));
@@ -591,6 +913,142 @@ int vkn_device_capabilities(VknDeviceCapabilities* out) {
         probe.accel_8_unsigned         = idp_props.integerDotProduct8BitUnsignedAccelerated ? 1 : 0;
     }
     probe.dp4a_enabled = int_dot_enabled ? 1 : 0;
+
+    probe.effective_api_version = eff_api;
+    probe.vk13_enabled          = (en && en->vk_13) ? 1 : 0;
+    probe.vk14_enabled          = (en && en->vk_14) ? 1 : 0;
+
+    probe.synchronization2 = use_vk13
+        ? (vk13_feats.synchronization2 ? 1 : 0)
+        :
+#ifdef VK_KHR_synchronization2
+          ((ext_synchronization2 && sync2_feats.synchronization2) ? 1 : 0);
+#else
+          0;
+#endif
+    probe.maintenance4 = use_vk13
+        ? (vk13_feats.maintenance4 ? 1 : 0)
+        : ((ext_maintenance4 && maint4_feats.maintenance4) ? 1 : 0);
+    probe.subgroup_size_control = use_vk13
+        ? (vk13_feats.subgroupSizeControl ? 1 : 0)
+        : ((ext_subgroup_size_control && sg_ctrl_feats.subgroupSizeControl) ? 1 : 0);
+    probe.compute_full_subgroups = use_vk13
+        ? (vk13_feats.computeFullSubgroups ? 1 : 0)
+        : ((ext_subgroup_size_control && sg_ctrl_feats.computeFullSubgroups) ? 1 : 0);
+    probe.timeline_semaphore = vk12_feats.timelineSemaphore ? 1 : 0;
+
+#if defined(VK_VERSION_1_4)
+    if (use_vk14) {
+        probe.max_push_descriptors             = vk14_props.maxPushDescriptors;
+        probe.push_descriptor                  = vk14_feats.pushDescriptor ? 1 : 0;
+        probe.maintenance5                     = vk14_feats.maintenance5 ? 1 : 0;
+        probe.maintenance6                     = vk14_feats.maintenance6 ? 1 : 0;
+        probe.shader_subgroup_rotate           = vk14_feats.shaderSubgroupRotate ? 1 : 0;
+        probe.shader_subgroup_rotate_clustered = vk14_feats.shaderSubgroupRotateClustered ? 1 : 0;
+        probe.shader_float_controls2           = vk14_feats.shaderFloatControls2 ? 1 : 0;
+        probe.shader_expect_assume             = vk14_feats.shaderExpectAssume ? 1 : 0;
+        probe.host_image_copy                  = vk14_feats.hostImageCopy ? 1 : 0;
+        probe.pipeline_robustness              = vk14_feats.pipelineRobustness ? 1 : 0;
+        probe.global_priority_query            = vk14_feats.globalPriorityQuery ? 1 : 0;
+    } else
+#endif
+    {
+#ifdef VK_KHR_push_descriptor
+        probe.max_push_descriptors = ext_push_descriptor ? push_desc_props.maxPushDescriptors : 0u;
+#endif
+        probe.push_descriptor = ext_push_descriptor ? 1 : 0;
+#ifdef VK_KHR_maintenance5
+        probe.maintenance5 = (ext_maintenance5 && m5_feats.maintenance5) ? 1 : 0;
+#endif
+#ifdef VK_KHR_maintenance6
+        probe.maintenance6 = (ext_maintenance6 && m6_feats.maintenance6) ? 1 : 0;
+#endif
+#ifdef VK_KHR_shader_subgroup_rotate
+        probe.shader_subgroup_rotate           = (ext_subgroup_rotate && sgr_feats.shaderSubgroupRotate) ? 1 : 0;
+        probe.shader_subgroup_rotate_clustered = (ext_subgroup_rotate && sgr_feats.shaderSubgroupRotateClustered) ? 1 : 0;
+#endif
+#ifdef VK_KHR_shader_float_controls2
+        probe.shader_float_controls2 = (ext_float_controls2 && fc2_feats.shaderFloatControls2) ? 1 : 0;
+#endif
+#ifdef VK_KHR_shader_expect_assume
+        probe.shader_expect_assume = (ext_expect_assume && ea_feats.shaderExpectAssume) ? 1 : 0;
+#endif
+#ifdef VK_EXT_host_image_copy
+        probe.host_image_copy = (ext_host_image_copy && hic_feats.hostImageCopy) ? 1 : 0;
+#endif
+#ifdef VK_EXT_pipeline_robustness
+        probe.pipeline_robustness = (ext_pipeline_robustness && pr_feats.pipelineRobustness) ? 1 : 0;
+#endif
+#ifdef VK_KHR_global_priority
+        probe.global_priority_query = ((ext_global_priority || ext_global_priority_query) && gpq_feats.globalPriorityQuery) ? 1 : 0;
+#endif
+    }
+
+    probe.push_descriptor_enabled = (en && en->khr_push_descriptor && disp && disp->cmdPushDescriptorSet != nullptr) ? 1 : 0;
+    probe.maintenance5_enabled    = (en && en->khr_maintenance5) ? 1 : 0;
+    probe.maintenance6_enabled    = (en && en->khr_maintenance6) ? 1 : 0;
+
+    probe.fp64_compute  = feats2.features.shaderFloat64 ? 1 : 0;
+    probe.int64_compute = feats2.features.shaderInt64 ? 1 : 0;
+    probe.int64_atomics = vk12_feats.shaderBufferInt64Atomics ? 1 : 0;
+#ifdef VK_EXT_shader_float8
+    probe.fp8_compute   = (ext_shader_float8 && fp8_feats.shaderFloat8) ? 1 : 0;
+    probe.fp8_coopmat   = (ext_shader_float8 && fp8_feats.shaderFloat8CooperativeMatrix) ? 1 : 0;
+#endif
+#ifdef VK_EXT_shader_atomic_float
+    probe.shader_atomic_float32_add = (ext_atomic_float && af_feats.shaderBufferFloat32AtomicAdd) ? 1 : 0;
+    probe.shader_atomic_float64_add = (ext_atomic_float && af_feats.shaderBufferFloat64AtomicAdd) ? 1 : 0;
+#endif
+#ifdef VK_EXT_shader_atomic_float2
+    probe.shader_atomic_float16_add    = (ext_atomic_float2 && af2_feats.shaderBufferFloat16AtomicAdd) ? 1 : 0;
+    probe.shader_atomic_float32_minmax = (ext_atomic_float2 && af2_feats.shaderBufferFloat32AtomicMinMax) ? 1 : 0;
+#endif
+#ifdef VK_EXT_shader_64bit_indexing
+    probe.shader_64bit_indexing = (ext_shader_64bit_indexing && idx64_feats.shader64BitIndexing) ? 1 : 0;
+#endif
+#ifdef VK_EXT_cooperative_matrix_maintenance1
+    probe.coopmat_maintenance1 = (ext_coopmat_maint1 && (
+        cmm1_feats.cooperativeMatrixProperties2 ||
+        cmm1_feats.cooperativeMatrixReductions ||
+        cmm1_feats.cooperativeMatrixConversions ||
+        cmm1_feats.cooperativeMatrixPerElementOperations)) ? 1 : 0;
+#endif
+    probe.cooperative_vector = (ext_coop_vec_ext
+#ifdef VK_NV_cooperative_vector
+        || (ext_coop_vec_nv && cv_nv_feats.cooperativeVector)
+#endif
+        ) ? 1 : 0;
+#ifdef VK_KHR_shader_maximal_reconvergence
+    probe.shader_maximal_reconvergence = (ext_max_reconvergence && mr_feats.shaderMaximalReconvergence) ? 1 : 0;
+#endif
+#ifdef VK_KHR_shader_quad_control
+    probe.shader_quad_control = (ext_quad_control && qc_feats.shaderQuadControl) ? 1 : 0;
+#endif
+#ifdef VK_KHR_compute_shader_derivatives
+    probe.compute_shader_derivatives = (ext_compute_derivs && (csd_feats.computeDerivativeGroupQuads || csd_feats.computeDerivativeGroupLinear)) ? 1 : 0;
+#endif
+#ifdef VK_KHR_shader_clock
+    probe.shader_clock = (ext_shader_clock && (clk_feats.shaderSubgroupClock || clk_feats.shaderDeviceClock)) ? 1 : 0;
+#endif
+#ifdef VK_KHR_workgroup_memory_explicit_layout
+    probe.workgroup_memory_explicit_layout = (ext_wg_explicit_layout && wgml_feats.workgroupMemoryExplicitLayout) ? 1 : 0;
+#endif
+#ifdef VK_EXT_descriptor_heap
+    probe.descriptor_heap = (ext_descriptor_heap && dh_feats.descriptorHeap) ? 1 : 0;
+#else
+    probe.descriptor_heap = ext_descriptor_heap ? 1 : 0;
+#endif
+#ifdef VK_EXT_shader_object
+    probe.shader_object = (ext_shader_object && so_feats.shaderObject) ? 1 : 0;
+#else
+    probe.shader_object = ext_shader_object ? 1 : 0;
+#endif
+#ifdef VK_EXT_device_generated_commands
+    probe.device_generated_commands = (ext_dgc && dgc_feats.deviceGeneratedCommands) ? 1 : 0;
+#else
+    probe.device_generated_commands = ext_dgc ? 1 : 0;
+#endif
+    probe.external_memory = (ext_external_memory || ext_external_memory_host) ? 1 : 0;
 
     VknDeviceCapabilities evaluated{};
     vkn_eval_device_capabilities(&probe, &evaluated);

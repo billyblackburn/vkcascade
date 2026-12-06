@@ -821,7 +821,7 @@ int vkn_ctx_init_device(uint32_t dev_idx, ggml_backend_t* out_ggml_backend, std:
     VkPhysicalDevice phys_dev = entry.physical_device;
     const uint32_t eff_api = entry.effective_api_version;
     const bool use_vk13 = (eff_api >= VK_API_VERSION_1_3);
-#if defined(VK_API_VERSION_1_4) && defined(VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VULKAN_1_4_FEATURES)
+#if defined(VK_VERSION_1_4)
     const bool use_vk14 = (eff_api >= VK_API_VERSION_1_4);
 #else
     const bool use_vk14 = false;
@@ -907,7 +907,7 @@ int vkn_ctx_init_device(uint32_t dev_idx, ggml_backend_t* out_ggml_backend, std:
     VkPhysicalDeviceVulkan13Features vk13_feats{};
     vk13_feats.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VULKAN_1_3_FEATURES;
 
-#if defined(VK_API_VERSION_1_4) && defined(VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VULKAN_1_4_FEATURES)
+#if defined(VK_VERSION_1_4)
     VkPhysicalDeviceVulkan14Features vk14_feats{};
     vk14_feats.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VULKAN_1_4_FEATURES;
 #endif
@@ -1056,7 +1056,7 @@ int vkn_ctx_init_device(uint32_t dev_idx, ggml_backend_t* out_ggml_backend, std:
         if (adv_sg_ctrl) chain_struct(ft, &sg_feats);
         if (adv_idp) chain_struct(ft, &idp_feats);
     }
-#if defined(VK_API_VERSION_1_4) && defined(VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VULKAN_1_4_FEATURES)
+#if defined(VK_VERSION_1_4)
     if (use_vk14) {
         chain_struct(ft, &vk14_feats);
     }
@@ -1126,7 +1126,7 @@ int vkn_ctx_init_device(uint32_t dev_idx, ggml_backend_t* out_ggml_backend, std:
 
     // Avoid protected-queue / protected-pipeline requirements unless explicitly needed
     vk11_feats.protectedMemory = VK_FALSE;
-#if defined(VK_API_VERSION_1_4) && defined(VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VULKAN_1_4_FEATURES)
+#if defined(VK_VERSION_1_4)
     if (use_vk14) {
         vk14_feats.pipelineProtectedAccess = VK_FALSE;
     }
@@ -1182,7 +1182,7 @@ int vkn_ctx_init_device(uint32_t dev_idx, ggml_backend_t* out_ggml_backend, std:
         if (has_ext_str(dev_exts, VK_EXT_SUBGROUP_SIZE_CONTROL_EXTENSION_NAME)) chain_struct(ft, &sg_feats);
         if (has_ext_str(dev_exts, VK_KHR_SHADER_INTEGER_DOT_PRODUCT_EXTENSION_NAME)) chain_struct(ft, &idp_feats);
     }
-#if defined(VK_API_VERSION_1_4) && defined(VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VULKAN_1_4_FEATURES)
+#if defined(VK_VERSION_1_4)
     if (use_vk14) {
         chain_struct(ft, &vk14_feats);
     }
@@ -1352,7 +1352,7 @@ int vkn_ctx_init_device(uint32_t dev_idx, ggml_backend_t* out_ggml_backend, std:
         if (vk13_feats.subgroupSizeControl) push_ggml_ext(VK_EXT_SUBGROUP_SIZE_CONTROL_EXTENSION_NAME);
         if (vk13_feats.shaderIntegerDotProduct && !disable_idp) push_ggml_ext(VK_KHR_SHADER_INTEGER_DOT_PRODUCT_EXTENSION_NAME);
     }
-#if defined(VK_API_VERSION_1_4) && defined(VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VULKAN_1_4_FEATURES)
+#if defined(VK_VERSION_1_4)
     if (use_vk14) {
         if (vk14_feats.pipelineRobustness) push_ggml_ext("VK_EXT_pipeline_robustness");
     }
@@ -1386,7 +1386,7 @@ int vkn_ctx_init_device(uint32_t dev_idx, ggml_backend_t* out_ggml_backend, std:
     en.ext_subgroup_size_control      = (use_vk13 && vk13_feats.subgroupSizeControl) || has_ext_str(dev_exts, VK_EXT_SUBGROUP_SIZE_CONTROL_EXTENSION_NAME);
     en.khr_shader_integer_dot_product = (use_vk13 && vk13_feats.shaderIntegerDotProduct) || has_ext_str(dev_exts, VK_KHR_SHADER_INTEGER_DOT_PRODUCT_EXTENSION_NAME);
     en.khr_synchronization2           = (use_vk13 && vk13_feats.synchronization2);
-#if defined(VK_API_VERSION_1_4) && defined(VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VULKAN_1_4_FEATURES)
+#if defined(VK_VERSION_1_4)
     en.khr_maintenance5               = (use_vk14 && vk14_feats.maintenance5) || has_ext_str(dev_exts, "VK_KHR_maintenance5");
     en.khr_maintenance6               = (use_vk14 && vk14_feats.maintenance6) || has_ext_str(dev_exts, "VK_KHR_maintenance6");
     en.khr_push_descriptor            = (use_vk14 && vk14_feats.pushDescriptor) || has_ext_str(dev_exts, "VK_KHR_push_descriptor");

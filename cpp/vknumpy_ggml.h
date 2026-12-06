@@ -166,6 +166,53 @@ typedef struct {
     int32_t  dp4a_8bit_signed;
     int32_t  dp4a_8bit_unsigned;
     int32_t  dp4a_enabled;
+
+    uint32_t effective_api_version;
+    int32_t  vk13_enabled;
+    int32_t  vk14_enabled;
+    uint32_t max_push_descriptors;
+
+    int32_t  synchronization2;
+    int32_t  maintenance4;
+    int32_t  subgroup_size_control;
+    int32_t  compute_full_subgroups;
+    int32_t  timeline_semaphore;
+
+    int32_t  push_descriptor;
+    int32_t  push_descriptor_enabled;
+    int32_t  maintenance5;
+    int32_t  maintenance5_enabled;
+    int32_t  maintenance6;
+    int32_t  maintenance6_enabled;
+    int32_t  shader_subgroup_rotate;
+    int32_t  shader_subgroup_rotate_clustered;
+    int32_t  shader_float_controls2;
+    int32_t  shader_expect_assume;
+    int32_t  host_image_copy;
+    int32_t  pipeline_robustness;
+    int32_t  global_priority_query;
+
+    int32_t  fp64_compute;
+    int32_t  int64_compute;
+    int32_t  int64_atomics;
+    int32_t  fp8_compute;
+    int32_t  fp8_coopmat;
+    int32_t  shader_atomic_float32_add;
+    int32_t  shader_atomic_float16_add;
+    int32_t  shader_atomic_float32_minmax;
+    int32_t  shader_atomic_float64_add;
+    int32_t  shader_64bit_indexing;
+    int32_t  coopmat_maintenance1;
+    int32_t  cooperative_vector;
+    int32_t  shader_maximal_reconvergence;
+    int32_t  shader_quad_control;
+    int32_t  compute_shader_derivatives;
+    int32_t  shader_clock;
+    int32_t  workgroup_memory_explicit_layout;
+    int32_t  descriptor_heap;
+    int32_t  shader_object;
+    int32_t  device_generated_commands;
+    int32_t  external_memory;
 } VknDeviceCapabilities;
 
 typedef struct {
@@ -213,6 +260,53 @@ typedef struct {
     int32_t  accel_8_signed;
     int32_t  accel_8_unsigned;
     int32_t  dp4a_enabled;
+
+    uint32_t effective_api_version;
+    int32_t  vk13_enabled;
+    int32_t  vk14_enabled;
+    uint32_t max_push_descriptors;
+
+    int32_t  synchronization2;
+    int32_t  maintenance4;
+    int32_t  subgroup_size_control;
+    int32_t  compute_full_subgroups;
+    int32_t  timeline_semaphore;
+
+    int32_t  push_descriptor;
+    int32_t  push_descriptor_enabled;
+    int32_t  maintenance5;
+    int32_t  maintenance5_enabled;
+    int32_t  maintenance6;
+    int32_t  maintenance6_enabled;
+    int32_t  shader_subgroup_rotate;
+    int32_t  shader_subgroup_rotate_clustered;
+    int32_t  shader_float_controls2;
+    int32_t  shader_expect_assume;
+    int32_t  host_image_copy;
+    int32_t  pipeline_robustness;
+    int32_t  global_priority_query;
+
+    int32_t  fp64_compute;
+    int32_t  int64_compute;
+    int32_t  int64_atomics;
+    int32_t  fp8_compute;
+    int32_t  fp8_coopmat;
+    int32_t  shader_atomic_float32_add;
+    int32_t  shader_atomic_float16_add;
+    int32_t  shader_atomic_float32_minmax;
+    int32_t  shader_atomic_float64_add;
+    int32_t  shader_64bit_indexing;
+    int32_t  coopmat_maintenance1;
+    int32_t  cooperative_vector;
+    int32_t  shader_maximal_reconvergence;
+    int32_t  shader_quad_control;
+    int32_t  compute_shader_derivatives;
+    int32_t  shader_clock;
+    int32_t  workgroup_memory_explicit_layout;
+    int32_t  descriptor_heap;
+    int32_t  shader_object;
+    int32_t  device_generated_commands;
+    int32_t  external_memory;
 } VknRawCapProbe;
 
 int  vkn_vma_stats(VknVmaStats* out);

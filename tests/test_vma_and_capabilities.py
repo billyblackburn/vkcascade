@@ -216,6 +216,10 @@ def test_live_device_info_schema_and_consistency():
         "device_type",
         "architecture",
         "api_version",
+        "effective_api_version",
+        "vulkan_1_3",
+        "vulkan_1_4",
+        "max_push_descriptors",
         "driver_name",
         "driver_info",
         "subgroup_size",
@@ -232,6 +236,11 @@ def test_live_device_info_schema_and_consistency():
         "fp16_compute",
         "int8_compute",
         "bf16_compute",
+        "fp64_compute",
+        "int64_compute",
+        "fp8_compute",
+        "push_descriptor",
+        "shader_atomic_float",
         "cooperative_matrix",
         "dp4a",
         "capabilities",
@@ -241,26 +250,61 @@ def test_live_device_info_schema_and_consistency():
     assert info["vendor"] in ("NVIDIA", "AMD", "Intel", "Apple", "Qualcomm", "ARM", "Mesa/Software", "Unknown")
     assert isinstance(info["cooperative_matrix"], bool)
     assert isinstance(info["dp4a"], bool)
+    assert isinstance(info["vulkan_1_3"], bool)
+    assert isinstance(info["vulkan_1_4"], bool)
+    assert isinstance(info["push_descriptor"], bool)
+    assert isinstance(info["shader_atomic_float"], bool)
+    assert isinstance(info["max_push_descriptors"], int)
 
     caps = info["capabilities"]
     cm = caps["VK_KHR_cooperative_matrix"]
     dp4a = caps["dp4a"]
+    vk13 = caps["vulkan_1_3"]
+    vk14 = caps["vulkan_1_4"]
+    cext = caps["compute_extensions"]
     assert cm["supported"] is info["cooperative_matrix"]
+    assert isinstance(cm["maintenance1"], bool)
     assert dp4a["supported"] is info["dp4a"]
     assert isinstance(cm["shapes"], list)
+
+    assert info["vulkan_1_3"] is vk13["enabled"]
+    assert info["vulkan_1_4"] is vk14["enabled"]
+    assert info["push_descriptor"] is vk14["push_descriptor_enabled"]
+    assert info["max_push_descriptors"] == vk14["max_push_descriptors"]
+    assert info["shader_atomic_float"] is cext["atomic_float32_add"]
+    for k in ("synchronization2", "maintenance4", "subgroup_size_control", "compute_full_subgroups", "timeline_semaphore"):
+        assert isinstance(vk13[k], bool)
+    for k in (
+        "push_descriptor", "push_descriptor_enabled", "maintenance5", "maintenance5_enabled",
+        "maintenance6", "maintenance6_enabled", "shader_subgroup_rotate", "shader_subgroup_rotate_clustered",
+        "shader_float_controls2", "shader_expect_assume", "host_image_copy", "pipeline_robustness", "global_priority_query",
+    ):
+        assert isinstance(vk14[k], bool)
+    for k in (
+        "fp64", "int64", "int64_atomics", "fp8", "fp8_coopmat", "atomic_float32_add",
+        "atomic_float16_add", "atomic_float32_minmax", "atomic_float64_add", "shader_64bit_indexing",
+        "coopmat_maintenance1", "cooperative_vector", "maximal_reconvergence", "quad_control",
+        "compute_shader_derivatives", "shader_clock", "workgroup_memory_explicit_layout",
+        "descriptor_heap", "shader_object", "device_generated_commands", "external_memory",
+    ):
+        assert isinstance(cext[k], bool)
 
     # Cross-check against vulkaninfo if installed
     if shutil.which("vulkaninfo"):
         vk_txt = subprocess.check_output(["vulkaninfo"], text=True, stderr=subprocess.DEVNULL, timeout=10)
         assert info["vendor_id"].lower() in vk_txt.lower()
         if info["vendor"] == "AMD" and "RADV VANGOGH" in info["name"]:
-            # Steam Deck APU (RDNA2 RADV): DP4a signed/unsigned yes (mixed no), no coopmat
+            # Steam Deck APU (RDNA2 RADV): DP4a signed/unsigned yes (mixed no), no coopmat, Vulkan 1.4 active
             assert info["architecture"] == "AMD RDNA2"
             assert info["cooperative_matrix"] is False
             assert info["dp4a"] is True
             assert dp4a["signed_4x8"] is True
             assert dp4a["unsigned_4x8"] is True
             assert dp4a["mixed_4x8"] is False
+            assert info["vulkan_1_4"] is True
+            assert info["push_descriptor"] is True
+            assert info["max_push_descriptors"] >= 32
+            assert vk14["maintenance5_enabled"] is True
 
 
 # ---------------------------------------------------------------------------
@@ -477,3 +521,54 @@ def test_cross_vendor_capability_matrix():
     assert res["architecture"] == "Software (CPU)"
     assert res["dp4a"] is False
     assert res["capabilities"]["dp4a"]["feature"] is True
+
+    # I. Vulkan 1.4 features vs Vulkan 1.3 fallback evaluation
+    vk14_probe = VknRawCapProbeC(
+        vendor_id=0x1002,
+        device_type=2,
+        api_version=_vk_ver(1, 4, 350),
+        effective_api_version=_vk_ver(1, 4, 350),
+        vk13_enabled=1,
+        vk14_enabled=1,
+        max_push_descriptors=32,
+        push_descriptor=1,
+        push_descriptor_enabled=1,
+        maintenance5=1,
+        maintenance5_enabled=1,
+        maintenance6=1,
+        maintenance6_enabled=1,
+        shader_subgroup_rotate=1,
+        shader_atomic_float32_add=1,
+        coopmat_maintenance1=1,
+    )
+    res14 = _eval_probe(vk14_probe)
+    assert res14["effective_api_version"] == "1.4.350"
+    assert res14["vulkan_1_3"] is True
+    assert res14["vulkan_1_4"] is True
+    assert res14["push_descriptor"] is True
+    assert res14["max_push_descriptors"] == 32
+    assert res14["shader_atomic_float"] is True
+    assert res14["capabilities"]["vulkan_1_4"]["maintenance5_enabled"] is True
+    assert res14["capabilities"]["vulkan_1_4"]["maintenance6_enabled"] is True
+    assert res14["capabilities"]["vulkan_1_4"]["shader_subgroup_rotate"] is True
+    assert res14["capabilities"]["compute_extensions"]["coopmat_maintenance1"] is True
+    assert res14["capabilities"]["VK_KHR_cooperative_matrix"]["maintenance1"] is True
+
+    vk13_fallback = VknRawCapProbeC(
+        vendor_id=0x8086,
+        device_type=1,
+        api_version=_vk_ver(1, 3, 270),
+        effective_api_version=_vk_ver(1, 3, 270),
+        vk13_enabled=1,
+        vk14_enabled=0,
+        synchronization2=1,
+        maintenance4=1,
+    )
+    res13 = _eval_probe(vk13_fallback)
+    assert res13["effective_api_version"] == "1.3.270"
+    assert res13["vulkan_1_3"] is True
+    assert res13["vulkan_1_4"] is False
+    assert res13["push_descriptor"] is False
+    assert res13["capabilities"]["vulkan_1_3"]["synchronization2"] is True
+    assert res13["capabilities"]["vulkan_1_3"]["maintenance4"] is True
+    assert res13["capabilities"]["vulkan_1_4"]["enabled"] is False
