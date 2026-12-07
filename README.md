@@ -13,7 +13,7 @@
 
 `vkCascade` is a **cross-vendor Khronos Vulkan 1.3+** GPU computing toolkit (**20 Python packages** plus a Pythonic GPU kernel language targeting Khronos SPIR-V through GLSL or Slang) paired with an interactive, follow-along online book. Everything runs live on the Vulkan GPU you already own — **Steam Deck, AMD APUs/Radeon, Intel Arc/iGPU, NVIDIA, or Apple Silicon (MoltenVK)**.
 
-> **Why this book exists.** AI became infrastructure faster than most of us learned how it works. Handing someone a calculator doesn't teach arithmetic, and handing someone a chatbot doesn't teach them how a model thinks. This book is the opposite of a black box: every chapter is a notebook that runs on the GPU you already own, so you can open the machinery, measure it and change it — on the same open AMD/Mesa Vulkan stack that Valve funds for the Steam Deck, with no CUDA or ROCm. (Linux 7.3-rc1 is close to 41 million lines and AMD's kernel graphics driver alone is 6.5 million of them — roughly 16% of the kernel; [Phoronix](https://share.google/C6ukVbGGFrajKrtgj).)
+> **Why this book exists.** AI became infrastructure faster than most of us learned how it works. Handing someone a calculator doesn't teach arithmetic, and handing someone a chatbot doesn't teach them how a model thinks. This book is the opposite of a black box: every chapter is a notebook that runs on the GPU you already own, so you can open the machinery, measure it and change it — on the same open AMD/Mesa Vulkan stack that Valve funds for the Steam Deck, with no CUDA or ROCm. (Linux 7.3-rc1 is close to 41 million lines and AMD's kernel graphics driver alone is 6.5 million of them — roughly 16% of the kernel; [Phoronix](https://www.phoronix.com/news/Linux-7.3-rc1-Code-Stats).)
 
 ---
 
