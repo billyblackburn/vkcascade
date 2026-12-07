@@ -279,13 +279,13 @@
     }
 
     /* Collapsible pillar sections (keeps the landing page short on phones) */
-    details.pillar > summary.pillar-head {
+    details.pillar > summary {
       list-style: none;
       cursor: pointer;
-      align-items: center;
       user-select: none;
     }
-    details.pillar > summary.pillar-head::-webkit-details-marker { display: none; }
+    details.pillar > summary::-webkit-details-marker { display: none; }
+    .pillar-head { align-items: center; }
     .pillar-title { flex: 1 1 22ch; min-width: 0; }
     .pillar-meta {
       flex: 0 0 auto;
@@ -308,9 +308,16 @@
       transition: transform 0.18s ease;
     }
     details.pillar[open] > summary .pillar-chev { transform: rotate(180deg); }
+    .arch-strip-right {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      margin-left: auto;
+    }
     .pillar-body { margin-top: 4px; }
     @media (max-width: 720px) {
       details.pillar > summary.pillar-head .sec-sub { display: none; }
+      .arch-strip-meta { display: none; }
       .pillar-meta { font-size: 11px; padding: 3px 8px; }
     }
 
@@ -780,11 +787,15 @@
         </div>
       </div>
 
-      <div class="arch-strip" aria-label="Zero-Template Architecture">
-        <div class="arch-strip-head">
+      <details class="pillar arch-strip" id="architecture" aria-label="Zero-Template Architecture" open>
+        <summary class="arch-strip-head">
           <h2 class="arch-strip-title">Zero-Template Architecture</h2>
-          <span class="arch-strip-meta">extern &quot;C&quot; (~6.3k LOC) &middot; Vulkan 1.3 + AMD VMA &middot; Cached SPIR-V</span>
-        </div>
+          <span class="arch-strip-right">
+            <span class="arch-strip-meta">extern &quot;C&quot; (~6.3k LOC) &middot; Vulkan 1.3 + AMD VMA &middot; Cached SPIR-V</span>
+            <span class="pillar-chev" aria-hidden="true">&#9662;</span>
+          </span>
+        </summary>
+        <div class="pillar-body">
         <p class="arch-strip-lead">
           Instead of C++ template metaprogramming hierarchies (ATen, <code>cuDF</code>, <code>rocPRIM</code>), <code>vkCascade</code> uses a flat C runtime for device memory and compute dispatch, with every higher-level library implemented in Python and compiled GLSL/SPIR-V shaders.
         </p>
@@ -811,7 +822,8 @@
             <p>Every package operates directly on the same <code>vknumpy</code> <code>VkBuffer</code> handles in device memory, avoiding host transfers and cross-extension wrapper conversions.</p>
           </div>
         </div>
-      </div>
+        </div>
+      </details>
     </section>
 
     <!-- Section 1: GPU Systems & Custom Kernels -->
@@ -1340,14 +1352,16 @@
     </details>
 
     <!-- Section 4: Reference & Glossary -->
-    <section id="reference">
-      <div class="sec-head">
-        <div>
+    <details class="pillar" id="reference" open>
+      <summary class="sec-head pillar-head">
+        <div class="pillar-title">
           <h2>Reference &amp; Glossary</h2>
           <p class="sec-sub">Search every exported function, class, and plain-English computing or Vulkan term across the entire book.</p>
         </div>
-      </div>
-
+        <span class="pillar-meta">20 packages &middot; 106 terms</span>
+        <span class="pillar-chev" aria-hidden="true">&#9662;</span>
+      </summary>
+      <div class="pillar-body">
       <div class="two-col">
         <a class="feature-card" href="reference.html" style="--accent:var(--dom-vector);">
           <span class="meta-line">API Reference &middot; 20 Packages &middot; 645 APIs + 1,121 Methods</span>
@@ -1363,7 +1377,8 @@
           <span class="card-link-cue">Open Acronym Glossary &rarr;</span>
         </a>
       </div>
-    </section>
+      </div>
+    </details>
 
     <footer class="footer-note">
       <div>
