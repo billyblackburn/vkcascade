@@ -805,6 +805,16 @@
     }
 
     /* Classical vs deep scoreboard */
+    .howto-compare { margin-top: 16px; }
+    .howto-compare-title {
+      margin: 0 0 6px;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--vk-muted);
+      font-weight: 600;
+    }
+    table.scoreboard.compact { min-width: 460px; }
     .scoreboard-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
     table.scoreboard { width: 100%; min-width: 680px; border-collapse: collapse; font-size: 13.3px; }
     table.scoreboard th,
@@ -957,7 +967,25 @@
         <div class="howto-step">
           <span class="howto-num">3</span>
           <strong>Compare, don't collect</strong>
-          <p>Every pair ends with the same question &mdash; the <a class="howto-link" href="#scoreboard">scoreboard</a> lines all ten up.</p>
+          <p>Every pair ends with the same question &mdash; the table below lines them up in one line each.</p>
+        </div>
+      </div>
+      <div class="howto-compare">
+        <p class="howto-compare-title">What the pairs compare</p>
+        <div class="scoreboard-wrap">
+          <table class="scoreboard compact">
+            <thead>
+              <tr><th>Project</th><th>Classical &rarr; Deep</th><th>What it shows</th></tr>
+            </thead>
+            <tbody>
+            <tr><td>House prices</td><td>XGBoost &rarr; small neural net</td><td>On 20k rows, the tree still wins.</td></tr>
+            <tr><td>Clothing photos</td><td>PCA + edges &rarr; CNN</td><td>The CNN learns which edges matter.</td></tr>
+            <tr><td>News search</td><td>word counts &rarr; embeddings</td><td>Meaning finds synonyms that words miss.</td></tr>
+            <tr><td>Chat-style text</td><td>n-grams &rarr; tiny transformer</td><td>Word order is what attention buys.</td></tr>
+            <tr><td>Earthquakes</td><td>geo features &rarr; Fourier net</td><td>Good features beat a bigger model.</td></tr>
+            <tr><td>DNA</td><td><i>k</i>-mer counts &rarr; 1D CNN</td><td>Motifs are local, so convolution fits.</td></tr>
+            </tbody>
+          </table>
         </div>
       </div>
       <p class="howto-note">No GPU? The prebuilt Colab wheel runs every notebook on a free T4, and the same code runs on a Steam Deck. Code cells start collapsed &mdash; tap <code>&lt;/&gt; Show Code</code> to expand them.</p>
@@ -1558,38 +1586,7 @@
       </div>
     </details>
 
-    <!-- Scoreboard: every classical vs deep pair in one place -->
-    <details class="pillar" id="scoreboard" open>
-      <summary class="sec-head pillar-head">
-        <div class="pillar-title">
-          <h2>Classical vs Deep: the scoreboard</h2>
-          <p class="sec-sub">Ten domains, one comparison each. Same data, two methods &mdash; the last column is the lesson.</p>
-        </div>
-        <span class="pillar-meta">10 comparisons</span>
-        <span class="pillar-chev" aria-hidden="true">&#9662;</span>
-      </summary>
-      <div class="pillar-body">
-      <div class="scoreboard-wrap">
-        <table class="scoreboard">
-          <thead>
-            <tr><th>Domain</th><th>Dataset</th><th>Classical</th><th>Deep</th><th>Takeaway</th></tr>
-          </thead>
-          <tbody>
-              <tr><td>Tabular</td><td>California Housing</td><td>XGBoost &middot; $46.9k RMSE</td><td>ResNet &middot; $47.9k RMSE</td><td>Trees still win at ~20k rows.</td></tr>
-              <tr><td>Vision</td><td>Fashion-MNIST</td><td>PCA + HOG &middot; 86.45%</td><td>2D CNN &middot; 87.70%</td><td>Learned spatial reuse beats edges.</td></tr>
-              <tr><td>Text</td><td>BBC News</td><td>TF-IDF &middot; 97.30%</td><td>Embeddings &middot; 97.53%</td><td>Retrieval was already strong; embeddings break synonyms.</td></tr>
-              <tr><td>Language</td><td>BBC News</td><td>Trigram &middot; 7.67 PPL</td><td>Mini-Llama &middot; 5.14 PPL</td><td>Order and attention.</td></tr>
-              <tr><td>Graphs</td><td>Karate &amp; Cora</td><td>CSR semirings &middot; 85.50%</td><td>GCN &middot; 87.17%</td><td>Neighbours carry signal.</td></tr>
-              <tr><td>Earth</td><td>USGS earthquakes</td><td>GBDT &middot; 83.29%</td><td>Fourier net &middot; 84.42%</td><td>Features beat architecture.</td></tr>
-              <tr><td>Sky &middot; solar</td><td>SILSO sunspots</td><td>Ridge &middot; 35.39 RMSE</td><td>SolarForecasterNet &middot; 34.56</td><td>The cycle is the signal.</td></tr>
-              <tr><td>Sky &middot; 3D</td><td>12k stars / LiDAR</td><td>Eigen-shapes + DBSCAN</td><td>PointNet</td><td>Permutation invariance.</td></tr>
-              <tr><td>Life</td><td>Primate DNA</td><td>k-mers + SW &middot; 79.9%</td><td>DeepBind CNN &middot; 95.30%</td><td>Local motifs suit convolution.</td></tr>
-              <tr><td>Matter</td><td>H&#8322; molecule</td><td>Statevector &middot; Grover</td><td>VQE &middot; &lt;1.6 mHa</td><td>Simulate first, then optimize.</td></tr>
-          </tbody>
-        </table>
-      </div>
-      </div>
-    </details>
+    
 
     <!-- Section 4: Reference & Glossary -->
     <details class="pillar" id="reference" open>
