@@ -1052,11 +1052,11 @@
       <div class="pillar-body">
         <div class="mission-grid">
           <div>
-            <p>In a few years, AI went from research demo to infrastructure. The most valuable companies in the world now sell compute. Data centres are being built at a scale &mdash; and in places, including early orbital experiments &mdash; that would have sounded like science fiction a decade ago. The systems that write, draw, diagnose and decide are being deployed faster than most people can learn how they work.</p>
+            <p>In a few years, AI went from research demo to infrastructure. The most valuable companies in the world now sell compute. Data centers are being built at a scale that would have sounded like science fiction a decade ago, and a few are being planned for orbit. The systems that write, draw, diagnose and decide are being deployed faster than most people can learn how they work.</p>
             <p>That gap is the problem this book is aimed at. Handing someone a calculator does not teach arithmetic, and handing someone a chatbot does not teach them how a model thinks. The people who understand memory bandwidth, gradients, attention and evaluation can tell when a result is impressive, when it is lucky and when it is wrong &mdash; and that literacy is becoming as basic as reading a chart.</p>
             <p>vkCascade exists to close that gap the most direct way we know: run the machinery yourself. Every chapter is a notebook that trains a model or runs a kernel on the GPU you already own &mdash; AMD, Intel, NVIDIA, Apple Silicon or a Steam Deck &mdash; with no CUDA, no ROCm and no cluster. Start with one neuron; finish by exporting SPIR-V into your own application.</p>
             <ul class="mission-beliefs">
-              <li><strong>Open compute.</strong> Vulkan is a Khronos standard: the code runs on hardware from five vendors and belongs to none of them.</li>
+              <li><strong>Open compute.</strong> Vulkan is a Khronos standard: the code runs on AMD, Intel, NVIDIA and Apple hardware and belongs to none of them.</li>
               <li><strong>Understanding over deference.</strong> Every claim in the book is a notebook you can run, measure and change.</li>
               <li><strong>Honest results.</strong> Classical methods often win, a GPU is not always faster, and small models teach more than leaderboards.</li>
             </ul>
@@ -1415,7 +1415,7 @@
             <span class="mod-chev" aria-hidden="true">&#9662;</span>
           </summary>
           <div class="mod-body"><p class="mod-desc">Zero-copy CSR semirings (PageRank, BFS, Louvain), a 1M-node Poisson grid dodging a 4 TB OOM crash, and a dual-sparse 2-layer <code>GCN</code>.</p>
-          <p class="mod-takeaway">Edges carry the signal: the GCN beats a plain MLP by ~13 points because neighbours inform each label.</p>
+          <p class="mod-takeaway">Edges carry the signal: the GCN beats a plain MLP by ~13 points because neighbors inform each label.</p>
           <p class="mod-gpu"><span class="mod-gpu-tag">GPU fit</span> strong at scale &mdash; SpMV and PageRank parallelise over edges; a 34-node graph is launch-bound.</p>
           <div class="mod-chapters">
             <a class="ch-link" href="chapters/09_graph_classical_ml.html">
@@ -1618,7 +1618,7 @@
           </summary>
           <div class="mod-body"><p class="mod-desc">Unordered 3D coordinate sets in <code>vkastro</code> &amp; <code>vkshader</code>: 3D k-NN covariance eigen-shapes &amp; DBSCAN vs. permutation-invariant <code>PointNet</code>.</p>
           <p class="mod-takeaway">Order should not matter: PointNet's permutation invariance matches neighbourhood eigen-shapes without hand-built descriptors.</p>
-          <p class="mod-gpu"><span class="mod-gpu-tag">GPU fit</span> strong &mdash; 12k stars &times; <i>k</i> neighbours is hundreds of millions of distance checks.</p>
+          <p class="mod-gpu"><span class="mod-gpu-tag">GPU fit</span> strong &mdash; 12k stars &times; <i>k</i> neighbors is hundreds of millions of distance checks.</p>
           <div class="mod-chapters">
             <a class="ch-link" href="chapters/19_pointclouds_classical_ml.html">
               <span class="ch-tag">Classical 3D ML</span>
@@ -1757,7 +1757,7 @@
       <div class="pillar-body">
       <div class="two-col">
         <a class="feature-card" href="reference.html" style="--accent:var(--dom-vector);">
-          <span class="meta-line">API Reference &middot; 20 Packages &middot; 645 APIs + 1,121 Methods</span>
+          <span class="meta-line">API Reference &middot; 20 Packages &middot; 777 APIs + 1,156 Methods</span>
           <h3><code>vkCascade</code> Complete Toolset Documentation</h3>
           <p>Search signatures, plain-English explanations, and copy-ready quick-start snippets across <code>vknumpy</code>, <code>vkpandas</code>, <code>vksparse</code>, <code>vktorch</code>, <code>vkgraph</code>, <code>vkbio</code>, <code>vkquantum</code>, and the visualization stack.</p>
           <span class="card-link-cue">Browse API Docs &rarr;</span>

@@ -4,6 +4,8 @@
 
 # `vkCascade` — Hands-On GPU Computing in Python with Khronos Vulkan, SPIR-V, GLSL & Slang
 
+*AI became infrastructure faster than most of us learned how it works. This book is how you open it.*
+
 [![CI](https://github.com/billyblackburn/vkcascade/actions/workflows/ci.yml/badge.svg)](https://github.com/billyblackburn/vkcascade/actions/workflows/ci.yml)
 
 > **Read the Interactive Online Book:** **[https://billyblackburn.github.io/vkcascade/](https://billyblackburn.github.io/vkcascade/)**  
@@ -35,7 +37,7 @@ pip install "vkcascade[all] @ https://github.com/billyblackburn/vkcascade/releas
 pixi run setup      # Fetch pinned third_party/llama.cpp and apply Vulkan ownership patch
 pixi run build      # Build native Vulkan backends (libvknumpy, libvkshader, libvkspatial)
 pixi run gpu-specs  # Inspect your Vulkan GPU specs & run a 1-second bandwidth check
-pixi run test       # Run the full test suite (232 tests across all 20 packages)
+pixi run test       # Run the full test suite (249 tests across all 20 packages)
 pixi run lab        # Launch JupyterLab to run any book chapter locally
 ```
 
