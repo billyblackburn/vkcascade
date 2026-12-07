@@ -835,14 +835,14 @@
 
       <nav class="header-nav" aria-label="Book sections">
         <a href="#foundations">Foundations</a>
-        <a href="#systems">Systems &amp; Kernels</a>
-        <a href="#ml">ML &amp; Deep Learning</a>
-        <a href="#domains">Data, Science &amp; Sim</a>
+        <a href="#systems">Systems</a>
+        <a href="#ml">ML &amp; DL</a>
+        <a href="#domains">Science</a>
         <a href="glossary.html">Glossary</a>
-        <a href="reference.html">API Docs</a>
+        <a href="reference.html">API</a>
       </nav>
 
-      <a class="header-cta" href="chapters/00_the_perceptron.html">Start Reading &rarr;</a>
+      <a class="header-cta" href="#foundations">Start with Foundations &rarr;</a>
     </div>
   </header>
 
@@ -853,8 +853,7 @@
           <p class="hero-kicker">Interactive Follow-Along Book &middot; Khronos Vulkan, SPIR-V, GLSL &amp; Slang</p>
           <h1>Hands-On GPU Computing in Python <span class="hero-gradient-text">with Khronos Vulkan</span></h1>
           <p class="hero-sub">
-            Technical reference and executable notebooks for general-purpose GPU computing in Python over Khronos Vulkan 1.3+, SPIR-V, GLSL, and Slang &mdash; spanning custom GPU kernels and math primitives, machine learning and deep learning, and data, science, simulation, and media workflows across Mesa RADV, ANV, NVIDIA, and MoltenVK.
-            Source cells start collapsed by default; expand any <code>&lt;/&gt; Show Code</code> block or select an underlined glossary term to inspect the implementation.
+            Learn GPU computing on the Vulkan hardware you already own &mdash; from a single neuron to kernels, graphs, genomics and quantum circuits. Every chapter is a runnable Python notebook; expand <code>&lt;/&gt; Show Code</code> to see how it works, or tap an underlined term for a plain-English definition.
           </p>
         </div>
 
@@ -948,7 +947,7 @@
         <div class="howto-step">
           <span class="howto-num">1</span>
           <strong><a class="howto-link" href="#foundations">Foundations</a> first</strong>
-          <p>Perceptron &rarr; MLP, about 30 minutes. The only two chapters that build on each other.</p>
+          <p>Two chapters, about 30 minutes. A single neuron, then a network that can bend space.</p>
         </div>
         <div class="howto-step">
           <span class="howto-num">2</span>
@@ -958,10 +957,10 @@
         <div class="howto-step">
           <span class="howto-num">3</span>
           <strong>Compare, don't collect</strong>
-          <p>Every pair ends with the same question: what did the deep model buy, and at what cost?</p>
+          <p>Every pair ends with the same question &mdash; the <a class="howto-link" href="#scoreboard">scoreboard</a> lines all ten up.</p>
         </div>
       </div>
-      <p class="howto-note">No GPU? The prebuilt Colab wheel runs every notebook on a free T4, and the same code runs on a Steam Deck.</p>
+      <p class="howto-note">No GPU? The prebuilt Colab wheel runs every notebook on a free T4, and the same code runs on a Steam Deck. Code cells start collapsed &mdash; tap <code>&lt;/&gt; Show Code</code> to expand them.</p>
     </section>
 
     <!-- Foundations -->
@@ -969,9 +968,9 @@
       <summary class="sec-head pillar-head">
         <div class="pillar-title">
           <h2>Foundations</h2>
-          <p class="sec-sub">Two chapters, about 30 minutes: a single neuron, then a network that can bend space. The only pair in the book that builds on itself.</p>
+          <p class="sec-sub">A single neuron, then a network that can bend space &mdash; the only pair that builds on itself.</p>
         </div>
-        <span class="pillar-meta">2 chapters &middot; start here</span>
+        <span class="pillar-meta">start here</span>
         <span class="pillar-chev" aria-hidden="true">&#9662;</span>
       </summary>
       <div class="pillar-body">
@@ -1008,7 +1007,7 @@
       <summary class="sec-head pillar-head">
         <div class="pillar-title">
           <h2>GPU Systems &amp; Custom Kernels</h2>
-          <p class="sec-sub">Khronos Vulkan 1.3+ runtime internals, VRAM memory management, parallel math primitives (<code>vknumpy.cub</code> / <code>linalg</code>), and Python kernels compiled via <code>@vnp.kernel</code> to SPIR-V through GLSL or Slang.</p>
+          <p class="sec-sub">Vulkan runtime internals, VRAM management, parallel primitives, and Python kernels compiled to SPIR-V through GLSL or Slang.</p>
         </div>
         <span class="pillar-meta">4 labs</span>
         <span class="pillar-chev" aria-hidden="true">&#9662;</span>
@@ -1094,7 +1093,7 @@
           <h2>Machine Learning &amp; Deep Learning</h2>
           <p class="sec-sub">Five technique domains &mdash; tabular, vision, graphs, retrieval and language &mdash; each as a classical chapter followed by its deep-learning counterpart on the same data.</p>
         </div>
-        <span class="pillar-meta">5 domains &middot; 2 chapters each</span>
+        <span class="pillar-meta">5 domains</span>
         <span class="pillar-chev" aria-hidden="true">&#9662;</span>
       </summary>
       <div class="pillar-body">
@@ -1314,9 +1313,9 @@
       <summary class="sec-head pillar-head">
         <div class="pillar-title">
           <h2>Data, Science, Simulation &amp; Media</h2>
-          <p class="sec-sub">Earth &amp; Sky, Life, Matter: geoscience, solar and 3D sky surveys, genomics, and quantum simulation &mdash; the same classical-then-deep structure applied to real scientific data, plus GPU DataFrames, search, graphs, spatial and visualization toolkits.</p>
+          <p class="sec-sub">Earth &amp; Sky, Life, Matter: geoscience, solar and 3D surveys, genomics and quantum &mdash; the same classical-then-deep structure, applied to real scientific data.</p>
         </div>
-        <span class="pillar-meta">5 domains &middot; 2 chapters each</span>
+        <span class="pillar-meta">5 domains</span>
         <span class="pillar-chev" aria-hidden="true">&#9662;</span>
       </summary>
       <div class="pillar-body">
@@ -1566,7 +1565,7 @@
           <h2>Classical vs Deep: the scoreboard</h2>
           <p class="sec-sub">Ten domains, one comparison each. Same data, two methods &mdash; the last column is the lesson.</p>
         </div>
-        <span class="pillar-meta">10 head-to-heads</span>
+        <span class="pillar-meta">10 comparisons</span>
         <span class="pillar-chev" aria-hidden="true">&#9662;</span>
       </summary>
       <div class="pillar-body">
@@ -1629,11 +1628,11 @@
       </div>
       <div>
         <a href="#foundations">Foundations</a> &middot;
-        <a href="#systems">Systems &amp; Kernels</a> &middot;
-        <a href="#ml">ML &amp; Deep Learning</a> &middot;
-        <a href="#domains">Data, Science &amp; Sim</a> &middot;
+        <a href="#systems">Systems</a> &middot;
+        <a href="#ml">ML &amp; DL</a> &middot;
+        <a href="#domains">Science</a> &middot;
         <a href="glossary.html">Glossary</a> &middot;
-        <a href="reference.html">API Reference</a>
+        <a href="reference.html">API</a>
       </div>
     </footer>
   </main>
