@@ -554,6 +554,7 @@ def build_reference() -> Tuple[int, int]:
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..600&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
   <title>vkcascade API Reference ({len(PACKAGES)} Vulkan GPU Packages)</title>
+  <link rel="icon" type="image/png" href="assets/favicon.png" />
   <link rel="stylesheet" href="book.css" />
   <script src="book.js"></script>
   <style>
@@ -656,6 +657,7 @@ def build_reference() -> Tuple[int, int]:
   <nav class="top-nav">
     <div class="nav-inner">
       <div class="nav-group">
+        <a href="index.html" style="background:none;border:none;padding:0;display:inline-flex;align-items:center;" title="vkCascade Home"><img src="assets/vkcascade-logo.png" alt="vkCascade" style="height:28px;width:auto;display:block;"></a>
         <a href="index.html">&larr; Book Home</a>
       </div>
       <span class="nav-title">vkcascade API Reference &middot; {len(PACKAGES)} Packages</span>

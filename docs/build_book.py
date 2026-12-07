@@ -782,6 +782,7 @@ CHAPTER_DOMAINS = {
 
 SHARED_CHAPTER_HEAD = (
     '<!-- vkbook-shared-start -->\n'
+    '  <link rel="icon" type="image/png" href="../assets/favicon.png">\n'
     '  <link rel="preconnect" href="https://fonts.googleapis.com">\n'
     '  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n'
     '  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..600&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">\n'
@@ -947,6 +948,7 @@ for idx, (_, fname, title) in enumerate(CHAPTERS):
     nav_html = (
         f'<div class="vkbook-nav">'
         f'<span style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">'
+        f'<a href="../index.html" style="background:none;border:none;padding:0 4px 0 0;display:inline-flex;align-items:center;" title="vkCascade Home"><img src="../assets/vkcascade-logo.png" alt="vkCascade" style="height:26px;width:auto;display:block;"></a>'
         f'<a href="../index.html">&larr; Home</a>'
         f'<a class="gloss-btn" href="../glossary.html">Glossary</a>'
         f'<a class="gloss-btn" href="../reference.html">API Docs</a>'

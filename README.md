@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="docs/assets/vkcascade-logo.png" alt="vkCascade" width="380" />
+</p>
+
 # `vkcascade` — Hands-On GPU Computing in Python with Khronos Vulkan, SPIR-V, GLSL & Slang
 
 [![CI](https://github.com/billyblackburn/vkcascade/actions/workflows/ci.yml/badge.svg)](https://github.com/billyblackburn/vkcascade/actions/workflows/ci.yml)
