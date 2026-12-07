@@ -652,6 +652,13 @@ typedef struct {
     uint32_t               required_subgroup_size;
     int32_t                require_full_subgroups;
     int32_t                robustness_mode;
+    /* Optional module interface overrides (v2, appended fields):
+       entry_point     - compute entry point name; NULL means "main".
+       binding_numbers - one storage-buffer binding number per buffer; NULL means 0..num_bufs-1.
+       binding_count   - must equal num_bufs when binding_numbers is non-NULL. */
+    const char*            entry_point;
+    const uint32_t*        binding_numbers;
+    uint32_t               binding_count;
 } VknDispatchOptions;
 
 int vkn_dispatch_spv(

@@ -16,19 +16,20 @@ public in both directions:
 
 Normalization for the native dispatcher
 ---------------------------------------
-``vkn_dispatch_spv`` builds its descriptor set layout and pipeline itself: one compute entry
-point named ``main``, one descriptor set, storage buffers at bindings ``0..N-1``. Modules
-from other tools rarely look like that, so :class:`SpirvKernel` rewrites the module before
-dispatch — the selected compute entry point is renamed to ``main``, descriptor sets are
-flattened into set 0, and bindings are renumbered in buffer order. The rewritten bytes are
-cached and available through :meth:`SpirvKernel.normalized_spirv`.
+``vkn_dispatch_spv`` takes the compute entry-point name and one storage-buffer binding number
+per buffer, so modules from other tools run unchanged when their descriptors live in set 0:
+:class:`SpirvKernel` passes ``entry_point`` and the binding numbers straight to the dispatcher.
+Modules that use other descriptor sets are rewritten first — sets are flattened into set 0,
+bindings are renumbered in buffer order, and the selected entry point is renamed to ``main``;
+:meth:`SpirvKernel.normalized_spirv` returns that rewritten form.
 
-What normalization cannot fix is checked up front and raises :class:`SpirvLayoutError`:
+What neither path can fix is checked up front and raises :class:`SpirvLayoutError`:
 
 * there must be a ``GLCompute`` entry point (pass ``entry_point=`` when there are several);
 * every descriptor must be a storage buffer — uniform buffers, images and samplers are not
   supported by the dispatcher yet;
-* at most one push-constant block.
+* two descriptors may not claim the same ``(set, binding)``, and there is at most one
+  push-constant block.
 """
 
 from __future__ import annotations
@@ -884,11 +885,10 @@ def load_spirv(
 class SpirvKernel:
     """A loaded SPIR-V compute module bound to vkCascade's zero-copy dispatch path.
 
-    The native dispatcher builds its own descriptor set layout and names its pipeline entry
-    point ``main``, so this class normalizes the module before dispatching it: the selected
-    compute entry point is renamed to ``main``, descriptor sets are flattened into set 0, and
-    bindings are renumbered ``0..N-1`` in buffer order. That means modules from other tools
-    keep their own entry-point names, sets and binding numbers.
+    Modules from other tools keep their own entry-point names, sets and binding numbers: the
+    native dispatcher takes the entry point and storage-buffer binding numbers as parameters.
+    Modules that use descriptor sets other than 0 are rewritten first (sets flattened into
+    set 0, bindings renumbered, entry point renamed to ``main``) before dispatch.
 
     Buffers are passed positionally (ascending ``(set, binding)`` order) or by name /
     ``(set, binding)`` through ``binding_map``. Push constants are raw bytes; the module's
@@ -967,11 +967,14 @@ class SpirvKernel:
     def normalized_spirv(
         self, bindings: Optional[Sequence[Tuple[int, int]]] = None
     ) -> bytes:
-        """Return the module as the native dispatcher will see it.
+        """Return a fully normalized copy of the module (entry point ``main``, set 0, bindings 0..N-1).
 
         ``bindings`` is the ``(set, binding)`` order the buffers will be bound in; it defaults
-        to the module's own order (ascending ``(set, binding)``). The result is cached per
-        order, and the original bytes are returned untouched when no rewrite is needed.
+        to the module's own order (ascending ``(set, binding)``). Dispatch only needs this
+        rewritten form for modules that use descriptor sets other than 0; otherwise the entry
+        point and binding numbers are passed to the native dispatcher directly. The result is
+        cached per order, and the original bytes are returned untouched when no rewrite is
+        needed.
         """
         order: Tuple[Tuple[int, int], ...] = (
             tuple((int(s), int(b)) for s, b in bindings)
@@ -1084,7 +1087,17 @@ class SpirvKernel:
             ordered = sorted(declared, key=lambda b: (b.set, b.binding))
             bufs = [resolved[(b.set, b.binding)] for b in ordered]
 
-        spv = self.normalized_spirv([(b.set, b.binding) for b in ordered])
+        order = [(b.set, b.binding) for b in ordered]
+        if all(b.set == 0 for b in ordered):
+            # Native path: entry point name and binding numbers go straight to the dispatcher.
+            spv: Union[bytes, bytearray, memoryview] = self.spirv
+            entry_name: Optional[str] = self.entry_point
+            binding_numbers: Optional[List[int]] = [b.binding for b in ordered]
+        else:
+            # Descriptor sets other than 0: flatten them and renumber the bindings.
+            spv = self.normalized_spirv(order)
+            entry_name = None  # normalization renames the selected entry point to "main"
+            binding_numbers = None
 
         pc = bytes(push_constants)
         needed = self.push_constant_size
@@ -1117,6 +1130,8 @@ class SpirvKernel:
             required_subgroup_size=required_subgroup_size,
             require_full_subgroups=require_full_subgroups,
             robustness=robustness,
+            entry_point=entry_name,
+            bindings=binding_numbers,
         )
 
     def __getitem__(self, grid: Union[int, Tuple[int, ...]]):

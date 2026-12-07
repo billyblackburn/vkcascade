@@ -380,6 +380,9 @@ class VknDispatchOptionsC(ctypes.Structure):
         ("required_subgroup_size", ctypes.c_uint32),
         ("require_full_subgroups", ctypes.c_int32),
         ("robustness_mode", ctypes.c_int32),
+        ("entry_point", ctypes.c_char_p),
+        ("binding_numbers", ctypes.POINTER(ctypes.c_uint32)),
+        ("binding_count", ctypes.c_uint32),
     ]
 
 
@@ -1336,6 +1339,8 @@ def _build_dispatch_options(
     required_subgroup_size: Optional[int] = None,
     require_full_subgroups: bool = False,
     robustness: object = "default",
+    entry_point: Optional[str] = None,
+    bindings: Optional[Sequence[int]] = None,
 ):
     import struct as _struct
 
@@ -1343,7 +1348,10 @@ def _build_dispatch_options(
     req_sg = 0 if required_subgroup_size is None else int(required_subgroup_size)
     full_sg = bool(require_full_subgroups)
     rob_mode = _parse_robustness(robustness)
-    if not has_spec and req_sg == 0 and not full_sg and rob_mode == VKN_ROBUSTNESS_DEFAULT:
+    entry_name = None if entry_point in (None, "", "main") else str(entry_point)
+    binding_list = [int(b) for b in bindings] if bindings is not None else None
+    if not has_spec and req_sg == 0 and not full_sg and rob_mode == VKN_ROBUSTNESS_DEFAULT \
+            and entry_name is None and not binding_list:
         return None, None
 
     if req_sg < 0 or (req_sg != 0 and (req_sg & (req_sg - 1)) != 0):
@@ -1408,7 +1416,24 @@ def _build_dispatch_options(
     opts.required_subgroup_size = req_sg
     opts.require_full_subgroups = 1 if full_sg else 0
     opts.robustness_mode = rob_mode
-    keepalive = (opts, entries_arr, data_buf)
+
+    entry_bytes = None
+    if entry_name is not None:
+        entry_bytes = entry_name.encode("utf-8")
+        opts.entry_point = entry_bytes
+    else:
+        opts.entry_point = None
+
+    binding_arr = None
+    if binding_list:
+        binding_arr = (ctypes.c_uint32 * len(binding_list))(*binding_list)
+        opts.binding_numbers = ctypes.cast(binding_arr, ctypes.POINTER(ctypes.c_uint32))
+        opts.binding_count = len(binding_list)
+    else:
+        opts.binding_numbers = None
+        opts.binding_count = 0
+
+    keepalive = (opts, entries_arr, data_buf, entry_bytes, binding_arr)
     return ctypes.byref(opts), keepalive
 
 
@@ -1423,6 +1448,8 @@ def dispatch_spv_gpu(
     required_subgroup_size: Optional[int] = None,
     require_full_subgroups: bool = False,
     robustness: object = "default",
+    entry_point: Optional[str] = None,
+    bindings: Optional[Sequence[int]] = None,
 ) -> None:
     """Dispatch an arbitrary SPIR-V compute shader directly via libvknumpy (zero-copy + optional async batching)."""
     n_bufs = len(bufs)
@@ -1435,6 +1462,8 @@ def dispatch_spv_gpu(
         required_subgroup_size=required_subgroup_size,
         require_full_subgroups=require_full_subgroups,
         robustness=robustness,
+        entry_point=entry_point,
+        bindings=bindings,
     )
     if opts_ptr is None:
         rc = lib().vkn_dispatch_spv(
@@ -1475,6 +1504,8 @@ def dispatch_spv_indirect_gpu(
     required_subgroup_size: Optional[int] = None,
     require_full_subgroups: bool = False,
     robustness: object = "default",
+    entry_point: Optional[str] = None,
+    bindings: Optional[Sequence[int]] = None,
 ) -> None:
     """Dispatch a SPIR-V compute shader with GPU-resident (gx, gy, gz) workgroup counts."""
     n_bufs = len(bufs)
@@ -1492,6 +1523,8 @@ def dispatch_spv_indirect_gpu(
         required_subgroup_size=required_subgroup_size,
         require_full_subgroups=require_full_subgroups,
         robustness=robustness,
+        entry_point=entry_point,
+        bindings=bindings,
     )
     rc = lib().vkn_dispatch_spv_indirect(
         ctypes.addressof(spv_buf),

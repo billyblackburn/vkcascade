@@ -1,6 +1,9 @@
 """SPIR-V interop: describe, validate, load and dispatch SPIR-V from any toolchain."""
 
 import struct
+import subprocess
+import tempfile
+from pathlib import Path
 
 import numpy as np
 import pytest
@@ -286,6 +289,100 @@ def test_dispatch_with_binding_gap_and_binding_map():
             push_constants=struct.pack("<fI", 1.0, 1),
             binding_map={(0, 0): out, (0, 2): a, 0: out},  # (0, 0) and 0 are the same binding
         )
+
+
+_HLSL_SCALE = """[[vk::binding(0, 0)]] RWStructuredBuffer<float> out_data;
+[[vk::binding(2, 0)]] StructuredBuffer<float> in_data;
+[[vk::constant_id(0)]] const float scale = 1.0;
+[[vk::constant_id(1)]] const uint n = 1024;
+
+[numthreads(64, 1, 1)]
+void scale_main(uint3 tid : SV_DispatchThreadID)
+{
+    uint i = tid.x;
+    if (i < n)
+        out_data[i] = in_data[i] * scale;
+}
+"""
+
+_SET1_GLSL = """#version 450
+layout(local_size_x = 64) in;
+layout(set = 1, binding = 0) buffer Out { float out_data[]; };
+layout(set = 1, binding = 1) buffer In { float in_data[]; };
+layout(push_constant) uniform Params { float scale; uint n; };
+void main() {
+    uint i = gl_GlobalInvocationID.x;
+    if (i < n) out_data[i] = in_data[i] * scale;
+}
+"""
+
+
+def _compile_hlsl(source):
+    glslang = vnp.find_spirv_tool("glslangValidator")
+    if glslang is None:
+        pytest.skip("glslangValidator is not installed")
+    with tempfile.TemporaryDirectory() as td:
+        src, out = Path(td) / "shader.hlsl", Path(td) / "shader.spv"
+        src.write_text(source, encoding="utf-8")
+        subprocess.run(
+            [glslang, "-D", "-e", "scale_main", "-V", "--target-env", "vulkan1.2",
+             "-S", "comp", str(src), "-o", str(out)],
+            check=True,
+            capture_output=True,
+        )
+        return out.read_bytes()
+
+
+def _spy_dispatch(monkeypatch):
+    """Record the arguments SpirvKernel hands to the native dispatcher."""
+    from vknumpy import _backend
+
+    calls = {}
+    real = _backend.dispatch_spv_gpu
+
+    def spy(spv_bytes, bufs, push_data=b"", grid=(1, 1, 1), offsets=None, **kwargs):
+        calls.update(spv=spv_bytes, entry=kwargs.get("entry_point"), bindings=kwargs.get("bindings"))
+        return real(spv_bytes, bufs, push_data, grid, offsets, **kwargs)
+
+    monkeypatch.setattr(_backend, "dispatch_spv_gpu", spy)
+    return calls
+
+
+def test_native_entry_point_and_binding_numbers(monkeypatch):
+    spv = _compile_hlsl(_HLSL_SCALE)
+    kernel = vnp.load_spirv(spv, name="hlsl", entry_point="scale_main")
+    assert kernel.entry_point == "scale_main"
+    assert [(b.set, b.binding) for b in kernel.info.bindings] == [(0, 0), (0, 2)]
+
+    calls = _spy_dispatch(monkeypatch)
+    n = 1000
+    a_np = np.arange(n, dtype=np.float32)
+    a = vnp.array(a_np)
+    out = vnp.zeros((n,), dtype=np.float32)
+    kernel[kernel.groups_for(n)](out, a, spec_constants={0: 2.5, 1: n})
+
+    assert calls["entry"] == "scale_main"   # passed natively, not rewritten to "main"
+    assert calls["bindings"] == [0, 2]      # the binding gap survives
+    assert calls["spv"] is kernel.spirv     # module bytes untouched
+    np.testing.assert_allclose(out.to_numpy(), a_np * 2.5, atol=1e-5)
+
+
+def test_multi_set_modules_are_rewritten_for_dispatch(monkeypatch):
+    spv = vnp.compile_glsl(_SET1_GLSL, target_env="vulkan1.2")
+    kernel = vnp.load_spirv(spv, name="set1")
+    assert [b.set for b in kernel.info.bindings] == [1, 1]
+
+    calls = _spy_dispatch(monkeypatch)
+    n = 128
+    a_np = np.arange(n, dtype=np.float32)
+    a = vnp.array(a_np)
+    out = vnp.zeros((n,), dtype=np.float32)
+    kernel[kernel.groups_for(n)](out, a, push_constants=struct.pack("<fI", 2.0, n))
+
+    assert calls["entry"] is None and calls["bindings"] is None   # fully normalized
+    assert calls["spv"] != kernel.spirv
+    assert [b.set for b in vnp.describe_spirv(calls["spv"]).bindings] == [0, 0]
+    np.testing.assert_allclose(out.to_numpy(), a_np * 2.0, atol=1e-5)
 
 
 def test_spec_constants_are_reported_and_applied():

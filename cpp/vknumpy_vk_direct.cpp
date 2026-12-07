@@ -1401,7 +1401,9 @@ static uint64_t fnv1a_spv_key(
     size_t                 spec_data_bytes,
     uint32_t               apply_req_sg,
     bool                   apply_full_sg,
-    int32_t                apply_robustness
+    int32_t                apply_robustness,
+    const char*            entry_name,
+    const uint32_t*        binding_numbers
 ) {
     uint64_t h = 14695981039346656037ULL;
     auto mix_bytes = [&](const void* ptr, size_t len) {
@@ -1419,6 +1421,10 @@ static uint64_t fnv1a_spv_key(
     mix_bytes(spv_words, spv_bytes);
     mix_u64(static_cast<uint64_t>(num_bufs) * 0x9e3779b97f4a7c15ULL);
     mix_u64(static_cast<uint64_t>(push_bytes) * 0xbf58476d1ce4e5b9ULL);
+    mix_bytes(entry_name, std::strlen(entry_name));
+    for (uint32_t i = 0; i < num_bufs; ++i) {
+        mix_u64(static_cast<uint64_t>(binding_numbers ? binding_numbers[i] : i) * 0x94d049bb133111ebULL);
+    }
     mix_u64(static_cast<uint64_t>(apply_req_sg) * 0x94d049bb133111ebULL);
     mix_u64((apply_full_sg ? 1ULL : 0ULL) * 0xd6e8feb86659fd93ULL);
     mix_u64(static_cast<uint64_t>(apply_robustness) * 0x9e3779b97f4a7c15ULL);
@@ -1452,6 +1458,8 @@ static bool create_dyn_pipeline(
     uint32_t               apply_req_sg,
     bool                   apply_full_sg,
     int32_t                apply_robustness,
+    const char*            entry_name,
+    const uint32_t*        binding_numbers,
     DynPipeline&           out
 ) {
     out = DynPipeline{};
@@ -1479,7 +1487,7 @@ static bool create_dyn_pipeline(
         std::vector<VkDescriptorSetLayoutBinding> bindings(num_bufs);
         for (uint32_t i = 0; i < num_bufs; ++i) {
             bindings[i] = {};
-            bindings[i].binding = i;
+            bindings[i].binding = binding_numbers ? binding_numbers[i] : i;
             bindings[i].descriptorType = VK_DESCRIPTOR_TYPE_STORAGE_BUFFER;
             bindings[i].descriptorCount = 1;
             bindings[i].stageFlags = VK_SHADER_STAGE_COMPUTE_BIT;
@@ -1558,7 +1566,7 @@ static bool create_dyn_pipeline(
     cp_ci.stage.pNext = stage_pnext;
     cp_ci.stage.stage = VK_SHADER_STAGE_COMPUTE_BIT;
     cp_ci.stage.module = use_inline ? VK_NULL_HANDLE : out.shader_module;
-    cp_ci.stage.pName = "main";
+    cp_ci.stage.pName = entry_name;
     cp_ci.stage.pSpecializationInfo = (spec_entry_count > 0) ? &spec_info : nullptr;
 #if defined(VKN_STYPE_REQ_SG_SIZE)
     if (apply_full_sg) {
@@ -1882,6 +1890,21 @@ static int dispatch_spv_impl(
         return -1;
     }
 
+    const char* entry_name = (opts && opts->entry_point && opts->entry_point[0]) ? opts->entry_point : "main";
+    const uint32_t* binding_numbers = opts ? opts->binding_numbers : nullptr;
+    if (binding_numbers) {
+        if (opts->binding_count != num_bufs) {
+            return -1;
+        }
+        for (uint32_t i = 0; i < num_bufs; ++i) {
+            for (uint32_t j = i + 1; j < num_bufs; ++j) {
+                if (binding_numbers[i] == binding_numbers[j]) {
+                    return -1;
+                }
+            }
+        }
+    }
+
     ggml_backend_t backend = vkn_internal_get_backend();
     std::lock_guard<std::mutex> lock(g_direct_mutex);
     if (!ensure_direct_locked(backend)) return -1;
@@ -1902,7 +1925,8 @@ static int dispatch_spv_impl(
     uint64_t key = fnv1a_spv_key(
         spv_words, spv_bytes, num_bufs, push_bytes,
         spec_entries, spec_entry_count, spec_data, spec_data_bytes,
-        apply_req_sg, apply_full_sg, apply_robustness
+        apply_req_sg, apply_full_sg, apply_robustness,
+        entry_name, binding_numbers
     );
     auto it = g_state.dyn_cache.find(key);
     if (it == g_state.dyn_cache.end()) {
@@ -1910,7 +1934,8 @@ static int dispatch_spv_impl(
         if (!create_dyn_pipeline(
                 g_state, spv_words, spv_bytes, num_bufs, push_bytes,
                 spec_entries, spec_entry_count, spec_data, spec_data_bytes,
-                apply_req_sg, apply_full_sg, apply_robustness, dp
+                apply_req_sg, apply_full_sg, apply_robustness,
+                entry_name, binding_numbers, dp
             )) {
             return -2;
         }
@@ -2004,7 +2029,7 @@ static int dispatch_spv_impl(
         writes[i] = {};
         writes[i].sType = VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET;
         writes[i].dstSet = VK_NULL_HANDLE;
-        writes[i].dstBinding = i;
+        writes[i].dstBinding = binding_numbers ? binding_numbers[i] : i;
         writes[i].descriptorCount = 1;
         writes[i].descriptorType = VK_DESCRIPTOR_TYPE_STORAGE_BUFFER;
         writes[i].pBufferInfo = &infos[i];
