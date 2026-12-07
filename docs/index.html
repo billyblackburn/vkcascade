@@ -686,9 +686,9 @@
       </a>
 
       <nav class="header-nav" aria-label="Book sections">
-        <a href="#foundations">Foundations</a>
-        <a href="#modalities">Modalities</a>
-        <a href="#systems">Benchmarks</a>
+        <a href="#systems">Systems &amp; Kernels</a>
+        <a href="#ml">ML &amp; Deep Learning</a>
+        <a href="#domains">Data, Science &amp; Sim</a>
         <a href="glossary.html">Glossary</a>
         <a href="reference.html">API Docs</a>
       </nav>
@@ -704,7 +704,7 @@
           <p class="hero-kicker">Interactive Follow-Along Book &middot; Khronos Vulkan, SPIR-V, GLSL &amp; Slang</p>
           <h1>Hands-On GPU Computing in Python <span class="hero-gradient-text">with Khronos Vulkan</span></h1>
           <p class="hero-sub">
-            Technical reference and executable notebooks for machine learning, deep learning, and numerical GPU computing over open Vulkan 1.3+ compute &mdash; targeting Mesa RADV, ANV, NVIDIA, and MoltenVK drivers across Linux, AMD APUs, Intel Arc, and Apple Silicon.
+            Technical reference and executable notebooks for general-purpose GPU computing in Python over Khronos Vulkan 1.3+, SPIR-V, GLSL, and Slang &mdash; spanning custom GPU kernels and math primitives, machine learning and deep learning, and data, science, simulation, and media workflows across Mesa RADV, ANV, NVIDIA, and MoltenVK.
             Source cells start collapsed by default; expand any <code>&lt;/&gt; Show Code</code> block or select an underlined glossary term to inspect the implementation.
           </p>
         </div>
@@ -774,7 +774,7 @@
               <span>Python + SPIR-V Layers</span>
               <span class="arch-col-tag">0 C++ changes</span>
             </div>
-            <p>Packages such as <code>vkpandas</code>, <code>vksparse</code>, <code>vkgraph</code>, <code>vktorch</code>, <code>vkbio</code>, and <code>vkquantum</code> run as Python modules over cached <code>.comp</code> compute shaders.</p>
+            <p>Packages such as <code>vkpandas</code>, <code>vksparse</code>, <code>vkgraph</code>, <code>vktorch</code>, <code>vkbio</code>, and <code>vkquantum</code> run as Python modules over <code>@vnp.kernel</code> shaders compiled to SPIR-V through GLSL or Slang.</p>
           </div>
           <div class="arch-col" style="--col-accent:var(--dom-graph);">
             <div class="arch-col-head">
@@ -787,16 +787,91 @@
       </div>
     </section>
 
-    <!-- Section 1: Foundations -->
-    <section id="foundations">
+    <!-- Section 1: GPU Systems & Custom Kernels -->
+    <section id="systems">
       <div class="sec-head">
         <div>
-          <h2>Start Here &middot; ML Foundations</h2>
-          <p class="sec-sub">Build intuition from scratch: how one artificial neuron draws a line, how hidden layers bend space, and how qubits turn Yes/No into percentages.</p>
+          <h2>GPU Systems &amp; Custom Kernels</h2>
+          <p class="sec-sub">Khronos Vulkan 1.3+ runtime internals, VRAM memory management, parallel math primitives (<code>vknumpy.cub</code> / <code>linalg</code>), and Python kernels compiled via <code>@vnp.kernel</code> to SPIR-V through GLSL or Slang.</p>
         </div>
       </div>
 
       <div class="found-grid">
+        <a class="found-card" href="chapters/bonus_vram_profiling.html" style="--accent:var(--dom-bonus);">
+          <div class="found-top">
+            <span class="dom-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><line x1="9" y1="1" x2="9" y2="4"/><line x1="15" y1="1" x2="15" y2="4"/><line x1="9" y1="20" x2="9" y2="23"/><line x1="15" y1="20" x2="15" y2="23"/><line x1="20" y1="9" x2="23" y2="9"/><line x1="20" y1="14" x2="23" y2="14"/><line x1="1" y1="9" x2="4" y2="9"/><line x1="1" y1="14" x2="4" y2="14"/></svg>
+            </span>
+            <span class="meta-line">Bonus Lab &middot; 4 GB Sharding &middot; Real OOM &middot; 2.0M rows/s</span>
+          </div>
+          <h3>Vulkan VRAM Profiling, OOM &amp; <code>vpd.scan_csv</code> Streaming</h3>
+          <p>Tour every <code>vknumpy</code> memory tool, watch the 4 GB BIOS UMA vs. 12 GB GTT spillover live, trigger a real Vulkan OOM, and stream 10M+ rows at 2.0M rows/sec.</p>
+          <span class="card-link-cue">Open VRAM Lab &rarr;</span>
+        </a>
+
+        <a class="found-card" href="chapters/bonus_gpu_benchmarks.html" style="--accent:var(--dom-bench);">
+          <div class="found-top">
+            <span class="dom-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+            </span>
+            <span class="meta-line">Benchmarking &middot; 613&ndash;762 GFLOPS &middot; 55 GB/s &middot; 170k samp/s</span>
+          </div>
+          <h3>Open Vulkan 1.4 vs. Jetson Orin Nano (15 W Strict FP32)</h3>
+          <p>Compare FP32 GEMM, STREAM Triad bandwidth, fused MSE reduction, Vulkan 1.4 timeline batching, and 4-layer MLP inference against 15 W Jetson Orin Nano CUDA cores (no Tensor Cores).</p>
+          <span class="card-link-cue">Open GPU Benchmarks &rarr;</span>
+        </a>
+
+        <a class="found-card" href="reference.html#pkg-vknumpy" style="--accent:var(--dom-geo);">
+          <div class="found-top">
+            <span class="dom-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+            </span>
+            <span class="meta-line">@vnp.kernel &middot; GLSL + Slang &middot; Autodiff &middot; BDA</span>
+          </div>
+          <h3>Python GPU Kernels (<code>@vnp.kernel</code> &rarr; GLSL &amp; Slang)</h3>
+          <p>Write typed Python GPU kernels with <code>backend=&quot;auto&quot;|&quot;glsl&quot;|&quot;slang&quot;</code>, reverse-mode <code>autodiff=True</code>, <code>@dataclass</code> structs, subgroups, BDA pointers, and <code>vknumpy.cub</code> / <code>linalg</code> primitives.</p>
+          <span class="card-link-cue">Explore Kernels &amp; Primitives &rarr;</span>
+        </a>
+      </div>
+
+      <div class="arch-grid">
+        <details class="arch-box" style="--accent:var(--dom-timeseries);">
+          <summary>
+            <div class="arch-top">
+              <span class="arch-title">Low-Precision &amp; Hardware Numeric Types</span>
+              <span class="arch-chev">&#9662;</span>
+            </div>
+            <span class="meta-line">FP16 / BF16 &middot; FP8 / OCP MX &middot; INT4 / Q4_K &middot; coopmat</span>
+          </summary>
+          <div class="arch-body">
+            <p>While domain workloads describe <em>what</em> your data represents, packed numeric types describe <em>how</em> values live in <code>VkBuffer</code> memory and shader registers (inspect live via <code>vnp.device_info()</code>):</p>
+            <ul>
+              <li><strong style="color:var(--dom-tabular);">16-Bit Floating Point (<code>FP16</code> &amp; <code>BF16</code>):</strong> <code>FP16</code> halves inference bandwidth; <code>BF16</code> keeps <code>float32</code>&rsquo;s 8-bit exponent range so training gradients don&rsquo;t underflow.</li>
+              <li><strong style="color:var(--dom-timeseries);">8-Bit &amp; Microscaling Floats (<code>FP8</code> &amp; <code>OCP MX</code>):</strong> <code>E4M3</code>/<code>E5M2</code> and block-scaled <code>MXFP8</code>/<code>MXFP4</code> pack weights tightly with shared exponent scales.</li>
+              <li><strong style="color:var(--dom-vector);">Block-Quantized Integers (<code>INT8</code>, <code>INT4</code>, <code>Q4_K</code>):</strong> Bit-packed payloads with per-block scale headers powered by <code>llama.cpp</code> / <code>ggml</code> pipelines.</li>
+              <li><strong style="color:var(--dom-seq);">Opaque Tile Fragments (<code>coopmat</code>):</strong> Subgroup-distributed hardware matrix tiles via <code>VK_KHR_cooperative_matrix</code>.</li>
+            </ul>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <!-- Section 2: Machine Learning & Deep Learning -->
+    <section id="ml">
+      <div class="sec-head">
+        <div>
+          <h2>Machine Learning &amp; Deep Learning</h2>
+          <p class="sec-sub">Start with artificial neuron &amp; MLP foundations, then compare Classical GPU ML against <code>vktorch</code> deep learning across 8 datasets.</p>
+        </div>
+        <div class="filter-bar" role="group" aria-label="Filter ML domains">
+          <button type="button" class="filter-btn" data-track="all" aria-pressed="true">All (8)</button>
+          <button type="button" class="filter-btn" data-track="core" aria-pressed="false">Tabular &amp; Vision</button>
+          <button type="button" class="filter-btn" data-track="lang" aria-pressed="false">Text, Graphs &amp; Seq</button>
+          <button type="button" class="filter-btn" data-track="spatial" aria-pressed="false">Spatial &amp; 3D</button>
+        </div>
+      </div>
+
+      <div class="two-col" style="margin-bottom:18px;">
         <a class="found-card" href="chapters/00_the_perceptron.html" style="--accent:var(--dom-foundations);">
           <div class="found-top">
             <span class="dom-icon" aria-hidden="true">
@@ -820,34 +895,6 @@
           <p>Solve XOR by hand, see why <code>GELU</code> prevents linear collapse, watch MLPs sculpt concentric circles, and trace the parameter ladder up to 8B LLMs.</p>
           <span class="card-link-cue">Read MLPs &rarr;</span>
         </a>
-
-        <a class="found-card" href="chapters/00c_qubits_and_quantum_gates.html" style="--accent:var(--dom-quantum);">
-          <div class="found-top">
-            <span class="dom-icon" aria-hidden="true">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="9" ry="3.5"/><line x1="12" y1="3" x2="12" y2="21"/><circle cx="16" cy="8" r="2" fill="currentColor"/></svg>
-            </span>
-            <span class="meta-line">Foundations &middot; 0%&ndash;100% &middot; vkquantum</span>
-          </div>
-          <h3>Qubits &amp; Quantum Gates</h3>
-          <p>Swap binary <code>0/1</code> gates for percentage qubits: 50/50 Hadamard superpositions, dialing exact probabilities with <code>RY(&theta;)</code>, interference, and <code>CNOT</code> entanglement.</p>
-          <span class="card-link-cue">Read Qubits &amp; Gates &rarr;</span>
-        </a>
-      </div>
-    </section>
-
-    <!-- Section 2: 10 Domain Modalities -->
-    <section id="modalities">
-      <div class="sec-head">
-        <div>
-          <h2>Learn by Data Domain</h2>
-          <p class="sec-sub">Every domain pairs Classical GPU ML with Deep Learning in <code>vktorch</code> on the exact same dataset.</p>
-        </div>
-        <div class="filter-bar" role="group" aria-label="Filter data domains">
-          <button type="button" class="filter-btn" data-track="all" aria-pressed="true">All (10)</button>
-          <button type="button" class="filter-btn" data-track="core" aria-pressed="false">Core ML &amp; Vision</button>
-          <button type="button" class="filter-btn" data-track="lang" aria-pressed="false">Language &amp; Graphs</button>
-          <button type="button" class="filter-btn" data-track="science" aria-pressed="false">3D, Bio &amp; Quantum</button>
-        </div>
       </div>
 
       <div class="mod-grid" id="modality-grid">
@@ -1017,7 +1064,7 @@
         </article>
 
         <!-- Geospatial -->
-        <article class="mod-card mod-geo" data-track="core">
+        <article class="mod-card mod-geo" data-track="spatial">
           <div class="mod-head">
             <span class="dom-icon" aria-hidden="true">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8M3.6 15h16.8M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>
@@ -1083,7 +1130,7 @@
         </article>
 
         <!-- 3D Point Clouds -->
-        <article class="mod-card mod-pointcloud" data-track="science">
+        <article class="mod-card mod-pointcloud" data-track="spatial">
           <div class="mod-head">
             <span class="dom-icon" aria-hidden="true">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/><circle cx="8" cy="9" r="1" fill="currentColor"/><circle cx="16" cy="14" r="1" fill="currentColor"/></svg>
@@ -1114,9 +1161,47 @@
             </div>
           </details>
         </article>
+      </div>
+    </section>
 
+    <!-- Section 3: Data, Science, Simulation & Media -->
+    <section id="domains">
+      <div class="sec-head">
+        <div>
+          <h2>Data, Science, Simulation &amp; Media</h2>
+          <p class="sec-sub">Beyond ML: quantum circuits, genomics alignment, GPU DataFrames, hybrid search, sparse graphs, geospatial indexing, spectral DSP, and visualization.</p>
+        </div>
+      </div>
+
+      <div class="two-col" style="margin-bottom:18px;">
+        <a class="found-card" href="chapters/00c_qubits_and_quantum_gates.html" style="--accent:var(--dom-quantum);">
+          <div class="found-top">
+            <span class="dom-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="9" ry="3.5"/><line x1="12" y1="3" x2="12" y2="21"/><circle cx="16" cy="8" r="2" fill="currentColor"/></svg>
+            </span>
+            <span class="meta-line">Quantum Foundations &middot; 0%&ndash;100% &middot; vkquantum</span>
+          </div>
+          <h3>Qubits &amp; Quantum Gates</h3>
+          <p>Swap binary <code>0/1</code> gates for percentage qubits: 50/50 Hadamard superpositions, dialing exact probabilities with <code>RY(&theta;)</code>, interference, and <code>CNOT</code> entanglement.</p>
+          <span class="card-link-cue">Read Qubits &amp; Gates &rarr;</span>
+        </a>
+
+        <a class="found-card" href="reference.html#pkg-vkpandas" style="--accent:var(--dom-tabular);">
+          <div class="found-top">
+            <span class="dom-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
+            </span>
+            <span class="meta-line">Data, Search, Spatial &amp; Vis &middot; 8 Toolkits</span>
+          </div>
+          <h3>GPU DataFrames, Search, Graphs, Spatial &amp; Visualization</h3>
+          <p>Run GPU joins/groupbys in <code>vkpandas</code>, BM25/IVF retrieval in <code>vkvec</code>, semirings in <code>vkgraph</code>, Morton/Barnes-Hut in <code>vkspatial</code>, FFT/STFT in <code>vktime</code>, and interactive plots in <code>vkvis</code> / <code>vkshader</code>.</p>
+          <span class="card-link-cue">Browse Data &amp; Science APIs &rarr;</span>
+        </a>
+      </div>
+
+      <div class="mod-grid">
         <!-- Genomics & Bioinformatics -->
-        <article class="mod-card mod-genomics" data-track="science">
+        <article class="mod-card mod-genomics">
           <div class="mod-head">
             <span class="dom-icon" aria-hidden="true">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3c0 5 12 5 12 9s-12 4-12 9"/><path d="M18 3c0 5-12 5-12 9s12 4 12 9"/><line x1="8" y1="6.5" x2="16" y2="6.5"/><line x1="8" y1="17.5" x2="16" y2="17.5"/></svg>
@@ -1149,7 +1234,7 @@
         </article>
 
         <!-- Quantum Computing -->
-        <article class="mod-card mod-quantum" data-track="science">
+        <article class="mod-card mod-quantum">
           <div class="mod-head">
             <span class="dom-icon" aria-hidden="true">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="2.2" fill="currentColor"/><ellipse cx="12" cy="12" rx="10" ry="4.2" transform="rotate(30 12 12)"/><ellipse cx="12" cy="12" rx="10" ry="4.2" transform="rotate(-30 12 12)"/><ellipse cx="12" cy="12" rx="10" ry="4.2" transform="rotate(90 12 12)"/></svg>
@@ -1181,49 +1266,23 @@
           </details>
         </article>
       </div>
-    </section>
-
-    <!-- Section 3: GPU Systems & Benchmarks -->
-    <section id="systems">
-      <div class="sec-head">
-        <div>
-          <h2>GPU Systems &amp; Benchmarks</h2>
-          <p class="sec-sub">Open Vulkan 1.4 vs. 15 W NVIDIA strict-FP32 (no Tensor Cores), live VRAM/OOM streaming, and GPU buffer numeric formats.</p>
-        </div>
-      </div>
-
-      <div class="two-col">
-        <a class="feature-card" href="chapters/bonus_vram_profiling.html" style="--accent:var(--dom-bonus);">
-          <span class="meta-line">Bonus Lab &middot; 4 GB Sharding &middot; Real OOM &middot; 2.0M rows/s</span>
-          <h3>Vulkan VRAM Profiling, OOM &amp; <code>vpd.scan_csv</code> Streaming</h3>
-          <p>Tour every <code>vknumpy</code> memory tool, watch the 4 GB BIOS UMA vs. 12 GB GTT spillover live, trigger a real Vulkan OOM, and stream 10M+ rows at 2.0M rows/sec.</p>
-          <span class="card-link-cue">Open VRAM Lab &rarr;</span>
-        </a>
-
-        <a class="feature-card" href="chapters/bonus_gpu_benchmarks.html" style="--accent:var(--dom-bench);">
-          <span class="meta-line">Benchmarking &middot; 613&ndash;762 GFLOPS &middot; 55 GB/s &middot; 170k samp/s</span>
-          <h3>Open Vulkan 1.4 vs. Jetson Orin Nano (15 W Strict FP32)</h3>
-          <p>Compare FP32 GEMM, STREAM Triad bandwidth, fused MSE reduction, Vulkan 1.4 timeline batching, and 4-layer MLP inference against 15 W Jetson Orin Nano CUDA cores (no Tensor Cores).</p>
-          <span class="card-link-cue">Open GPU Benchmarks &rarr;</span>
-        </a>
-      </div>
 
       <div class="arch-grid">
-        <details class="arch-box" style="--accent:var(--dom-timeseries);">
+        <details class="arch-box" style="--accent:var(--dom-quantum);">
           <summary>
             <div class="arch-top">
-              <span class="arch-title">Low-Precision &amp; Hardware Numeric Types</span>
+              <span class="arch-title">Expanding GPU Computing Scope (Simulation, Vision, Ray Query &amp; Compression)</span>
               <span class="arch-chev">&#9662;</span>
             </div>
-            <span class="meta-line">FP16 / BF16 &middot; FP8 / OCP MX &middot; INT4 / Q4_K &middot; coopmat</span>
+            <span class="meta-line">vksim (Autodiff) &middot; VkImage &amp; Audio DSP &middot; BVH Ray Query &middot; Monte Carlo &amp; Codecs</span>
           </summary>
           <div class="arch-body">
-            <p>While the 10 data domains above describe <em>what</em> your data represents, packed numeric types describe <em>how</em> values live in <code>VkBuffer</code> memory and shader registers (inspect live via <code>vnp.device_info()</code>):</p>
+            <p>With unified <code>@vnp.kernel</code> compilation across GLSL and Slang, upcoming non-ML modules extend the same shared <code>VkBuffer</code> / SPIR-V runtime:</p>
             <ul>
-              <li><strong style="color:var(--dom-tabular);">16-Bit Floating Point (<code>FP16</code> &amp; <code>BF16</code>):</strong> <code>FP16</code> halves inference bandwidth; <code>BF16</code> keeps <code>float32</code>&rsquo;s 8-bit exponent range so training gradients don&rsquo;t underflow.</li>
-              <li><strong style="color:var(--dom-timeseries);">8-Bit &amp; Microscaling Floats (<code>FP8</code> &amp; <code>OCP MX</code>):</strong> <code>E4M3</code>/<code>E5M2</code> and block-scaled <code>MXFP8</code>/<code>MXFP4</code> pack weights tightly with shared exponent scales.</li>
-              <li><strong style="color:var(--dom-vector);">Block-Quantized Integers (<code>INT8</code>, <code>INT4</code>, <code>Q4_K</code>):</strong> Bit-packed payloads with per-block scale headers powered by <code>llama.cpp</code> / <code>ggml</code> pipelines.</li>
-              <li><strong style="color:var(--dom-seq);">Opaque Tile Fragments (<code>coopmat</code>):</strong> Subgroup-distributed hardware matrix tiles via <code>VK_KHR_cooperative_matrix</code>.</li>
+              <li><strong style="color:var(--dom-quantum);">Differentiable Physics &amp; Simulation (<code>vksim</code>):</strong> Particle/SPH fluids, molecular dynamics, and PDE solvers using <code>@vnp.kernel(autodiff=True)</code>.</li>
+              <li><strong style="color:var(--dom-image);">Computer Vision &amp; Signal / Media DSP:</strong> Hardware-sampled <code>VkImage</code> filters, optical flow, STFT audio pipelines, and Vulkan Video decode.</li>
+              <li><strong style="color:var(--dom-pointcloud);">Hardware Ray Query &amp; Compute Rendering:</strong> <code>VK_KHR_ray_query</code> BVH collision/LiDAR queries, SDF raymarching, and 3D Gaussian splatting.</li>
+              <li><strong style="color:var(--dom-tabular);">Monte Carlo, Optimization &amp; Parallel Codecs:</strong> GPU Philox/Sobol RNG, ADMM/LP solvers, bitpacking/RLE/LZ4 compression, bulk hashing, and <code>vksql</code>.</li>
             </ul>
           </div>
         </details>
@@ -1235,7 +1294,7 @@
       <div class="sec-head">
         <div>
           <h2>Reference &amp; Glossary</h2>
-          <p class="sec-sub">Search every exported function, class, and plain-English ML or Vulkan term across the entire book.</p>
+          <p class="sec-sub">Search every exported function, class, and plain-English computing or Vulkan term across the entire book.</p>
         </div>
       </div>
 
@@ -1249,7 +1308,7 @@
 
         <a class="feature-card" href="glossary.html" style="--accent:var(--dom-image);">
           <span class="meta-line">Acronym Glossary &middot; 106 Plain-English Terms &middot; Color-Coded Categories</span>
-          <h3>Plain-English ML, Deep Learning &amp; Vulkan Glossary</h3>
+          <h3>Plain-English GPU, ML &amp; Vulkan Glossary</h3>
           <p>Instant definitions and category filters for every term in the book &mdash; from <code>MLP</code>, <code>GELU</code>, and <code>Conv2d</code> to <code>SPIR-V</code>, <code>BM25</code>, <code>RRF</code>, <code>RoPE</code>, and <code>VQE</code>.</p>
           <span class="card-link-cue">Open Acronym Glossary &rarr;</span>
         </a>
@@ -1263,7 +1322,9 @@
         <code>pixi run setup &amp;&amp; pixi run build &amp;&amp; pixi run lab</code>.
       </div>
       <div>
-        <a href="chapters/00_the_perceptron.html">Foundations</a> &middot;
+        <a href="#systems">Systems &amp; Kernels</a> &middot;
+        <a href="#ml">ML &amp; Deep Learning</a> &middot;
+        <a href="#domains">Data, Science &amp; Sim</a> &middot;
         <a href="glossary.html">Glossary</a> &middot;
         <a href="reference.html">API Reference</a>
       </div>
