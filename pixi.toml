@@ -1,7 +1,7 @@
 [workspace]
 name = "vkcascade"
 version = "0.1.0"
-description = "Vulkan GPU-accelerated PyData, HoloViz, and scikit-learn stack (vknumpy, vkpandas, vkshader, vkholoviews, vklearn)"
+description = "Hands-On GPU Computing in Python with Khronos Vulkan, SPIR-V, GLSL & Slang — 20 Python packages and a Pythonic GPU kernel language"
 channels = ["conda-forge"]
 platforms = ["linux-64"]
 
