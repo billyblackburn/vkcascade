@@ -21,7 +21,7 @@ The project is organized into three pillars covering the full spectrum of GPU-ac
   - **`vknumpy.cub` (`CUB` / `Thrust`-style):** Exact `int32`/`float32` `inclusive_scan`/`exclusive_scan`, stable 4-bit LSD `radix_sort`/`sort_pairs`/`argsort` (`16.5×` faster than NumPy CPU on 4M floats), `select_flagged`, `run_length_encode`, `reduce_by_key`, adaptive `segmented_reduce`, and `histogram_even`.
   - **`vksparse` & `vkscipy.sparse` (`cuSPARSE` / `cuDSS`-style):** Zero-copy GPU `csr_matrix` (COO→CSR radix sort + duplicate merge), adaptive CSR-vector SpMV (`33.6 GB/s` on 1M-row Poisson), SpMM, ESC SpGEMM, GraphBLAS semirings, and batched zero-host-sync `cg` / Jacobi `pcg` / `bicgstab` / `spsolve`.
 - [x] **Multi-GPU & Explicit Device Selection:** `vknumpy.device_count()`, `vknumpy.list_devices()`, `vknumpy.current_device()`, and `vknumpy.set_device(idx)`.
-- [x] **Systems Labs & Benchmarks:** Vulkan VRAM Profiling & OOM (`vpd.scan_csv` streaming at `2M rows/s`), **Open Vulkan 1.4 vs. NVIDIA 15 W Benchmarks** (`614–807 GFLOPS`, `43 GB/s`, `153k samp/s`), and Vulkan GPU Puzzles (`@vnp.kernel`).
+- [x] **Systems Labs & Benchmarks:** Vulkan VRAM Profiling & OOM (`vpd.scan_csv` streaming at `2M rows/s`), **Open Vulkan 1.4 vs. NVIDIA 15 W Benchmarks** (`614–807 GFLOPS`, `43 GB/s`, `153k samp/s`), and interactive **Vulkan GPU Puzzles** ([`00_vulkan_gpu_puzzles.html`](docs/chapters/00_vulkan_gpu_puzzles.html) covering `@vnp.kernel`, GLSL, Slang structs, and autodiff).
 
 ### Next Core Hardware Primitives
 - [ ] **`VkImage` & Hardware Samplers in `@vnp.kernel`:** 2D/3D hardware-cached texture reads/writes (`Sampler2D`, `RWTexture2D`) powering vision filters, PDE grids, and volume rendering.
@@ -29,7 +29,7 @@ The project is organized into three pillars covering the full spectrum of GPU-ac
 - [ ] **GPU Counter-Based RNG (`vknumpy.random`):** Stateless Philox4x32, PCG, and Sobol/Quasi-Monte-Carlo generators directly in device memory.
 - [ ] **Parallel Compression & Hashing (`vknumpy.cub` / codecs):** GPU bitpacking, delta/RLE/LZ4 compression (`nvCOMP`-style), and bulk hashing (BLAKE3, SHA-256).
 - [ ] **`CoopMat` / `CoopVec` & `bf16`/`fp8` Kernel Codegen:** Expose Vulkan cooperative matrix/vector tiles and low-precision dtypes natively in Slang `@vnp.kernel`s.
-- [ ] **Cross-Platform Wheels & Vulkan 1.4.x Parity:** Complete Linux, Windows, and macOS (MoltenVK) CI wheels and remaining [`VULKAN_TODO.md`](VULKAN_TODO.md) extensions; publish GPU Puzzles 01–06 to `docs/`.
+- [ ] **Cross-Platform Wheels & Vulkan 1.4.x Parity:** Complete Linux, Windows, and macOS (MoltenVK) CI wheels and remaining [`VULKAN_TODO.md`](VULKAN_TODO.md) extensions.
 
 ---
 
