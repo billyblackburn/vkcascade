@@ -742,6 +742,54 @@
       .hero { padding: 24px 20px; }
       .mod-chapters { grid-template-columns: 1fr; }
     }
+    /* Mission */
+    .mission-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+      gap: 22px;
+      align-items: start;
+    }
+    .mission-grid p { margin: 0 0 12px; font-size: 14px; line-height: 1.65; color: var(--vk-muted); }
+    .mission-grid p:last-of-type { margin-bottom: 0; }
+    .mission-beliefs { margin: 16px 0 0; padding: 0; list-style: none; display: grid; gap: 10px; }
+    .mission-beliefs li {
+      position: relative;
+      padding-left: 14px;
+      font-size: 13.4px;
+      line-height: 1.55;
+      color: var(--vk-muted);
+    }
+    .mission-beliefs li::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 7px;
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--vk-text-strong);
+      opacity: 0.55;
+    }
+    .mission-beliefs strong { color: var(--vk-text); }
+    .mission-quote { border-left: 2px solid var(--vk-border); padding-left: 16px; }
+    .mission-quote blockquote {
+      margin: 0 0 8px;
+      font-family: var(--vk-font-display);
+      font-size: 16px;
+      line-height: 1.45;
+      color: var(--vk-text-strong);
+    }
+    .mission-quote span { font-size: 12px; color: var(--vk-muted); }
+    @media (max-width: 960px) {
+      .mission-grid { grid-template-columns: 1fr; }
+      .mission-quote {
+        border-left: 0;
+        border-top: 1px dashed var(--vk-border);
+        padding-left: 0;
+        padding-top: 14px;
+      }
+    }
+
     /* Why the GPU + per-domain fit */
     .why-gpu {
       margin: 26px 0 6px;
@@ -990,6 +1038,36 @@
         </div>
       </details>
     </section>
+
+    <!-- Mission -->
+    <details class="pillar" id="mission" open>
+      <summary class="sec-head pillar-head">
+        <div class="pillar-title">
+          <h2>Why this book exists</h2>
+          <p class="sec-sub">AI became infrastructure faster than most of us learned how it works. This book is how you open it.</p>
+        </div>
+        <span class="pillar-meta">our mission</span>
+        <span class="pillar-chev" aria-hidden="true">&#9662;</span>
+      </summary>
+      <div class="pillar-body">
+        <div class="mission-grid">
+          <div>
+            <p>In a few years, AI went from research demo to infrastructure. The most valuable companies in the world now sell compute. Data centres are being built at a scale &mdash; and in places, including early orbital experiments &mdash; that would have sounded like science fiction a decade ago. The systems that write, draw, diagnose and decide are being deployed faster than most people can learn how they work.</p>
+            <p>That gap is the problem this book is aimed at. Handing someone a calculator does not teach arithmetic, and handing someone a chatbot does not teach them how a model thinks. The people who understand memory bandwidth, gradients, attention and evaluation can tell when a result is impressive, when it is lucky and when it is wrong &mdash; and that literacy is becoming as basic as reading a chart.</p>
+            <p>vkCascade exists to close that gap the most direct way we know: run the machinery yourself. Every chapter is a notebook that trains a model or runs a kernel on the GPU you already own &mdash; AMD, Intel, NVIDIA, Apple Silicon or a Steam Deck &mdash; with no CUDA, no ROCm and no cluster. Start with one neuron; finish by exporting SPIR-V into your own application.</p>
+            <ul class="mission-beliefs">
+              <li><strong>Open compute.</strong> Vulkan is a Khronos standard: the code runs on hardware from five vendors and belongs to none of them.</li>
+              <li><strong>Understanding over deference.</strong> Every claim in the book is a notebook you can run, measure and change.</li>
+              <li><strong>Honest results.</strong> Classical methods often win, a GPU is not always faster, and small models teach more than leaderboards.</li>
+            </ul>
+          </div>
+          <aside class="mission-quote">
+            <blockquote>&ldquo;The goal is not to admire the models. It is to be able to open them.&rdquo;</blockquote>
+            <span>One neuron &rarr; a transformer &rarr; your own SPIR-V.</span>
+          </aside>
+        </div>
+      </div>
+    </details>
 
     <!-- How to read -->
     <section class="howto-strip" aria-label="How to read this book">
