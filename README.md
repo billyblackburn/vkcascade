@@ -78,6 +78,8 @@ def swiglu(gate: "f32", up: "f32") -> "f32":
     return gate * (1.0 / (1.0 + exp(-gate))) * up
 ```
 
+**What is a `Particle` here?** A bare 2D point — position `(x, y)` and velocity `(vx, vy)`, moved by explicit Euler steps (`x += vx·dt`). It has no mass, forces, collisions or lifetime: the struct exists to show Slang's `@dataclass` path and a tightly packed 16-byte GPU layout. A physical particle would add acceleration (or mass and forces), a collision radius and a lifetime.
+
 Try all 5 interactive walkthroughs in **[Vulkan GPU Puzzles](https://billyblackburn.github.io/vkcascade/chapters/00_vulkan_gpu_puzzles.html)**!
 
 ---
