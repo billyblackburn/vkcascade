@@ -313,6 +313,25 @@ from .slang import (
     slang_compiler_info,
     slang_kernel,
 )
+from .spirv import (
+    SpirvBinding,
+    SpirvEntryPoint,
+    SpirvInfo,
+    SpirvKernel,
+    SpirvLayoutError,
+    SpirvPushConstant,
+    SpirvSpecConstant,
+    SpirvToolError,
+    check_dispatchable,
+    compile_glsl,
+    describe_spirv,
+    disassemble_spirv,
+    find_spirv_tool,
+    is_spirv_tool_available,
+    load_spirv,
+    optimize_spirv,
+    validate_spirv,
+)
 from .fuse import (
     fuse,
     is_fusing,

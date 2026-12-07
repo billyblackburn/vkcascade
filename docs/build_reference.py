@@ -17,7 +17,7 @@ PACKAGES: List[Tuple[str, str, str, str, str, str, List[str]]] = [
         "NumPy / CuPy / cuSOLVER / CUB",
         "Core Vulkan GPU ndarray engine backed by ggml-vulkan and zero-copy SPIR-V compute shaders: @vnp.kernel compiler, with vnp.fuse(): lazy fusion, with vnp.batch(): async batching, vnp.Graph persistent graphs, cuSOLVER-style vknumpy.linalg, and CUB/Thrust-style vknumpy.cub parallel primitives.",
         "import vknumpy as vnp\na = vnp.array([[4.0, 1.0], [1.0, 3.0]])\nL = vnp.linalg.cholesky(a)\nidx = vnp.cub.argsort(vnp.array([3.0, 1.0, 2.0]))",
-        ["vknumpy.linalg", "vknumpy.cub"],
+        ["vknumpy.linalg", "vknumpy.cub", "vknumpy.spirv"],
     ),
     (
         "vkpandas",

@@ -23,6 +23,9 @@ The project is organized into three pillars covering the full spectrum of GPU-ac
 - [x] **Multi-GPU & Explicit Device Selection:** `vknumpy.device_count()`, `vknumpy.list_devices()`, `vknumpy.current_device()`, and `vknumpy.set_device(idx)`.
 - [x] **Systems Labs & Benchmarks:** Vulkan VRAM Profiling & OOM (`vpd.scan_csv` streaming at `2M rows/s`), **Open Vulkan 1.4 vs. NVIDIA 15 W Benchmarks** (`614–807 GFLOPS`, `43 GB/s`, `153k samp/s`), and interactive **Vulkan GPU Puzzles** ([`00_vulkan_gpu_puzzles.html`](docs/chapters/00_vulkan_gpu_puzzles.html) covering `@vnp.kernel`, GLSL, Slang structs, and autodiff).
 
+- [x] **SPIR-V Interop Surface (`vnp.spirv`):** Load SPIR-V from any toolchain (`load_spirv` → `SpirvKernel`, zero-copy dispatch with bindings, push constants and specialization constants), take kernels out (`@vnp.kernel.to_spirv()`, `compile_glsl()`), inspect modules in pure Python (`describe_spirv`: entry points, workgroup size, bindings, push-constant layout, spec constants), and wrap `spirv-val` / `spirv-dis` / `spirv-opt`. `load_spirv` enforces the dispatcher contract up front (compute entry point `main`, descriptor set 0, storage buffers at bindings `0..N-1`).
+- [ ] **SPIR-V Tooling in CI & the Book:** Add `spirv-tools` to the pixi environment so the `spirv-*` wrappers are exercised in CI, and write the *SPIR-V anatomy & toolchain* chapter around `describe_spirv` / `disassemble_spirv`.
+
 ### Next Core Hardware Primitives
 - [ ] **`VkImage` & Hardware Samplers in `@vnp.kernel`:** 2D/3D hardware-cached texture reads/writes (`Sampler2D`, `RWTexture2D`) powering vision filters, PDE grids, and volume rendering.
 - [ ] **Hardware Ray Query & BVH (`VK_KHR_ray_query` + `VK_KHR_acceleration_structure`):** Triangle and AABB ray queries inside compute shaders for collision detection, LiDAR raycasts, GIS visibility, and rendering.

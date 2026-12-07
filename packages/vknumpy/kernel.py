@@ -1908,6 +1908,25 @@ class VulkanKernel:
             pc_chunks.append(b"\x00" * tail)
         return bufs, b"".join(pc_chunks)
 
+    def to_spirv(self, which: str = "forward") -> bytes:
+        """Return this kernel's compiled SPIR-V module as bytes (recompiling if stale).
+
+        Lets a kernel written in Python leave vkCascade: embed the module in a C++/Rust
+        Vulkan application, or inspect it with ``vnp.describe_spirv`` / ``spirv-dis``.
+        ``which="backward"`` returns the reverse-mode module of an ``autodiff=True`` kernel.
+        """
+        if which not in ("forward", "backward"):
+            raise ValueError(f"which must be 'forward' or 'backward', got {which!r}")
+        if self._runtime_sig(resolve_spirv_target_env()) != self._compile_sig:
+            self._compile_kernel()
+        data = self.spirv_bytes if which == "forward" else self.backward_spirv_bytes
+        if data is None:
+            raise RuntimeError(
+                f"@vnp.kernel {self.name!r} has no {which} SPIR-V module"
+                + (" (autodiff=True is required for 'backward')" if which == "backward" else "")
+            )
+        return bytes(data)
+
     def __getitem__(self, grid):
         """Return a launcher bound to workgroup grid ``gx`` or ``(gx, gy)`` or ``(gx, gy, gz)``."""
         if isinstance(grid, int):

@@ -78,6 +78,39 @@ Try all 5 interactive walkthroughs in **[Vulkan GPU Puzzles](https://billyblackb
 
 ---
 
+## SPIR-V Interop (`vnp.spirv`)
+
+Bring SPIR-V in from any Khronos toolchain, or take vkCascade's SPIR-V out:
+
+```python
+import struct
+import vknumpy as vnp
+
+n = 1_000_000
+spv = vnp.compile_glsl("""#version 450
+layout(local_size_x = 64) in;
+layout(set = 0, binding = 0) buffer Out { float o[]; };
+layout(set = 0, binding = 1) buffer In  { float i[]; };
+layout(push_constant) uniform P { float scale; uint n; };
+void main() { uint g = gl_GlobalInvocationID.x; if (g < n) o[g] = i[g] * scale; }
+""")
+
+print(vnp.describe_spirv(spv).describe())   # entry point, workgroup size, bindings, push-constant layout
+
+kernel = vnp.load_spirv(spv)                # bytes, or load_spirv("my_kernel.spv")
+out, a = vnp.zeros(n, dtype=vnp.float32), vnp.arange(n, dtype=vnp.float32)
+kernel[kernel.groups_for(n)](out, a, push_constants=struct.pack("<fI", 2.0, n))
+
+spv_bytes = my_kernel.to_spirv()            # take a @vnp.kernel to C++ / Rust
+```
+
+- `describe_spirv` is pure Python: entry points, workgroup size, descriptor bindings, push-constant layout and specialization constants.
+- `validate_spirv`, `disassemble_spirv` and `optimize_spirv` wrap `spirv-val`, `spirv-dis` and `spirv-opt` when they are installed.
+- `load_spirv` checks the dispatcher's contract up front: one compute entry point named `main`, descriptor set 0, storage buffers at bindings `0..N-1` with no gaps, and at most one push-constant block.
+- Names in the report depend on the compiler emitting SPIR-V debug info (`OpName`).
+
+---
+
 ## Scope & What's Inside (3 GPU Computing Pillars)
 
 Both the toolkit ([`packages/`](packages/) · [API Docs](https://billyblackburn.github.io/vkcascade/reference.html)) and the interactive book ([`examples/`](examples/) · [`ROADMAP.md`](ROADMAP.md)) cover the full spectrum of GPU-accelerated computing:
@@ -86,6 +119,8 @@ Both the toolkit ([`packages/`](packages/) · [API Docs](https://billyblackburn.
 - **Kernel Compilation & Graph Fusion:** `@vnp.kernel` (Python AST &rarr; GLSL/Slang &rarr; SPIR-V), lazy kernel fusion (`with vnp.fuse():`), async batching (`with vnp.batch():`), and persistent `vnp.Graph` (`ggml_cgraph`).
 - **Parallel Primitives & Linear Algebra (`vknumpy`, `vkscipy.sparse`):** Blocked BLAS/`cuSOLVER`-style `vknumpy.linalg` (`cholesky`, `qr`, `lu_factor`, Jacobi `eigh`, `svd_lowrank`), `vknumpy.cub` (`scan`, LSD `radix_sort`, `reduce_by_key`, `histogram_even`), and zero-copy CSR SpMV/SpMM/SpGEMM & iterative solvers (`cg`, `pcg`, `bicgstab`).
 - **Hands-On Systems Labs & Benchmarks ([`benchmarks/`](benchmarks/)):** [Vulkan GPU Puzzles](https://billyblackburn.github.io/vkcascade/chapters/00_vulkan_gpu_puzzles.html), [Vulkan VRAM Profiling & OOM](https://billyblackburn.github.io/vkcascade/chapters/bonus_vram_profiling.html) (`2M rows/s`), and reproducible Vulkan 1.4 vs. 15 W strict-FP32 benchmarks.
+
+- **SPIR-V Interop (`vnp.spirv`):** Load and dispatch SPIR-V from any toolchain (`load_spirv`), export kernels for C++/Rust (`kernel.to_spirv()`, `compile_glsl`), and inspect or check modules (`describe_spirv`, `validate_spirv`, `disassemble_spirv`, `optimize_spirv`).
 
 ### 2. Machine Learning & Deep Learning
 - **Foundations & Toolkits (`vktorch`, `vklearn`):** Perceptron & MLP foundations plus fused SPIR-V `Conv1d`, `Conv2d`, `MaxPool2d`, `LayerNorm`, `RMSNorm`, `SwiGLU`, `RoPE`, `KVCache`, `LoRALinear`, and GPU `XGBRegressor`/`XGBClassifier`.
