@@ -653,7 +653,7 @@ SYNTHWAVE84_CSS = """
     .jp-Notebook { padding: 10px !important; }
     .jp-Cell { padding: 4px 2px !important; }
     .jp-InputPrompt, .jp-OutputPrompt { display: none !important; }
-    .jp-RenderedImage img, img { max-width: 100% !important; height: auto !important; }
+    .jp-RenderedImage img, .jp-Notebook img { max-width: 100% !important; height: auto !important; }
     pre, code { font-size: calc(14px * var(--vk-font-scale, 1)) !important; }
     .jp-CodeMirrorEditor, .jp-OutputArea-output pre { overflow-x: auto !important; }
     table { display: block; overflow-x: auto; max-width: 100%; }
@@ -948,7 +948,7 @@ for idx, (_, fname, title) in enumerate(CHAPTERS):
     nav_html = (
         f'<div class="vkbook-nav">'
         f'<span style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">'
-        f'<a href="../index.html" style="background:none;border:none;padding:0 4px 0 0;display:inline-flex;align-items:center;" title="vkCascade Home"><img src="../assets/vkcascade-logo.png" alt="vkCascade" style="height:26px;width:auto;display:block;"></a>'
+        f'<a href="../index.html" class="vk-nav-brand" style="background:none !important;border:none !important;padding:0 4px 0 0 !important;display:inline-flex !important;align-items:center !important;" title="vkCascade Home"><img src="../assets/vkcascade-logo.png" alt="vkCascade" height="24" style="height:24px !important;width:auto !important;max-width:56px !important;display:block !important;"></a>'
         f'<a href="../index.html">&larr; Home</a>'
         f'<a class="gloss-btn" href="../glossary.html">Glossary</a>'
         f'<a class="gloss-btn" href="../reference.html">API Docs</a>'

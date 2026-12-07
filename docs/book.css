@@ -401,6 +401,24 @@ body.jp-Notebook {
   color: var(--vk-text-strong) !important;
 }
 
+.vkbook-nav a.vk-nav-brand,
+.top-nav a.vk-nav-brand {
+  background: transparent !important;
+  border: none !important;
+  padding: 0 4px 0 0 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  flex-shrink: 0 !important;
+}
+
+.vkbook-nav a.vk-nav-brand img,
+.top-nav a.vk-nav-brand img {
+  height: 24px !important;
+  width: auto !important;
+  max-width: 56px !important;
+  display: block !important;
+}
+
 .vkbook-nav .title {
   font-family: var(--vk-font-display) !important;
   color: var(--vk-text-strong) !important;
