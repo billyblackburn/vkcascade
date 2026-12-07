@@ -278,6 +278,42 @@
       max-width: 68ch;
     }
 
+    /* Collapsible pillar sections (keeps the landing page short on phones) */
+    details.pillar > summary.pillar-head {
+      list-style: none;
+      cursor: pointer;
+      align-items: center;
+      user-select: none;
+    }
+    details.pillar > summary.pillar-head::-webkit-details-marker { display: none; }
+    .pillar-title { flex: 1 1 22ch; min-width: 0; }
+    .pillar-meta {
+      flex: 0 0 auto;
+      align-self: center;
+      padding: 4px 10px;
+      border: 1px solid var(--vk-border);
+      border-radius: 999px;
+      background: var(--vk-surface);
+      color: var(--vk-muted);
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      white-space: nowrap;
+    }
+    .pillar-chev {
+      flex: 0 0 auto;
+      align-self: center;
+      color: var(--vk-muted);
+      font-size: 13px;
+      transition: transform 0.18s ease;
+    }
+    details.pillar[open] > summary .pillar-chev { transform: rotate(180deg); }
+    .pillar-body { margin-top: 4px; }
+    @media (max-width: 720px) {
+      details.pillar > summary.pillar-head .sec-sub { display: none; }
+      .pillar-meta { font-size: 11px; padding: 3px 8px; }
+    }
+
     /* Filter Segmented Control */
     .filter-bar {
       display: inline-flex;
@@ -779,13 +815,16 @@
     </section>
 
     <!-- Section 1: GPU Systems & Custom Kernels -->
-    <section id="systems">
-      <div class="sec-head">
-        <div>
+    <details class="pillar" id="systems" open>
+      <summary class="sec-head pillar-head">
+        <div class="pillar-title">
           <h2>GPU Systems &amp; Custom Kernels</h2>
           <p class="sec-sub">Khronos Vulkan 1.3+ runtime internals, VRAM memory management, parallel math primitives (<code>vknumpy.cub</code> / <code>linalg</code>), and Python kernels compiled via <code>@vnp.kernel</code> to SPIR-V through GLSL or Slang.</p>
         </div>
-      </div>
+        <span class="pillar-meta">4 labs</span>
+        <span class="pillar-chev" aria-hidden="true">&#9662;</span>
+      </summary>
+      <div class="pillar-body">
 
       <div class="found-grid">
         <a class="found-card" href="chapters/bonus_vram_profiling.html" style="--accent:var(--dom-bonus);">
@@ -856,21 +895,25 @@
           </div>
         </details>
       </div>
-    </section>
+      </div>
+    </details>
 
     <!-- Section 2: Machine Learning & Deep Learning -->
-    <section id="ml">
-      <div class="sec-head">
-        <div>
+    <details class="pillar" id="ml" open>
+      <summary class="sec-head pillar-head">
+        <div class="pillar-title">
           <h2>Machine Learning &amp; Deep Learning</h2>
           <p class="sec-sub">Start with artificial neuron &amp; MLP foundations, then compare Classical GPU ML against <code>vktorch</code> deep learning across 8 datasets.</p>
         </div>
-        <div class="filter-bar" role="group" aria-label="Filter ML domains">
-          <button type="button" class="filter-btn" data-track="all" aria-pressed="true">All (8)</button>
-          <button type="button" class="filter-btn" data-track="core" aria-pressed="false">Tabular &amp; Vision</button>
-          <button type="button" class="filter-btn" data-track="lang" aria-pressed="false">Text, Graphs &amp; Seq</button>
-          <button type="button" class="filter-btn" data-track="spatial" aria-pressed="false">Spatial &amp; 3D</button>
-        </div>
+        <span class="pillar-meta">8 domains &middot; 20 chapters</span>
+        <span class="pillar-chev" aria-hidden="true">&#9662;</span>
+      </summary>
+      <div class="pillar-body">
+      <div class="filter-bar" role="group" aria-label="Filter ML domains">
+        <button type="button" class="filter-btn" data-track="all" aria-pressed="true">All (8)</button>
+        <button type="button" class="filter-btn" data-track="core" aria-pressed="false">Tabular &amp; Vision</button>
+        <button type="button" class="filter-btn" data-track="lang" aria-pressed="false">Text, Graphs &amp; Seq</button>
+        <button type="button" class="filter-btn" data-track="spatial" aria-pressed="false">Spatial &amp; 3D</button>
       </div>
 
       <div class="two-col" style="margin-bottom:18px;">
@@ -1164,16 +1207,20 @@
           </details>
         </article>
       </div>
-    </section>
+      </div>
+    </details>
 
     <!-- Section 3: Data, Science, Simulation & Media -->
-    <section id="domains">
-      <div class="sec-head">
-        <div>
+    <details class="pillar" id="domains" open>
+      <summary class="sec-head pillar-head">
+        <div class="pillar-title">
           <h2>Data, Science, Simulation &amp; Media</h2>
           <p class="sec-sub">Beyond ML: quantum circuits, genomics alignment, GPU DataFrames, hybrid search, sparse graphs, geospatial indexing, spectral DSP, and visualization.</p>
         </div>
-      </div>
+        <span class="pillar-meta">4 chapters</span>
+        <span class="pillar-chev" aria-hidden="true">&#9662;</span>
+      </summary>
+      <div class="pillar-body">
 
       <div class="two-col" style="margin-bottom:18px;">
         <a class="found-card" href="chapters/00c_qubits_and_quantum_gates.html" style="--accent:var(--dom-quantum);">
@@ -1289,7 +1336,8 @@
           </div>
         </details>
       </div>
-    </section>
+      </div>
+    </details>
 
     <!-- Section 4: Reference & Glossary -->
     <section id="reference">
@@ -1344,6 +1392,36 @@
           cards.forEach((card) => {
             card.style.display = (track === 'all' || card.dataset.track === track) ? '' : 'none';
           });
+        });
+      });
+    })();
+  </script>
+
+  <script>
+    (function initCollapsiblePillars() {
+      const pillars = Array.from(document.querySelectorAll('details.pillar'));
+      if (!pillars.length) return;
+
+      // Long scroll on phones: start collapsed below the desktop breakpoint.
+      const narrow = window.matchMedia('(max-width: 960px)');
+      pillars.forEach((pillar) => { pillar.open = !narrow.matches; });
+
+      function revealHash() {
+        if (!window.location.hash) return;
+        let target = null;
+        try { target = document.querySelector(window.location.hash); } catch (e) { return; }
+        if (!target) return;
+        const pillar = target.closest('details.pillar');
+        if (pillar) pillar.open = true;
+      }
+      revealHash();
+      window.addEventListener('hashchange', revealHash);
+
+      // A filter click should reveal the pillar it filters.
+      document.querySelectorAll('.filter-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const pillar = btn.closest('details.pillar');
+          if (pillar) pillar.open = true;
         });
       });
     })();
