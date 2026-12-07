@@ -481,12 +481,21 @@ body.jp-Notebook {
 }
 
 /* Chapter Tables (Theme-aware in Vivid, Dark, and Light) */
+.jp-RenderedMarkdown {
+  overflow-x: auto;
+}
+.jp-RenderedMarkdown pre {
+  overflow-x: auto !important;
+  max-width: 100%;
+}
 .jp-RenderedHTMLCommon table {
   background: var(--vk-surface) !important;
   color: var(--vk-text) !important;
   border: 1px solid var(--vk-border) !important;
   border-radius: 10px !important;
-  overflow: hidden;
+  width: max-content;
+  min-width: 100%;
+  max-width: none;
   font-family: var(--vk-font-mono) !important;
 }
 
