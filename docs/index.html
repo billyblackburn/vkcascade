@@ -742,6 +742,47 @@
       .hero { padding: 24px 20px; }
       .mod-chapters { grid-template-columns: 1fr; }
     }
+    /* Why the GPU + per-domain fit */
+    .why-gpu {
+      margin: 26px 0 6px;
+      padding: 18px 20px;
+      border: 1px solid var(--vk-border);
+      border-radius: 16px;
+      background: var(--vk-surface);
+    }
+    .why-gpu-head h2 { margin: 0 0 6px; font-size: 15px; color: var(--vk-text-strong); }
+    .why-gpu-head p { margin: 0; font-size: 13.2px; color: var(--vk-muted); line-height: 1.55; max-width: 78ch; }
+    .why-gpu-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; margin-top: 14px; }
+    .why-gpu-col h3 { margin: 0 0 6px; font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; }
+    .why-gpu-col.good h3 { color: #34d399; }
+    .why-gpu-col.bad h3 { color: #fb923c; }
+    .why-gpu-col ul { margin: 0; padding-left: 18px; }
+    .why-gpu-col li { font-size: 13px; color: var(--vk-muted); line-height: 1.5; margin: 3px 0; }
+    .why-gpu-col li strong { color: var(--vk-text); }
+    .why-gpu-rule {
+      margin: 14px 0 0;
+      padding-top: 10px;
+      border-top: 1px dashed var(--vk-border);
+      font-size: 12.8px;
+      color: var(--vk-text);
+    }
+    .mod-gpu { margin: 0 0 14px; font-size: 12.8px; line-height: 1.55; color: var(--vk-muted); }
+    .mod-gpu-tag {
+      display: inline-block;
+      margin-right: 6px;
+      padding: 1px 7px;
+      border: 1px solid var(--vk-border);
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--vk-text-strong);
+    }
+    @media (max-width: 720px) {
+      .why-gpu-grid { grid-template-columns: 1fr; }
+    }
+
     /* Takeaway line inside a domain card */
     .mod-takeaway {
       margin: -2px 0 14px;
@@ -991,6 +1032,33 @@
       <p class="howto-note">No GPU? The prebuilt Colab wheel runs every notebook on a free T4, and the same code runs on a Steam Deck. Code cells start collapsed &mdash; tap <code>&lt;/&gt; Show Code</code> to expand them.</p>
     </section>
 
+    <!-- Why the GPU -->
+    <section class="why-gpu" aria-label="Why run this on the GPU">
+      <div class="why-gpu-head">
+        <h2>Why run this on a GPU?</h2>
+        <p>A GPU is not automatically faster &mdash; it is faster when the work is <em>wide</em>. Every chapter runs its classical baseline on the GPU too, so the comparison is about the method: accuracy first, then speed.</p>
+      </div>
+      <div class="why-gpu-grid">
+        <div class="why-gpu-col good">
+          <h3>Good fit</h3>
+          <ul>
+            <li><strong>Many independent items</strong> &mdash; distances, pixels, DNA sequences, graph edges.</li>
+            <li><strong>Dense math</strong> &mdash; matrix multiplies, convolutions, FFTs.</li>
+            <li><strong>Data already in VRAM</strong> &mdash; zero-copy kernels, no host round-trips.</li>
+          </ul>
+        </div>
+        <div class="why-gpu-col bad">
+          <h3>Poor fit</h3>
+          <ul>
+            <li><strong>Tiny data</strong> &mdash; 20k rows fit in a CPU cache; launch overhead dominates.</li>
+            <li><strong>Step-by-step algorithms</strong> &mdash; tree growth, greedy search, branchy control flow.</li>
+            <li><strong>Constant host round-trips</strong> &mdash; if every step copies back to the CPU, the bus wins.</li>
+          </ul>
+        </div>
+      </div>
+      <p class="why-gpu-rule">Rule of thumb: if you can phrase the work as &ldquo;do this to a million things at once&rdquo;, the GPU wins. If it is &ldquo;do this, then decide the next thing&rdquo;, it usually does not.</p>
+    </section>
+
     <!-- Foundations -->
     <details class="pillar" id="foundations" open>
       <summary class="sec-head pillar-head">
@@ -1150,6 +1218,7 @@
           </summary>
           <div class="mod-body"><p class="mod-desc">20,640 California districts: spatial EDA, GPU KNN, and <code>XGBRegressor</code> vs. a residual <code>HousingResNet</code> trained in VRAM.</p>
           <p class="mod-takeaway">At ~20k rows, engineered features plus XGBoost still win; deep tabular models need more data and tuning to pay off.</p>
+          <p class="mod-gpu"><span class="mod-gpu-tag">GPU fit</span> mixed &mdash; a 20k &times; 20k distance matrix is wide, but tree growth is branchy and the rows are few.</p>
           <div class="mod-chapters">
             <a class="ch-link" href="chapters/01_housing_classical_ml.html">
               <span class="ch-tag">Classical ML</span>
@@ -1188,6 +1257,7 @@
           </summary>
           <div class="mod-body"><p class="mod-desc">10 clothing classes (28&times;28 pixels): PCA Eigen-Clothes &amp; Sobel/HOG edges vs. a 100%-VRAM SPIR-V 2D Convolutional Neural Network.</p>
           <p class="mod-takeaway">Convolutions beat hand-crafted edges by about 1.3 points &mdash; the gain is learned, reused spatial filters.</p>
+          <p class="mod-gpu"><span class="mod-gpu-tag">GPU fit</span> strong &mdash; every pixel, filter and image is independent work.</p>
           <div class="mod-chapters">
             <a class="ch-link" href="chapters/03_fashion_classical_ml.html">
               <span class="ch-tag">Classical CV</span>
@@ -1226,6 +1296,7 @@
           </summary>
           <div class="mod-body"><p class="mod-desc">2,225 full BBC articles: TF-IDF &amp; RAG chunking vs. 64-D Neural Embeddings, BM25 Hybrid Search, and GPU Voronoi <code>IVFIndex</code>.</p>
           <p class="mod-takeaway">Bag-of-words already scores 97.3% here; embeddings add 0.23 points and, more usefully, break the synonym wall.</p>
+          <p class="mod-gpu"><span class="mod-gpu-tag">GPU fit</span> mixed &mdash; TF-IDF is sparse and small; embedding matmuls and vector search are dense and wide.</p>
           <div class="mod-chapters">
             <a class="ch-link" href="chapters/05_vector_search_classical_ml.html">
               <span class="ch-tag">Classical NLP</span>
@@ -1267,6 +1338,7 @@
           </summary>
           <div class="mod-body"><p class="mod-desc">Zero-copy CSR semirings (PageRank, BFS, Louvain), a 1M-node Poisson grid dodging a 4 TB OOM crash, and a dual-sparse 2-layer <code>GCN</code>.</p>
           <p class="mod-takeaway">Edges carry the signal: the GCN beats a plain MLP by ~13 points because neighbours inform each label.</p>
+          <p class="mod-gpu"><span class="mod-gpu-tag">GPU fit</span> strong at scale &mdash; SpMV and PageRank parallelise over edges; a 34-node graph is launch-bound.</p>
           <div class="mod-chapters">
             <a class="ch-link" href="chapters/09_graph_classical_ml.html">
               <span class="ch-tag">Classical &amp; PDE</span>
@@ -1308,6 +1380,7 @@
           </summary>
           <div class="mod-body"><p class="mod-desc">Break Bag-of-Words, build classical N-Gram language models, then train a decoder-only Mini-Llama (<code>RoPE</code>, <code>SwiGLU</code>, <code>KVCache</code>) in VRAM.</p>
           <p class="mod-takeaway">Word order is the lesson: attention cuts perplexity from 7.67 to 5.14 with zero host transfers per step.</p>
+          <p class="mod-gpu"><span class="mod-gpu-tag">GPU fit</span> strong &mdash; attention is a stack of large matrix multiplies.</p>
           <div class="mod-chapters">
             <a class="ch-link" href="chapters/13_sequence_ngrams_classical_ml.html">
               <span class="ch-tag">Classical Sequence</span>
@@ -1391,6 +1464,7 @@
           </summary>
           <div class="mod-body"><p class="mod-desc">1,763 live global earthquakes: Haversine, Morton Z-order indexing, GPU <code>DBSCAN</code> fault-line clustering vs. Spherical Fourier <code>GeoSeismicNet</code>.</p>
           <p class="mod-takeaway">Domain features do the heavy lifting &mdash; Haversine, Morton order and DBSCAN find the belts; Fourier position features add ~1.1 points.</p>
+          <p class="mod-gpu"><span class="mod-gpu-tag">GPU fit</span> mixed &mdash; 1.7k earthquakes are tiny; batching every pair is where the GPU helps.</p>
           <div class="mod-chapters">
             <a class="ch-link" href="chapters/11_geospatial_classical_ml.html">
               <span class="ch-tag">Classical Geo-ML</span>
@@ -1428,6 +1502,7 @@
           </summary>
           <div class="mod-body"><p class="mod-desc">3,334 monthly observations (1749&ndash;2026): GPU spectral discovery (<code>periodogram</code>, <code>phase_fold</code>) vs. <code>SolarForecasterNet</code>.</p>
           <p class="mod-takeaway">The 11.1-year solar cycle is visible without ML; the network shaves 0.83 RMSE by combining the cycle with recent context.</p>
+          <p class="mod-gpu"><span class="mod-gpu-tag">GPU fit</span> mixed &mdash; FFTs scale, but 3.3k monthly points are small.</p>
           <div class="mod-chapters">
             <a class="ch-link" href="chapters/07_solar_timeseries_classical_ml.html">
               <span class="ch-tag">Classical ML</span>
@@ -1465,6 +1540,7 @@
           </summary>
           <div class="mod-body"><p class="mod-desc">Unordered 3D coordinate sets in <code>vkastro</code> &amp; <code>vkshader</code>: 3D k-NN covariance eigen-shapes &amp; DBSCAN vs. permutation-invariant <code>PointNet</code>.</p>
           <p class="mod-takeaway">Order should not matter: PointNet's permutation invariance matches neighbourhood eigen-shapes without hand-built descriptors.</p>
+          <p class="mod-gpu"><span class="mod-gpu-tag">GPU fit</span> strong &mdash; 12k stars &times; <i>k</i> neighbours is hundreds of millions of distance checks.</p>
           <div class="mod-chapters">
             <a class="ch-link" href="chapters/19_pointclouds_classical_ml.html">
               <span class="ch-tag">Classical 3D ML</span>
@@ -1502,6 +1578,7 @@
           </summary>
           <div class="mod-body"><p class="mod-desc">Parabricks-style GPU <em>k</em>-mer radix counting &amp; batched Smith-Waterman alignment in <code>vkbio</code> vs. DeepBind 1D-CNN motif discovery.</p>
           <p class="mod-takeaway">Motifs are local, so a 1D CNN fits: one-hot DNA lifts splice-site accuracy from 79.9% to 95.3%.</p>
+          <p class="mod-gpu"><span class="mod-gpu-tag">GPU fit</span> strong &mdash; thousands of independent alignments plus a 175k-element radix sort.</p>
           <div class="mod-chapters">
             <a class="ch-link" href="chapters/15_genomics_kmer_alignment_classical_ml.html">
               <span class="ch-tag">Classical Genomics</span>
@@ -1540,6 +1617,7 @@
           </summary>
           <div class="mod-body"><p class="mod-desc"><code>cuQuantum</code>-style pure-Vulkan statevectors in <code>vkquantum</code>: 1,048,576 simultaneous states in VRAM, QFT, Grover&rsquo;s Search, and H&#8322; VQE.</p>
           <p class="mod-takeaway">Simulate first, then optimize: statevectors show the algorithm, VQE reaches chemical accuracy with a shallow ansatz.</p>
+          <p class="mod-gpu"><span class="mod-gpu-tag">GPU fit</span> strong &mdash; statevectors are large dense complex vectors, one parallel transform per gate.</p>
           <div class="mod-chapters">
             <a class="ch-link" href="chapters/17_quantum_circuits_and_grover.html">
               <span class="ch-tag">Quantum Circuits</span>
