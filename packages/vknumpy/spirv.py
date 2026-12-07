@@ -14,18 +14,21 @@ public in both directions:
   ``validate_spirv()`` / ``disassemble_spirv()`` / ``optimize_spirv()`` wrap the Khronos
   ``spirv-*`` command line tools when they are installed.
 
-Binding contract of the current native dispatcher
--------------------------------------------------
-``vkn_dispatch_spv`` builds its descriptor set layout and pipeline itself, so a module
-loaded with :func:`load_spirv` must satisfy:
+Normalization for the native dispatcher
+---------------------------------------
+``vkn_dispatch_spv`` builds its descriptor set layout and pipeline itself: one compute entry
+point named ``main``, one descriptor set, storage buffers at bindings ``0..N-1``. Modules
+from other tools rarely look like that, so :class:`SpirvKernel` rewrites the module before
+dispatch — the selected compute entry point is renamed to ``main``, descriptor sets are
+flattened into set 0, and bindings are renumbered in buffer order. The rewritten bytes are
+cached and available through :meth:`SpirvKernel.normalized_spirv`.
 
-* exactly one ``GLCompute`` entry point, named ``main``;
-* descriptor **set 0 only**, storage buffers at **bindings 0..N-1 with no gaps**
-  (``Uniform`` + ``BufferBlock`` is accepted as the older spelling of a storage buffer);
-* at most one push-constant block (no images, samplers or second descriptor set yet).
+What normalization cannot fix is checked up front and raises :class:`SpirvLayoutError`:
 
-:func:`load_spirv` checks all of this up front and raises :class:`SpirvLayoutError` with
-the offending declarations instead of failing later inside the driver.
+* there must be a ``GLCompute`` entry point (pass ``entry_point=`` when there are several);
+* every descriptor must be a storage buffer — uniform buffers, images and samplers are not
+  supported by the dispatcher yet;
+* at most one push-constant block.
 """
 
 from __future__ import annotations
@@ -88,6 +91,7 @@ _OP_EXECUTION_MODE_ID = 331
 
 # --- decorations ---------------------------------------------------------------------------
 _DEC_SPEC_ID = 1
+_DEC_BLOCK = 2
 _DEC_BUFFER_BLOCK = 3
 _DEC_ARRAY_STRIDE = 6
 _DEC_MATRIX_STRIDE = 7
@@ -159,6 +163,7 @@ class SpirvBinding:
     set: int
     binding: int
     storage_class: str
+    descriptor_type: str  # "storage_buffer" | "uniform_buffer" | "uniform_constant" | "other"
     name: str
     access: str  # "read_write" | "read_only" | "write_only"
     array_stride: Optional[int]
@@ -226,6 +231,7 @@ class SpirvInfo:
                     "set": b.set,
                     "binding": b.binding,
                     "storage_class": b.storage_class,
+                    "descriptor_type": b.descriptor_type,
                     "name": b.name,
                     "access": b.access,
                     "array_stride": b.array_stride,
@@ -270,7 +276,7 @@ class SpirvInfo:
             size = "unbounded" if b.block_size is None else f"{b.block_size} bytes"
             lines.append(
                 f"binding set={b.set} binding={b.binding} {b.storage_class} "
-                f"{b.name or '<unnamed>'} ({b.access}, {size}{stride})"
+                f"[{b.descriptor_type}] {b.name or '<unnamed>'} ({b.access}, {size}{stride})"
             )
         if self.push_constants is not None:
             lines.append(self.push_constants.describe())
@@ -314,6 +320,7 @@ class _Module:
         if parsed is None:
             raise ValueError("Malformed SPIR-V module: instruction stream could not be parsed")
         self.header, insts = parsed
+        self.insts: List[Tuple[int, Tuple[int, ...]]] = insts
 
         self.names: Dict[int, str] = {}
         self.member_names: Dict[Tuple[int, int], str] = {}
@@ -475,6 +482,36 @@ class _Module:
         t = self.types.get(pointer_type_id)
         return t[2] if t is not None and t[0] == "pointer" else None
 
+    def is_buffer_block(self, type_id: Optional[int]) -> bool:
+        """True when a struct carries ``BufferBlock`` (the pre-1.3 spelling of a storage buffer)."""
+        return type_id is not None and _DEC_BUFFER_BLOCK in self.decorations.get(type_id, {})
+
+    def descriptor_vars(self) -> List[Tuple[int, int, int, int]]:
+        """``(variable_id, set, binding, storage_class)`` for every descriptor-bound variable."""
+        out: List[Tuple[int, int, int, int]] = []
+        for _result_type, result_id, storage_class in self.variables:
+            if storage_class in (_SC_PUSH_CONSTANT, _SC_PHYSICAL_STORAGE_BUFFER):
+                continue
+            decorations = self.decorations.get(result_id, {})
+            if _DEC_DESCRIPTOR_SET not in decorations and _DEC_BINDING not in decorations:
+                continue
+            out.append(
+                (
+                    result_id,
+                    decorations.get(_DEC_DESCRIPTOR_SET, 0),
+                    decorations.get(_DEC_BINDING, 0),
+                    storage_class,
+                )
+            )
+        out.sort(key=lambda t: (t[1], t[2], t[0]))
+        return out
+
+    def entry_id(self, name: str, model: int = _EXEC_MODEL_COMPUTE) -> Optional[int]:
+        for model_id, entry_id, entry_name in self.entry_points:
+            if model_id == model and entry_name == name:
+                return entry_id
+        return None
+
     def array_stride(self, struct_type_id: int) -> Optional[int]:
         """Stride of the first runtime-array member of a block, if any."""
         t = self.types.get(struct_type_id)
@@ -568,6 +605,14 @@ def describe_spirv(spv: Union[bytes, bytearray, memoryview]) -> SpirvInfo:
             continue
 
         block = module.pointee(result_type)
+        if storage_class == _SC_STORAGE_BUFFER:
+            descriptor_type = "storage_buffer"
+        elif storage_class == _SC_UNIFORM:
+            descriptor_type = "storage_buffer" if module.is_buffer_block(block) else "uniform_buffer"
+        elif storage_class == _SC_UNIFORM_CONSTANT:
+            descriptor_type = "uniform_constant"
+        else:
+            descriptor_type = "other"
         if decorations.get(_DEC_NON_WRITABLE):
             access = "read_only"
         elif decorations.get(_DEC_NON_READABLE):
@@ -579,6 +624,7 @@ def describe_spirv(spv: Union[bytes, bytearray, memoryview]) -> SpirvInfo:
                 set=decorations.get(_DEC_DESCRIPTOR_SET, 0),
                 binding=decorations.get(_DEC_BINDING, 0),
                 storage_class=_SC_NAMES.get(storage_class, f"sc{storage_class}"),
+                descriptor_type=descriptor_type,
                 name=module.names.get(result_id, ""),
                 access=access,
                 array_stride=module.array_stride(block) if block is not None else None,
@@ -615,46 +661,95 @@ def describe_spirv(spv: Union[bytes, bytearray, memoryview]) -> SpirvInfo:
     )
 
 
-def check_dispatchable(info: SpirvInfo) -> None:
-    """Raise :class:`SpirvLayoutError` unless ``info`` matches the dispatcher's contract."""
+def check_dispatchable(info: SpirvInfo, *, entry_point: Optional[str] = None) -> None:
+    """Raise :class:`SpirvLayoutError` unless the module can be normalized for the dispatcher.
+
+    Entry-point names, descriptor sets and binding numbers are no longer restrictions:
+    :class:`SpirvKernel` rewrites them before dispatch. What still has to hold is that there
+    is a compute entry point to run and that every descriptor the module declares is a
+    storage buffer.
+    """
     compute = [e for e in info.entry_points if e.execution_model == "GLCompute"]
     if not compute:
         raise SpirvLayoutError(
             "SPIR-V module has no GLCompute entry point; the dispatcher only runs compute shaders"
         )
-    if len(compute) > 1:
-        names = ", ".join(e.name for e in compute)
-        raise SpirvLayoutError(f"SPIR-V module declares {len(compute)} compute entry points ({names}); expected one")
-    entry = compute[0]
-    if entry.name != _ENTRY_POINT_REQUIRED:
+    names = [e.name for e in compute]
+    if entry_point is None and len(compute) > 1:
         raise SpirvLayoutError(
-            f"compute entry point is named {entry.name!r}, but the native dispatcher creates its "
-            f"pipeline with entry point {_ENTRY_POINT_REQUIRED!r}; rename the entry point "
-            "(glslang/Slang default) before loading"
+            f"SPIR-V module declares {len(compute)} compute entry points ({', '.join(names)}); "
+            "select one with entry_point=..."
+        )
+    if entry_point is not None and entry_point not in names:
+        raise SpirvLayoutError(
+            f"no compute entry point named {entry_point!r}; available: {', '.join(names)}"
         )
 
     for b in info.bindings:
-        if b.storage_class == "UniformConstant":
+        if b.descriptor_type == "storage_buffer":
+            continue
+        label = f"binding (set={b.set}, binding={b.binding})"
+        if b.name:
+            label += f" '{b.name}'"
+        if b.descriptor_type == "uniform_constant":
             raise SpirvLayoutError(
-                f"binding {b.binding} ({b.name or 'unnamed'}) is a UniformConstant descriptor "
-                "(image/sampler); the SPIR-V dispatcher only binds storage buffers today"
+                f"{label} is a UniformConstant descriptor (image/sampler); "
+                "the SPIR-V dispatcher only binds storage buffers today"
             )
-        if b.storage_class not in ("StorageBuffer", "Uniform"):
+        if b.descriptor_type == "uniform_buffer":
             raise SpirvLayoutError(
-                f"binding {b.binding} ({b.name or 'unnamed'}) uses storage class {b.storage_class}; "
-                "only StorageBuffer (or Uniform + BufferBlock) bindings are supported"
+                f"{label} is a uniform buffer (UBO); the SPIR-V dispatcher binds storage buffers only"
             )
-        if b.set != 0:
-            raise SpirvLayoutError(
-                f"binding {b.binding} ({b.name or 'unnamed'}) is in descriptor set {b.set}; "
-                "the dispatcher binds descriptor set 0 only"
-            )
-    numbers = [b.binding for b in info.bindings]
-    if numbers != list(range(len(numbers))):
         raise SpirvLayoutError(
-            f"storage buffer bindings must be 0..{len(numbers) - 1} with no gaps (found {numbers}); "
-            "the dispatcher binds buffers positionally to bindings 0..N-1"
+            f"{label} uses storage class {b.storage_class}, which the SPIR-V dispatcher cannot bind"
         )
+
+
+def _str_words(text: str) -> List[int]:
+    raw = text.encode("utf-8") + b"\x00"
+    raw = raw.ljust((len(raw) + 3) & ~3, b"\x00")
+    return list(struct.unpack(f"<{len(raw) // 4}I", raw))
+
+
+def _rewrite_module(spv: bytes, entry_id: int, entry_name: str, remap: Dict[int, int]) -> bytes:
+    """Return ``spv`` with ``entry_id`` renamed to ``main`` and descriptor bindings remapped.
+
+    ``remap`` maps SPIR-V variable result ids to the binding numbers the native dispatcher
+    expects (0..N-1 in buffer order); every descriptor set is flattened into set 0. The
+    module is returned untouched when nothing needs changing.
+    """
+    module = _Module(spv)
+    needs_rewrite = entry_name != _ENTRY_POINT_REQUIRED
+    for var_id, new_binding in remap.items():
+        decorations = module.decorations.get(var_id, {})
+        if (
+            decorations.get(_DEC_BINDING, 0) != new_binding
+            or decorations.get(_DEC_DESCRIPTOR_SET, 0) != 0
+        ):
+            needs_rewrite = True
+            break
+    if not needs_rewrite:
+        return bytes(spv)
+
+    out: List[int] = list(module.header)
+    for op, words in module.insts:
+        operands = list(words[1:])
+        if op == _OP_ENTRY_POINT and len(operands) >= 3 and operands[1] == entry_id:
+            _name, next_index = _decode_string(operands, 2)
+            operands = [
+                operands[0],
+                operands[1],
+                *_str_words(_ENTRY_POINT_REQUIRED),
+                *operands[next_index:],
+            ]
+        elif op == _OP_DECORATE and len(operands) >= 3 and operands[0] in remap:
+            if operands[1] == _DEC_BINDING:
+                operands[2] = int(remap[operands[0]])
+            elif operands[1] == _DEC_DESCRIPTOR_SET:
+                operands[2] = 0
+        out.append(((1 + len(operands)) << 16) | op)
+        out.extend(operands)
+    return struct.pack(f"<{len(out)}I", *out)
 
 
 # --- Khronos spirv-* tool wrappers ----------------------------------------------------------
@@ -756,13 +851,15 @@ def load_spirv(
     source: Union[bytes, bytearray, memoryview, str, Path],
     *,
     name: Optional[str] = None,
+    entry_point: Optional[str] = None,
     validate_layout: bool = True,
 ) -> "SpirvKernel":
     """Load SPIR-V from bytes or a ``.spv`` file and return a dispatchable kernel.
 
-    ``validate_layout=True`` (default) checks the module against the dispatcher's binding
-    contract up front so mismatches surface as :class:`SpirvLayoutError` instead of a
-    driver or validation-layer error at dispatch time.
+    ``entry_point`` selects which compute entry point to run when the module declares more
+    than one (defaults to the only one). ``validate_layout=True`` (default) rejects modules
+    the dispatcher cannot run — no compute entry point, or descriptors that are not storage
+    buffers — as :class:`SpirvLayoutError` instead of a driver error at dispatch time.
     """
     if isinstance(source, (str, Path)):
         path = Path(source)
@@ -770,15 +867,21 @@ def load_spirv(
         name = name or path.stem
     else:
         data = bytes(source)
-    return SpirvKernel(data, name=name, validate_layout=validate_layout)
+    return SpirvKernel(data, name=name, entry_point=entry_point, validate_layout=validate_layout)
 
 
 class SpirvKernel:
     """A loaded SPIR-V compute module bound to vkCascade's zero-copy dispatch path.
 
-    Buffers are passed positionally and bound to descriptor set 0, bindings 0..N-1, in the
-    order the module declares them (see :attr:`info`). Push constants are raw bytes; the
-    module's expected size is ``info.push_constants.size``.
+    The native dispatcher builds its own descriptor set layout and names its pipeline entry
+    point ``main``, so this class normalizes the module before dispatching it: the selected
+    compute entry point is renamed to ``main``, descriptor sets are flattened into set 0, and
+    bindings are renumbered ``0..N-1`` in buffer order. That means modules from other tools
+    keep their own entry-point names, sets and binding numbers.
+
+    Buffers are passed positionally (ascending ``(set, binding)`` order) or by name /
+    ``(set, binding)`` through ``binding_map``. Push constants are raw bytes; the module's
+    expected size is ``info.push_constants.size``.
     """
 
     def __init__(
@@ -786,20 +889,108 @@ class SpirvKernel:
         spirv: Union[bytes, bytearray, memoryview],
         *,
         name: Optional[str] = None,
+        entry_point: Optional[str] = None,
         validate_layout: bool = True,
     ) -> None:
         self.spirv = bytes(spirv)
         self.name = name or "spirv_kernel"
         self.info = describe_spirv(self.spirv)
+        self._module: Optional[_Module] = None
+        self._normalized: Dict[Tuple[Tuple[int, int], ...], bytes] = {}
+        self.entry_point = self._select_entry_point(entry_point)
         if validate_layout:
-            check_dispatchable(self.info)
+            check_dispatchable(self.info, entry_point=self.entry_point)
+
+    def _select_entry_point(self, entry_point: Optional[str]) -> str:
+        compute = [e for e in self.info.entry_points if e.execution_model == "GLCompute"]
+        if not compute:
+            raise SpirvLayoutError(
+                "SPIR-V module has no GLCompute entry point; the dispatcher only runs compute shaders"
+            )
+        names = [e.name for e in compute]
+        if entry_point is None:
+            if len(compute) > 1:
+                raise SpirvLayoutError(
+                    f"SPIR-V module declares {len(compute)} compute entry points ({', '.join(names)}); "
+                    "select one with entry_point=..."
+                )
+            return names[0]
+        if entry_point not in names:
+            raise SpirvLayoutError(
+                f"no compute entry point named {entry_point!r}; available: {', '.join(names)}"
+            )
+        return entry_point
+
+    @property
+    def module(self) -> _Module:
+        if self._module is None:
+            self._module = _Module(self.spirv)
+        return self._module
+
+    def _resolve_binding_key(self, key: Any) -> SpirvBinding:
+        bindings = self.info.bindings
+        if isinstance(key, tuple) and len(key) == 2:
+            for b in bindings:
+                if (b.set, b.binding) == (int(key[0]), int(key[1])):
+                    return b
+            raise SpirvLayoutError(f"module declares no binding (set={key[0]}, binding={key[1]})")
+        if isinstance(key, int) and not isinstance(key, bool):
+            for b in bindings:
+                if b.set == 0 and b.binding == key:
+                    return b
+            raise SpirvLayoutError(f"module declares no binding {key} in descriptor set 0")
+        if isinstance(key, str):
+            matches = [b for b in bindings if b.name == key]
+            if not matches:
+                raise SpirvLayoutError(
+                    f"module declares no binding named {key!r} (names come from SPIR-V debug info)"
+                )
+            if len(matches) > 1:
+                raise SpirvLayoutError(f"binding name {key!r} is ambiguous; use (set, binding) keys")
+            return matches[0]
+        raise TypeError(
+            "binding_map keys must be a binding name, a binding number, or a (set, binding) "
+            f"tuple; got {type(key).__name__}"
+        )
+
+    def normalized_spirv(
+        self, bindings: Optional[Sequence[Tuple[int, int]]] = None
+    ) -> bytes:
+        """Return the module as the native dispatcher will see it.
+
+        ``bindings`` is the ``(set, binding)`` order the buffers will be bound in; it defaults
+        to the module's own order (ascending ``(set, binding)``). The result is cached per
+        order, and the original bytes are returned untouched when no rewrite is needed.
+        """
+        order: Tuple[Tuple[int, int], ...] = (
+            tuple((int(s), int(b)) for s, b in bindings)
+            if bindings is not None
+            else tuple((b.set, b.binding) for b in self.info.bindings)
+        )
+        cached = self._normalized.get(order)
+        if cached is not None:
+            return cached
+
+        var_by_key = {(s, b): var_id for var_id, s, b, _sc in self.module.descriptor_vars()}
+        remap: Dict[int, int] = {}
+        for index, key in enumerate(order):
+            var_id = var_by_key.get(key)
+            if var_id is None:
+                raise SpirvLayoutError(f"module declares no binding (set={key[0]}, binding={key[1]})")
+            remap[var_id] = index
+
+        entry_id = self.module.entry_id(self.entry_point)
+        if entry_id is None:
+            raise SpirvLayoutError(f"entry point {self.entry_point!r} not found while normalizing")
+        data = _rewrite_module(self.spirv, entry_id, self.entry_point, remap)
+        self._normalized[order] = data
+        return data
 
     def __repr__(self) -> str:
-        entry = self.info.compute_entry
         return (
             f"SpirvKernel(name={self.name!r}, spirv={len(self.spirv)} bytes, "
-            f"entry={entry.name if entry else None!r}, local_size={self.info.local_size}, "
-            f"bindings={len(self.info.bindings)})"
+            f"entry={self.entry_point!r}, local_size={self.info.local_size}, "
+            f"bindings={[(b.set, b.binding) for b in self.info.bindings]})"
         )
 
     @property
@@ -826,6 +1017,7 @@ class SpirvKernel:
         grid: Union[int, Tuple[int, ...]] = (1, 1, 1),
         push_constants: Union[bytes, bytearray] = b"",
         spec_constants: Optional[Dict[int, Any]] = None,
+        binding_map: Optional[Dict[Any, Any]] = None,
         offsets: Optional[Sequence[int]] = None,
         required_subgroup_size: Optional[int] = None,
         require_full_subgroups: bool = False,
@@ -837,7 +1029,8 @@ class SpirvKernel:
         ----------
         buffers:
             GPU arrays (``vnp.ndarray``) or ``DeviceBuffer`` objects, one per declared
-            storage-buffer binding, in binding order.
+            storage-buffer binding, in ascending ``(set, binding)`` order. Ignored when
+            ``binding_map`` is given.
         grid:
             Workgroup counts ``gx`` or ``(gx, gy, gz)``; see :meth:`groups_for`.
         push_constants:
@@ -845,15 +1038,42 @@ class SpirvKernel:
             padded to a 4-byte multiple.
         spec_constants:
             ``{constant_id: value}`` specialization constants (see ``info.spec_constants``).
+        binding_map:
+            ``{key: buffer}`` to bind buffers by name (when the compiler emitted SPIR-V debug
+            info), by binding number in set 0, or by ``(set, binding)`` tuple. Every declared
+            binding must appear exactly once; the module is normalized so the buffers can sit
+            at any sets and binding numbers the shader chose.
         """
-        from ._backend import dispatch_spv_gpu
+        declared = self.info.bindings
+        if binding_map is None:
+            ordered = list(declared)
+            bufs = list(buffers)
+            if len(bufs) != len(ordered):
+                raise ValueError(
+                    f"{self.name} declares {len(ordered)} storage-buffer binding(s) "
+                    f"({[(b.set, b.binding) for b in ordered]}), got {len(bufs)} buffer(s); "
+                    "pass binding_map={...} to bind by name or (set, binding)"
+                )
+        else:
+            resolved: Dict[Tuple[int, int], Any] = {}
+            for key, buf in binding_map.items():
+                b = self._resolve_binding_key(key)
+                binding_key = (b.set, b.binding)
+                if binding_key in resolved:
+                    raise SpirvLayoutError(
+                        f"binding (set={b.set}, binding={b.binding}) was supplied more than once"
+                    )
+                resolved[binding_key] = buf
+            missing = [(b.set, b.binding) for b in declared if (b.set, b.binding) not in resolved]
+            if missing:
+                raise SpirvLayoutError(
+                    f"{self.name}: no buffer supplied for binding(s) {missing}; declared bindings "
+                    f"are {[(b.set, b.binding) for b in declared]}"
+                )
+            ordered = sorted(declared, key=lambda b: (b.set, b.binding))
+            bufs = [resolved[(b.set, b.binding)] for b in ordered]
 
-        declared = len(self.info.bindings)
-        if len(buffers) != declared:
-            raise ValueError(
-                f"{self.name} declares {declared} storage-buffer binding(s) "
-                f"({[b.binding for b in self.info.bindings]}), got {len(buffers)} buffer(s)"
-            )
+        spv = self.normalized_spirv([(b.set, b.binding) for b in ordered])
 
         pc = bytes(push_constants)
         needed = self.push_constant_size
@@ -874,9 +1094,11 @@ class SpirvKernel:
         else:
             raise ValueError(f"grid must be an int or a 2/3-tuple, got {grid!r}")
 
+        from ._backend import dispatch_spv_gpu
+
         dispatch_spv_gpu(
-            self.spirv,
-            list(buffers),
+            spv,
+            bufs,
             pc,
             g,
             offsets,

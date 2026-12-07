@@ -106,7 +106,9 @@ spv_bytes = my_kernel.to_spirv()            # take a @vnp.kernel to C++ / Rust
 
 - `describe_spirv` is pure Python: entry points, workgroup size, descriptor bindings, push-constant layout and specialization constants.
 - `validate_spirv`, `disassemble_spirv` and `optimize_spirv` wrap `spirv-val`, `spirv-dis` and `spirv-opt` when they are installed.
-- `load_spirv` checks the dispatcher's contract up front: one compute entry point named `main`, descriptor set 0, storage buffers at bindings `0..N-1` with no gaps, and at most one push-constant block.
+- `load_spirv` **normalizes** the module for the native dispatcher: the selected compute entry point is renamed to `main`, descriptor sets are flattened into set 0, and bindings are renumbered in buffer order. Shaders keep their own entry-point names, sets and binding numbers, and `kernel.normalized_spirv()` returns the rewritten bytes.
+- Buffers are passed positionally in ascending `(set, binding)` order, or bound by name or `(set, binding)` with `binding_map=`; `entry_point=` picks between several compute entry points.
+- Still rejected up front: modules with no compute entry point, and descriptors that are not storage buffers (uniform buffers, images, samplers).
 - Names in the report depend on the compiler emitting SPIR-V debug info (`OpName`).
 
 ---

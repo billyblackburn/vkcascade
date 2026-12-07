@@ -31,6 +31,17 @@ void main() {
 }
 """
 
+_GAP_GLSL = """#version 450
+layout(local_size_x = 64) in;
+layout(set = 0, binding = 0) buffer Out { float out_data[]; };
+layout(set = 0, binding = 2) buffer In { float in_data[]; };
+layout(push_constant) uniform Params { float scale; uint n; };
+void main() {
+    uint i = gl_GlobalInvocationID.x;
+    if (i < n) out_data[i] = in_data[i] * scale;
+}
+"""
+
 _SAMPLER_GLSL = """#version 450
 layout(local_size_x = 64) in;
 layout(set = 0, binding = 0) uniform sampler2D tex;
@@ -79,14 +90,17 @@ def _str_words(text):
     return list(struct.unpack(f"<{len(raw) // 4}I", raw))
 
 
-def _handbuilt_module(binding=0, descriptor_set=0):
+def _handbuilt_module(binding=0, descriptor_set=0, entry="main", extra_entry=None):
     """Minimal hand-assembled SPIR-V 1.5 compute module (no compiler needed)."""
     words = [0x07230203, 0x00010500, 0, 32, 0]
     words += _inst(17, 1)  # OpCapability Shader
     words += _inst(10, *_str_words("SPV_KHR_storage_buffer_storage_class"))  # OpExtension
     words += _inst(14, 0, 1)  # OpMemoryModel Logical GLSL450
-    words += _inst(15, 5, 1, *_str_words("main"))  # OpEntryPoint GLCompute %1 "main"
+    words += _inst(15, 5, 1, *_str_words(entry))  # OpEntryPoint GLCompute %1 "<entry>"
     words += _inst(16, 1, 17, 64, 1, 1)  # OpExecutionMode %1 LocalSize 64 1 1
+    if extra_entry:
+        words += _inst(15, 5, 20, *_str_words(extra_entry))  # second compute entry point
+        words += _inst(16, 20, 17, 32, 1, 1)
     words += _inst(19, 2)  # %2 = OpTypeVoid
     words += _inst(33, 3, 2)  # %3 = OpTypeFunction %2
     words += _inst(22, 4, 32)  # %4 = OpTypeFloat 32
@@ -146,14 +160,42 @@ def test_describe_rejects_non_spirv_and_big_endian():
         vnp.describe_spirv(big_endian)
 
 
-def test_layout_contract_rejects_gaps_and_other_sets():
-    with pytest.raises(SpirvLayoutError, match="no gaps"):
-        vnp.load_spirv(_handbuilt_module(binding=2))
-    with pytest.raises(SpirvLayoutError, match="descriptor set 0 only"):
-        vnp.load_spirv(_handbuilt_module(descriptor_set=1))
-    # Inspection still works when the contract check is disabled.
-    kernel = vnp.load_spirv(_handbuilt_module(binding=2), validate_layout=False)
-    assert kernel.info.bindings[0].binding == 2
+def test_arbitrary_bindings_and_sets_are_normalized():
+    kernel = vnp.load_spirv(_handbuilt_module(binding=2, descriptor_set=1), name="odd")
+    assert [(b.set, b.binding) for b in kernel.info.bindings] == [(1, 2)]
+
+    normalized = vnp.describe_spirv(kernel.normalized_spirv())
+    assert [(b.set, b.binding) for b in normalized.bindings] == [(0, 0)]
+    assert normalized.compute_entry.name == "main"
+    # A module that already matches the dispatcher is passed through untouched.
+    plain = _handbuilt_module()
+    assert vnp.load_spirv(plain).normalized_spirv() == plain
+
+
+def test_entry_point_selection_and_rename():
+    spv = _handbuilt_module(entry="computeMain")
+    kernel = vnp.load_spirv(spv)  # single compute entry point: selected automatically
+    assert kernel.entry_point == "computeMain"
+    assert vnp.describe_spirv(kernel.normalized_spirv()).compute_entry.name == "main"
+
+    with pytest.raises(SpirvLayoutError, match="no compute entry point named"):
+        vnp.load_spirv(spv, entry_point="nope")
+
+
+def test_multiple_entry_points_require_a_name():
+    spv = _handbuilt_module(entry="first", extra_entry="second")
+    with pytest.raises(SpirvLayoutError, match="compute entry points"):
+        vnp.load_spirv(spv)
+
+    kernel = vnp.load_spirv(spv, entry_point="second")
+    assert kernel.entry_point == "second"
+    names = [e.name for e in vnp.describe_spirv(kernel.normalized_spirv()).entry_points]
+    assert "main" in names and "first" in names
+
+
+def test_non_storage_buffer_descriptors_are_rejected():
+    with pytest.raises(SpirvLayoutError, match="UniformConstant"):
+        vnp.load_spirv(vnp.compile_glsl(_SAMPLER_GLSL, target_env="vulkan1.2"))
 
 
 # --- compile / describe / dispatch -----------------------------------------------------------
@@ -200,6 +242,42 @@ def test_dispatch_argument_validation():
         kernel[1](out, a, push_constants=b"\x00\x00\x00\x00")
 
 
+def test_dispatch_with_binding_gap_and_binding_map():
+    spv = vnp.compile_glsl(_GAP_GLSL, target_env="vulkan1.2")
+    kernel = vnp.load_spirv(spv, name="gap")
+    assert [(b.set, b.binding) for b in kernel.info.bindings] == [(0, 0), (0, 2)]
+
+    n = 128
+    a_np = np.arange(n, dtype=np.float32)
+    a = vnp.array(a_np)
+    out = vnp.zeros((n,), dtype=np.float32)
+
+    # Positional buffers in declared order work even though binding 1 is missing.
+    kernel[kernel.groups_for(n)](out, a, push_constants=struct.pack("<fI", 2.0, n))
+    np.testing.assert_allclose(out.to_numpy(), a_np * 2.0, atol=1e-5)
+
+    # The same module bound explicitly by (set, binding), in any dict order.
+    out2 = vnp.zeros((n,), dtype=np.float32)
+    kernel[kernel.groups_for(n)](
+        push_constants=struct.pack("<fI", 3.0, n),
+        binding_map={(0, 2): a, (0, 0): out2},
+    )
+    np.testing.assert_allclose(out2.to_numpy(), a_np * 3.0, atol=1e-5)
+
+    with pytest.raises(SpirvLayoutError, match="no buffer supplied"):
+        kernel[1](push_constants=struct.pack("<fI", 1.0, 1), binding_map={(0, 0): out})
+    with pytest.raises(SpirvLayoutError, match="no binding"):
+        kernel[1](
+            push_constants=struct.pack("<fI", 1.0, 1),
+            binding_map={(0, 0): out, (0, 2): a, (0, 5): out},
+        )
+    with pytest.raises(SpirvLayoutError, match="more than once"):
+        kernel[1](
+            push_constants=struct.pack("<fI", 1.0, 1),
+            binding_map={(0, 0): out, (0, 2): a, 0: out},  # (0, 0) and 0 are the same binding
+        )
+
+
 def test_spec_constants_are_reported_and_applied():
     n = 256
     a_np = np.arange(n, dtype=np.float32)
@@ -215,12 +293,6 @@ def test_spec_constants_are_reported_and_applied():
         out, a, push_constants=struct.pack("<I", n), spec_constants={0: 3.0}
     )
     np.testing.assert_allclose(out.to_numpy(), a_np * 3.0, atol=1e-5)
-
-
-def test_sampler_binding_is_rejected_with_a_clear_message():
-    spv = vnp.compile_glsl(_SAMPLER_GLSL, target_env="vulkan1.2")
-    with pytest.raises(SpirvLayoutError, match="UniformConstant"):
-        vnp.load_spirv(spv)
 
 
 def test_kernel_to_spirv_roundtrip(tmp_path):
