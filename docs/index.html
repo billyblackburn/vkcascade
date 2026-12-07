@@ -771,6 +771,14 @@
       opacity: 0.55;
     }
     .mission-beliefs strong { color: var(--vk-text); }
+    .mission-note {
+      margin: 14px 0 0;
+      padding-top: 12px;
+      border-top: 1px dashed var(--vk-border);
+      font-size: 13px;
+      line-height: 1.6;
+      color: var(--vk-muted);
+    }
     .mission-quote { border-left: 2px solid var(--vk-border); padding-left: 16px; }
     .mission-quote blockquote {
       margin: 0 0 8px;
@@ -1060,6 +1068,7 @@
               <li><strong>Understanding over deference.</strong> Every claim in the book is a notebook you can run, measure and change.</li>
               <li><strong>Honest results.</strong> Classical methods often win, a GPU is not always faster, and small models teach more than leaderboards.</li>
             </ul>
+            <p class="mission-note">None of this is a toy stack. AMD's kernel driver is now one of the largest drivers in the Linux kernel, Mesa's Vulkan drivers are among the largest pieces of the user-space graphics stack, and Valve has funded much of that work for the Steam Deck &mdash; the same stack that runs Dota 2, and the one almost every number in this book was measured on.</p>
           </div>
           <aside class="mission-quote">
             <blockquote>&ldquo;The goal is not to admire the models. It is to be able to open them.&rdquo;</blockquote>
