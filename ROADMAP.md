@@ -43,15 +43,12 @@ The project is organized into three pillars covering the full spectrum of GPU-ac
 - [x] **Foundations:** *The Perceptron* (5 logic gates + `XOR` wall) and *Multi-Layer Perceptrons* (solving `XOR`, `GELU`, 3-to-8B LLM parameter ladder).
 - [x] **Deep Learning & Classical ML (`vktorch` & `vklearn`):** Fused SPIR-V `Conv1d`, `Conv2d`, `MaxPool2d`, `LayerNorm`, `RMSNorm`, `SwiGLU`, `RoPE`, `Softmax`, `CrossEntropy`, `embedding_backward`, `KVCache`, `LoRALinear`, plus `XGBRegressor` / `XGBClassifier` (`packages/vklearn/xgb.py`).
 
-### Completed ML & Deep Learning Domains (8 Live)
+### Completed ML & Deep Learning Domains (5 Live)
 - [x] **Tabular Data (California Housing):** `$69.6k` Linear → `$52.7k` GPU KNN → **`$46.9k` `XGBRegressor`** (`R² = 0.837`) vs. **`$47.9k` `HousingResNet`** (`R² = 0.830`).
 - [x] **Image Data / Computer Vision (Fashion-MNIST):** `81.50%` → `86.45%` PCA + Sobel/HOG vs. **`87.45%` `FashionCNN`** (100% VRAM SPIR-V `im2col`/`col2im`).
 - [x] **Vector & Text Data / NLP (BBC News):** `97.30%` TF-IDF + RAG vs. **`97.53%` 64-D Neural Embeddings** + **Hybrid BM25/RRF** + **Voronoi `IVFIndex`**.
-- [x] **Time-Series Data (277-Yr Solar Sunspots):** `35.39` Classical Ridge vs. **`34.56` `SolarForecasterNet`** (`R² = 0.752`).
 - [x] **Graph & Network Data (Karate Club & Cora Citations):** `100%` Karate Club, `85.50%` Cora Label Prop vs. **`87.35%` 2-Layer `GCN`** (`1.6s` on GPU) over zero-copy `vksparse` CSR buffers.
-- [x] **Geospatial Data (Real USGS Earthquakes):** `77.90%` → `83.29%` Spherical + GPU `DBSCAN` + GBDT vs. **`84.42%` Fourier `GeoSeismicNet`**.
 - [x] **Sequence & Language / LLMs (BBC News & Mini-Llama):** `7.67` Trigram Perplexity vs. **`5.14` `BBCMiniLlama`** (`RoPE`, `SwiGLU`, `KVCache`, **`0.00 MB/step`** H2D/D2H).
-- [x] **3D Point Cloud Data (12k 3D Stars & LiDAR Geometry):** GPU spherical-to-Cartesian transforms, 3D *k*-NN covariance eigen-shapes & 3D `DBSCAN` vs. permutation-invariant **`PointNet`** in `vktorch`.
 
 ### Remaining ML & Deep Learning
 - [ ] **Mixed-Precision (`FP16`/`BF16`) Training & Gradient Accumulation** in `vktorch`.
@@ -64,6 +61,7 @@ The project is organized into three pillars covering the full spectrum of GPU-ac
 ### Completed Domains & Toolkits
 - [x] **Interactive Online Book Infrastructure ([`docs/`](docs/)):** Responsive typography, Reader Mode collapsible code cells, **106-term interactive Glossary** ([`docs/glossary.html`](docs/glossary.html)), **searchable API Docs** ([`docs/reference.html`](docs/reference.html) — **20 packages**), and Vulkan Vivid playgrounds (`vkcolorcet`, `vkholoviews`, `vkgeoviews`, `vkplot`, `vkpanel`).
 - [x] **Dataframes, Search, Graphs, Spatial, Signal & Rendering Toolkits:** `vkpandas`, `vkvec`, `vkgraph`, `vktime`, `vkspatial` (`BarnesHut3D`), `vkvis`, `vkastro`, `vkshader`.
+- [x] **Earth, Sky & 3D Science Domains:** USGS Earthquakes (`77.90%` → `83.29%` spherical + GPU `DBSCAN` + GBDT vs. **`84.42%`** Fourier `GeoSeismicNet`), 277-yr SILSO Sunspots (`35.39` Ridge vs. **`34.56`** `SolarForecasterNet`, `R² = 0.752`), and 12k Gaia Stars / LiDAR geometry (3D *k*-NN eigen-shapes & `DBSCAN` vs. permutation-invariant **`PointNet`**).
 - [x] **Genomics & Bioinformatics / DNA Sequences (`vkbio`):** GPU *k*-mer spectra (`cub.radix_sort` + `run_length_encode`), zero-copy batched Smith-Waterman alignment (`3.08 ms` for 6,380 pairs, `0.00 MB` H2D/D2H), and DeepBind 1D-CNN motif discovery (`vktorch.nn.Conv1d`, **`95.30%`** peak accuracy on UCI primate splice-junction DNA).
 - [x] **Quantum Computing / Complex Statevectors (`vkquantum`):** *Qubits & Quantum Gates* foundation + Complex64 SPIR-V statevector simulator (up to 22+ qubits in VRAM, `0.00 MB` host transfers during circuits), QFT, 14-qubit Grover's Search (`99.99%` in 100 steps), and **VQE** solving the $H_2$ molecular dissociation curve to chemical accuracy (`< 1.6 mHa`).
 
