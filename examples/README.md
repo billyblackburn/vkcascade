@@ -25,6 +25,10 @@ Write real GPU compute kernels in plain Python (`@vnp.kernel` → GLSL 450 → S
 - [`puzzle_01b_workgroup_sizes.ipynb`](00_vulkan_gpu_puzzles/puzzle_01b_workgroup_sizes.ipynb)
 - [`puzzle_02_zip.ipynb`](00_vulkan_gpu_puzzles/puzzle_02_zip.ipynb)
 
+## Under the Hood · SPIR-V Anatomy & the Khronos Toolchain (`00_systems/`)
+Read, validate, optimize and dispatch SPIR-V from any toolchain — and take a `@vnp.kernel` out as a `.spv`:
+- [`spirv_anatomy_and_toolchain.ipynb`](00_systems/spirv_anatomy_and_toolchain.ipynb)
+
 ## Bonus Labs (`bonus_labs/`)
 - **[`bonus_labs/vram_profiling_and_oom.ipynb`](bonus_labs/vram_profiling_and_oom.ipynb)** — Featured Bonus Chapter: Vulkan VRAM profiling (`memory_info`, `profile_memory`, `memory_summary`, `empty_cache`), 2.0 GB staircase, & triggering/catching a real Vulkan `ErrorOutOfDeviceMemory`!
 - **`bonus_labs/package_demos/`** — Focused demos for `vknumpy`, `vkpandas`, `vkscipy`, `vkplot`, `vkpanel`, `vkcolorcet`, `vkshader`, `vkspatial`, `vkgeoviews`, and `vkvis`.

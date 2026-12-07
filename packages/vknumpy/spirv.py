@@ -704,6 +704,17 @@ def check_dispatchable(info: SpirvInfo, *, entry_point: Optional[str] = None) ->
             f"{label} uses storage class {b.storage_class}, which the SPIR-V dispatcher cannot bind"
         )
 
+    seen: Dict[Tuple[int, int], SpirvBinding] = {}
+    for b in info.bindings:
+        key = (b.set, b.binding)
+        if key in seen:
+            raise SpirvLayoutError(
+                f"module declares two descriptors at (set={b.set}, binding={b.binding}): "
+                f"{seen[key].storage_class} {seen[key].name or '<unnamed>'} and "
+                f"{b.storage_class} {b.name or '<unnamed>'}; a Vulkan descriptor set cannot hold both"
+            )
+        seen[key] = b
+
 
 def _str_words(text: str) -> List[int]:
     raw = text.encode("utf-8") + b"\x00"

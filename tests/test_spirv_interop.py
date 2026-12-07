@@ -90,7 +90,7 @@ def _str_words(text):
     return list(struct.unpack(f"<{len(raw) // 4}I", raw))
 
 
-def _handbuilt_module(binding=0, descriptor_set=0, entry="main", extra_entry=None):
+def _handbuilt_module(binding=0, descriptor_set=0, entry="main", extra_entry=None, duplicate=False):
     """Minimal hand-assembled SPIR-V 1.5 compute module (no compiler needed)."""
     words = [0x07230203, 0x00010500, 0, 32, 0]
     words += _inst(17, 1)  # OpCapability Shader
@@ -113,6 +113,11 @@ def _handbuilt_module(binding=0, descriptor_set=0, entry="main", extra_entry=Non
     words += _inst(5, 8, *_str_words("Out"))  # OpName %8 "Out"
     words += _inst(71, 8, 34, descriptor_set)  # OpDecorate %8 DescriptorSet
     words += _inst(71, 8, 33, binding)  # OpDecorate %8 Binding
+    if duplicate:
+        words += _inst(59, 7, 13, 12)  # %13 = a second StorageBuffer variable...
+        words += _inst(5, 13, *_str_words("In"))
+        words += _inst(71, 13, 34, descriptor_set)  # ...claiming the same (set, binding)
+        words += _inst(71, 13, 33, binding)
     words += _inst(30, 9, 4)  # %9 = OpTypeStruct %4  (push-constant block)
     words += _inst(71, 9, 2)  # OpDecorate %9 Block
     words += _inst(72, 9, 0, 35, 0)  # OpMemberDecorate %9 0 Offset 0
@@ -196,6 +201,11 @@ def test_multiple_entry_points_require_a_name():
 def test_non_storage_buffer_descriptors_are_rejected():
     with pytest.raises(SpirvLayoutError, match="UniformConstant"):
         vnp.load_spirv(vnp.compile_glsl(_SAMPLER_GLSL, target_env="vulkan1.2"))
+
+
+def test_duplicate_descriptors_are_rejected():
+    with pytest.raises(SpirvLayoutError, match="two descriptors at"):
+        vnp.load_spirv(_handbuilt_module(duplicate=True))
 
 
 # --- compile / describe / dispatch -----------------------------------------------------------

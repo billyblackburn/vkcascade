@@ -7,7 +7,7 @@
 [![CI](https://github.com/billyblackburn/vkcascade/actions/workflows/ci.yml/badge.svg)](https://github.com/billyblackburn/vkcascade/actions/workflows/ci.yml)
 
 > **Read the Interactive Online Book:** **[https://billyblackburn.github.io/vkcascade/](https://billyblackburn.github.io/vkcascade/)**  
-> **[Vulkan GPU Puzzles](https://billyblackburn.github.io/vkcascade/chapters/00_vulkan_gpu_puzzles.html)** &nbsp;|&nbsp; **[API Reference (20 Packages)](https://billyblackburn.github.io/vkcascade/reference.html)** &nbsp;|&nbsp; **[Interactive Glossary](https://billyblackburn.github.io/vkcascade/glossary.html)** &nbsp;|&nbsp; **[GPU Benchmarks](https://billyblackburn.github.io/vkcascade/chapters/bonus_gpu_benchmarks.html)** &nbsp;|&nbsp; **[Roadmap](ROADMAP.md)**
+> **[Vulkan GPU Puzzles](https://billyblackburn.github.io/vkcascade/chapters/00_vulkan_gpu_puzzles.html)** &nbsp;|&nbsp; **[SPIR-V Anatomy & the Khronos Toolchain](https://billyblackburn.github.io/vkcascade/chapters/00_spirv_toolchain.html)** &nbsp;|&nbsp; **[API Reference (20 Packages)](https://billyblackburn.github.io/vkcascade/reference.html)** &nbsp;|&nbsp; **[Interactive Glossary](https://billyblackburn.github.io/vkcascade/glossary.html)** &nbsp;|&nbsp; **[GPU Benchmarks](https://billyblackburn.github.io/vkcascade/chapters/bonus_gpu_benchmarks.html)** &nbsp;|&nbsp; **[Roadmap](ROADMAP.md)**
 
 `vkCascade` is a **cross-vendor Khronos Vulkan 1.3+** GPU computing toolkit (**20 Python packages** plus a Pythonic GPU kernel language targeting Khronos SPIR-V through GLSL or Slang) paired with an interactive, follow-along online book. Everything runs live on the Vulkan GPU you already own — **Steam Deck, AMD APUs/Radeon, Intel Arc/iGPU, NVIDIA, or Apple Silicon (MoltenVK)**.
 
@@ -120,7 +120,7 @@ Both the toolkit ([`packages/`](packages/) · [API Docs](https://billyblackburn.
 ### 1. GPU Systems & Custom Kernels
 - **Kernel Compilation & Graph Fusion:** `@vnp.kernel` (Python AST &rarr; GLSL/Slang &rarr; SPIR-V), lazy kernel fusion (`with vnp.fuse():`), async batching (`with vnp.batch():`), and persistent `vnp.Graph` (`ggml_cgraph`).
 - **Parallel Primitives & Linear Algebra (`vknumpy`, `vkscipy.sparse`):** Blocked BLAS/`cuSOLVER`-style `vknumpy.linalg` (`cholesky`, `qr`, `lu_factor`, Jacobi `eigh`, `svd_lowrank`), `vknumpy.cub` (`scan`, LSD `radix_sort`, `reduce_by_key`, `histogram_even`), and zero-copy CSR SpMV/SpMM/SpGEMM & iterative solvers (`cg`, `pcg`, `bicgstab`).
-- **Hands-On Systems Labs & Benchmarks ([`benchmarks/`](benchmarks/)):** [Vulkan GPU Puzzles](https://billyblackburn.github.io/vkcascade/chapters/00_vulkan_gpu_puzzles.html), [Vulkan VRAM Profiling & OOM](https://billyblackburn.github.io/vkcascade/chapters/bonus_vram_profiling.html) (`2M rows/s`), and reproducible Vulkan 1.4 vs. 15 W strict-FP32 benchmarks.
+- **Hands-On Systems Labs & Benchmarks ([`benchmarks/`](benchmarks/)):** [Vulkan GPU Puzzles](https://billyblackburn.github.io/vkcascade/chapters/00_vulkan_gpu_puzzles.html), [SPIR-V Anatomy & the Khronos Toolchain](https://billyblackburn.github.io/vkcascade/chapters/00_spirv_toolchain.html), [Vulkan VRAM Profiling & OOM](https://billyblackburn.github.io/vkcascade/chapters/bonus_vram_profiling.html) (`2M rows/s`), and reproducible Vulkan 1.4 vs. 15 W strict-FP32 benchmarks.
 
 - **SPIR-V Interop (`vnp.spirv`):** Load and dispatch SPIR-V from any toolchain (`load_spirv`), export kernels for C++/Rust (`kernel.to_spirv()`, `compile_glsl`), and inspect or check modules (`describe_spirv`, `validate_spirv`, `disassemble_spirv`, `optimize_spirv`).
 
