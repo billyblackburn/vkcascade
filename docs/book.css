@@ -413,9 +413,9 @@ body.jp-Notebook {
 
 .vkbook-nav a.vk-nav-brand img,
 .top-nav a.vk-nav-brand img {
-  height: 24px !important;
+  height: 38px !important;
   width: auto !important;
-  max-width: 56px !important;
+  max-width: 96px !important;
   display: block !important;
 }
 

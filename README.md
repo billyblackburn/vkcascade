@@ -2,14 +2,14 @@
   <img src="docs/assets/vkcascade-logo.png" alt="vkCascade" width="380" />
 </p>
 
-# `vkcascade` — Hands-On GPU Computing in Python with Khronos Vulkan, SPIR-V, GLSL & Slang
+# `vkCascade` — Hands-On GPU Computing in Python with Khronos Vulkan, SPIR-V, GLSL & Slang
 
 [![CI](https://github.com/billyblackburn/vkcascade/actions/workflows/ci.yml/badge.svg)](https://github.com/billyblackburn/vkcascade/actions/workflows/ci.yml)
 
 > **Read the Interactive Online Book:** **[https://billyblackburn.github.io/vkcascade/](https://billyblackburn.github.io/vkcascade/)**  
 > **[Vulkan GPU Puzzles](https://billyblackburn.github.io/vkcascade/chapters/00_vulkan_gpu_puzzles.html)** &nbsp;|&nbsp; **[API Reference (20 Packages)](https://billyblackburn.github.io/vkcascade/reference.html)** &nbsp;|&nbsp; **[Interactive Glossary](https://billyblackburn.github.io/vkcascade/glossary.html)** &nbsp;|&nbsp; **[GPU Benchmarks](https://billyblackburn.github.io/vkcascade/chapters/bonus_gpu_benchmarks.html)** &nbsp;|&nbsp; **[Roadmap](ROADMAP.md)**
 
-`vkcascade` is a **cross-vendor Khronos Vulkan 1.3+** GPU computing toolkit (**20 Python packages** plus a Pythonic GPU kernel language targeting Khronos SPIR-V through GLSL or Slang) paired with an interactive, follow-along online book. Everything runs live on the Vulkan GPU you already own — **Steam Deck, AMD APUs/Radeon, Intel Arc/iGPU, NVIDIA, or Apple Silicon (MoltenVK)**.
+`vkCascade` is a **cross-vendor Khronos Vulkan 1.3+** GPU computing toolkit (**20 Python packages** plus a Pythonic GPU kernel language targeting Khronos SPIR-V through GLSL or Slang) paired with an interactive, follow-along online book. Everything runs live on the Vulkan GPU you already own — **Steam Deck, AMD APUs/Radeon, Intel Arc/iGPU, NVIDIA, or Apple Silicon (MoltenVK)**.
 
 ---
 
@@ -100,13 +100,13 @@ Both the toolkit ([`packages/`](packages/) · [API Docs](https://billyblackburn.
 
 ## Zero-Template Architecture
 
-**Why doesn't `vkcascade` balloon into hundreds of thousands of lines of C++ like PyTorch (ATen), NVIDIA RAPIDS (`cuDF`), or AMD `rocPRIM`?**
+**Why doesn't `vkCascade` balloon into hundreds of thousands of lines of C++ like PyTorch (ATen), NVIDIA RAPIDS (`cuDF`), or AMD `rocPRIM`?**
 
 Traditional GPU stacks rely heavily on **C++ template metaprogramming**: every data type, iterator, functor, and memory layout generates a fresh tree of compiled C++ templates across each layer — inflating compile times, binary sizes, and C++ ABI complexity.
 
-`vkcascade` takes the opposite path with a **zero-template C core** (~6,300 lines across `libvknumpy`, `libvkshader`, and `libvkspatial`). One thin `extern "C"` runtime handles Vulkan device setup, AMD VMA `VkBuffer` suballocation, and SPIR-V compute dispatch (`vkn_dispatch_spv`). Every higher layer — `vkpandas`, `vksparse`, `vkgraph`, `vktorch`, `vkscipy`, `vkbio`, `vkquantum`, and `@vnp.kernel` — lives in Python and compact GLSL/Slang &rarr; SPIR-V compute shaders sharing the exact same GPU `VkBuffer` handles **zero-copy**.
+`vkCascade` takes the opposite path with a **zero-template C core** (~6,300 lines across `libvknumpy`, `libvkshader`, and `libvkspatial`). One thin `extern "C"` runtime handles Vulkan device setup, AMD VMA `VkBuffer` suballocation, and SPIR-V compute dispatch (`vkn_dispatch_spv`). Every higher layer — `vkpandas`, `vksparse`, `vkgraph`, `vktorch`, `vkscipy`, `vkbio`, `vkquantum`, and `@vnp.kernel` — lives in Python and compact GLSL/Slang &rarr; SPIR-V compute shaders sharing the exact same GPU `VkBuffer` handles **zero-copy**.
 
-| Design Axis | Traditional Stacks (PyTorch, `cuDF`, `rocPRIM`) | `vkcascade` (Flat C ABI + SPIR-V) |
+| Design Axis | Traditional Stacks (PyTorch, `cuDF`, `rocPRIM`) | `vkCascade` (Flat C ABI + SPIR-V) |
 |---|---|---|
 | **Native Footprint & Builds** | Large C++/CUDA/HIP template hierarchies instantiated at compile time | Flat `extern "C"` Vulkan runtime (~6.3k lines); fast native rebuilds |
 | **Adding New Capabilities** | Requires new C++ wrappers, custom allocators, or recompiling extensions | Pure Python + `@vnp.kernel` / `.comp` shaders compiled via GLSL or Slang to SPIR-V |
