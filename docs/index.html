@@ -792,6 +792,12 @@
       font-weight: 700;
     }
     .howto-step strong { font-size: 13.5px; color: var(--vk-text-strong); }
+    .howto-step a.howto-link {
+      color: var(--vk-text-strong);
+      text-decoration: underline;
+      text-decoration-color: color-mix(in srgb, var(--vk-text-strong) 35%, transparent);
+      text-underline-offset: 2px;
+    }
     .howto-step p { margin: 0; font-size: 13px; color: var(--vk-muted); line-height: 1.5; }
     .howto-note { margin: 14px 0 0; font-size: 12.5px; color: var(--vk-muted); }
     @media (max-width: 720px) {
@@ -828,6 +834,7 @@
       </a>
 
       <nav class="header-nav" aria-label="Book sections">
+        <a href="#foundations">Foundations</a>
         <a href="#systems">Systems &amp; Kernels</a>
         <a href="#ml">ML &amp; Deep Learning</a>
         <a href="#domains">Data, Science &amp; Sim</a>
@@ -934,14 +941,13 @@
       </details>
     </section>
 
-
     <!-- How to read -->
     <section class="howto-strip" aria-label="How to read this book">
       <h2 class="howto-title">How to read this book</h2>
       <div class="howto-grid">
         <div class="howto-step">
           <span class="howto-num">1</span>
-          <strong>Foundations first</strong>
+          <strong><a class="howto-link" href="#foundations">Foundations</a> first</strong>
           <p>Perceptron &rarr; MLP, about 30 minutes. The only two chapters that build on each other.</p>
         </div>
         <div class="howto-step">
@@ -957,6 +963,45 @@
       </div>
       <p class="howto-note">No GPU? The prebuilt Colab wheel runs every notebook on a free T4, and the same code runs on a Steam Deck.</p>
     </section>
+
+    <!-- Foundations -->
+    <details class="pillar" id="foundations" open>
+      <summary class="sec-head pillar-head">
+        <div class="pillar-title">
+          <h2>Foundations</h2>
+          <p class="sec-sub">Two chapters, about 30 minutes: a single neuron, then a network that can bend space. The only pair in the book that builds on itself.</p>
+        </div>
+        <span class="pillar-meta">2 chapters &middot; start here</span>
+        <span class="pillar-chev" aria-hidden="true">&#9662;</span>
+      </summary>
+      <div class="pillar-body">
+<div class="two-col" style="margin-bottom:0;">
+        <a class="found-card" href="chapters/00_the_perceptron.html" style="--accent:var(--dom-foundations);">
+          <div class="found-top">
+            <span class="dom-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="6" r="2.5"/><circle cx="5" cy="18" r="2.5"/><circle cx="19" cy="12" r="3"/><line x1="7.5" y1="7" x2="16" y2="11"/><line x1="7.5" y1="17" x2="16" y2="13"/></svg>
+            </span>
+            <span class="meta-line">Foundations &middot; 5 Gates &rarr; XOR Wall</span>
+          </div>
+          <h3>The Perceptron</h3>
+          <p>Weighted votes (AND, OR, NOT, NAND, NOR), watching a straight line learn with <code>vklearn.Perceptron</code>, and running a smooth neuron on Vulkan GPU.</p>
+          <span class="card-link-cue">Read The Perceptron &rarr;</span>
+        </a>
+
+        <a class="found-card" href="chapters/00b_multi_layer_perceptron.html" style="--accent:var(--dom-timeseries);">
+          <div class="found-top">
+            <span class="dom-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="4" cy="7" r="2"/><circle cx="4" cy="17" r="2"/><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/><circle cx="20" cy="12" r="2.5"/><path d="M6 7l4-1.5M6 7l4 4.5M6 17l4-4.5M6 17l4 1.5M14 5.5l4 5.5M14 12h3.5M14 18.5l4-5.5"/></svg>
+            </span>
+            <span class="meta-line">Foundations &middot; XOR 100% &rarr; 8B LLMs</span>
+          </div>
+          <h3>Multi-Layer Perceptrons (MLPs)</h3>
+          <p>Solve XOR by hand, see why <code>GELU</code> prevents linear collapse, watch MLPs sculpt concentric circles, and trace the parameter ladder up to 8B LLMs.</p>
+          <span class="card-link-cue">Read MLPs &rarr;</span>
+        </a>
+      </div>
+      </div>
+    </details>
 
     <!-- Section 1: GPU Systems & Custom Kernels -->
     <details class="pillar" id="systems" open>
@@ -1053,37 +1098,13 @@
         <span class="pillar-chev" aria-hidden="true">&#9662;</span>
       </summary>
       <div class="pillar-body">
-      <div class="filter-bar" role="group" aria-label="Filter ML domains">
+      <div class="filter-bar" role="group" aria-label="Filter ML domains" style="margin-bottom:16px;">
         <button type="button" class="filter-btn" data-track="all" aria-pressed="true">All (5)</button>
         <button type="button" class="filter-btn" data-track="core" aria-pressed="false">Tabular &amp; Vision</button>
         <button type="button" class="filter-btn" data-track="lang" aria-pressed="false">Text, Graphs &amp; Seq</button>
       </div>
 
-      <div class="two-col" style="margin-bottom:18px;">
-        <a class="found-card" href="chapters/00_the_perceptron.html" style="--accent:var(--dom-foundations);">
-          <div class="found-top">
-            <span class="dom-icon" aria-hidden="true">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="6" r="2.5"/><circle cx="5" cy="18" r="2.5"/><circle cx="19" cy="12" r="3"/><line x1="7.5" y1="7" x2="16" y2="11"/><line x1="7.5" y1="17" x2="16" y2="13"/></svg>
-            </span>
-            <span class="meta-line">Foundations &middot; 5 Gates &rarr; XOR Wall</span>
-          </div>
-          <h3>The Perceptron</h3>
-          <p>Weighted votes (AND, OR, NOT, NAND, NOR), watching a straight line learn with <code>vklearn.Perceptron</code>, and running a smooth neuron on Vulkan GPU.</p>
-          <span class="card-link-cue">Read The Perceptron &rarr;</span>
-        </a>
-
-        <a class="found-card" href="chapters/00b_multi_layer_perceptron.html" style="--accent:var(--dom-timeseries);">
-          <div class="found-top">
-            <span class="dom-icon" aria-hidden="true">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="4" cy="7" r="2"/><circle cx="4" cy="17" r="2"/><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/><circle cx="20" cy="12" r="2.5"/><path d="M6 7l4-1.5M6 7l4 4.5M6 17l4-4.5M6 17l4 1.5M14 5.5l4 5.5M14 12h3.5M14 18.5l4-5.5"/></svg>
-            </span>
-            <span class="meta-line">Foundations &middot; XOR 100% &rarr; 8B LLMs</span>
-          </div>
-          <h3>Multi-Layer Perceptrons (MLPs)</h3>
-          <p>Solve XOR by hand, see why <code>GELU</code> prevents linear collapse, watch MLPs sculpt concentric circles, and trace the parameter ladder up to 8B LLMs.</p>
-          <span class="card-link-cue">Read MLPs &rarr;</span>
-        </a>
-      </div>
+      
 
       <div class="mod-grid" id="modality-grid">
         <!-- Tabular -->
@@ -1538,7 +1559,6 @@
       </div>
     </details>
 
-
     <!-- Scoreboard: every classical vs deep pair in one place -->
     <details class="pillar" id="scoreboard" open>
       <summary class="sec-head pillar-head">
@@ -1608,6 +1628,7 @@
         <code>pixi run setup &amp;&amp; pixi run build &amp;&amp; pixi run lab</code>.
       </div>
       <div>
+        <a href="#foundations">Foundations</a> &middot;
         <a href="#systems">Systems &amp; Kernels</a> &middot;
         <a href="#ml">ML &amp; Deep Learning</a> &middot;
         <a href="#domains">Data, Science &amp; Sim</a> &middot;
