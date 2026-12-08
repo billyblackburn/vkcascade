@@ -3,19 +3,19 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Hands-On GPU Computing in Python with Khronos Vulkan, SPIR-V, GLSL &amp; Slang — 20 Python packages, a Pythonic GPU kernel language targeting SPIR-V, interactive follow-along notebooks, and a 106-term glossary.">
-  <meta property="og:title" content="vkCascade — Hands-On GPU Computing in Python with Khronos Vulkan, SPIR-V, GLSL &amp; Slang">
-  <meta property="og:description" content="20 cross-vendor Khronos Vulkan GPU packages, a Pythonic GPU kernel language targeting SPIR-V through GLSL or Slang, and interactive follow-along notebooks across systems, machine learning and science.">
+  <meta name="description" content="vkCascade — Open-source GPU computing in Python via Khronos Vulkan, SPIR-V, GLSL &amp; Slang. Interactive notebooks, custom Python GPU kernels, ML/DL baselines, and scientific computing.">
+  <meta property="og:title" content="vkCascade — Open-Source GPU Computing in Python via Khronos Vulkan, SPIR-V, GLSL &amp; Slang">
+  <meta property="og:description" content="Cross-vendor Khronos Vulkan GPU computing in Python with zero-copy buffers, @vnp.kernel GLSL/Slang compilation to SPIR-V, and hands-on documentation.">
   <meta property="og:image" content="https://billyblackburn.github.io/vkcascade/assets/vkcascade-logo.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..600&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
-  <title>vkCascade — Hands-On GPU Computing in Python with Khronos Vulkan, SPIR-V, GLSL &amp; Slang</title>
+  <title>vkCascade — Open-Source GPU Computing in Python (Khronos Vulkan, SPIR-V, GLSL &amp; Slang)</title>
   <link rel="icon" type="image/png" href="assets/favicon.png">
   <link rel="stylesheet" href="docs.css">
   <script src="docs.js"></script>
   <style>
-    /* Sticky 3-Zone Top Bar */
+    /* Sticky Top Navigation */
     .site-header {
       position: sticky;
       top: 0;
@@ -32,7 +32,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 32px;
+      gap: 24px;
     }
     .brand {
       display: inline-flex;
@@ -50,7 +50,7 @@
     .header-nav {
       display: flex;
       align-items: center;
-      gap: 24px;
+      gap: 20px;
     }
     .header-nav a {
       color: var(--vk-muted);
@@ -94,70 +94,158 @@
       margin: 0 auto;
       padding: 28px 24px 72px;
     }
-    section[id], details[id] { scroll-margin-top: 92px; }
+    section[id] { scroll-margin-top: 92px; }
 
-    /* Atmospheric Hero */
+    /* Hero */
     .hero {
       position: relative;
       border-radius: 20px;
       border: 1px solid var(--vk-border);
       background-color: var(--vk-surface);
       background-image: var(--vk-hero-grad);
-      padding: 36px 38px 30px;
+      padding: 38px 40px 36px;
       overflow: hidden;
       box-shadow: var(--vk-shadow);
     }
     .hero-grid {
       display: grid;
-      grid-template-columns: minmax(0, 1.35fr) minmax(260px, 0.85fr);
+      grid-template-columns: minmax(0, 1.45fr) minmax(240px, 0.75fr);
       gap: 32px;
       align-items: center;
     }
-    .hero-kicker {
-      font-size: 13.5px;
-      font-weight: 600;
+    .hero-badge {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin: 0 0 16px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      border: 1px solid color-mix(in srgb, var(--vk-accent) 36%, var(--vk-border));
+      background: color-mix(in srgb, var(--vk-accent) 10%, var(--vk-surface-2));
       color: var(--vk-accent);
-      margin: 0 0 12px;
+      font-size: 13px;
+      font-weight: 600;
       letter-spacing: 0.01em;
     }
     .hero h1 {
-      font-size: clamp(28px, 3.6vw, 44px);
-      line-height: 1.13;
+      font-size: clamp(34px, 4.4vw, 52px);
+      line-height: 1.08;
       letter-spacing: -0.03em;
-      margin: 0 0 16px;
+      margin: 0 0 14px;
       color: var(--vk-text-strong);
-      max-width: 18ch;
-    }
-    .hero-gradient-text {
-      background: linear-gradient(110deg, var(--dom-tabular), var(--dom-image) 52%, var(--dom-vector));
-      -webkit-background-clip: text;
-      background-clip: text;
-      color: transparent;
     }
     .hero-sub {
       color: var(--vk-muted);
-      font-size: 16px;
+      font-size: 16.5px;
       line-height: 1.65;
       margin: 0 0 22px;
-      max-width: 58ch;
+      max-width: 62ch;
     }
-    .hero-sub strong {
+
+    /* Single Install Command */
+    .hero-install {
+      margin: 0 0 22px;
+      max-width: 540px;
+    }
+    .install-cmd-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 12px 10px 16px;
+      border-radius: 12px;
+      border: 1px solid var(--vk-border-strong);
+      background: var(--vk-code-bg);
+    }
+    .install-cmd-box code {
+      flex: 1;
+      min-width: 0;
+      font-size: 14px;
       color: var(--vk-text-strong);
+      overflow-x: auto;
+      white-space: nowrap;
+    }
+    .cmd-copy-btn {
+      flex-shrink: 0;
+      padding: 6px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--vk-border-strong);
+      background: var(--vk-surface-2);
+      color: var(--vk-text);
+      font-family: var(--vk-font-display);
+      font-size: 12.5px;
       font-weight: 600;
+      cursor: pointer;
+      transition: border-color 150ms ease, background-color 150ms ease, color 150ms ease;
     }
-    .hero-sub code {
-      background: var(--vk-inline-code-bg);
-      color: var(--vk-inline-code-fg);
-      padding: 2px 6px;
-      border-radius: 5px;
-      font-size: 0.88em;
+    .cmd-copy-btn:hover {
+      border-color: var(--vk-accent);
+      background: var(--vk-surface-hover);
+      color: var(--vk-text-strong);
     }
-    .hero-controls {
+    .cmd-copy-btn.copied {
+      border-color: var(--dom-vector);
+      color: var(--dom-vector);
+    }
+    .install-alt-link {
+      display: inline-block;
+      margin-top: 8px;
+      font-size: 13px;
+      color: var(--vk-muted);
+      text-decoration: none;
+    }
+    .install-alt-link:hover {
+      color: var(--vk-accent);
+      text-decoration: underline;
+    }
+
+    /* Hero CTAs */
+    .hero-actions {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 14px;
+      gap: 12px;
     }
+    .hero-btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 10px 18px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--vk-accent), var(--vk-accent-2));
+      color: #0b1020;
+      font-family: var(--vk-font-display);
+      font-size: 14.5px;
+      font-weight: 700;
+      text-decoration: none;
+      transition: transform 150ms cubic-bezier(0.16, 1, 0.3, 1), filter 150ms ease;
+    }
+    .hero-btn-primary:hover {
+      transform: translateY(-1px);
+      filter: brightness(1.07);
+    }
+    .hero-btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 10px 18px;
+      border-radius: 10px;
+      border: 1px solid var(--vk-border-strong);
+      background: var(--vk-surface-2);
+      color: var(--vk-text-strong);
+      font-family: var(--vk-font-display);
+      font-size: 14.5px;
+      font-weight: 600;
+      text-decoration: none;
+      transition: transform 150ms ease, border-color 150ms ease, background-color 150ms ease;
+    }
+    .hero-btn-secondary:hover {
+      transform: translateY(-1px);
+      border-color: var(--vk-accent);
+      background: var(--vk-surface-hover);
+    }
+
     .hero-visual {
       display: flex;
       align-items: center;
@@ -165,110 +253,93 @@
     }
     .hero-visual svg {
       width: 100%;
-      max-width: 340px;
+      max-width: 310px;
       height: auto;
       display: block;
     }
 
-    /* Zero-Template Architecture Strip (Linux open-source spec layout) */
-    .arch-strip {
-      margin-top: 26px;
-      padding-top: 22px;
-      border-top: 1px solid var(--vk-border);
+    /* Prose Cards: Why vkCascade & Learning in Public */
+    .prose-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 20px;
+      margin-top: 28px;
     }
-    .arch-strip-head {
+    .prose-card {
       display: flex;
-      flex-wrap: wrap;
-      align-items: baseline;
-      justify-content: space-between;
-      gap: 8px 20px;
-      margin-bottom: 8px;
+      flex-direction: column;
+      padding: 24px 26px;
+      border-radius: 18px;
+      border: 1px solid var(--vk-border);
+      background: var(--vk-surface);
     }
-    .arch-strip-title {
-      margin: 0;
-      font-family: var(--vk-font-display);
-      font-size: 16px;
+    .prose-card.wip-card {
+      border-color: color-mix(in srgb, var(--dom-bonus) 32%, var(--vk-border));
+      background-image: linear-gradient(160deg, color-mix(in srgb, var(--dom-bonus) 8%, transparent) 0%, transparent 55%);
+    }
+    .prose-eyebrow {
+      margin: 0 0 6px;
+      font-size: 11.5px;
       font-weight: 700;
-      letter-spacing: -0.015em;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--vk-accent);
+    }
+    .prose-card.wip-card .prose-eyebrow {
+      color: var(--dom-bonus);
+    }
+    .prose-card h2 {
+      margin: 0 0 12px;
+      font-size: clamp(20px, 1.9vw, 24px);
+      letter-spacing: -0.02em;
       color: var(--vk-text-strong);
     }
-    .arch-strip-meta {
-      font-family: var(--vk-font-mono);
-      font-size: 12.5px;
+    .prose-card p {
+      margin: 0 0 12px;
+      font-size: 14.8px;
+      line-height: 1.66;
       color: var(--vk-muted);
-      font-variant-numeric: tabular-nums;
     }
-    .arch-strip-lead {
-      margin: 0 0 18px;
-      font-size: 14.5px;
-      line-height: 1.6;
-      color: var(--vk-muted);
-      max-width: 78ch;
+    .prose-card p:last-of-type {
+      margin-bottom: 0;
     }
-    .arch-strip-lead code,
-    .arch-col code {
+    .prose-card code {
       background: var(--vk-inline-code-bg);
       color: var(--vk-inline-code-fg);
       padding: 1px 5px;
       border-radius: 4px;
       font-size: 0.88em;
     }
-    .arch-cols {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 20px;
-      padding-top: 16px;
-      border-top: 1px solid color-mix(in srgb, var(--vk-border) 75%, transparent);
+    .prose-link {
+      display: inline-block;
+      margin-top: auto;
+      padding-top: 14px;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--vk-accent);
+      text-decoration: none;
     }
-    .arch-col {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      min-width: 0;
-    }
-    .arch-col + .arch-col {
-      padding-left: 20px;
-      border-left: 1px solid color-mix(in srgb, var(--vk-border) 75%, transparent);
-    }
-    .arch-col-head {
-      display: flex;
-      align-items: baseline;
-      justify-content: space-between;
-      gap: 8px;
-      font-family: var(--vk-font-display);
-      font-size: 14px;
-      font-weight: 700;
-      color: var(--vk-text-strong);
-    }
-    .arch-col-tag {
-      font-family: var(--vk-font-mono);
-      font-size: 11.8px;
-      font-weight: 500;
-      color: var(--col-accent, var(--vk-accent));
-      white-space: nowrap;
-      font-variant-numeric: tabular-nums;
-    }
-    .arch-col p {
-      margin: 0;
-      font-size: 13.8px;
-      line-height: 1.56;
-      color: var(--vk-muted);
+    .prose-link:hover {
+      text-decoration: underline;
     }
 
-    /* Section Headers */
+    /* Explore the Docs Section */
+    .docs-section {
+      margin-top: 40px;
+    }
     .sec-head {
       display: flex;
       flex-wrap: wrap;
       align-items: flex-end;
       justify-content: space-between;
-      gap: 14px;
-      margin: 48px 0 18px;
+      gap: 12px;
+      margin: 0 0 18px;
       padding-bottom: 12px;
       border-bottom: 1px solid var(--vk-border);
     }
     .sec-head h2 {
       margin: 0;
-      font-size: clamp(21px, 2vw, 26px);
+      font-size: clamp(22px, 2vw, 27px);
       letter-spacing: -0.02em;
       color: var(--vk-text-strong);
     }
@@ -278,110 +349,34 @@
       color: var(--vk-muted);
       max-width: 68ch;
     }
-
-    /* Collapsible pillar sections (keeps the landing page short on phones) */
-    details.pillar > summary {
-      list-style: none;
-      cursor: pointer;
-      user-select: none;
-    }
-    details.pillar > summary::-webkit-details-marker { display: none; }
-    .pillar-head { align-items: center; }
-    .pillar-title { flex: 1 1 22ch; min-width: 0; }
-    .pillar-meta {
-      flex: 0 0 auto;
-      align-self: center;
-      padding: 4px 10px;
-      border: 1px solid var(--vk-border);
-      border-radius: 999px;
-      background: var(--vk-surface);
-      color: var(--vk-muted);
-      font-size: 12px;
-      font-weight: 600;
-      letter-spacing: 0.03em;
-      white-space: nowrap;
-    }
-    .pillar-chev {
-      flex: 0 0 auto;
-      align-self: center;
-      color: var(--vk-muted);
-      font-size: 13px;
-      transition: transform 0.18s ease;
-    }
-    details.pillar[open] > summary .pillar-chev { transform: rotate(180deg); }
-    .arch-strip-right {
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
-      margin-left: auto;
-    }
-    .pillar-body { margin-top: 4px; }
-    @media (max-width: 720px) {
-      details.pillar > summary.pillar-head .sec-sub { display: none; }
-      .arch-strip-meta { display: none; }
-      .pillar-meta { font-size: 11px; padding: 3px 8px; }
-    }
-
-    /* Filter Segmented Control */
-    .filter-bar {
-      display: inline-flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 4px;
-      padding: 4px;
-      border-radius: 11px;
-      background: var(--vk-surface);
-      border: 1px solid var(--vk-border);
-    }
-    .filter-btn {
-      padding: 7px 13px;
-      border: 0;
-      border-radius: 8px;
-      background: transparent;
-      color: var(--vk-muted);
-      font-family: var(--vk-font-body);
-      font-size: 13.5px;
-      font-weight: 600;
-      cursor: pointer;
-      white-space: nowrap;
-      flex-shrink: 0;
-      transition: background-color 150ms ease, color 150ms ease;
-    }
-    .filter-btn:hover {
-      color: var(--vk-text-strong);
-      background: var(--vk-surface-2);
-    }
-    .filter-btn[aria-pressed="true"] {
-      background: var(--vk-accent);
-      color: #0b1020;
-    }
-
-    /* Foundations 3-Column Grid */
-    .found-grid {
+    .docs-grid {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 16px;
     }
-    .found-card {
-      --accent: var(--dom-foundations);
+    .doc-card {
+      --accent: var(--vk-accent);
       display: flex;
       flex-direction: column;
       gap: 10px;
       text-decoration: none;
       color: inherit;
       background-color: var(--vk-surface);
-      background-image: linear-gradient(165deg, color-mix(in srgb, var(--accent) 13%, transparent) 0%, transparent 56%);
+      background-image: linear-gradient(165deg, color-mix(in srgb, var(--accent) 12%, transparent) 0%, transparent 56%);
       border: 1px solid color-mix(in srgb, var(--accent) 26%, var(--vk-border));
-      border-radius: 15px;
-      padding: 20px;
+      border-radius: 16px;
+      padding: 20px 22px;
       transition: transform 160ms cubic-bezier(0.16, 1, 0.3, 1), border-color 160ms ease, background-color 160ms ease;
     }
-    .found-card:hover {
+    a.doc-card:hover {
       transform: translateY(-2px);
       border-color: var(--accent);
       background-color: var(--vk-surface-hover);
     }
-    .found-top {
+    .doc-card-wide {
+      grid-column: span 2;
+    }
+    .doc-top {
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -400,28 +395,25 @@
       flex-shrink: 0;
     }
     .meta-line {
-      font-size: 12.5px;
+      font-size: 12.2px;
       font-weight: 600;
       color: var(--accent);
       font-variant-numeric: tabular-nums;
     }
-    .found-card h3 {
+    .doc-card h3 {
       margin: 2px 0 0;
       font-size: 18px;
       color: var(--vk-text-strong);
       line-height: 1.28;
     }
-    .found-card p {
+    .doc-card p {
       margin: 0;
-      font-size: 14.5px;
+      font-size: 14.3px;
       color: var(--vk-muted);
-      line-height: 1.55;
+      line-height: 1.56;
       flex: 1;
     }
-    .found-card code,
-    .mod-card code,
-    .feature-card code,
-    .arch-box code,
+    .doc-card code,
     .footer-note code {
       background: var(--vk-inline-code-bg);
       color: var(--vk-inline-code-fg);
@@ -435,273 +427,26 @@
       color: var(--accent);
       margin-top: 4px;
     }
-
-    /* 10 Domain Modalities 2-Column Colorful Grid */
-    .mod-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 18px;
-    }
-    .mod-card {
-      --accent: var(--dom-tabular);
+    .doc-inline-links {
       display: flex;
-      flex-direction: column;
-      background-color: var(--vk-surface);
-      background-image: linear-gradient(180deg, color-mix(in srgb, var(--accent) 11%, transparent) 0%, transparent 130px);
-      border: 1px solid color-mix(in srgb, var(--accent) 24%, var(--vk-border));
-      border-radius: 16px;
-      padding: 20px 22px 18px;
-      transition: transform 160ms cubic-bezier(0.16, 1, 0.3, 1), border-color 160ms ease;
+      flex-wrap: wrap;
+      gap: 10px 18px;
+      margin-top: 6px;
     }
-    .mod-card:hover {
-      border-color: color-mix(in srgb, var(--accent) 62%, var(--vk-border));
-    }
-    /* Collapsed domain cards: header row first, details on demand */
-    details.mod-card > summary.mod-head {
-      list-style: none;
-      cursor: pointer;
-      user-select: none;
-    }
-    details.mod-card > summary.mod-head::-webkit-details-marker { display: none; }
-    details.mod-card:not([open]) > summary.mod-head { margin-bottom: 0; }
-    .mod-count {
-      flex: 0 0 auto;
-      align-self: center;
-      padding: 3px 8px;
-      border: 1px solid var(--vk-border);
-      border-radius: 999px;
-      color: var(--vk-muted);
-      font-size: 11px;
-      font-weight: 600;
-      letter-spacing: 0.03em;
-      white-space: nowrap;
-    }
-    .mod-chev {
-      flex: 0 0 auto;
-      align-self: center;
-      color: var(--vk-muted);
-      font-size: 13px;
-      transition: transform 0.18s ease;
-    }
-    details.mod-card[open] > summary .mod-chev { transform: rotate(180deg); }
-    .mod-body { display: flex; flex-direction: column; flex: 1; }
-    @media (max-width: 720px) {
-      .mod-count { display: none; }
-    }
-    .mod-head {
-      display: flex;
-      align-items: flex-start;
-      gap: 13px;
-      margin-bottom: 10px;
-    }
-    .mod-title-wrap {
-      min-width: 0;
-      flex: 1;
-    }
-    .mod-meta {
-      font-size: 12.5px;
+    .doc-inline-links a {
+      font-size: 13.5px;
       font-weight: 600;
       color: var(--accent);
-      font-variant-numeric: tabular-nums;
-      margin-bottom: 3px;
-    }
-    .mod-card h3 {
-      margin: 0;
-      font-size: 18.5px;
-      color: var(--vk-text-strong);
-      line-height: 1.28;
-    }
-    .mod-desc {
-      margin: 0 0 14px;
-      font-size: 14.3px;
-      color: var(--vk-muted);
-      line-height: 1.56;
-    }
-    .mod-chapters {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 10px;
-      margin-top: auto;
-    }
-    .ch-link {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
       text-decoration: none;
-      color: inherit;
-      padding: 12px 13px;
-      border-radius: 11px;
-      background: var(--vk-surface-2);
-      border: 1px solid var(--vk-border);
-      transition: border-color 150ms ease, background-color 150ms ease, transform 150ms ease;
     }
-    .ch-link:hover {
-      border-color: var(--accent);
-      background: color-mix(in srgb, var(--accent) 10%, var(--vk-surface-2));
-      transform: translateY(-1px);
-    }
-    .ch-tag {
-      font-size: 11.8px;
-      font-weight: 700;
-      color: var(--accent);
-      font-variant-numeric: tabular-nums;
-    }
-    .ch-title {
-      font-family: var(--vk-font-display);
-      font-size: 14.5px;
-      font-weight: 700;
-      color: var(--vk-text-strong);
-      line-height: 1.32;
-    }
-    .ch-score {
-      font-size: 12.2px;
-      color: var(--vk-muted);
-      font-variant-numeric: tabular-nums;
-      margin-top: auto;
-    }
-    .mod-details {
-      margin-top: 12px;
-      padding-top: 10px;
-      border-top: 1px solid var(--vk-border);
-      font-size: 13px;
-      color: var(--vk-muted);
-    }
-    .mod-details summary {
-      cursor: pointer;
-      color: var(--vk-faint);
-      font-weight: 600;
-      list-style: none;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      user-select: none;
-    }
-    .mod-details summary::-webkit-details-marker { display: none; }
-    .mod-details summary:hover { color: var(--vk-text); }
-    .mod-details-body {
-      margin-top: 8px;
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-      line-height: 1.5;
-    }
-    .mod-details-body strong { color: var(--accent); }
-
-    /* Color mappings per modality */
-    .mod-tabular    { --accent: var(--dom-tabular); }
-    .mod-image      { --accent: var(--dom-image); }
-    .mod-vector     { --accent: var(--dom-vector); }
-    .mod-timeseries { --accent: var(--dom-timeseries); }
-    .mod-graph      { --accent: var(--dom-graph); }
-    .mod-geo        { --accent: var(--dom-geo); }
-    .mod-seq        { --accent: var(--dom-seq); }
-    .mod-pointcloud { --accent: var(--dom-pointcloud); }
-    .mod-genomics   { --accent: var(--dom-genomics); }
-    .mod-quantum    { --accent: var(--dom-quantum); }
-
-    /* Systems, Benchmarks, Reference 2-Column Grids */
-    .two-col {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 18px;
-    }
-    .feature-card {
-      --accent: var(--dom-bench);
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      text-decoration: none;
-      color: inherit;
-      background-color: var(--vk-surface);
-      background-image: linear-gradient(160deg, color-mix(in srgb, var(--accent) 12%, transparent) 0%, transparent 55%);
-      border: 1px solid color-mix(in srgb, var(--accent) 26%, var(--vk-border));
-      border-radius: 16px;
-      padding: 22px 24px;
-      transition: transform 160ms cubic-bezier(0.16, 1, 0.3, 1), border-color 160ms ease, background-color 160ms ease;
-    }
-    .feature-card:hover {
-      transform: translateY(-2px);
-      border-color: var(--accent);
-      background-color: var(--vk-surface-hover);
-    }
-    .feature-card h3 {
-      margin: 0;
-      font-size: 19px;
-      color: var(--vk-text-strong);
-      line-height: 1.3;
-    }
-    .feature-card p {
-      margin: 0;
-      font-size: 14.5px;
-      color: var(--vk-muted);
-      line-height: 1.6;
-      flex: 1;
+    .doc-inline-links a:hover {
+      text-decoration: underline;
     }
 
-    /* Expandable Architecture Deep-Dives */
-    .arch-grid {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 18px;
-      margin-top: 18px;
-    }
-    details.arch-box {
-      --accent: var(--dom-timeseries);
-      background: var(--vk-surface);
-      border: 1px solid var(--vk-border);
-      border-radius: 15px;
-      overflow: hidden;
-    }
-    details.arch-box[open] {
-      border-color: color-mix(in srgb, var(--accent) 45%, var(--vk-border));
-    }
-    details.arch-box > summary {
-      list-style: none;
-      cursor: pointer;
-      padding: 18px 20px;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      user-select: none;
-    }
-    details.arch-box > summary::-webkit-details-marker { display: none; }
-    .arch-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-    }
-    .arch-title {
-      font-family: var(--vk-font-display);
-      font-size: 17px;
-      font-weight: 700;
-      color: var(--vk-text-strong);
-    }
-    .arch-chev {
-      color: var(--accent);
-      font-size: 14px;
-      transition: transform 160ms ease;
-    }
-    details.arch-box[open] .arch-chev { transform: rotate(180deg); }
-    .arch-body {
-      padding: 0 20px 20px;
-      border-top: 1px solid var(--vk-border);
-      color: var(--vk-muted);
-      font-size: 14.3px;
-      line-height: 1.6;
-    }
-    .arch-body ul {
-      margin: 10px 0 0;
-      padding-left: 18px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    /* Quiet Footer */
+    /* Footer */
     .footer-note {
-      margin-top: 44px;
-      padding: 22px 24px;
+      margin-top: 42px;
+      padding: 20px 24px;
       border-radius: 16px;
       border: 1px solid var(--vk-border);
       background: var(--vk-surface);
@@ -710,7 +455,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 16px;
-      font-size: 14.5px;
+      font-size: 14px;
       color: var(--vk-muted);
     }
     .footer-note strong { color: var(--vk-text-strong); }
@@ -721,416 +466,20 @@
     }
     .footer-note a:hover { text-decoration: underline; }
 
-    /* Responsive Breakpoints */
+    /* Responsive */
     @media (max-width: 960px) {
       .hero-grid { grid-template-columns: 1fr; }
       .hero-visual { display: none; }
-      .arch-cols { grid-template-columns: 1fr; gap: 14px; }
-      .arch-col + .arch-col {
-        padding-left: 0;
-        padding-top: 14px;
-        border-left: 0;
-        border-top: 1px solid color-mix(in srgb, var(--vk-border) 75%, transparent);
-      }
-      .found-grid { grid-template-columns: 1fr; }
-      .mod-grid { grid-template-columns: 1fr; }
-      .two-col, .arch-grid { grid-template-columns: 1fr; }
+      .prose-grid { grid-template-columns: 1fr; }
+      .docs-grid { grid-template-columns: 1fr; }
+      .doc-card-wide { grid-column: span 1; }
     }
     @media (max-width: 720px) {
       .header-inner { padding: 11px 16px; gap: 12px; }
       .header-nav { display: none; }
       .page-wrap { padding: 18px 16px 56px; }
       .hero { padding: 24px 20px; }
-      .mod-chapters { grid-template-columns: 1fr; }
-    }
-    /* Why the GPU + per-domain fit */
-    .why-gpu {
-      margin: 26px 0 6px;
-      padding: 18px 20px;
-      border: 1px solid var(--vk-border);
-      border-radius: 16px;
-      background: var(--vk-surface);
-    }
-    .why-gpu-head h2 { margin: 0 0 6px; font-size: 15px; color: var(--vk-text-strong); }
-    .why-gpu-head p { margin: 0; font-size: 13.2px; color: var(--vk-muted); line-height: 1.55; max-width: 78ch; }
-    .why-gpu-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; margin-top: 14px; }
-    .why-gpu-col h3 { margin: 0 0 6px; font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; }
-    .why-gpu-col.good h3 { color: #34d399; }
-    .why-gpu-col.bad h3 { color: #fb923c; }
-    .why-gpu-col ul { margin: 0; padding-left: 18px; }
-    .why-gpu-col li { font-size: 13px; color: var(--vk-muted); line-height: 1.5; margin: 3px 0; }
-    .why-gpu-col li strong { color: var(--vk-text); }
-    .why-gpu-rule {
-      margin: 14px 0 0;
-      padding-top: 10px;
-      border-top: 1px dashed var(--vk-border);
-      font-size: 12.8px;
-      color: var(--vk-text);
-    }
-    .mod-gpu { margin: 0 0 14px; font-size: 12.8px; line-height: 1.55; color: var(--vk-muted); }
-    .mod-gpu-tag {
-      display: inline-block;
-      margin-right: 6px;
-      padding: 1px 7px;
-      border: 1px solid var(--vk-border);
-      border-radius: 999px;
-      font-size: 10px;
-      font-weight: 700;
-      letter-spacing: 0.05em;
-      text-transform: uppercase;
-      color: var(--vk-text-strong);
-    }
-    @media (max-width: 720px) {
-      .why-gpu-grid { grid-template-columns: 1fr; }
-    }
-
-    /* Takeaway line inside a domain card */
-    .mod-takeaway {
-      margin: -2px 0 14px;
-      padding-left: 10px;
-      border-left: 2px solid color-mix(in srgb, var(--accent) 60%, var(--vk-border));
-      font-size: 13.4px;
-      line-height: 1.55;
-      color: var(--vk-text);
-    }
-    .mod-use {
-      margin: 0 0 14px;
-      padding: 8px 10px;
-      border: 1px solid color-mix(in srgb, var(--accent) 22%, var(--vk-border));
-      border-radius: 8px;
-      background: color-mix(in srgb, var(--accent) 6%, transparent);
-      font-size: 12.8px;
-      line-height: 1.55;
-      color: var(--vk-muted);
-    }
-    .mod-use strong { color: var(--vk-text-strong); }
-    /* Data-format note in Foundations */
-    .format-note {
-      margin-top: 16px;
-      padding: 18px 20px;
-      border: 1px solid var(--vk-border);
-      border-radius: 14px;
-      background: var(--vk-surface);
-    }
-    .format-note h3 {
-      margin: 0 0 6px;
-      font-size: 17px;
-      color: var(--vk-text-strong);
-    }
-    .format-note > p {
-      margin: 0 0 12px;
-      font-size: 13.8px;
-      line-height: 1.6;
-      color: var(--vk-muted);
-    }
-    .format-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
-      gap: 0 22px;
-      margin: 0 0 14px;
-      padding: 0;
-      list-style: none;
-    }
-    .format-grid li {
-      display: flex;
-      justify-content: space-between;
-      gap: 12px;
-      padding: 5px 0;
-      border-bottom: 1px dashed var(--vk-border);
-      font-size: 12.8px;
-      line-height: 1.45;
-    }
-    .format-grid strong {
-      color: var(--vk-text-strong);
-      font-weight: 600;
-      white-space: nowrap;
-    }
-    .format-grid span {
-      color: var(--vk-muted);
-      text-align: right;
-    }
-    .format-llm {
-      margin: 0 !important;
-      padding-top: 12px;
-      border-top: 1px solid var(--vk-border);
-      font-size: 13.2px !important;
-    }
-    .format-llm strong { color: var(--vk-text-strong); }
-
-    /* Data-center tier block inside the format note */
-    .format-dc {
-      margin-top: 14px;
-      padding-top: 14px;
-      border-top: 1px solid var(--vk-border);
-    }
-    .format-dc h4 {
-      margin: 0 0 4px;
-      font-size: 14px;
-      letter-spacing: 0.01em;
-      color: var(--vk-text-strong);
-    }
-    .format-dc > p {
-      margin: 0 0 10px;
-      font-size: 13px;
-      line-height: 1.6;
-      color: var(--vk-muted);
-    }
-    .dc-chain {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      margin: 0 0 10px;
-    }
-    .dc-chain > div {
-      padding: 9px 11px;
-      border: 1px solid var(--vk-border);
-      border-radius: 9px;
-      background: color-mix(in srgb, var(--vk-text-strong) 3%, transparent);
-    }
-    .dc-chain span {
-      display: block;
-      font-size: 10px;
-      font-weight: 700;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      color: var(--vk-muted);
-    }
-    .dc-chain strong {
-      display: block;
-      margin: 3px 0 2px;
-      font-size: 12.8px;
-      color: var(--vk-text-strong);
-    }
-    .dc-chain em {
-      display: block;
-      font-style: normal;
-      font-size: 11.8px;
-      line-height: 1.45;
-      color: var(--vk-muted);
-    }
-    @media (max-width: 720px) {
-      .dc-chain { grid-template-columns: 1fr; }
-    }
-
-    /* Standards + install strip */
-    .eco-strip {
-      margin: 30px 0 8px;
-      padding: 22px;
-      border: 1px solid var(--vk-border);
-      border-radius: 18px;
-      background: var(--vk-surface);
-    }
-    .eco-title {
-      margin: 0;
-      font-size: clamp(21px, 2vw, 26px);
-      letter-spacing: -0.02em;
-      color: var(--vk-text-strong);
-    }
-    .eco-lead {
-      margin: 6px 0 0;
-      max-width: 78ch;
-      font-size: 14.5px;
-      line-height: 1.6;
-      color: var(--vk-muted);
-    }
-    .eco-lead + .eco-lead { margin-top: 10px; }
-    .eco-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-      gap: 14px;
-      margin: 18px 0 0;
-    }
-    .eco-card {
-      padding: 16px 18px;
-      border: 1px solid color-mix(in srgb, var(--accent) 26%, var(--vk-border));
-      border-radius: 13px;
-      background: color-mix(in srgb, var(--accent) 5%, transparent);
-    }
-    .eco-card h3 {
-      margin: 0 0 8px;
-      font-size: 16px;
-      color: var(--vk-text-strong);
-    }
-    .eco-card ul {
-      margin: 0;
-      padding-left: 18px;
-      display: grid;
-      gap: 5px;
-      font-size: 13.2px;
-      line-height: 1.55;
-      color: var(--vk-muted);
-    }
-    .eco-card li::marker { color: var(--accent); }
-    .eco-foot {
-      margin: 10px 0 0;
-      padding-top: 8px;
-      border-top: 1px dashed var(--vk-border);
-      font-size: 12.3px;
-      color: var(--vk-text);
-    }
-    .install-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
-      gap: 12px;
-      margin: 16px 0 0;
-    }
-    .install-card {
-      display: flex;
-      flex-direction: column;
-      padding: 14px;
-      border: 1px solid var(--vk-border);
-      border-radius: 12px;
-      background: color-mix(in srgb, var(--vk-text-strong) 2.5%, transparent);
-    }
-    .install-tag {
-      align-self: flex-start;
-      margin-bottom: 6px;
-      padding: 1px 7px;
-      border: 1px solid var(--vk-border);
-      border-radius: 999px;
-      font-size: 9.5px;
-      font-weight: 700;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      color: var(--vk-muted);
-    }
-    .install-card h3 {
-      margin: 0 0 7px;
-      font-size: 14.5px;
-      color: var(--vk-text-strong);
-    }
-    .install-card pre {
-      margin: 0 0 8px;
-      padding: 9px 10px;
-      overflow-x: auto;
-      border: 1px solid var(--vk-border);
-      border-radius: 8px;
-      background: rgba(0, 0, 0, 0.28);
-      font-size: 11.5px;
-      line-height: 1.55;
-    }
-    .install-card pre code {
-      padding: 0;
-      background: none;
-      font-size: inherit;
-      white-space: pre-wrap;
-      overflow-wrap: anywhere;
-    }
-    .install-card p {
-      margin: 0;
-      font-size: 12.3px;
-      line-height: 1.55;
-      color: var(--vk-muted);
-    }
-    .eco-note {
-      margin: 14px 0 0;
-      font-size: 12.3px;
-      line-height: 1.55;
-      color: var(--vk-muted);
-    }
-    .eco-note strong { color: var(--vk-text); }
-
-    /* How-to-read strip */
-    .howto-strip {
-      margin: 26px 0 6px;
-      padding: 18px 20px;
-      border: 1px solid var(--vk-border);
-      border-radius: 16px;
-      background: var(--vk-surface);
-    }
-    .howto-title {
-      margin: 0 0 12px;
-      font-size: 15px;
-      letter-spacing: -0.01em;
-      color: var(--vk-text-strong);
-    }
-    .howto-grid {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 16px;
-    }
-    .howto-step {
-      display: grid;
-      grid-template-columns: auto 1fr;
-      column-gap: 10px;
-      row-gap: 2px;
-      align-items: start;
-    }
-    .howto-num {
-      grid-row: span 2;
-      width: 22px;
-      height: 22px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      border-radius: 999px;
-      background: color-mix(in srgb, var(--vk-text-strong) 12%, transparent);
-      color: var(--vk-text-strong);
-      font-size: 11.5px;
-      font-weight: 700;
-    }
-    .howto-step strong { font-size: 13.5px; color: var(--vk-text-strong); }
-    .howto-step a.howto-link {
-      color: var(--vk-text-strong);
-      text-decoration: underline;
-      text-decoration-color: color-mix(in srgb, var(--vk-text-strong) 35%, transparent);
-      text-underline-offset: 2px;
-    }
-    .howto-step p { margin: 0; font-size: 13px; color: var(--vk-muted); line-height: 1.5; }
-    .howto-note { margin: 14px 0 0; font-size: 12.5px; color: var(--vk-muted); }
-    @media (max-width: 720px) {
-      .howto-grid { grid-template-columns: 1fr; }
-    }
-
-    /* Per-domain verdict chips */
-    .mod-verdict {
-      display: grid;
-      gap: 5px;
-      margin: 0 0 12px;
-    }
-    .mod-verdict > span {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: baseline;
-      gap: 7px;
-      font-size: 12.6px;
-      line-height: 1.5;
-      color: var(--vk-text);
-    }
-    .mod-verdict b {
-      flex: 0 0 64px;
-      font-size: 9.5px;
-      font-weight: 700;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      color: var(--vk-muted);
-    }
-
-    /* Guide strip */
-    .guide-strip {
-      margin: 30px 0 8px;
-    }
-    .guide-strip-head {
-      margin-bottom: 16px;
-    }
-    .guide-strip-title {
-      margin: 0;
-      font-size: clamp(21px, 2vw, 26px);
-      letter-spacing: -0.02em;
-      color: var(--vk-text-strong);
-    }
-    .guide-strip-sub {
-      margin: 4px 0 0;
-      max-width: 68ch;
-      font-size: 14.5px;
-      color: var(--vk-muted);
-    }
-    a.pillar-meta {
-      text-decoration: none;
-    }
-    a.pillar-meta:hover {
-      border-color: color-mix(in srgb, var(--vk-accent) 55%, var(--vk-border));
-      color: var(--vk-text-strong);
+      .prose-card { padding: 20px 18px; }
     }
   </style>
 </head>
@@ -1142,28 +491,42 @@
       </a>
 
       <nav class="header-nav" aria-label="Main sections">
-        <a href="#foundations">Foundations</a>
-        <a href="#systems">Systems</a>
-        <a href="#ml">ML &amp; DL</a>
-        <a href="#domains">Science</a>
-        <a href="#install">Install</a>
+        <a href="guides/getting-started/">Getting Started</a>
+        <a href="guides/kernels/">Systems</a>
+        <a href="guides/ml/">ML &amp; DL</a>
+        <a href="guides/science/">Science</a>
+        <a href="guides/getting-started/#install">Install</a>
         <a href="glossary.html">Glossary</a>
         <a href="reference.html">API</a>
       </nav>
 
-      <a class="header-cta" href="#foundations">Start with Foundations &rarr;</a>
+      <a class="header-cta" href="guides/getting-started/">Read the Docs &rarr;</a>
     </div>
   </header>
 
   <main class="page-wrap">
+    <!-- 1. Hero -->
     <section class="hero" aria-label="Introduction">
       <div class="hero-grid">
         <div>
-          <p class="hero-kicker">Interactive Follow-Along Notebooks &middot; Khronos Vulkan, SPIR-V, GLSL &amp; Slang</p>
-          <h1>Hands-On GPU Computing in Python <span class="hero-gradient-text">with Khronos Vulkan</span></h1>
+          <p class="hero-badge">Work in Progress &middot; Open-Source GPU Computing in Python via Khronos Vulkan, SPIR-V, GLSL &amp; Slang</p>
+          <h1>vkCascade</h1>
           <p class="hero-sub">
-            Learn GPU computing on the hardware you already own &mdash; from a single neuron to kernels, graphs, genomics and quantum circuits. Every chapter is a runnable Python notebook; expand <code>&lt;/&gt; Show Code</code> to see how it works, or tap an underlined term for a plain-English definition.
+            Hands-on GPU computing on the hardware you already own&mdash;from a Steam Deck or laptop iGPU to desktop AMD, Intel, NVIDIA, and Apple Silicon (via MoltenVK).
           </p>
+
+          <div class="hero-install">
+            <div class="install-cmd-box">
+              <code>pip install --pre "vkcascade[all]"</code>
+              <button type="button" class="cmd-copy-btn" data-copy='pip install --pre "vkcascade[all]"' aria-label="Copy pip install command">Copy</button>
+            </div>
+            <a class="install-alt-link" href="guides/getting-started/#install">Other install options (uv, conda, pixi, Linux Vulkan deps, Google Colab) &rarr;</a>
+          </div>
+
+          <div class="hero-actions">
+            <a class="hero-btn-primary" href="guides/getting-started/">Read the Docs &rarr;</a>
+            <a class="hero-btn-secondary" href="https://github.com/billyblackburn/vkcascade">View on GitHub &rarr;</a>
+          </div>
         </div>
 
         <div class="hero-visual" aria-hidden="true">
@@ -1180,7 +543,6 @@
                 <stop offset="100%" stop-color="#38bdf8"/>
               </linearGradient>
             </defs>
-            <!-- Compute grid lines -->
             <g stroke="currentColor" stroke-opacity="0.11" stroke-width="1">
               <line x1="20" y1="50" x2="320" y2="50"/>
               <line x1="20" y1="100" x2="320" y2="100"/>
@@ -1191,14 +553,11 @@
               <line x1="210" y1="20" x2="210" y2="230"/>
               <line x1="280" y1="20" x2="280" y2="230"/>
             </g>
-            <!-- Smooth signal & loss curves -->
             <path d="M24 195 C80 185, 110 75, 170 95 C225 113, 255 48, 316 42" stroke="url(#meshA)" stroke-width="2.6" stroke-linecap="round"/>
             <path d="M24 165 C95 160, 125 190, 185 135 C235 88, 265 115, 316 86" stroke="url(#meshB)" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="5 5"/>
-            <!-- Isometric Vulkan GPU tile prism -->
             <polygon points="170,38 242,78 170,118 98,78" fill="url(#meshA)" fill-opacity="0.18" stroke="url(#meshA)" stroke-width="1.8"/>
             <polygon points="98,78 170,118 170,192 98,152" fill="#38bdf8" fill-opacity="0.12" stroke="#38bdf8" stroke-opacity="0.55" stroke-width="1.5"/>
             <polygon points="242,78 170,118 170,192 242,152" fill="#c084fc" fill-opacity="0.14" stroke="#c084fc" stroke-opacity="0.55" stroke-width="1.5"/>
-            <!-- Parallel thread nodes -->
             <circle cx="170" cy="38" r="5" fill="#38bdf8"/>
             <circle cx="242" cy="78" r="5" fill="#c084fc"/>
             <circle cx="98" cy="78" r="5" fill="#34d399"/>
@@ -1209,932 +568,162 @@
           </svg>
         </div>
       </div>
-
-      <details class="pillar arch-strip" id="architecture" aria-label="Zero-Template Architecture" open>
-        <summary class="arch-strip-head">
-          <h2 class="arch-strip-title">Zero-Template Architecture</h2>
-          <span class="arch-strip-right">
-            <span class="arch-strip-meta">extern &quot;C&quot; (~6.3k LOC) &middot; Vulkan 1.3 + AMD VMA &middot; Cached SPIR-V</span>
-            <span class="pillar-chev" aria-hidden="true">&#9662;</span>
-          </span>
-        </summary>
-        <div class="pillar-body">
-        <p class="arch-strip-lead">
-          Instead of C++ template metaprogramming hierarchies (ATen, <code>cuDF</code>, <code>rocPRIM</code>), <code>vkCascade</code> uses a flat C runtime for device memory and compute dispatch, with every higher-level library implemented in Python and compiled GLSL/SPIR-V shaders.
-        </p>
-        <div class="arch-cols">
-          <div class="arch-col" style="--col-accent:var(--dom-geo);">
-            <div class="arch-col-head">
-              <span>Flat C Core</span>
-              <span class="arch-col-tag">~6,300 lines</span>
-            </div>
-            <p><code>libvknumpy</code>, <code>libvkshader</code>, and <code>libvkspatial</code> handle Vulkan device setup, AMD VMA suballocation, and <code>vkn_dispatch_spv</code> across a plain C ABI.</p>
-          </div>
-          <div class="arch-col" style="--col-accent:var(--dom-vector);">
-            <div class="arch-col-head">
-              <span>Python + SPIR-V Layers</span>
-              <span class="arch-col-tag">0 C++ changes</span>
-            </div>
-            <p>Packages such as <code>vkpandas</code>, <code>vksparse</code>, <code>vkgraph</code>, <code>vktorch</code>, <code>vkbio</code>, and <code>vkquantum</code> run as Python modules over <code>@vnp.kernel</code> shaders compiled to SPIR-V through GLSL or Slang.</p>
-          </div>
-          <div class="arch-col" style="--col-accent:var(--dom-graph);">
-            <div class="arch-col-head">
-              <span>Zero-Copy VRAM Buffers</span>
-              <span class="arch-col-tag">shared VkBuffer</span>
-            </div>
-            <p>Every package operates directly on the same <code>vknumpy</code> <code>VkBuffer</code> handles in device memory, avoiding host transfers and cross-extension wrapper conversions.</p>
-          </div>
-        </div>
-        </div>
-      </details>
     </section>
 
-    <!-- Three guides -->
-    <section class="guide-strip" aria-label="Choose a guide">
-      <div class="guide-strip-head">
-        <h2 class="guide-strip-title">Three guides, one toolkit</h2>
-        <p class="guide-strip-sub">The sections below are previews. Each guide collects one pillar end to end, with its own front door and reading order.</p>
+    <!-- 2. Why vkCascade & 3. Work in Progress / Learning in Public -->
+    <section class="prose-grid" aria-label="Project overview and status">
+      <article class="prose-card" id="why-vkcascade">
+        <p class="prose-eyebrow">Design Philosophy</p>
+        <h2>Why vkCascade?</h2>
+        <p>
+          GPU computing in Python usually pushes you to one of two extremes. On one side are production ecosystems like PyTorch and NVIDIA RAPIDS: fast and battle-tested, but tied to vendor toolchains and hidden behind millions of lines of C++ templates. On the other side are low-level shader wrappers and small teaching repos: great for writing an isolated kernel, but missing the arrays, DataFrames, graphs, and scientific tools you need to build real workflows.
+        </p>
+        <p>
+          <code>vkCascade</code> sits in the middle. It pairs a small, plain-C Vulkan runtime with a growing set of Python packages and GLSL/Slang shaders that all share the same zero-copy GPU buffers. Every layer is meant to be readable&mdash;you can use the high-level APIs directly, or open the code and follow a computation all the way down to the compiled SPIR-V.
+        </p>
+        <a class="prose-link" href="guides/getting-started/#architecture">Inspect the Zero-Template Architecture &rarr;</a>
+      </article>
+
+      <article class="prose-card wip-card" id="work-in-progress">
+        <p class="prose-eyebrow">Project Status</p>
+        <h2>An Honest Note: Work in Progress &amp; Learning in Public</h2>
+        <p>
+          <code>vkCascade</code> is actively under construction&mdash;APIs are still shifting, packages are still being added and refined, and we are nowhere near finished.
+        </p>
+        <p>
+          Just as importantly: I am not an expert in every algorithm, architecture, or scientific field covered in these docs. Nobody is a master of Vulkan internals, deep learning, astrophysics, genomics, and quantum simulation all at once. I'm building <code>vkCascade</code> to teach myself how these systems actually work from the ground up, writing the code and the documentation as I learn. If you spot a mistake, a naive implementation, or a better way to explain a domain you know well, issues and pull requests are genuinely welcome.
+        </p>
+        <a class="prose-link" href="https://github.com/billyblackburn/vkcascade/issues">Open an issue or PR on GitHub &rarr;</a>
+      </article>
+    </section>
+
+    <!-- 4. Explore the Docs -->
+    <section class="docs-section" id="docs">
+      <div class="sec-head">
+        <div>
+          <h2>Explore the Docs</h2>
+          <p class="sec-sub">Start with installation and core concepts, inspect the Vulkan kernel layer, or jump directly into worked notebooks and API docs.</p>
+        </div>
       </div>
-      <div class="found-grid">
-        <a class="found-card" href="guides/kernels/" style="--accent:var(--dom-geo);">
-          <div class="found-top">
+
+      <div class="docs-grid">
+        <a class="doc-card" href="guides/getting-started/" style="--accent:var(--dom-foundations);">
+          <div class="doc-top">
+            <span class="dom-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polygon points="10 8 16 12 10 16 10 8"/></svg>
+            </span>
+            <span class="meta-line">Install &middot; Architecture &middot; Basics</span>
+          </div>
+          <h3>Getting Started &amp; Foundations</h3>
+          <p>Installation, core concepts, and building up from a single neuron to neural networks.</p>
+          <span class="card-link-cue">Open Getting Started &rarr;</span>
+        </a>
+
+        <a class="doc-card" href="guides/kernels/" style="--accent:var(--dom-geo);">
+          <div class="doc-top">
             <span class="dom-icon" aria-hidden="true">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
             </span>
-            <span class="meta-line">Systems</span>
+            <span class="meta-line">@vnp.kernel &middot; SPIR-V &middot; VRAM</span>
           </div>
-          <h3>GPU Systems &amp; Custom Kernels</h3>
-          <p>Start at the hardware layer: Python kernels, SPIR-V, VRAM and benchmarks.</p>
-          <span class="card-link-cue">Open the Systems guide &rarr;</span>
+          <h3>GPU Systems &amp; Kernels</h3>
+          <p>Writing Python GPU kernels (<code>@vnp.kernel</code>), SPIR-V inspection, VRAM profiling, and benchmarks.</p>
+          <span class="card-link-cue">Open Systems &amp; Kernels &rarr;</span>
         </a>
 
-        <a class="found-card" href="guides/ml/" style="--accent:var(--dom-foundations);">
-          <div class="found-top">
-            <span class="dom-icon" aria-hidden="true">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="6" r="2.5"/><circle cx="5" cy="18" r="2.5"/><circle cx="19" cy="12" r="3"/><line x1="7.5" y1="7" x2="16" y2="11"/><line x1="7.5" y1="17" x2="16" y2="13"/></svg>
-            </span>
-            <span class="meta-line">Learning</span>
-          </div>
-          <h3>Machine Learning &amp; Deep Learning</h3>
-          <p>Build the models yourself, then compare each classical method with its neural counterpart.</p>
-          <span class="card-link-cue">Open the ML guide &rarr;</span>
-        </a>
-
-        <a class="found-card" href="guides/science/" style="--accent:var(--dom-timeseries);">
-          <div class="found-top">
-            <span class="dom-icon" aria-hidden="true">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><line x1="3" y1="12" x2="21" y2="12"/><path d="M12 3a15 15 0 0 1 0 18a15 15 0 0 1 0-18z"/></svg>
-            </span>
-            <span class="meta-line">Science</span>
-          </div>
-          <h3>Scientific Computing</h3>
-          <p>Apply the same methods to earthquakes, the Sun, point clouds, DNA and quantum circuits.</p>
-          <span class="card-link-cue">Open the Scientific Computing guide &rarr;</span>
-        </a>
-      </div>
-    </section>
-
-    <!-- Standards & install -->
-    <section class="eco-strip" id="install" aria-label="Standards and installation">
-      <h2 class="eco-title">Built on standards, shipped in the Python ecosystem</h2>
-      <p class="eco-lead">We want to bring Vulkan and SPIR-V into the mature Python ecosystem &mdash; the arrays, frames, notebooks, wheels, environments and package managers Python users already rely on &mdash; without asking anyone to leave it for a vendor toolchain.</p>
-      <p class="eco-lead">Vulkan is a cross-vendor API: AMD, Intel and NVIDIA each ship a driver for the same open specification, and MoltenVK brings it to Apple Silicon. That matters for learning. A proprietary toolkit wraps GPU computing in one vendor's compiler, runtime and vocabulary, while Vulkan leaves you working directly with memory, workgroups, dispatch and SPIR-V. The view stays at the level of the GPU itself, so it is still useful when the hardware or the vendor changes.</p>
-
-      <div class="eco-grid">
-        <article class="eco-card" style="--accent:var(--dom-geo);">
-          <h3>The Khronos way</h3>
-          <ul>
-            <li><strong>Standards first.</strong> Vulkan 1.3 core with registered extensions, not a private runtime.</li>
-            <li><strong>Official toolchain.</strong> GLSL through <code>glslang</code>, Slang through <code>shader-slang</code>, and SPIR-V you can check with SPIRV-Tools.</li>
-            <li><strong>Portable by construction.</strong> Khronos loader and validation layers, MoltenVK on Apple, and any conformant driver on AMD, Intel or NVIDIA.</li>
-            <li><strong>Inspectable.</strong> The SPIR-V is yours &mdash; export it, validate it, or hand it to a C++ or Rust host.</li>
-          </ul>
-          <p class="eco-foot">No vendor lock-in, no hidden runtime, no CUDA requirement.</p>
-        </article>
-
-        <article class="eco-card" style="--accent:var(--dom-vector);">
-          <h3>The PyData &amp; Anaconda way</h3>
-          <ul>
-            <li><strong>Array-native.</strong> NumPy interop through <code>__array__</code>, pandas-shaped frames, Jupyter notebooks.</li>
-            <li><strong>Packaged normally.</strong> A <code>scikit-build-core</code> wheel on PyPI, and conda-forge packages for the Vulkan loader and shader tools.</li>
-            <li><strong>Environment-native.</strong> <code>pip</code>, <code>uv</code>, <code>pixi</code>, <code>micromamba</code> and <code>conda</code> all work, with no bespoke installer.</li>
-            <li><strong>Boring on purpose.</strong> If you can install NumPy, you already know how to install this.</li>
-          </ul>
-          <p class="eco-foot">The scientific Python stack, with a Vulkan engine underneath.</p>
-        </article>
-      </div>
-
-      <div class="install-grid">
-        <div class="install-card">
-          <span class="install-tag">Fastest</span>
-          <h3>pip &middot; uv</h3>
-          <pre><code>pip install --pre "vkcascade[all]"</code></pre>
-          <p>Prebuilt manylinux and Windows wheels for Python 3.10&ndash;3.13. On Linux, install <code>libvulkan1</code> and <code>glslang-tools</code> first.</p>
-        </div>
-        <div class="install-card">
-          <span class="install-tag">Environment</span>
-          <h3>micromamba &middot; conda</h3>
-          <pre><code>micromamba env create -f environment.yml
-micromamba activate vkcascade
-pip install --pre "vkcascade[all]"</code></pre>
-          <p>conda-forge supplies Python, NumPy, the Vulkan loader and shader tools; pip supplies the wheel. <code>conda env create</code> works the same way.</p>
-        </div>
-        <div class="install-card">
-          <span class="install-tag">Source</span>
-          <h3>pixi</h3>
-          <pre><code>pixi run setup
-pixi run build
-pixi run lab</code></pre>
-          <p>Pinned toolchain, native Vulkan backends and every notebook locally. Use this to change the runtime itself.</p>
-        </div>
-        <div class="install-card">
-          <span class="install-tag">No GPU</span>
-          <h3>Google Colab</h3>
-          <pre><code>pip install --pre "vkcascade[all]"</code></pre>
-          <p>Runs on a free T4 with the same notebook code. The wheel ships at <a href="https://github.com/billyblackburn/vkcascade/releases">GitHub Releases</a> too.</p>
-        </div>
-      </div>
-
-      <p class="eco-note"><strong>Platforms:</strong> Linux (x86_64) and Windows wheels are prebuilt; macOS builds from source against MoltenVK. Every platform needs a Vulkan 1.3-capable driver. The notebooks stay the same across all of them.</p>
-    </section>
-
-    <!-- How to read -->
-    <section class="howto-strip" aria-label="How to work through the material">
-      <h2 class="howto-title">How to work through the material</h2>
-      <div class="howto-grid">
-        <div class="howto-step">
-          <span class="howto-num">1</span>
-          <strong><a class="howto-link" href="#foundations">Foundations</a> first</strong>
-          <p>About 30 minutes. A single neuron, then a network that can bend space.</p>
-        </div>
-        <div class="howto-step">
-          <span class="howto-num">2</span>
-          <strong>Pick one domain</strong>
-          <p>Each domain is a self-contained pair: a classical baseline, then its neural counterpart on the same data. The guide names the winner and the axis &mdash; accuracy, speed or memory.</p>
-        </div>
-        <div class="howto-step">
-          <span class="howto-num">3</span>
-          <strong>Compare, don't collect</strong>
-          <p>Every pair ends with the same question: which method wins, and on what? Each guide entry answers it before you open the notebook.</p>
-        </div>
-      </div>
-      <p class="howto-note">No GPU? The prebuilt Colab wheel runs every notebook on a free T4, and the same code runs on a Steam Deck. Code cells start collapsed &mdash; tap <code>&lt;/&gt; Show Code</code> to expand them.</p>
-    </section>
-
-    <!-- Why the GPU -->
-    <section class="why-gpu" aria-label="Why run this on the GPU">
-      <div class="why-gpu-head">
-        <h2>Why run this on a GPU?</h2>
-        <p>A GPU is not automatically faster &mdash; it is faster when the work is <em>wide</em>. Every chapter runs its classical baseline on the GPU too, so the comparison is about the method: accuracy first, then speed.</p>
-      </div>
-      <div class="why-gpu-grid">
-        <div class="why-gpu-col good">
-          <h3>Good fit</h3>
-          <ul>
-            <li><strong>Many independent items</strong> &mdash; distances, pixels, DNA sequences, graph edges.</li>
-            <li><strong>Dense math</strong> &mdash; matrix multiplies, convolutions, FFTs.</li>
-            <li><strong>Data already in VRAM</strong> &mdash; zero-copy kernels, no host round-trips.</li>
-          </ul>
-        </div>
-        <div class="why-gpu-col bad">
-          <h3>Poor fit</h3>
-          <ul>
-            <li><strong>Tiny data</strong> &mdash; 20k rows fit in a CPU cache; launch overhead dominates.</li>
-            <li><strong>Step-by-step algorithms</strong> &mdash; tree growth, greedy search, branchy control flow.</li>
-            <li><strong>Constant host round-trips</strong> &mdash; if every step copies back to the CPU, the bus wins.</li>
-          </ul>
-        </div>
-      </div>
-      <p class="why-gpu-rule">Rule of thumb: if you can phrase the work as &ldquo;do this to a million things at once&rdquo;, the GPU wins. If it is &ldquo;do this, then decide the next thing&rdquo;, it usually does not.</p>
-    </section>
-
-    <!-- Foundations -->
-    <details class="pillar" id="foundations" open>
-      <summary class="sec-head pillar-head">
-        <div class="pillar-title">
-          <h2>Foundations</h2>
-          <p class="sec-sub">A single neuron, then a network that can bend space &mdash; the only pair that builds on itself.</p>
-        </div>
-        <span class="pillar-meta">start here</span>
-        <span class="pillar-chev" aria-hidden="true">&#9662;</span>
-      </summary>
-      <div class="pillar-body">
-<div class="two-col" style="margin-bottom:0;">
-        <a class="found-card" href="chapters/00_the_perceptron.html" style="--accent:var(--dom-foundations);">
-          <div class="found-top">
-            <span class="dom-icon" aria-hidden="true">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="6" r="2.5"/><circle cx="5" cy="18" r="2.5"/><circle cx="19" cy="12" r="3"/><line x1="7.5" y1="7" x2="16" y2="11"/><line x1="7.5" y1="17" x2="16" y2="13"/></svg>
-            </span>
-            <span class="meta-line">Foundations &middot; 5 Gates &rarr; XOR Wall</span>
-          </div>
-          <h3>The Perceptron</h3>
-          <p>Weighted votes (AND, OR, NOT, NAND, NOR), watching a straight line learn with <code>vklearn.Perceptron</code>, and running a smooth neuron on Vulkan GPU.</p>
-          <span class="card-link-cue">Read The Perceptron &rarr;</span>
-        </a>
-
-        <a class="found-card" href="chapters/00b_multi_layer_perceptron.html" style="--accent:var(--dom-timeseries);">
-          <div class="found-top">
+        <a class="doc-card" href="guides/ml/" style="--accent:var(--dom-tabular);">
+          <div class="doc-top">
             <span class="dom-icon" aria-hidden="true">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="4" cy="7" r="2"/><circle cx="4" cy="17" r="2"/><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/><circle cx="20" cy="12" r="2.5"/><path d="M6 7l4-1.5M6 7l4 4.5M6 17l4-4.5M6 17l4 1.5M14 5.5l4 5.5M14 12h3.5M14 18.5l4-5.5"/></svg>
             </span>
-            <span class="meta-line">Foundations &middot; XOR 100% &rarr; 8B LLMs</span>
+            <span class="meta-line">Classical vs. Neural Pairs</span>
           </div>
-          <h3>Multi-Layer Perceptrons (MLPs)</h3>
-          <p>Solve XOR by hand, see why <code>GELU</code> prevents linear collapse, watch MLPs sculpt concentric circles, and trace the parameter ladder up to 8B LLMs.</p>
-          <span class="card-link-cue">Read MLPs &rarr;</span>
-        </a>
-      </div>
-
-      <div class="format-note">
-        <h3>CSV is the on-ramp, not the native format</h3>
-        <p>The notebooks load a portable CSV or array sample so every chapter runs the same way. That is a teaching choice, not a claim that one extension covers every domain. When the data grows, use the container the domain already uses.</p>
-        <ul class="format-grid">
-          <li><strong>Tabular</strong><span>CSV &middot; Parquet &middot; Arrow</span></li>
-          <li><strong>Images</strong><span>PNG / JPEG / TIFF &middot; NPZ / HDF5 arrays</span></li>
-          <li><strong>Text &amp; retrieval</strong><span>JSONL &middot; Parquet &middot; embeddings in NPY</span></li>
-          <li><strong>Graphs</strong><span>edge-list CSV &middot; Matrix Market &middot; GraphML</span></li>
-          <li><strong>Time series</strong><span>CSV &middot; Parquet &middot; NetCDF / HDF5</span></li>
-          <li><strong>Geospatial</strong><span>GeoJSON &middot; GeoParquet &middot; GeoPackage</span></li>
-          <li><strong>Point clouds</strong><span>PLY &middot; LAS / LAZ &middot; PCD</span></li>
-          <li><strong>Genomics</strong><span>FASTA / FASTQ &middot; VCF &middot; BAM / CRAM</span></li>
-          <li><strong>Quantum</strong><span>QASM / Quil / JSON &middot; statevectors as binary arrays</span></li>
-          <li><strong>Simulation</strong><span>HDF5 &middot; NetCDF &middot; Zarr</span></li>
-        </ul>
-        <p class="format-llm"><strong>Do frontier models use CSV?</strong> Not natively. A CSV is turned into text tokens, so every row, comma and quote spends context. Production systems let the model call a tool &mdash; pandas, SQL or DuckDB &mdash; and hand it a schema plus a small sample. Models are good at writing the query and explaining the result; they are not a database. CSV is fine for interchange and debugging; Parquet or Arrow is better at scale, and a database is better when access must be governed.</p>
-        <div class="format-dc">
-          <h4>Where this lives in a data center</h4>
-          <p>A data center is not one big computer. It is a tiered system: durable storage, a query layer, and a pool of accelerators. The same table follows that path as it grows.</p>
-          <div class="dc-chain">
-            <div><span>Notebook</span><strong>CSV / NPZ</strong><em>One file, one GPU, every step visible.</em></div>
-            <div><span>Team server</span><strong>Parquet / Arrow</strong><em>Partitioned, compressed, queried with SQL or DuckDB.</em></div>
-            <div><span>Data center</span><strong>Object storage + GPU pool</strong><em>S3 / GCS / Azure Blob, a query engine, and scheduled accelerators.</em></div>
-          </div>
-          <p>That is the data center&rsquo;s role: keep the authoritative copy, run the query where the bytes already are, and schedule the GPUs that train or serve the model. Moving petabytes to a laptop is the expensive part, so production sends the code to the data instead. The notebook teaches the algorithm on a sample; the same arrays, kernels and models run unchanged once the paths point at the lake.</p>
-        </div>
-      </div>
-      </div>
-    </details>
-
-    <!-- Section 1: GPU Systems & Custom Kernels -->
-    <details class="pillar" id="systems" open>
-      <summary class="sec-head pillar-head">
-        <div class="pillar-title">
-          <h2>GPU Systems &amp; Custom Kernels</h2>
-          <p class="sec-sub">Vulkan runtime internals, VRAM management, parallel primitives, and Python kernels compiled to SPIR-V through GLSL or Slang.</p>
-        </div>
-        <a class="pillar-meta" href="guides/kernels/">full guide &rarr;</a>
-        <span class="pillar-chev" aria-hidden="true">&#9662;</span>
-      </summary>
-      <div class="pillar-body">
-
-      <div class="found-grid">
-        <a class="found-card" href="chapters/bonus_vram_profiling.html" style="--accent:var(--dom-bonus);">
-          <div class="found-top">
-            <span class="dom-icon" aria-hidden="true">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><line x1="9" y1="1" x2="9" y2="4"/><line x1="15" y1="1" x2="15" y2="4"/><line x1="9" y1="20" x2="9" y2="23"/><line x1="15" y1="20" x2="15" y2="23"/><line x1="20" y1="9" x2="23" y2="9"/><line x1="20" y1="14" x2="23" y2="14"/><line x1="1" y1="9" x2="4" y2="9"/><line x1="1" y1="14" x2="4" y2="14"/></svg>
-            </span>
-            <span class="meta-line">Bonus Lab &middot; 4 GB Sharding &middot; Real OOM &middot; 2.0M rows/s</span>
-          </div>
-          <h3>Vulkan VRAM Profiling, OOM &amp; <code>vpd.scan_csv</code> Streaming</h3>
-          <p>Tour every <code>vknumpy</code> memory tool, watch the 4 GB BIOS UMA vs. 12 GB GTT spillover live, trigger a real Vulkan OOM, and stream 10M+ rows at 2.0M rows/sec.</p>
-          <span class="card-link-cue">Open VRAM Lab &rarr;</span>
+          <h3>Machine Learning &amp; Deep Learning</h3>
+          <p>Worked examples comparing classical baselines against neural models on the same hardware.</p>
+          <span class="card-link-cue">Open ML &amp; Deep Learning &rarr;</span>
         </a>
 
-        <a class="found-card" href="chapters/bonus_gpu_benchmarks.html" style="--accent:var(--dom-bench);">
-          <div class="found-top">
-            <span class="dom-icon" aria-hidden="true">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
-            </span>
-            <span class="meta-line">Benchmarking &middot; 613&ndash;762 GFLOPS &middot; 55 GB/s &middot; 170k samp/s</span>
-          </div>
-          <h3>Open Vulkan 1.4 vs. Jetson Orin Nano (15 W Strict FP32)</h3>
-          <p>Compare FP32 GEMM, STREAM Triad bandwidth, fused MSE reduction, Vulkan 1.4 timeline batching, and 4-layer MLP inference against 15 W Jetson Orin Nano CUDA cores (no Tensor Cores).</p>
-          <span class="card-link-cue">Open GPU Benchmarks &rarr;</span>
-        </a>
-
-        <a class="found-card" href="chapters/00_vulkan_gpu_puzzles.html" style="--accent:var(--dom-geo);">
-          <div class="found-top">
-            <span class="dom-icon" aria-hidden="true">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
-            </span>
-            <span class="meta-line">7 Hands-On Puzzles &middot; @vnp.kernel &middot; GLSL, Slang &amp; Autodiff</span>
-          </div>
-          <h3>Vulkan GPU Puzzles (<code>@vnp.kernel</code> &rarr; GLSL &amp; Slang)</h3>
-          <p>Write typed Python GPU kernels with <code>backend=&quot;auto&quot;|&quot;glsl&quot;|&quot;slang&quot;</code>, reverse-mode <code>autodiff=True</code>, <code>@dataclass</code> structs, subgroups, BDA pointers, and <code>vknumpy.cub</code> / <code>linalg</code> primitives.</p>
-          <span class="card-link-cue">Open GPU Puzzles &rarr;</span>
-        </a>
-        <a class="found-card" href="chapters/00_spirv_toolchain.html" style="--accent:var(--dom-geo);">
-          <div class="found-top">
-            <span class="dom-icon" aria-hidden="true">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><line x1="9" y1="1" x2="9" y2="4"/><line x1="15" y1="1" x2="15" y2="4"/><line x1="9" y1="20" x2="9" y2="23"/><line x1="15" y1="20" x2="15" y2="23"/><line x1="20" y1="9" x2="23" y2="9"/><line x1="20" y1="14" x2="23" y2="14"/><line x1="1" y1="9" x2="4" y2="9"/><line x1="1" y1="14" x2="4" y2="14"/></svg>
-            </span>
-            <span class="meta-line">SPIR-V Interop &middot; GLSL, Slang &amp; HLSL &middot; spirv-val / -dis / -opt</span>
-          </div>
-          <h3>SPIR-V Anatomy &amp; the Khronos Toolchain</h3>
-          <p>Compile a kernel and read its interface with <code>vnp.describe_spirv</code>, walk the disassembly, validate and optimize the module, then run SPIR-V from another toolchain &mdash; HLSL with its own entry-point name, bindings and specialization constants &mdash; and export a <code>@vnp.kernel</code> as a <code>.spv</code> for C++ or Rust.</p>
-          <span class="card-link-cue">Open SPIR-V Anatomy &rarr;</span>
-        </a>
-      </div>
-
-      <div class="arch-grid">
-        <details class="arch-box" style="--accent:var(--dom-timeseries);">
-          <summary>
-            <div class="arch-top">
-              <span class="arch-title">Low-Precision &amp; Hardware Numeric Types</span>
-              <span class="arch-chev">&#9662;</span>
-            </div>
-            <span class="meta-line">FP16 / BF16 &middot; FP8 / OCP MX &middot; INT4 / Q4_K &middot; coopmat</span>
-          </summary>
-          <div class="arch-body">
-            <p>While domain workloads describe <em>what</em> your data represents, packed numeric types describe <em>how</em> values live in <code>VkBuffer</code> memory and shader registers (inspect live via <code>vnp.device_info()</code>):</p>
-            <ul>
-              <li><strong style="color:var(--dom-tabular);">16-Bit Floating Point (<code>FP16</code> &amp; <code>BF16</code>):</strong> <code>FP16</code> halves inference bandwidth; <code>BF16</code> keeps <code>float32</code>&rsquo;s 8-bit exponent range so training gradients don&rsquo;t underflow.</li>
-              <li><strong style="color:var(--dom-timeseries);">8-Bit &amp; Microscaling Floats (<code>FP8</code> &amp; <code>OCP MX</code>):</strong> <code>E4M3</code>/<code>E5M2</code> and block-scaled <code>MXFP8</code>/<code>MXFP4</code> pack weights tightly with shared exponent scales.</li>
-              <li><strong style="color:var(--dom-vector);">Block-Quantized Integers (<code>INT8</code>, <code>INT4</code>, <code>Q4_K</code>):</strong> Bit-packed payloads with per-block scale headers powered by <code>llama.cpp</code> / <code>ggml</code> pipelines.</li>
-              <li><strong style="color:var(--dom-seq);">Opaque Tile Fragments (<code>coopmat</code>):</strong> Subgroup-distributed hardware matrix tiles via <code>VK_KHR_cooperative_matrix</code>.</li>
-            </ul>
-          </div>
-        </details>
-      </div>
-      </div>
-    </details>
-
-    <!-- Section 2: Machine Learning & Deep Learning -->
-    <details class="pillar" id="ml" open>
-      <summary class="sec-head pillar-head">
-        <div class="pillar-title">
-          <h2>Machine Learning &amp; Deep Learning</h2>
-          <p class="sec-sub">Five technique domains &mdash; tabular, vision, graphs, retrieval and language &mdash; each pairing a classical baseline with a neural counterpart on the same data, and saying when each one wins.</p>
-        </div>
-        <a class="pillar-meta" href="guides/ml/">full guide &rarr;</a>
-        <span class="pillar-chev" aria-hidden="true">&#9662;</span>
-      </summary>
-      <div class="pillar-body">
-      <div class="filter-bar" role="group" aria-label="Filter ML domains" style="margin-bottom:16px;">
-        <button type="button" class="filter-btn" data-track="all" aria-pressed="true">All (5)</button>
-        <button type="button" class="filter-btn" data-track="core" aria-pressed="false">Tabular &amp; Vision</button>
-        <button type="button" class="filter-btn" data-track="lang" aria-pressed="false">Text, Graphs &amp; Seq</button>
-      </div>
-
-      
-
-      <div class="mod-grid" id="modality-grid">
-        <!-- Tabular -->
-        <details class="mod-card mod-tabular" data-track="core">
-          <summary class="mod-head">
-            <span class="dom-icon" aria-hidden="true">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="9" y1="4" x2="9" y2="20"/><line x1="15" y1="10" x2="15" y2="20"/></svg>
-            </span>
-            <div class="mod-title-wrap">
-              <div class="mod-meta">California Housing &middot; $46.9k XGB vs. $47.9k ResNet</div>
-              <h3>Tabular Data</h3>
-            </div>
-          
-            <span class="mod-chev" aria-hidden="true">&#9662;</span>
-          </summary>
-          <div class="mod-body"><p class="mod-desc">20,640 California districts: spatial EDA, GPU KNN, and <code>XGBRegressor</code> vs. a residual <code>HousingResNet</code> trained in VRAM.</p>
-          <div class="mod-verdict"><span><b>Accuracy</b> XGBoost &middot; USD 46.9k vs 47.9k RMSE</span><span><b>Speed</b> XGBoost &middot; 12.8 s vs ~35 s</span></div>
-          <p class="mod-takeaway">At ~20k rows the tree wins both axes, but the ResNet is close (R² 0.830 vs 0.837) after about 35 s of training.</p>
-          <p class="mod-use"><strong>Use when:</strong> XGBoost for small-to-medium tables, mixed feature types, missing values, fast iteration or interpretation. Reach for a neural table model when the data is much larger, interactions are dense, or the table shares embeddings with text or images.</p>
-          <p class="mod-gpu"><span class="mod-gpu-tag">GPU fit</span> mixed &mdash; a 20k &times; 20k distance matrix is wide, but tree growth is branchy and the rows are few.</p>
-          <div class="mod-chapters">
-            <a class="ch-link" href="chapters/01_housing_classical_ml.html">
-              <span class="ch-tag">Classical ML</span>
-              <span class="ch-title">Feature Engineering, KNN &amp; XGBoost</span>
-              <span class="ch-score">$46.9k RMSE &middot; R&sup2; 0.837</span>
-            </a>
-            <a class="ch-link" href="chapters/02_housing_neural_network.html">
-              <span class="ch-tag">Deep Learning</span>
-              <span class="ch-title">Tabular ResNet in vktorch</span>
-              <span class="ch-score">$47.9k RMSE &middot; R&sup2; 0.830</span>
-            </a>
-          </div>
-          <details class="mod-details">
-            <summary><span>Algorithms &amp; real-world uses</span><span>&#9662;</span></summary>
-            <div class="mod-details-body">
-              <div><strong>Algorithms:</strong> Ridge, GPU KNN, KMeans RBF, GBDT / XGBoost, Tabular ResNet</div>
-              <div><strong>Used by:</strong> Zillow, Stripe Fraud, Airbnb Pricing, DoorDash ETAs</div>
-            </div>
-          </details>
-        </div>
-        </details>
-
-        <!-- Images -->
-        <details class="mod-card mod-image" data-track="core">
-          <summary class="mod-head">
-            <span class="dom-icon" aria-hidden="true">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2.5"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
-            </span>
-            <div class="mod-title-wrap">
-              <div class="mod-meta">Fashion-MNIST &middot; 81.5% &rarr; 87.70% Accuracy</div>
-              <h3>Image Data (Computer Vision)</h3>
-            </div>
-          
-            <span class="mod-chev" aria-hidden="true">&#9662;</span>
-          </summary>
-          <div class="mod-body"><p class="mod-desc">10 clothing classes (28&times;28 pixels): PCA Eigen-Clothes &amp; Sobel/HOG edges vs. a 100%-VRAM SPIR-V 2D Convolutional Neural Network.</p>
-          <div class="mod-verdict"><span><b>Accuracy</b> CNN &middot; ~87.5% vs 86.45%</span><span><b>Speed</b> Classical &middot; 4.7 s vs ~24 s</span></div>
-          <p class="mod-takeaway">The CNN buys about one point with roughly 5&times; the training time; the classical pipeline is the better first pass.</p>
-          <p class="mod-gpu"><span class="mod-gpu-tag">GPU fit</span> strong &mdash; every pixel, filter and image is independent work.</p>
-          <div class="mod-chapters">
-            <a class="ch-link" href="chapters/03_fashion_classical_ml.html">
-              <span class="ch-tag">Classical CV</span>
-              <span class="ch-title">Eigen-Clothes PCA &amp; Sobel/HOG</span>
-              <span class="ch-score">81.5% &rarr; 86.45% Acc</span>
-            </a>
-            <a class="ch-link" href="chapters/04_fashion_cnn_deep_learning.html">
-              <span class="ch-tag">Deep Learning</span>
-              <span class="ch-title">2D CNN with SPIR-V im2col</span>
-              <span class="ch-score">87.70% Acc &middot; 24.5s GPU</span>
-            </a>
-          </div>
-          <details class="mod-details">
-            <summary><span>Algorithms &amp; real-world uses</span><span>&#9662;</span></summary>
-            <div class="mod-details-body">
-              <div><strong>Algorithms:</strong> PCA + HOG, 2D CNNs (ResNet, YOLO), Vision Transformers (ViT)</div>
-              <div><strong>Used by:</strong> Tesla, Waymo, Apple Face ID, Pinterest, Google Lens</div>
-            </div>
-          </details>
-        </div>
-        </details>
-
-        <!-- Vectors & Text -->
-        <details class="mod-card mod-vector" data-track="lang">
-          <summary class="mod-head">
-            <span class="dom-icon" aria-hidden="true">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><path d="M8 11h6M11 8v6"/></svg>
-            </span>
-            <div class="mod-title-wrap">
-              <div class="mod-meta">BBC News &middot; 97.53% + Hybrid RRF &amp; IVFIndex</div>
-              <h3>Vector &amp; Text Data (NLP)</h3>
-            </div>
-          
-            <span class="mod-chev" aria-hidden="true">&#9662;</span>
-          </summary>
-          <div class="mod-body"><p class="mod-desc">2,225 full BBC articles: TF-IDF &amp; RAG chunking vs. 64-D Neural Embeddings, BM25 Hybrid Search, and GPU Voronoi <code>IVFIndex</code>.</p>
-          <div class="mod-verdict"><span><b>Accuracy</b> Near-tie &middot; 97.5% vs 97.30%</span><span><b>Speed</b> Lexical &middot; 0.94 s vs 10.6 s</span><span><b>Storage</b> Embeddings &middot; 31&times; smaller vectors</span></div>
-          <p class="mod-takeaway">On this set accuracy is a tie; embeddings win paraphrase recall, BM25 wins latency, embeddings win storage, and hybrid wins production.</p>
-          <p class="mod-use"><strong>Use when:</strong> BM25/TF-IDF for exact names, codes, rare terms, low latency and zero training data. Embeddings for paraphrase, synonyms and multilingual queries. Hybrid when both matter &mdash; usually the default.</p>
-          <p class="mod-gpu"><span class="mod-gpu-tag">GPU fit</span> mixed &mdash; TF-IDF is sparse and small; embedding matmuls and vector search are dense and wide.</p>
-          <div class="mod-chapters">
-            <a class="ch-link" href="chapters/05_vector_search_classical_ml.html">
-              <span class="ch-tag">Lexical Retrieval</span>
-              <span class="ch-title">TF-IDF, RAG Chunking &amp; UMAP</span>
-              <span class="ch-score">97.30% Acc &middot; Synonym Wall</span>
-            </a>
-            <a class="ch-link" href="chapters/06_vector_embeddings_neural_net.html">
-              <span class="ch-tag">Semantic &amp; ANN</span>
-              <span class="ch-title">64-D Embeddings &amp; HybridIndex</span>
-              <span class="ch-score">97.53% &middot; 100% Recall</span>
-            </a>
-          </div>
-          <details class="mod-details">
-            <summary><span>Algorithms &amp; real-world uses</span><span>&#9662;</span></summary>
-            <div class="mod-details-body">
-              <div><strong>Algorithms:</strong> TF-IDF, BM25, Neural Embeddings + Hybrid RRF, IVF ANN</div>
-              <div><strong>Used by:</strong> Google, Perplexity, Spotify, Notion, OpenAI / Anthropic</div>
-            </div>
-          </details>
-        </div>
-        </details>
-
-        <!-- Time-Series -->
-        
-
-        <!-- Graphs -->
-        <details class="mod-card mod-graph" data-track="lang">
-          <summary class="mod-head">
-            <span class="dom-icon" aria-hidden="true">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="7" r="2.5"/><circle cx="12" cy="18" r="2.5"/><line x1="8.2" y1="6.5" x2="15.5" y2="7"/><line x1="7.3" y1="8.2" x2="10.8" y2="15.8"/><line x1="16.7" y1="9.2" x2="13.2" y2="15.8"/></svg>
-            </span>
-            <div class="mod-title-wrap">
-              <div class="mod-meta">Karate, Cora &amp; 1M Grid &middot; 4 TB &rarr; 42 MiB CSR</div>
-              <h3>Graph &amp; Network Data</h3>
-            </div>
-          
-            <span class="mod-chev" aria-hidden="true">&#9662;</span>
-          </summary>
-          <div class="mod-body"><p class="mod-desc">Zero-copy CSR semirings (PageRank, BFS, Louvain), a 1M-node Poisson grid dodging a 4 TB OOM crash, and a dual-sparse 2-layer <code>GCN</code>.</p>
-          <div class="mod-verdict"><span><b>Accuracy</b> Tie &middot; 87.17% both vs 73.96% MLP</span><span><b>Speed</b> Tie &middot; 0.56 s vs 0.65 s</span><span><b>Memory</b> GCN &middot; 251&times; smaller A_hat</span></div>
-          <p class="mod-takeaway">Edges carry the signal, not the network: smoothing alone reaches the same 87.17%; the GCN learns the filters and stores the graph 251&times; smaller.</p>
-          <p class="mod-gpu"><span class="mod-gpu-tag">GPU fit</span> strong at scale &mdash; SpMV and PageRank parallelise over edges; a 34-node graph is launch-bound.</p>
-          <div class="mod-chapters">
-            <a class="ch-link" href="chapters/09_graph_classical_ml.html">
-              <span class="ch-tag">Classical &amp; PDE</span>
-              <span class="ch-title">Glass-Box CSR &amp; 1M Heat Grid</span>
-              <span class="ch-score">42 MiB CSR &middot; 19.2&times; SpMM</span>
-            </a>
-            <a class="ch-link" href="chapters/10_graph_neural_network_gcn.html">
-              <span class="ch-tag">Sparse Deep Learning</span>
-              <span class="ch-title">Dual-Sparse 2-Layer GCN</span>
-              <span class="ch-score">87.17% Acc &middot; 0.56s GPU</span>
-            </a>
-          </div>
-          <details class="mod-details">
-            <summary><span>Algorithms &amp; real-world uses</span><span>&#9662;</span></summary>
-            <div class="mod-details-body">
-              <div><strong>Algorithms:</strong> CSR Semirings (PageRank, BFS, SSSP), Louvain, CG SpMV, Sparse GCN</div>
-              <div><strong>Used by:</strong> Google Search, LinkedIn, Pinterest PinSage, ANSYS, Uber Eats</div>
-            </div>
-          </details>
-        </div>
-        </details>
-
-        <!-- Geospatial -->
-        
-
-        <!-- Sequence & Language -->
-        <details class="mod-card mod-seq" data-track="lang">
-          <summary class="mod-head">
-            <span class="dom-icon" aria-hidden="true">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h10M4 17h13"/><polyline points="17 10 20 12 17 14"/></svg>
-            </span>
-            <div class="mod-title-wrap">
-              <div class="mod-meta">BBC News &amp; Mini-Llama &middot; 7.67 &rarr; 5.14 PPL</div>
-              <h3>Sequence &amp; Language (LLMs)</h3>
-            </div>
-          
-            <span class="mod-chev" aria-hidden="true">&#9662;</span>
-          </summary>
-          <div class="mod-body"><p class="mod-desc">Break Bag-of-Words, build classical N-Gram language models, then train a decoder-only Mini-Llama (<code>RoPE</code>, <code>SwiGLU</code>, <code>KVCache</code>) in VRAM.</p>
-          <div class="mod-verdict"><span><b>Accuracy</b> Transformer &middot; 5.14 vs 7.67 PPL</span><span><b>Speed</b> N-grams &middot; 1.62 s vs 160.9 s</span></div>
-          <p class="mod-takeaway">Attention buys better text for about 100&times; the training time; the Markov model is the cheap baseline.</p>
-          <p class="mod-gpu"><span class="mod-gpu-tag">GPU fit</span> strong &mdash; attention is a stack of large matrix multiplies.</p>
-          <div class="mod-chapters">
-            <a class="ch-link" href="chapters/13_sequence_ngrams_classical_ml.html">
-              <span class="ch-tag">Classical Sequence</span>
-              <span class="ch-title">Word Order, N-Grams &amp; Perplexity</span>
-              <span class="ch-score">7.67 Trigram PPL</span>
-            </a>
-            <a class="ch-link" href="chapters/14_sequence_transformer_deep_learning.html">
-              <span class="ch-tag">Deep Learning</span>
-              <span class="ch-title">Causal Self-Attention Mini-Llama</span>
-              <span class="ch-score">5.14 PPL &middot; 0.00 MB/step KV</span>
-            </a>
-          </div>
-          <details class="mod-details">
-            <summary><span>Algorithms &amp; real-world uses</span><span>&#9662;</span></summary>
-            <div class="mod-details-body">
-              <div><strong>Algorithms:</strong> N-Grams, Perplexity, Causal Attention, RoPE, SwiGLU, KVCache</div>
-              <div><strong>Used by:</strong> Google Gemini, Anthropic Claude, OpenAI, Meta Llama</div>
-            </div>
-          </details>
-        </div>
-        </details>
-
-        <!-- 3D Point Clouds -->
-        
-      </div>
-      </div>
-    </details>
-
-    <!-- Section 3: Scientific Computing -->
-    <details class="pillar" id="domains" open>
-      <summary class="sec-head pillar-head">
-        <div class="pillar-title">
-          <h2>Scientific Computing</h2>
-          <p class="sec-sub">Earth &amp; Sky, Life, Matter: geoscience, solar and 3D surveys, genomics and quantum &mdash; classical baselines and neural counterparts on real data, with quantum as the exact-to-variational exception.</p>
-        </div>
-        <a class="pillar-meta" href="guides/science/">full guide &rarr;</a>
-        <span class="pillar-chev" aria-hidden="true">&#9662;</span>
-      </summary>
-      <div class="pillar-body">
-
-      <div class="two-col" style="margin-bottom:18px;">
-        <a class="found-card" href="chapters/00c_qubits_and_quantum_gates.html" style="--accent:var(--dom-quantum);">
-          <div class="found-top">
-            <span class="dom-icon" aria-hidden="true">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="9" ry="3.5"/><line x1="12" y1="3" x2="12" y2="21"/><circle cx="16" cy="8" r="2" fill="currentColor"/></svg>
-            </span>
-            <span class="meta-line">Quantum Foundations &middot; 0%&ndash;100% &middot; vkquantum</span>
-          </div>
-          <h3>Qubits &amp; Quantum Gates</h3>
-          <p>Swap binary <code>0/1</code> gates for percentage qubits: 50/50 Hadamard superpositions, dialing exact probabilities with <code>RY(&theta;)</code>, interference, and <code>CNOT</code> entanglement.</p>
-          <span class="card-link-cue">Read Qubits &amp; Gates &rarr;</span>
-        </a>
-
-        <a class="found-card" href="reference.html#pkg-vkpandas" style="--accent:var(--dom-tabular);">
-          <div class="found-top">
-            <span class="dom-icon" aria-hidden="true">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
-            </span>
-            <span class="meta-line">Data, Search, Spatial &amp; Vis &middot; 8 Toolkits</span>
-          </div>
-          <h3>GPU DataFrames, Search, Graphs, Spatial &amp; Visualization</h3>
-          <p>Run GPU joins/groupbys in <code>vkpandas</code>, BM25/IVF retrieval in <code>vkvec</code>, semirings in <code>vkgraph</code>, Morton/Barnes-Hut in <code>vkspatial</code>, FFT/STFT in <code>vktime</code>, and interactive plots in <code>vkvis</code> / <code>vkshader</code>.</p>
-          <span class="card-link-cue">Browse Data &amp; Science APIs &rarr;</span>
-        </a>
-      </div>
-
-      <div class="mod-grid">
-        <!-- Genomics & Bioinformatics -->
-        <details class="mod-card mod-geo">
-          <summary class="mod-head">
-            <span class="dom-icon" aria-hidden="true">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8M3.6 15h16.8M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>
-            </span>
-            <div class="mod-title-wrap">
-              <div class="mod-meta">USGS Earthquakes &middot; 7 Tectonic Belts &middot; 84.42%</div>
-              <h3>Geospatial Data</h3>
-            </div>
-          
-            <span class="mod-chev" aria-hidden="true">&#9662;</span>
-          </summary>
-          <div class="mod-body"><p class="mod-desc">1,763 live global earthquakes: Haversine, Morton Z-order indexing, GPU <code>DBSCAN</code> fault-line clustering vs. Spherical Fourier <code>GeoSeismicNet</code>.</p>
-          <div class="mod-verdict"><span><b>Accuracy</b> Fourier net &middot; 84.42% vs 83.29%</span><span><b>Speed</b> Classical &middot; 1.5 s vs 18.5 s</span></div>
-          <p class="mod-takeaway">Domain features do the heavy lifting; the neural model buys ~1 point for roughly 12&times; the training time.</p>
-          <p class="mod-use"><strong>Use when:</strong> Haversine/DBSCAN/GBDT when coordinates and a few domain features carry the signal, the dataset is small, or cluster boundaries matter. The Fourier net when you need a continuous spatial basis, dense gridded inputs, or multi-scale interactions.</p>
-          <p class="mod-gpu"><span class="mod-gpu-tag">GPU fit</span> mixed &mdash; 1.7k earthquakes are tiny; batching every pair is where the GPU helps.</p>
-          <div class="mod-chapters">
-            <a class="ch-link" href="chapters/11_geospatial_classical_ml.html">
-              <span class="ch-tag">Classical Geo-ML</span>
-              <span class="ch-title">Haversine, Morton &amp; GPU DBSCAN</span>
-              <span class="ch-score">83.29% GBDT &middot; 7 Belts</span>
-            </a>
-            <a class="ch-link" href="chapters/12_geospatial_neural_net.html">
-              <span class="ch-tag">Deep Geo-ML</span>
-              <span class="ch-title">Fourier GeoSeismicNet</span>
-              <span class="ch-score">84.42% Acc &middot; SatCLIP-style</span>
-            </a>
-          </div>
-          <details class="mod-details">
-            <summary><span>Algorithms &amp; real-world uses</span><span>&#9662;</span></summary>
-            <div class="mod-details-body">
-              <div><strong>Algorithms:</strong> Haversine, Morton Z-Order / H3, DBSCAN, GBDT, Fourier Geo-Nets</div>
-              <div><strong>Used by:</strong> Uber, Google Maps, DoorDash, USGS, NOAA</div>
-            </div>
-          </details>
-        </div>
-        </details>
-
-        <details class="mod-card mod-timeseries">
-          <summary class="mod-head">
-            <span class="dom-icon" aria-hidden="true">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="2 16 6 10 10 14 15 6 19 11 22 7"/><line x1="2" y1="20" x2="22" y2="20"/></svg>
-            </span>
-            <div class="mod-title-wrap">
-              <div class="mod-meta">277-Yr Solar Sunspots &middot; 11.1-Yr Cycle &middot; 34.56 RMSE</div>
-              <h3>Time-Series Data</h3>
-            </div>
-          
-            <span class="mod-chev" aria-hidden="true">&#9662;</span>
-          </summary>
-          <div class="mod-body"><p class="mod-desc">3,334 monthly observations (1749&ndash;2026): GPU spectral discovery (<code>periodogram</code>, <code>phase_fold</code>) vs. <code>SolarForecasterNet</code>.</p>
-          <div class="mod-verdict"><span><b>Accuracy</b> Neural &middot; 34.56 vs 35.39 RMSE</span><span><b>Speed</b> Classical &middot; one Ridge solve vs training</span></div>
-          <p class="mod-takeaway">The network wins by about 2% error; the spectral baseline stays the sensible, explainable first forecast.</p>
-          <p class="mod-use"><strong>Use when:</strong> the spectral/lag baseline for short histories, strong seasonality, or a fast, explainable forecast. The neural forecaster for long histories, many related series, or nonlinear multivariate drivers.</p>
-          <p class="mod-gpu"><span class="mod-gpu-tag">GPU fit</span> mixed &mdash; FFTs scale, but 3.3k monthly points are small.</p>
-          <div class="mod-chapters">
-            <a class="ch-link" href="chapters/07_solar_timeseries_classical_ml.html">
-              <span class="ch-tag">Classical ML</span>
-              <span class="ch-title">Spectral ACF &amp; Lag Forecasting</span>
-              <span class="ch-score">35.39 RMSE &middot; 11.11-Yr Cycle</span>
-            </a>
-            <a class="ch-link" href="chapters/08_solar_timeseries_neural_net.html">
-              <span class="ch-tag">Deep Learning</span>
-              <span class="ch-title">SolarForecasterNet on GPU</span>
-              <span class="ch-score">34.56 RMSE &middot; R&sup2; 0.752</span>
-            </a>
-          </div>
-          <details class="mod-details">
-            <summary><span>Algorithms &amp; real-world uses</span><span>&#9662;</span></summary>
-            <div class="mod-details-body">
-              <div><strong>Algorithms:</strong> FFT / Periodogram, ARIMA, Lag-Ridge, Temporal Nets, PatchTST</div>
-              <div><strong>Used by:</strong> NASA, NOAA, Uber, Apple Watch, Electric Grids</div>
-            </div>
-          </details>
-        </div>
-        </details>
-
-        <details class="mod-card mod-pointcloud">
-          <summary class="mod-head">
-            <span class="dom-icon" aria-hidden="true">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/><circle cx="8" cy="9" r="1" fill="currentColor"/><circle cx="16" cy="14" r="1" fill="currentColor"/></svg>
-            </span>
-            <div class="mod-title-wrap">
-              <div class="mod-meta">Sky Catalogs &amp; LiDAR &middot; 12k 3D Stars &middot; PointNet</div>
-              <h3>3D Point Cloud Data</h3>
-            </div>
-          
-            <span class="mod-chev" aria-hidden="true">&#9662;</span>
-          </summary>
-          <div class="mod-body"><p class="mod-desc">Unordered 3D coordinate sets in <code>vkastro</code> &amp; <code>vkshader</code>: 3D k-NN covariance eigen-shapes &amp; DBSCAN vs. permutation-invariant <code>PointNet</code>.</p>
-          <div class="mod-verdict"><span><b>Accuracy</b> PointNet &middot; 98.44% vs 94.22%</span><span><b>Setup</b> Classical &middot; no training loop; PointNet 7 s</span></div>
-          <p class="mod-takeaway">PointNet wins accuracy without hand-built descriptors; the classical pipeline wins setup time and interpretability.</p>
-          <p class="mod-gpu"><span class="mod-gpu-tag">GPU fit</span> strong &mdash; 12k stars &times; <i>k</i> neighbors is hundreds of millions of distance checks.</p>
-          <div class="mod-chapters">
-            <a class="ch-link" href="chapters/19_pointclouds_classical_ml.html">
-              <span class="ch-tag">Classical 3D ML</span>
-              <span class="ch-title">GPU 3D k-NN &amp; Eigen-Shapes</span>
-              <span class="ch-score">12k 3D Stars &middot; 3D DBSCAN</span>
-            </a>
-            <a class="ch-link" href="chapters/20_pointclouds_pointnet_deep_learning.html">
-              <span class="ch-tag">Deep 3D Learning</span>
-              <span class="ch-title">End-to-End PointNet in vktorch</span>
-              <span class="ch-score">Permutation-Invariant 3D</span>
-            </a>
-          </div>
-          <details class="mod-details">
-            <summary><span>Algorithms &amp; real-world uses</span><span>&#9662;</span></summary>
-            <div class="mod-details-body">
-              <div><strong>Algorithms:</strong> 3D Voxel Grids, k-NN Eigen-Shapes, RANSAC, 3D DBSCAN, PointNet</div>
-              <div><strong>Used by:</strong> Waymo, Tesla FSD, Apple Vision Pro, NASA, ESA Gaia</div>
-            </div>
-          </details>
-        </div>
-        </details>
-
-        <details class="mod-card mod-genomics">
-          <summary class="mod-head">
-            <span class="dom-icon" aria-hidden="true">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3c0 5 12 5 12 9s-12 4-12 9"/><path d="M18 3c0 5-12 5-12 9s12 4 12 9"/><line x1="8" y1="6.5" x2="16" y2="6.5"/><line x1="8" y1="17.5" x2="16" y2="17.5"/></svg>
-            </span>
-            <div class="mod-title-wrap">
-              <div class="mod-meta">Primate Splice DNA &middot; 79.9% &rarr; 95.30% Acc</div>
-              <h3>Genomics &amp; Bioinformatics</h3>
-            </div>
-          
-            <span class="mod-chev" aria-hidden="true">&#9662;</span>
-          </summary>
-          <div class="mod-body"><p class="mod-desc">Parabricks-style GPU <em>k</em>-mer radix counting &amp; batched Smith-Waterman alignment in <code>vkbio</code> vs. DeepBind 1D-CNN motif discovery.</p>
-          <div class="mod-verdict"><span><b>Accuracy</b> 1D CNN &middot; 95.30% vs 79.94%</span><span><b>Speed</b> Classical &middot; 9.9 s vs 18.1 s</span></div>
-          <p class="mod-takeaway">Motifs are local, so the CNN wins accuracy decisively; the k-mer pipeline fits in about half the time and stays easier to interpret.</p>
-          <p class="mod-gpu"><span class="mod-gpu-tag">GPU fit</span> strong &mdash; thousands of independent alignments plus a 175k-element radix sort.</p>
-          <div class="mod-chapters">
-            <a class="ch-link" href="chapters/15_genomics_kmer_alignment_classical_ml.html">
-              <span class="ch-tag">Classical Genomics</span>
-              <span class="ch-title">GPU k-mers &amp; Smith-Waterman</span>
-              <span class="ch-score">3.08 ms SW &middot; 79.9% XGB</span>
-            </a>
-            <a class="ch-link" href="chapters/16_genomics_motif_cnn_deep_learning.html">
-              <span class="ch-tag">Deep Learning</span>
-              <span class="ch-title">DeepBind 1D-CNN Motif Scanner</span>
-              <span class="ch-score">95.30% Acc &middot; GT/AG Motifs</span>
-            </a>
-          </div>
-          <details class="mod-details">
-            <summary><span>Algorithms &amp; real-world uses</span><span>&#9662;</span></summary>
-            <div class="mod-details-body">
-              <div><strong>Algorithms:</strong> k-mer Spectra, Smith-Waterman Alignment, DeepBind 1D-CNNs, Evo</div>
-              <div><strong>Used by:</strong> Illumina, Broad Institute, Google DeepMind, NVIDIA Parabricks</div>
-            </div>
-          </details>
-        </div>
-        </details>
-
-        <!-- Quantum Computing -->
-        <details class="mod-card mod-quantum">
-          <summary class="mod-head">
+        <a class="doc-card" href="guides/science/" style="--accent:var(--dom-timeseries);">
+          <div class="doc-top">
             <span class="dom-icon" aria-hidden="true">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="2.2" fill="currentColor"/><ellipse cx="12" cy="12" rx="10" ry="4.2" transform="rotate(30 12 12)"/><ellipse cx="12" cy="12" rx="10" ry="4.2" transform="rotate(-30 12 12)"/><ellipse cx="12" cy="12" rx="10" ry="4.2" transform="rotate(90 12 12)"/></svg>
             </span>
-            <div class="mod-title-wrap">
-              <div class="mod-meta">Statevectors &amp; H&#8322; VQE &middot; 20 Qubits &middot; &minus;1.1373 Ha</div>
-              <h3>Quantum Computing</h3>
-            </div>
-          
-            <span class="mod-chev" aria-hidden="true">&#9662;</span>
-          </summary>
-          <div class="mod-body"><p class="mod-desc"><code>cuQuantum</code>-style pure-Vulkan statevectors in <code>vkquantum</code>: 1,048,576 simultaneous states in VRAM, QFT, Grover&rsquo;s Search, and H&#8322; VQE.</p>
-          <div class="mod-verdict"><span><b>Not a contest</b> Exact vs variational</span><span><b>Use</b> Statevector for small circuits &middot; VQE for chemistry</span></div>
-          <p class="mod-takeaway">These are different jobs: exact statevectors teach and verify the circuit; VQE reaches chemical accuracy when exact matrices stop fitting.</p>
-          <p class="mod-use"><strong>Use when:</strong> statevector simulation to learn or verify a circuit at small qubit counts. VQE for a chemistry ground state under a shallow ansatz &mdash; a hybrid quantum-classical loop, not a deep-learning comparison.</p>
-          <p class="mod-gpu"><span class="mod-gpu-tag">GPU fit</span> strong &mdash; statevectors are large dense complex vectors, one parallel transform per gate.</p>
-          <div class="mod-chapters">
-            <a class="ch-link" href="chapters/17_quantum_circuits_and_grover.html">
-              <span class="ch-tag">Quantum Circuits</span>
-              <span class="ch-title">Statevectors, QFT &amp; Grover</span>
-              <span class="ch-score">20 Qubits &middot; 99.99% Search</span>
-            </a>
-            <a class="ch-link" href="chapters/18_quantum_vqe_chemistry.html">
-              <span class="ch-tag">Variational Quantum</span>
-              <span class="ch-title">H&#8322; Molecule with VQE Adam</span>
-              <span class="ch-score">&lt;1.6 mHa Chemical Accuracy</span>
-            </a>
+            <span class="meta-line">Geo &middot; Bio &middot; Quantum &middot; 3D</span>
           </div>
-          <details class="mod-details">
-            <summary><span>Algorithms &amp; real-world uses</span><span>&#9662;</span></summary>
-            <div class="mod-details-body">
-              <div><strong>Algorithms:</strong> Statevectors, QFT, Grover&rsquo;s Search, VQE, QAOA</div>
-              <div><strong>Used by:</strong> Google Quantum, IBM Quantum, Quantinuum, IonQ, NVIDIA cuQuantum</div>
-            </div>
-          </details>
-        </div>
-        </details>
-      </div>
-
-      <div class="arch-grid">
-        <details class="arch-box" style="--accent:var(--dom-quantum);">
-          <summary>
-            <div class="arch-top">
-              <span class="arch-title">Expanding GPU Computing Scope (Simulation, Vision, Ray Query &amp; Compression)</span>
-              <span class="arch-chev">&#9662;</span>
-            </div>
-            <span class="meta-line">vksim (Autodiff) &middot; VkImage &amp; Audio DSP &middot; BVH Ray Query &middot; Monte Carlo &amp; Codecs</span>
-          </summary>
-          <div class="arch-body">
-            <p>With unified <code>@vnp.kernel</code> compilation across GLSL and Slang, upcoming non-ML modules extend the same shared <code>VkBuffer</code> / SPIR-V runtime:</p>
-            <ul>
-              <li><strong style="color:var(--dom-quantum);">Differentiable Physics &amp; Simulation (<code>vksim</code>):</strong> Particle/SPH fluids, molecular dynamics, and PDE solvers using <code>@vnp.kernel(autodiff=True)</code>.</li>
-              <li><strong style="color:var(--dom-image);">Computer Vision &amp; Signal / Media DSP:</strong> Hardware-sampled <code>VkImage</code> filters, optical flow, STFT audio pipelines, and Vulkan Video decode.</li>
-              <li><strong style="color:var(--dom-pointcloud);">Hardware Ray Query &amp; Compute Rendering:</strong> <code>VK_KHR_ray_query</code> BVH collision/LiDAR queries, SDF raymarching, and 3D Gaussian splatting.</li>
-              <li><strong style="color:var(--dom-tabular);">Monte Carlo, Optimization &amp; Parallel Codecs:</strong> GPU Philox/Sobol RNG, ADMM/LP solvers, bitpacking/RLE/LZ4 compression, bulk hashing, and <code>vksql</code>.</li>
-            </ul>
-          </div>
-        </details>
-      </div>
-      </div>
-    </details>
-
-    
-
-    <!-- Section 4: Reference & Glossary -->
-    <details class="pillar" id="reference" open>
-      <summary class="sec-head pillar-head">
-        <div class="pillar-title">
-          <h2>Reference &amp; Glossary</h2>
-          <p class="sec-sub">Search every exported function, class, and plain-English computing or Vulkan term across the entire site.</p>
-        </div>
-        <span class="pillar-meta">20 packages &middot; 106 terms</span>
-        <span class="pillar-chev" aria-hidden="true">&#9662;</span>
-      </summary>
-      <div class="pillar-body">
-      <div class="two-col">
-        <a class="feature-card" href="reference.html" style="--accent:var(--dom-vector);">
-          <span class="meta-line">API Reference &middot; 20 Packages &middot; 777 APIs + 1,156 Methods</span>
-          <h3><code>vkCascade</code> Complete Toolset Documentation</h3>
-          <p>Search signatures, plain-English explanations, and copy-ready quick-start snippets across <code>vknumpy</code>, <code>vkpandas</code>, <code>vksparse</code>, <code>vktorch</code>, <code>vkgraph</code>, <code>vkbio</code>, <code>vkquantum</code>, and the visualization stack.</p>
-          <span class="card-link-cue">Browse API Docs &rarr;</span>
+          <h3>Scientific Computing</h3>
+          <p>Applying the same GPU toolkit to geospatial data, time series, 3D point clouds, genomics, and quantum circuits.</p>
+          <span class="card-link-cue">Open Scientific Computing &rarr;</span>
         </a>
 
-        <a class="feature-card" href="glossary.html" style="--accent:var(--dom-image);">
-          <span class="meta-line">Acronym Glossary &middot; 106 Plain-English Terms &middot; Color-Coded Categories</span>
-          <h3>Plain-English GPU, ML &amp; Vulkan Glossary</h3>
-          <p>Instant definitions and category filters for every term in the glossary &mdash; from <code>MLP</code>, <code>GELU</code>, and <code>Conv2d</code> to <code>SPIR-V</code>, <code>BM25</code>, <code>RRF</code>, <code>RoPE</code>, and <code>VQE</code>.</p>
-          <span class="card-link-cue">Open Acronym Glossary &rarr;</span>
-        </a>
+        <div class="doc-card doc-card-wide" style="--accent:var(--dom-vector);">
+          <div class="doc-top">
+            <span class="dom-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+            </span>
+            <span class="meta-line">Functions &middot; Classes &middot; Definitions</span>
+          </div>
+          <h3>API Reference &amp; Glossary</h3>
+          <p>Searchable package docs and plain-English definitions for GPU, ML, and Vulkan terms.</p>
+          <div class="doc-inline-links">
+            <a href="reference.html">Browse API Reference &rarr;</a>
+            <a href="glossary.html">Open Glossary &rarr;</a>
+          </div>
+        </div>
       </div>
-      </div>
-    </details>
+    </section>
 
     <footer class="footer-note">
       <div>
-        <strong>Run every notebook interactively on your own Vulkan GPU:</strong><br>
-        Clone <a href="https://github.com/billyblackburn/vkcascade">github.com/billyblackburn/vkcascade</a> and run
-        <code>pixi run setup &amp;&amp; pixi run build &amp;&amp; pixi run lab</code>.
+        <strong>Run the notebooks locally:</strong>
+        Clone <a href="https://github.com/billyblackburn/vkcascade">github.com/billyblackburn/vkcascade</a> or run <code>pip install --pre "vkcascade[all]"</code>.
       </div>
       <div>
-        <a href="#foundations">Foundations</a> &middot;
-        <a href="#systems">Systems</a> &middot;
-        <a href="#ml">ML &amp; DL</a> &middot;
-        <a href="#domains">Science</a> &middot;
+        <a href="guides/getting-started/">Getting Started</a> &middot;
+        <a href="guides/getting-started/#install">Install</a> &middot;
+        <a href="guides/getting-started/#architecture">Architecture</a> &middot;
+        <a href="guides/kernels/">Systems</a> &middot;
+        <a href="guides/ml/">ML &amp; DL</a> &middot;
+        <a href="guides/science/">Science</a> &middot;
         <a href="glossary.html">Glossary</a> &middot;
-        <a href="reference.html">API</a>
+        <a href="reference.html">API Reference</a>
       </div>
     </footer>
   </main>
 
   <script>
-    (function initModalityFilter() {
-      const btns = Array.from(document.querySelectorAll('.filter-btn[data-track]'));
-      const cards = Array.from(document.querySelectorAll('#modality-grid .mod-card'));
-      btns.forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const track = btn.dataset.track;
-          btns.forEach((b) => b.setAttribute('aria-pressed', b === btn ? 'true' : 'false'));
-          cards.forEach((card) => {
-            card.style.display = (track === 'all' || card.dataset.track === track) ? '' : 'none';
-          });
-        });
-      });
-    })();
-  </script>
-
-  <script>
-    (function initCollapsiblePillars() {
-      const pillars = Array.from(document.querySelectorAll('details.pillar'));
-      if (!pillars.length) return;
-
-      // Long scroll on phones: start collapsed below the desktop breakpoint.
-      const narrow = window.matchMedia('(max-width: 960px)');
-      pillars.forEach((pillar) => { pillar.open = !narrow.matches; });
-
-      function revealHash() {
-        if (!window.location.hash) return;
-        let target = null;
-        try { target = document.querySelector(window.location.hash); } catch (e) { return; }
-        if (!target) return;
-        const pillar = target.closest('details.pillar');
-        if (pillar) pillar.open = true;
-      }
-      revealHash();
-      window.addEventListener('hashchange', revealHash);
-
-      // A filter click should reveal the pillar it filters.
-      document.querySelectorAll('.filter-btn').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const pillar = btn.closest('details.pillar');
-          if (pillar) pillar.open = true;
+    (function initCopyButtons() {
+      document.querySelectorAll('.cmd-copy-btn[data-copy]').forEach(function (btn) {
+        var timerId = null;
+        var origLabel = btn.textContent;
+        function markCopied() {
+          btn.textContent = 'Copied';
+          btn.classList.add('copied');
+          if (timerId) clearTimeout(timerId);
+          timerId = setTimeout(function () {
+            btn.textContent = origLabel;
+            btn.classList.remove('copied');
+            timerId = null;
+          }, 1500);
+        }
+        function fallbackCopy(text) {
+          var ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          try { if (document.execCommand('copy')) markCopied(); } catch (e) {}
+          document.body.removeChild(ta);
+        }
+        btn.addEventListener('click', function () {
+          var text = btn.getAttribute('data-copy');
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(markCopied, function () {
+              fallbackCopy(text);
+            });
+          } else {
+            fallbackCopy(text);
+          }
         });
       });
     })();

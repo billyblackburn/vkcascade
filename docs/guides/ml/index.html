@@ -1,61 +1,297 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="vivid">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Machine Learning &amp; Deep Learning — vkCascade</title>
-<link rel="stylesheet" href="../../docs.css">
-<link rel="stylesheet" href="../guides.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Machine Learning &amp; Deep Learning — vkCascade</title>
+  <link rel="icon" type="image/png" href="../../assets/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..600&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../docs.css">
+  <link rel="stylesheet" href="../guides.css">
+  <script src="../../docs.js"></script>
 </head>
 <body class="gd-page">
-<main class="gd-wrap">
-  <nav class="gd-nav" aria-label="Guide navigation">
-    <a href="../../index.html">&larr; All guides &amp; toolkit</a>
-    <a href="../../index.html#install">Install</a>
-    <a href="../../glossary.html">Glossary</a>
-    <a href="../../reference.html">API reference</a>
-  </nav>
-  <p class="gd-kicker">Learning</p>
-  <h1>Machine Learning &amp; Deep Learning</h1>
-  <p class="gd-lead">Foundations first, then technique domains. Each domain pairs a classical baseline with a neural counterpart on the same data. Deep learning is a subset of machine learning &mdash; &ldquo;classical&rdquo; here means the pre-neural baseline, and where it still wins, the guide says so.</p>
-  <ul class="gd-list">
-    <li class="gd-item"><a href="../../chapters/00_the_perceptron.html">
-      <strong>The Perceptron</strong>
-      <span>A single neuron, five logic gates, and the XOR wall. Start here.</span>
-    </a></li>
-    <li class="gd-item"><a href="../../chapters/00b_multi_layer_perceptron.html">
-      <strong>Multi-Layer Perceptrons</strong>
-      <span>Solve XOR, meet GELU, and climb the parameter ladder.</span>
-    </a></li>
-    <li class="gd-item"><a href="../../chapters/01_housing_classical_ml.html">
-      <strong>Tabular Data</strong>
-      <span>Trees and a residual network on California housing.</span>
-      <span class="gd-verdict"><b>Accuracy</b> XGBoost &middot; USD 46.9k vs 47.9k RMSE &middot; <b>Speed</b> XGBoost &middot; 12.8 s vs ~35 s</span>
-      <span class="gd-when"><strong>Use when:</strong> XGBoost for small-to-medium tables and fast, interpretable baselines; the neural model for much larger data, dense interactions, or shared text/image embeddings.</span>
-    </a></li>
-    <li class="gd-item"><a href="../../chapters/03_fashion_classical_ml.html">
-      <strong>Image Data</strong>
-      <span>Hand-built edges and a 2D CNN on Fashion-MNIST.</span>
-      <span class="gd-verdict"><b>Accuracy</b> CNN &middot; ~87.5% vs 86.45% &middot; <b>Speed</b> Classical &middot; 4.7 s vs ~24 s</span>
-    </a></li>
-    <li class="gd-item"><a href="../../chapters/05_vector_search_classical_ml.html">
-      <strong>Vector &amp; Text</strong>
-      <span>TF-IDF and RAG, then embeddings and hybrid search.</span>
-      <span class="gd-verdict"><b>Accuracy</b> Near-tie &middot; 97.5% vs 97.30% &middot; <b>Speed</b> Lexical &middot; 0.94 s vs 10.6 s &middot; <b>Storage</b> Embeddings &middot; 31&times; smaller</span>
-      <span class="gd-when"><strong>Use when:</strong> lexical search for exact names, codes and low latency; embeddings for paraphrase and multilingual queries; hybrid when both matter.</span>
-    </a></li>
-    <li class="gd-item"><a href="../../chapters/09_graph_classical_ml.html">
-      <strong>Graph &amp; Network</strong>
-      <span>CSR semirings and a two-layer GCN.</span>
-      <span class="gd-verdict"><b>Accuracy</b> Tie &middot; 87.17% both vs 73.96% MLP &middot; <b>Speed</b> Tie &middot; 0.56 s vs 0.65 s &middot; <b>Memory</b> GCN &middot; 251&times; smaller A_hat</span>
-    </a></li>
-    <li class="gd-item"><a href="../../chapters/13_sequence_ngrams_classical_ml.html">
-      <strong>Sequence &amp; Language</strong>
-      <span>N-grams, then a small transformer.</span>
-      <span class="gd-verdict"><b>Accuracy</b> Transformer &middot; 5.14 vs 7.67 PPL &middot; <b>Speed</b> N-grams &middot; 1.62 s vs 160.9 s</span>
-    </a></li>
-  </ul>
-  <p class="gd-note">Each domain's neural half is linked at the top of its classical chapter. Every entry above names which method wins and on what axis &mdash; accuracy, speed, memory or setup.</p>
-</main>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="../../index.html">
+        <img src="../../assets/vkcascade-logo.png" alt="vkCascade" height="44" style="height:44px;width:auto;max-width:104px;display:block;">
+      </a>
+
+      <nav class="header-nav" aria-label="Documentation sections">
+        <a href="../getting-started/">Getting Started</a>
+        <a href="../kernels/">Systems</a>
+        <a href="./" aria-current="page">ML &amp; DL</a>
+        <a href="../science/">Science</a>
+        <a href="../getting-started/#install">Install</a>
+        <a href="../../glossary.html">Glossary</a>
+        <a href="../../reference.html">API</a>
+      </nav>
+
+      <a class="header-cta" href="../../chapters/00_the_perceptron.html">Start Foundations &rarr;</a>
+    </div>
+  </header>
+
+  <main class="gd-wrap">
+    <nav class="gd-nav" aria-label="Guide navigation">
+      <a href="../../index.html">&larr; Toolkit Home</a>
+      <a href="../getting-started/">Getting Started</a>
+      <a href="../kernels/">Systems</a>
+      <a href="../science/">Science</a>
+      <a href="../getting-started/#install">Install</a>
+      <a href="../../glossary.html">Glossary</a>
+      <a href="../../reference.html">API Reference</a>
+    </nav>
+
+    <p class="gd-kicker">Machine Learning &amp; Deep Learning</p>
+    <h1>Machine Learning &amp; Deep Learning</h1>
+    <p class="gd-lead">Foundations first, then technique domains. Each domain pairs a classical baseline with a neural counterpart on the same data. Deep learning is a subset of machine learning &mdash; &ldquo;classical&rdquo; here means the pre-neural baseline, and where it still wins, the guide says so.</p>
+
+    <section id="ml-foundations">
+      <div class="sec-head">
+        <div>
+          <h2>Foundations</h2>
+          <p class="sec-sub">Start with a single neuron and logic gates, then add hidden layers and non-linear activations to bend decision space.</p>
+        </div>
+      </div>
+
+      <div class="two-col">
+        <a class="found-card" href="../../chapters/00_the_perceptron.html" style="--accent:var(--dom-foundations);">
+          <div class="found-top">
+            <span class="dom-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="6" r="2.5"/><circle cx="5" cy="18" r="2.5"/><circle cx="19" cy="12" r="3"/><line x1="7.5" y1="7" x2="16" y2="11"/><line x1="7.5" y1="17" x2="16" y2="13"/></svg>
+            </span>
+            <span class="meta-line">Foundations &middot; 5 Gates &rarr; XOR Wall</span>
+          </div>
+          <h3>The Perceptron</h3>
+          <p>A single neuron, five logic gates (AND, OR, NOT, NAND, NOR), watching a straight line learn with <code>vklearn.Perceptron</code>, and hitting the XOR wall.</p>
+          <span class="card-link-cue">Read The Perceptron &rarr;</span>
+        </a>
+
+        <a class="found-card" href="../../chapters/00b_multi_layer_perceptron.html" style="--accent:var(--dom-timeseries);">
+          <div class="found-top">
+            <span class="dom-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="4" cy="7" r="2"/><circle cx="4" cy="17" r="2"/><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/><circle cx="20" cy="12" r="2.5"/><path d="M6 7l4-1.5M6 7l4 4.5M6 17l4-4.5M6 17l4 1.5M14 5.5l4 5.5M14 12h3.5M14 18.5l4-5.5"/></svg>
+            </span>
+            <span class="meta-line">Foundations &middot; XOR 100% &rarr; 8B LLMs</span>
+          </div>
+          <h3>Multi-Layer Perceptrons (MLPs)</h3>
+          <p>Solve XOR by hand, see why <code>GELU</code> prevents linear collapse, sculpt concentric circles, and climb the parameter ladder up to 8B LLMs.</p>
+          <span class="card-link-cue">Read MLPs &rarr;</span>
+        </a>
+      </div>
+    </section>
+
+    <section id="ml-domains">
+      <div class="sec-head">
+        <div>
+          <h2>Classical vs. Neural Pairs</h2>
+          <p class="sec-sub">Five technique domains comparing classical GPU baselines against neural models on the same datasets.</p>
+        </div>
+      </div>
+
+      <div class="mod-grid" id="modality-grid">
+        <!-- Tabular -->
+        <details class="mod-card mod-tabular" open>
+          <summary class="mod-head">
+            <span class="dom-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="9" y1="4" x2="9" y2="20"/><line x1="15" y1="10" x2="15" y2="20"/></svg>
+            </span>
+            <div class="mod-title-wrap">
+              <div class="mod-meta">California Housing &middot; $46.9k XGB vs. $47.9k ResNet</div>
+              <h3>Tabular Data</h3>
+            </div>
+            <span class="mod-chev" aria-hidden="true">&#9662;</span>
+          </summary>
+          <div class="mod-body">
+            <p class="mod-desc">20,640 California districts: spatial EDA, GPU KNN, and <code>XGBRegressor</code> vs. a residual <code>HousingResNet</code> trained in VRAM.</p>
+            <div class="mod-verdict"><span><b>Accuracy</b> XGBoost &middot; USD 46.9k vs 47.9k RMSE</span><span><b>Speed</b> XGBoost &middot; 12.8 s vs ~35 s</span></div>
+            <p class="mod-takeaway">At ~20k rows the tree wins both axes, but the ResNet is close (R&sup2; 0.830 vs 0.837) after about 35 s of training.</p>
+            <p class="mod-use"><strong>Use when:</strong> XGBoost for small-to-medium tables, mixed feature types, missing values, fast iteration or interpretation. Reach for a neural table model when the data is much larger, interactions are dense, or the table shares embeddings with text or images.</p>
+            <p class="mod-gpu"><span class="mod-gpu-tag">GPU fit</span> mixed &mdash; a 20k &times; 20k distance matrix is wide, but tree growth is branchy and the rows are few.</p>
+            <div class="mod-chapters">
+              <a class="ch-link" href="../../chapters/01_housing_classical_ml.html">
+                <span class="ch-tag">Classical ML</span>
+                <span class="ch-title">Feature Engineering, KNN &amp; XGBoost</span>
+                <span class="ch-score">$46.9k RMSE &middot; R&sup2; 0.837</span>
+              </a>
+              <a class="ch-link" href="../../chapters/02_housing_neural_network.html">
+                <span class="ch-tag">Deep Learning</span>
+                <span class="ch-title">Tabular ResNet in vktorch</span>
+                <span class="ch-score">$47.9k RMSE &middot; R&sup2; 0.830</span>
+              </a>
+            </div>
+            <details class="mod-details">
+              <summary><span>Algorithms &amp; real-world uses</span><span>&#9662;</span></summary>
+              <div class="mod-details-body">
+                <div><strong>Algorithms:</strong> Ridge, GPU KNN, KMeans RBF, GBDT / XGBoost, Tabular ResNet</div>
+                <div><strong>Used by:</strong> Zillow, Stripe Fraud, Airbnb Pricing, DoorDash ETAs</div>
+              </div>
+            </details>
+          </div>
+        </details>
+
+        <!-- Images -->
+        <details class="mod-card mod-image" open>
+          <summary class="mod-head">
+            <span class="dom-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2.5"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+            </span>
+            <div class="mod-title-wrap">
+              <div class="mod-meta">Fashion-MNIST &middot; 81.5% &rarr; 87.70% Accuracy</div>
+              <h3>Image Data (Computer Vision)</h3>
+            </div>
+            <span class="mod-chev" aria-hidden="true">&#9662;</span>
+          </summary>
+          <div class="mod-body">
+            <p class="mod-desc">10 clothing classes (28&times;28 pixels): PCA Eigen-Clothes &amp; Sobel/HOG edges vs. a 100%-VRAM SPIR-V 2D Convolutional Neural Network.</p>
+            <div class="mod-verdict"><span><b>Accuracy</b> CNN &middot; ~87.5% vs 86.45%</span><span><b>Speed</b> Classical &middot; 4.7 s vs ~24 s</span></div>
+            <p class="mod-takeaway">The CNN buys about one point with roughly 5&times; the training time; the classical pipeline is the better first pass.</p>
+            <p class="mod-gpu"><span class="mod-gpu-tag">GPU fit</span> strong &mdash; every pixel, filter and image is independent work.</p>
+            <div class="mod-chapters">
+              <a class="ch-link" href="../../chapters/03_fashion_classical_ml.html">
+                <span class="ch-tag">Classical CV</span>
+                <span class="ch-title">Eigen-Clothes PCA &amp; Sobel/HOG</span>
+                <span class="ch-score">81.5% &rarr; 86.45% Acc</span>
+              </a>
+              <a class="ch-link" href="../../chapters/04_fashion_cnn_deep_learning.html">
+                <span class="ch-tag">Deep Learning</span>
+                <span class="ch-title">2D CNN with SPIR-V im2col</span>
+                <span class="ch-score">87.70% Acc &middot; 24.5s GPU</span>
+              </a>
+            </div>
+            <details class="mod-details">
+              <summary><span>Algorithms &amp; real-world uses</span><span>&#9662;</span></summary>
+              <div class="mod-details-body">
+                <div><strong>Algorithms:</strong> PCA + HOG, 2D CNNs (ResNet, YOLO), Vision Transformers (ViT)</div>
+                <div><strong>Used by:</strong> Tesla, Waymo, Apple Face ID, Pinterest, Google Lens</div>
+              </div>
+            </details>
+          </div>
+        </details>
+
+        <!-- Vectors & Text -->
+        <details class="mod-card mod-vector" open>
+          <summary class="mod-head">
+            <span class="dom-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><path d="M8 11h6M11 8v6"/></svg>
+            </span>
+            <div class="mod-title-wrap">
+              <div class="mod-meta">BBC News &middot; 97.53% + Hybrid RRF &amp; IVFIndex</div>
+              <h3>Vector &amp; Text Data (NLP)</h3>
+            </div>
+            <span class="mod-chev" aria-hidden="true">&#9662;</span>
+          </summary>
+          <div class="mod-body">
+            <p class="mod-desc">2,225 full BBC articles: TF-IDF &amp; RAG chunking vs. 64-D Neural Embeddings, BM25 Hybrid Search, and GPU Voronoi <code>IVFIndex</code>.</p>
+            <div class="mod-verdict"><span><b>Accuracy</b> Near-tie &middot; 97.5% vs 97.30%</span><span><b>Speed</b> Lexical &middot; 0.94 s vs 10.6 s</span><span><b>Storage</b> Embeddings &middot; 31&times; smaller vectors</span></div>
+            <p class="mod-takeaway">On this set accuracy is a tie; embeddings win paraphrase recall, BM25 wins latency, embeddings win storage, and hybrid wins production.</p>
+            <p class="mod-use"><strong>Use when:</strong> BM25/TF-IDF for exact names, codes, rare terms, low latency and zero training data. Embeddings for paraphrase, synonyms and multilingual queries. Hybrid when both matter &mdash; usually the default.</p>
+            <p class="mod-gpu"><span class="mod-gpu-tag">GPU fit</span> mixed &mdash; TF-IDF is sparse and small; embedding matmuls and vector search are dense and wide.</p>
+            <div class="mod-chapters">
+              <a class="ch-link" href="../../chapters/05_vector_search_classical_ml.html">
+                <span class="ch-tag">Lexical Retrieval</span>
+                <span class="ch-title">TF-IDF, RAG Chunking &amp; UMAP</span>
+                <span class="ch-score">97.30% Acc &middot; Synonym Wall</span>
+              </a>
+              <a class="ch-link" href="../../chapters/06_vector_embeddings_neural_net.html">
+                <span class="ch-tag">Semantic &amp; ANN</span>
+                <span class="ch-title">64-D Embeddings &amp; HybridIndex</span>
+                <span class="ch-score">97.53% &middot; 100% Recall</span>
+              </a>
+            </div>
+            <details class="mod-details">
+              <summary><span>Algorithms &amp; real-world uses</span><span>&#9662;</span></summary>
+              <div class="mod-details-body">
+                <div><strong>Algorithms:</strong> TF-IDF, BM25, Neural Embeddings + Hybrid RRF, IVF ANN</div>
+                <div><strong>Used by:</strong> Google, Perplexity, Spotify, Notion, OpenAI / Anthropic</div>
+              </div>
+            </details>
+          </div>
+        </details>
+
+        <!-- Graphs -->
+        <details class="mod-card mod-graph" open>
+          <summary class="mod-head">
+            <span class="dom-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="7" r="2.5"/><circle cx="12" cy="18" r="2.5"/><line x1="8.2" y1="6.5" x2="15.5" y2="7"/><line x1="7.3" y1="8.2" x2="10.8" y2="15.8"/><line x1="16.7" y1="9.2" x2="13.2" y2="15.8"/></svg>
+            </span>
+            <div class="mod-title-wrap">
+              <div class="mod-meta">Karate, Cora &amp; 1M Grid &middot; 4 TB &rarr; 42 MiB CSR</div>
+              <h3>Graph &amp; Network Data</h3>
+            </div>
+            <span class="mod-chev" aria-hidden="true">&#9662;</span>
+          </summary>
+          <div class="mod-body">
+            <p class="mod-desc">Zero-copy CSR semirings (PageRank, BFS, Louvain), a 1M-node Poisson grid dodging a 4 TB OOM crash, and a dual-sparse 2-layer <code>GCN</code>.</p>
+            <div class="mod-verdict"><span><b>Accuracy</b> Tie &middot; 87.17% both vs 73.96% MLP</span><span><b>Speed</b> Tie &middot; 0.56 s vs 0.65 s</span><span><b>Memory</b> GCN &middot; 251&times; smaller A_hat</span></div>
+            <p class="mod-takeaway">Edges carry the signal, not the network: smoothing alone reaches the same 87.17%; the GCN learns the filters and stores the graph 251&times; smaller.</p>
+            <p class="mod-gpu"><span class="mod-gpu-tag">GPU fit</span> strong at scale &mdash; SpMV and PageRank parallelise over edges; a 34-node graph is launch-bound.</p>
+            <div class="mod-chapters">
+              <a class="ch-link" href="../../chapters/09_graph_classical_ml.html">
+                <span class="ch-tag">Classical &amp; PDE</span>
+                <span class="ch-title">Glass-Box CSR &amp; 1M Heat Grid</span>
+                <span class="ch-score">42 MiB CSR &middot; 19.2&times; SpMM</span>
+              </a>
+              <a class="ch-link" href="../../chapters/10_graph_neural_network_gcn.html">
+                <span class="ch-tag">Sparse Deep Learning</span>
+                <span class="ch-title">Dual-Sparse 2-Layer GCN</span>
+                <span class="ch-score">87.17% Acc &middot; 0.56s GPU</span>
+              </a>
+            </div>
+            <details class="mod-details">
+              <summary><span>Algorithms &amp; real-world uses</span><span>&#9662;</span></summary>
+              <div class="mod-details-body">
+                <div><strong>Algorithms:</strong> CSR Semirings (PageRank, BFS, SSSP), Louvain, CG SpMV, Sparse GCN</div>
+                <div><strong>Used by:</strong> Google Search, LinkedIn, Pinterest PinSage, ANSYS, Uber Eats</div>
+              </div>
+            </details>
+          </div>
+        </details>
+
+        <!-- Sequence & Language -->
+        <details class="mod-card mod-seq" open>
+          <summary class="mod-head">
+            <span class="dom-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h10M4 17h13"/><polyline points="17 10 20 12 17 14"/></svg>
+            </span>
+            <div class="mod-title-wrap">
+              <div class="mod-meta">BBC News &amp; Mini-Llama &middot; 7.67 &rarr; 5.14 PPL</div>
+              <h3>Sequence &amp; Language (LLMs)</h3>
+            </div>
+            <span class="mod-chev" aria-hidden="true">&#9662;</span>
+          </summary>
+          <div class="mod-body">
+            <p class="mod-desc">Break Bag-of-Words, build classical N-Gram language models, then train a decoder-only Mini-Llama (<code>RoPE</code>, <code>SwiGLU</code>, <code>KVCache</code>) in VRAM.</p>
+            <div class="mod-verdict"><span><b>Accuracy</b> Transformer &middot; 5.14 vs 7.67 PPL</span><span><b>Speed</b> N-grams &middot; 1.62 s vs 160.9 s</span></div>
+            <p class="mod-takeaway">Attention buys better text for about 100&times; the training time; the Markov model is the cheap baseline.</p>
+            <p class="mod-gpu"><span class="mod-gpu-tag">GPU fit</span> strong &mdash; attention is a stack of large matrix multiplies.</p>
+            <div class="mod-chapters">
+              <a class="ch-link" href="../../chapters/13_sequence_ngrams_classical_ml.html">
+                <span class="ch-tag">Classical Sequence</span>
+                <span class="ch-title">Word Order, N-Grams &amp; Perplexity</span>
+                <span class="ch-score">7.67 Trigram PPL</span>
+              </a>
+              <a class="ch-link" href="../../chapters/14_sequence_transformer_deep_learning.html">
+                <span class="ch-tag">Deep Learning</span>
+                <span class="ch-title">Causal Self-Attention Mini-Llama</span>
+                <span class="ch-score">5.14 PPL &middot; 0.00 MB/step KV</span>
+              </a>
+            </div>
+            <details class="mod-details">
+              <summary><span>Algorithms &amp; real-world uses</span><span>&#9662;</span></summary>
+              <div class="mod-details-body">
+                <div><strong>Algorithms:</strong> N-Grams, Perplexity, Causal Attention, RoPE, SwiGLU, KVCache</div>
+                <div><strong>Used by:</strong> Google Gemini, Anthropic Claude, OpenAI, Meta Llama</div>
+              </div>
+            </details>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <p class="gd-note">Each domain's neural half is linked at the top of its classical chapter. Every entry above names which method wins and on what axis &mdash; accuracy, speed, memory or setup. Explore <a href="../science/">Scientific Computing &rarr;</a></p>
+  </main>
 </body>
 </html>

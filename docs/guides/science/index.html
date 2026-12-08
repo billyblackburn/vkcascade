@@ -1,58 +1,310 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="vivid">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Scientific Computing — vkCascade</title>
-<link rel="stylesheet" href="../../docs.css">
-<link rel="stylesheet" href="../guides.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Scientific Computing — vkCascade</title>
+  <link rel="icon" type="image/png" href="../../assets/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..600&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../docs.css">
+  <link rel="stylesheet" href="../guides.css">
+  <script src="../../docs.js"></script>
 </head>
 <body class="gd-page">
-<main class="gd-wrap">
-  <nav class="gd-nav" aria-label="Guide navigation">
-    <a href="../../index.html">&larr; All guides &amp; toolkit</a>
-    <a href="../../index.html#install">Install</a>
-    <a href="../../glossary.html">Glossary</a>
-    <a href="../../reference.html">API reference</a>
-  </nav>
-  <p class="gd-kicker">Scientific computing</p>
-  <h1>Scientific Computing</h1>
-  <p class="gd-lead">Earth and Sky, Life, Matter &mdash; classical baselines and neural counterparts on real measurements, with the data and visualization toolkits alongside. Quantum is the exception: it moves from exact statevector simulation to a variational hybrid, not from classical to deep.</p>
-  <ul class="gd-list">
-    <li class="gd-item"><a href="../../chapters/11_geospatial_classical_ml.html">
-      <strong>Geospatial Data</strong>
-      <span>Earthquakes: Haversine, Morton order, DBSCAN, and a Fourier seismic network.</span>
-      <span class="gd-verdict"><b>Accuracy</b> Fourier net &middot; 84.42% vs 83.29% &middot; <b>Speed</b> Classical &middot; 1.5 s vs 18.5 s</span>
-      <span class="gd-when"><strong>Use when:</strong> domain features and DBSCAN for small coordinate sets or interpretable clusters; the Fourier net for dense grids and multi-scale interactions.</span>
-    </a></li>
-    <li class="gd-item"><a href="../../chapters/07_solar_timeseries_classical_ml.html">
-      <strong>Time-Series Data</strong>
-      <span>Find the solar cycle with spectral tools, then forecast it.</span>
-      <span class="gd-verdict"><b>Accuracy</b> Neural &middot; 34.56 vs 35.39 RMSE &middot; <b>Speed</b> Classical &middot; one Ridge solve vs training</span>
-      <span class="gd-when"><strong>Use when:</strong> spectral and lag baselines for short, strongly seasonal series; the neural forecaster for long histories and many related series.</span>
-    </a></li>
-    <li class="gd-item"><a href="../../chapters/19_pointclouds_classical_ml.html">
-      <strong>3D Point Clouds</strong>
-      <span>Neighbourhood eigen-shapes and DBSCAN, then PointNet on stars and LiDAR.</span>
-      <span class="gd-verdict"><b>Accuracy</b> PointNet &middot; 98.44% vs 94.22% &middot; <b>Setup</b> Classical &middot; no training loop; PointNet 7 s</span>
-    </a></li>
-    <li class="gd-item"><a href="../../chapters/15_genomics_kmer_alignment_classical_ml.html">
-      <strong>Genomics &amp; Bioinformatics</strong>
-      <span>K-mer spectra, Smith-Waterman alignment, and a DeepBind CNN.</span>
-      <span class="gd-verdict"><b>Accuracy</b> 1D CNN &middot; 95.30% vs 79.94% &middot; <b>Speed</b> Classical &middot; 9.9 s vs 18.1 s</span>
-    </a></li>
-    <li class="gd-item"><a href="../../chapters/00c_qubits_and_quantum_gates.html">
-      <strong>Qubits &amp; Quantum Gates</strong>
-      <span>Percentages instead of bits: superposition, interference, entanglement.</span>
-    </a></li>
-    <li class="gd-item"><a href="../../chapters/17_quantum_circuits_and_grover.html">
-      <strong>Quantum Computing</strong>
-      <span>Statevectors, QFT, Grover's search, and VQE for chemistry.</span>
-      <span class="gd-verdict"><b>Verdict</b> Not a contest &middot; exact vs variational &middot; <b>Use</b> Statevector for small circuits &middot; VQE for chemistry</span>
-      <span class="gd-when"><strong>Use when:</strong> statevectors to learn or verify small circuits; VQE for a chemistry ground state under a shallow ansatz. This is exact &rarr; variational, not classical &rarr; deep.</span>
-    </a></li>
-  </ul>
-  <p class="gd-note">DataFrames, search, graphs, spatial and visualization are documented in the <a href="../../reference.html">API reference</a>.</p>
-</main>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="../../index.html">
+        <img src="../../assets/vkcascade-logo.png" alt="vkCascade" height="44" style="height:44px;width:auto;max-width:104px;display:block;">
+      </a>
+
+      <nav class="header-nav" aria-label="Documentation sections">
+        <a href="../getting-started/">Getting Started</a>
+        <a href="../kernels/">Systems</a>
+        <a href="../ml/">ML &amp; DL</a>
+        <a href="./" aria-current="page">Science</a>
+        <a href="../getting-started/#install">Install</a>
+        <a href="../../glossary.html">Glossary</a>
+        <a href="../../reference.html">API</a>
+      </nav>
+
+      <a class="header-cta" href="../../chapters/00c_qubits_and_quantum_gates.html">Explore Quantum &rarr;</a>
+    </div>
+  </header>
+
+  <main class="gd-wrap">
+    <nav class="gd-nav" aria-label="Guide navigation">
+      <a href="../../index.html">&larr; Toolkit Home</a>
+      <a href="../getting-started/">Getting Started</a>
+      <a href="../kernels/">Systems</a>
+      <a href="../ml/">ML &amp; DL</a>
+      <a href="../getting-started/#install">Install</a>
+      <a href="../../glossary.html">Glossary</a>
+      <a href="../../reference.html">API Reference</a>
+    </nav>
+
+    <p class="gd-kicker">Scientific computing</p>
+    <h1>Scientific Computing</h1>
+    <p class="gd-lead">Earth &amp; Sky, Life, Matter &mdash; classical baselines and neural counterparts on real measurements, with the data, spatial, signal, and visualization toolkits alongside. Quantum is the exception: it moves from exact statevector simulation to a variational hybrid, not from classical to deep.</p>
+
+    <div class="two-col" style="margin-top:24px;">
+      <a class="found-card" href="../../chapters/00c_qubits_and_quantum_gates.html" style="--accent:var(--dom-quantum);">
+        <div class="found-top">
+          <span class="dom-icon" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="9" ry="3.5"/><line x1="12" y1="3" x2="12" y2="21"/><circle cx="16" cy="8" r="2" fill="currentColor"/></svg>
+          </span>
+          <span class="meta-line">Quantum Foundations &middot; 0%&ndash;100% &middot; vkquantum</span>
+        </div>
+        <h3>Qubits &amp; Quantum Gates</h3>
+        <p>Swap binary <code>0/1</code> gates for percentage qubits: 50/50 Hadamard superpositions, dialing exact probabilities with <code>RY(&theta;)</code>, interference, and <code>CNOT</code> entanglement.</p>
+        <span class="card-link-cue">Read Qubits &amp; Gates &rarr;</span>
+      </a>
+
+      <a class="found-card" href="../../reference.html#pkg-vkpandas" style="--accent:var(--dom-tabular);">
+        <div class="found-top">
+          <span class="dom-icon" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
+          </span>
+          <span class="meta-line">Data, Search, Spatial &amp; Visualization</span>
+        </div>
+        <h3>GPU DataFrames, Search, Graphs, Spatial &amp; Visualization</h3>
+        <p>Run GPU joins/groupbys in <code>vkpandas</code>, BM25/IVF retrieval in <code>vkvec</code>, semirings in <code>vkgraph</code>, Morton/Barnes-Hut in <code>vkspatial</code>, FFT/STFT in <code>vktime</code>, and interactive plots in <code>vkvis</code> / <code>vkshader</code>.</p>
+        <span class="card-link-cue">Browse Data &amp; Science APIs &rarr;</span>
+      </a>
+    </div>
+
+    <section id="science-domains">
+      <div class="sec-head">
+        <div>
+          <h2>Science Domains</h2>
+          <p class="sec-sub">Geoscience, solar time series, 3D surveys, genomics, and quantum simulation running on the shared GPU memory core.</p>
+        </div>
+      </div>
+
+      <div class="mod-grid">
+        <!-- Geospatial -->
+        <details class="mod-card mod-geo" open>
+          <summary class="mod-head">
+            <span class="dom-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8M3.6 15h16.8M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>
+            </span>
+            <div class="mod-title-wrap">
+              <div class="mod-meta">USGS Earthquakes &middot; 7 Tectonic Belts &middot; 84.42%</div>
+              <h3>Geospatial Data</h3>
+            </div>
+            <span class="mod-chev" aria-hidden="true">&#9662;</span>
+          </summary>
+          <div class="mod-body">
+            <p class="mod-desc">1,763 live global earthquakes: Haversine, Morton Z-order indexing, GPU <code>DBSCAN</code> fault-line clustering vs. Spherical Fourier <code>GeoSeismicNet</code>.</p>
+            <div class="mod-verdict"><span><b>Accuracy</b> Fourier net &middot; 84.42% vs 83.29%</span><span><b>Speed</b> Classical &middot; 1.5 s vs 18.5 s</span></div>
+            <p class="mod-takeaway">Domain features do the heavy lifting; the neural model buys ~1 point for roughly 12&times; the training time.</p>
+            <p class="mod-use"><strong>Use when:</strong> Haversine/DBSCAN/GBDT when coordinates and a few domain features carry the signal, the dataset is small, or cluster boundaries matter. The Fourier net when you need a continuous spatial basis, dense gridded inputs, or multi-scale interactions.</p>
+            <p class="mod-gpu"><span class="mod-gpu-tag">GPU fit</span> mixed &mdash; 1.7k earthquakes are tiny; batching every pair is where the GPU helps.</p>
+            <div class="mod-chapters">
+              <a class="ch-link" href="../../chapters/11_geospatial_classical_ml.html">
+                <span class="ch-tag">Classical Geo-ML</span>
+                <span class="ch-title">Haversine, Morton &amp; GPU DBSCAN</span>
+                <span class="ch-score">83.29% GBDT &middot; 7 Belts</span>
+              </a>
+              <a class="ch-link" href="../../chapters/12_geospatial_neural_net.html">
+                <span class="ch-tag">Deep Geo-ML</span>
+                <span class="ch-title">Fourier GeoSeismicNet</span>
+                <span class="ch-score">84.42% Acc &middot; SatCLIP-style</span>
+              </a>
+            </div>
+            <details class="mod-details">
+              <summary><span>Algorithms &amp; real-world uses</span><span>&#9662;</span></summary>
+              <div class="mod-details-body">
+                <div><strong>Algorithms:</strong> Haversine, Morton Z-Order / H3, DBSCAN, GBDT, Fourier Geo-Nets</div>
+                <div><strong>Used by:</strong> Uber, Google Maps, DoorDash, USGS, NOAA</div>
+              </div>
+            </details>
+          </div>
+        </details>
+
+        <!-- Time-Series -->
+        <details class="mod-card mod-timeseries" open>
+          <summary class="mod-head">
+            <span class="dom-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="2 16 6 10 10 14 15 6 19 11 22 7"/><line x1="2" y1="20" x2="22" y2="20"/></svg>
+            </span>
+            <div class="mod-title-wrap">
+              <div class="mod-meta">277-Yr Solar Sunspots &middot; 11.1-Yr Cycle &middot; 34.56 RMSE</div>
+              <h3>Time-Series Data</h3>
+            </div>
+            <span class="mod-chev" aria-hidden="true">&#9662;</span>
+          </summary>
+          <div class="mod-body">
+            <p class="mod-desc">3,334 monthly observations (1749&ndash;2026): GPU spectral discovery (<code>periodogram</code>, <code>phase_fold</code>) vs. <code>SolarForecasterNet</code>.</p>
+            <div class="mod-verdict"><span><b>Accuracy</b> Neural &middot; 34.56 vs 35.39 RMSE</span><span><b>Speed</b> Classical &middot; one Ridge solve vs training</span></div>
+            <p class="mod-takeaway">The network wins by about 2% error; the spectral baseline stays the sensible, explainable first forecast.</p>
+            <p class="mod-use"><strong>Use when:</strong> the spectral/lag baseline for short histories, strong seasonality, or a fast, explainable forecast. The neural forecaster for long histories, many related series, or nonlinear multivariate drivers.</p>
+            <p class="mod-gpu"><span class="mod-gpu-tag">GPU fit</span> mixed &mdash; FFTs scale, but 3.3k monthly points are small.</p>
+            <div class="mod-chapters">
+              <a class="ch-link" href="../../chapters/07_solar_timeseries_classical_ml.html">
+                <span class="ch-tag">Classical ML</span>
+                <span class="ch-title">Spectral ACF &amp; Lag Forecasting</span>
+                <span class="ch-score">35.39 RMSE &middot; 11.11-Yr Cycle</span>
+              </a>
+              <a class="ch-link" href="../../chapters/08_solar_timeseries_neural_net.html">
+                <span class="ch-tag">Deep Learning</span>
+                <span class="ch-title">SolarForecasterNet on GPU</span>
+                <span class="ch-score">34.56 RMSE &middot; R&sup2; 0.752</span>
+              </a>
+            </div>
+            <details class="mod-details">
+              <summary><span>Algorithms &amp; real-world uses</span><span>&#9662;</span></summary>
+              <div class="mod-details-body">
+                <div><strong>Algorithms:</strong> FFT / Periodogram, ARIMA, Lag-Ridge, Temporal Nets, PatchTST</div>
+                <div><strong>Used by:</strong> NASA, NOAA, Uber, Apple Watch, Electric Grids</div>
+              </div>
+            </details>
+          </div>
+        </details>
+
+        <!-- 3D Point Clouds -->
+        <details class="mod-card mod-pointcloud" open>
+          <summary class="mod-head">
+            <span class="dom-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/><circle cx="8" cy="9" r="1" fill="currentColor"/><circle cx="16" cy="14" r="1" fill="currentColor"/></svg>
+            </span>
+            <div class="mod-title-wrap">
+              <div class="mod-meta">Sky Catalogs &amp; LiDAR &middot; 12k 3D Stars &middot; PointNet</div>
+              <h3>3D Point Cloud Data</h3>
+            </div>
+            <span class="mod-chev" aria-hidden="true">&#9662;</span>
+          </summary>
+          <div class="mod-body">
+            <p class="mod-desc">Unordered 3D coordinate sets in <code>vkastro</code> &amp; <code>vkshader</code>: 3D k-NN covariance eigen-shapes &amp; DBSCAN vs. permutation-invariant <code>PointNet</code>.</p>
+            <div class="mod-verdict"><span><b>Accuracy</b> PointNet &middot; 98.44% vs 94.22%</span><span><b>Setup</b> Classical &middot; no training loop; PointNet 7 s</span></div>
+            <p class="mod-takeaway">PointNet wins accuracy without hand-built descriptors; the classical pipeline wins setup time and interpretability.</p>
+            <p class="mod-gpu"><span class="mod-gpu-tag">GPU fit</span> strong &mdash; 12k stars &times; <i>k</i> neighbors is hundreds of millions of distance checks.</p>
+            <div class="mod-chapters">
+              <a class="ch-link" href="../../chapters/19_pointclouds_classical_ml.html">
+                <span class="ch-tag">Classical 3D ML</span>
+                <span class="ch-title">GPU 3D k-NN &amp; Eigen-Shapes</span>
+                <span class="ch-score">12k 3D Stars &middot; 3D DBSCAN</span>
+              </a>
+              <a class="ch-link" href="../../chapters/20_pointclouds_pointnet_deep_learning.html">
+                <span class="ch-tag">Deep 3D Learning</span>
+                <span class="ch-title">End-to-End PointNet in vktorch</span>
+                <span class="ch-score">Permutation-Invariant 3D</span>
+              </a>
+            </div>
+            <details class="mod-details">
+              <summary><span>Algorithms &amp; real-world uses</span><span>&#9662;</span></summary>
+              <div class="mod-details-body">
+                <div><strong>Algorithms:</strong> 3D Voxel Grids, k-NN Eigen-Shapes, RANSAC, 3D DBSCAN, PointNet</div>
+                <div><strong>Used by:</strong> Waymo, Tesla FSD, Apple Vision Pro, NASA, ESA Gaia</div>
+              </div>
+            </details>
+          </div>
+        </details>
+
+        <!-- Genomics & Bioinformatics -->
+        <details class="mod-card mod-genomics" open>
+          <summary class="mod-head">
+            <span class="dom-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3c0 5 12 5 12 9s-12 4-12 9"/><path d="M18 3c0 5-12 5-12 9s12 4 12 9"/><line x1="8" y1="6.5" x2="16" y2="6.5"/><line x1="8" y1="17.5" x2="16" y2="17.5"/></svg>
+            </span>
+            <div class="mod-title-wrap">
+              <div class="mod-meta">Primate Splice DNA &middot; 79.9% &rarr; 95.30% Acc</div>
+              <h3>Genomics &amp; Bioinformatics</h3>
+            </div>
+            <span class="mod-chev" aria-hidden="true">&#9662;</span>
+          </summary>
+          <div class="mod-body">
+            <p class="mod-desc">Parabricks-style GPU <em>k</em>-mer radix counting &amp; batched Smith-Waterman alignment in <code>vkbio</code> vs. DeepBind 1D-CNN motif discovery.</p>
+            <div class="mod-verdict"><span><b>Accuracy</b> 1D CNN &middot; 95.30% vs 79.94%</span><span><b>Speed</b> Classical &middot; 9.9 s vs 18.1 s</span></div>
+            <p class="mod-takeaway">Motifs are local, so the CNN wins accuracy decisively; the k-mer pipeline fits in about half the time and stays easier to interpret.</p>
+            <p class="mod-gpu"><span class="mod-gpu-tag">GPU fit</span> strong &mdash; thousands of independent alignments plus a 175k-element radix sort.</p>
+            <div class="mod-chapters">
+              <a class="ch-link" href="../../chapters/15_genomics_kmer_alignment_classical_ml.html">
+                <span class="ch-tag">Classical Genomics</span>
+                <span class="ch-title">GPU k-mers &amp; Smith-Waterman</span>
+                <span class="ch-score">3.08 ms SW &middot; 79.9% XGB</span>
+              </a>
+              <a class="ch-link" href="../../chapters/16_genomics_motif_cnn_deep_learning.html">
+                <span class="ch-tag">Deep Learning</span>
+                <span class="ch-title">DeepBind 1D-CNN Motif Scanner</span>
+                <span class="ch-score">95.30% Acc &middot; GT/AG Motifs</span>
+              </a>
+            </div>
+            <details class="mod-details">
+              <summary><span>Algorithms &amp; real-world uses</span><span>&#9662;</span></summary>
+              <div class="mod-details-body">
+                <div><strong>Algorithms:</strong> k-mer Spectra, Smith-Waterman Alignment, DeepBind 1D-CNNs, Evo</div>
+                <div><strong>Used by:</strong> Illumina, Broad Institute, Google DeepMind, NVIDIA Parabricks</div>
+              </div>
+            </details>
+          </div>
+        </details>
+
+        <!-- Quantum Computing -->
+        <details class="mod-card mod-quantum" open>
+          <summary class="mod-head">
+            <span class="dom-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="2.2" fill="currentColor"/><ellipse cx="12" cy="12" rx="10" ry="4.2" transform="rotate(30 12 12)"/><ellipse cx="12" cy="12" rx="10" ry="4.2" transform="rotate(-30 12 12)"/><ellipse cx="12" cy="12" rx="10" ry="4.2" transform="rotate(90 12 12)"/></svg>
+            </span>
+            <div class="mod-title-wrap">
+              <div class="mod-meta">Statevectors &amp; H&#8322; VQE &middot; 20 Qubits &middot; &minus;1.1373 Ha</div>
+              <h3>Quantum Computing</h3>
+            </div>
+            <span class="mod-chev" aria-hidden="true">&#9662;</span>
+          </summary>
+          <div class="mod-body">
+            <p class="mod-desc"><code>cuQuantum</code>-style pure-Vulkan statevectors in <code>vkquantum</code>: 1,048,576 simultaneous states in VRAM, QFT, Grover&rsquo;s Search, and H&#8322; VQE.</p>
+            <div class="mod-verdict"><span><b>Not a contest</b> Exact vs variational</span><span><b>Use</b> Statevector for small circuits &middot; VQE for chemistry</span></div>
+            <p class="mod-takeaway">These are different jobs: exact statevectors teach and verify the circuit; VQE reaches chemical accuracy when exact matrices stop fitting.</p>
+            <p class="mod-use"><strong>Use when:</strong> statevector simulation to learn or verify a circuit at small qubit counts. VQE for a chemistry ground state under a shallow ansatz &mdash; a hybrid quantum-classical loop, not a deep-learning comparison.</p>
+            <p class="mod-gpu"><span class="mod-gpu-tag">GPU fit</span> strong &mdash; statevectors are large dense complex vectors, one parallel transform per gate.</p>
+            <div class="mod-chapters">
+              <a class="ch-link" href="../../chapters/17_quantum_circuits_and_grover.html">
+                <span class="ch-tag">Quantum Circuits</span>
+                <span class="ch-title">Statevectors, QFT &amp; Grover</span>
+                <span class="ch-score">20 Qubits &middot; 99.99% Search</span>
+              </a>
+              <a class="ch-link" href="../../chapters/18_quantum_vqe_chemistry.html">
+                <span class="ch-tag">Variational Quantum</span>
+                <span class="ch-title">H&#8322; Molecule with VQE Adam</span>
+                <span class="ch-score">&lt;1.6 mHa Chemical Accuracy</span>
+              </a>
+            </div>
+            <details class="mod-details">
+              <summary><span>Algorithms &amp; real-world uses</span><span>&#9662;</span></summary>
+              <div class="mod-details-body">
+                <div><strong>Algorithms:</strong> Statevectors, QFT, Grover&rsquo;s Search, VQE, QAOA</div>
+                <div><strong>Used by:</strong> Google Quantum, IBM Quantum, Quantinuum, IonQ, NVIDIA cuQuantum</div>
+              </div>
+            </details>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <div class="arch-grid" id="expanding-scope">
+      <details class="arch-box" style="--accent:var(--dom-quantum);" open>
+        <summary>
+          <div class="arch-top">
+            <span class="arch-title">Expanding GPU Computing Scope (Simulation, Vision, Ray Query &amp; Compression)</span>
+            <span class="arch-chev">&#9662;</span>
+          </div>
+          <span class="meta-line">vksim (Autodiff) &middot; VkImage &amp; Audio DSP &middot; BVH Ray Query &middot; Monte Carlo &amp; Codecs</span>
+        </summary>
+        <div class="arch-body">
+          <p>With unified <code>@vnp.kernel</code> compilation across GLSL and Slang, upcoming non-ML modules extend the same shared <code>VkBuffer</code> / SPIR-V runtime:</p>
+          <ul>
+            <li><strong style="color:var(--dom-quantum);">Differentiable Physics &amp; Simulation (<code>vksim</code>):</strong> Particle/SPH fluids, molecular dynamics, and PDE solvers using <code>@vnp.kernel(autodiff=True)</code>.</li>
+            <li><strong style="color:var(--dom-image);">Computer Vision &amp; Signal / Media DSP:</strong> Hardware-sampled <code>VkImage</code> filters, optical flow, STFT audio pipelines, and Vulkan Video decode.</li>
+            <li><strong style="color:var(--dom-pointcloud);">Hardware Ray Query &amp; Compute Rendering:</strong> <code>VK_KHR_ray_query</code> BVH collision/LiDAR queries, SDF raymarching, and 3D Gaussian splatting.</li>
+            <li><strong style="color:var(--dom-tabular);">Monte Carlo, Optimization &amp; Parallel Codecs:</strong> GPU Philox/Sobol RNG, ADMM/LP solvers, bitpacking/RLE/LZ4 compression, bulk hashing, and <code>vksql</code>.</li>
+          </ul>
+        </div>
+      </details>
+    </div>
+
+    <p class="gd-note">DataFrames, search, graphs, spatial and visualization are documented in the <a href="../../reference.html">API reference</a>; terminology lives in the <a href="../../glossary.html">glossary</a>.</p>
+  </main>
 </body>
 </html>

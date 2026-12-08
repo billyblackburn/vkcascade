@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="en" data-theme="vivid">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Getting Started &amp; Foundations — vkCascade</title>
+  <link rel="icon" type="image/png" href="../../assets/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..600&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../docs.css">
+  <link rel="stylesheet" href="../guides.css">
+  <script src="../../docs.js"></script>
+</head>
+<body class="gd-page">
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="../../index.html">
+        <img src="../../assets/vkcascade-logo.png" alt="vkCascade" height="44" style="height:44px;width:auto;max-width:104px;display:block;">
+      </a>
+
+      <nav class="header-nav" aria-label="Documentation sections">
+        <a href="./" aria-current="page">Getting Started</a>
+        <a href="../kernels/">Systems</a>
+        <a href="../ml/">ML &amp; DL</a>
+        <a href="../science/">Science</a>
+        <a href="#install">Install</a>
+        <a href="../../glossary.html">Glossary</a>
+        <a href="../../reference.html">API</a>
+      </nav>
+
+      <a class="header-cta" href="../../chapters/00_the_perceptron.html">Start Foundations &rarr;</a>
+    </div>
+  </header>
+
+  <main class="gd-wrap">
+    <nav class="gd-nav" aria-label="Guide navigation">
+      <a href="../../index.html">&larr; Toolkit Home</a>
+      <a href="#install">Install</a>
+      <a href="#architecture">Architecture</a>
+      <a href="#why-gpu">Why GPU?</a>
+      <a href="#foundations">Foundations</a>
+      <a href="#data-formats">Data Formats</a>
+      <a href="../../glossary.html">Glossary</a>
+      <a href="../../reference.html">API Reference</a>
+    </nav>
+
+    <p class="gd-kicker">Getting Started</p>
+    <h1>Getting Started &amp; Foundations</h1>
+    <p class="gd-lead">Install options, open-standards architecture, when GPU compute helps, and the core neural-network foundations built from scratch on Khronos Vulkan.</p>
+
+    <!-- Standards & Install -->
+    <section class="eco-strip" id="install" aria-label="Standards and installation">
+      <h2 class="eco-title">Built on standards, shipped in the Python ecosystem</h2>
+      <p class="eco-lead">We want to bring Vulkan and SPIR-V into the mature Python ecosystem &mdash; the arrays, frames, notebooks, wheels, environments and package managers Python users already rely on &mdash; without asking anyone to leave it for a vendor toolchain.</p>
+      <p class="eco-lead">Vulkan is a cross-vendor API: AMD, Intel and NVIDIA each ship a driver for the same open specification, and MoltenVK brings it to Apple Silicon. That matters for learning. A proprietary toolkit wraps GPU computing in one vendor's compiler, runtime and vocabulary, while Vulkan leaves you working directly with memory, workgroups, dispatch and SPIR-V. The view stays at the level of the GPU itself, so it is still useful when the hardware or the vendor changes.</p>
+
+      <div class="eco-grid">
+        <article class="eco-card" style="--accent:var(--dom-geo);">
+          <h3>The Khronos way</h3>
+          <ul>
+            <li><strong>Standards first.</strong> Vulkan 1.3 core with registered extensions, not a private runtime.</li>
+            <li><strong>Official toolchain.</strong> GLSL through <code>glslang</code>, Slang through <code>shader-slang</code>, and SPIR-V you can check with SPIRV-Tools.</li>
+            <li><strong>Portable by construction.</strong> Khronos loader and validation layers, MoltenVK on Apple, and any conformant driver on AMD, Intel or NVIDIA.</li>
+            <li><strong>Inspectable.</strong> The SPIR-V is yours &mdash; export it, validate it, or hand it to a C++ or Rust host.</li>
+          </ul>
+          <p class="eco-foot">No vendor lock-in, no hidden runtime, no CUDA requirement.</p>
+        </article>
+
+        <article class="eco-card" style="--accent:var(--dom-vector);">
+          <h3>The PyData &amp; Anaconda way</h3>
+          <ul>
+            <li><strong>Array-native.</strong> NumPy interop through <code>__array__</code>, pandas-shaped frames, Jupyter notebooks.</li>
+            <li><strong>Packaged normally.</strong> A <code>scikit-build-core</code> wheel on PyPI, and conda-forge packages for the Vulkan loader and shader tools.</li>
+            <li><strong>Environment-native.</strong> <code>pip</code>, <code>uv</code>, <code>pixi</code>, <code>micromamba</code> and <code>conda</code> all work, with no bespoke installer.</li>
+            <li><strong>Boring on purpose.</strong> If you can install NumPy, you already know how to install this.</li>
+          </ul>
+          <p class="eco-foot">The scientific Python stack, with a Vulkan engine underneath.</p>
+        </article>
+      </div>
+
+      <div class="install-grid">
+        <div class="install-card">
+          <span class="install-tag">Fastest</span>
+          <h3>pip &middot; uv</h3>
+          <pre><code>pip install --pre "vkcascade[all]"
+# or with uv:
+uv pip install --pre "vkcascade[all]"</code></pre>
+          <p>Prebuilt manylinux and Windows wheels for Python 3.10&ndash;3.13. On Linux, install <code>libvulkan1</code> and <code>glslang-tools</code> first.</p>
+        </div>
+        <div class="install-card">
+          <span class="install-tag">Environment</span>
+          <h3>micromamba &middot; conda</h3>
+          <pre><code>micromamba env create -f environment.yml
+micromamba activate vkcascade
+pip install --pre "vkcascade[all]"</code></pre>
+          <p>conda-forge supplies Python, NumPy, the Vulkan loader and shader tools; pip supplies the wheel. <code>conda env create</code> works the same way.</p>
+        </div>
+        <div class="install-card">
+          <span class="install-tag">Source</span>
+          <h3>pixi</h3>
+          <pre><code>pixi run setup
+pixi run build
+pixi run lab</code></pre>
+          <p>Pinned toolchain, native Vulkan backends and every notebook locally. Use this to change the runtime itself.</p>
+        </div>
+        <div class="install-card">
+          <span class="install-tag">No GPU</span>
+          <h3>Google Colab</h3>
+          <pre><code>!pip install --pre "vkcascade[all]"</code></pre>
+          <p>Runs on a free T4 with the same notebook code. Prebuilt wheels also ship on <a href="https://github.com/billyblackburn/vkcascade/releases">GitHub Releases</a>.</p>
+        </div>
+      </div>
+
+      <p class="eco-note"><strong>Platforms:</strong> Linux (x86_64) and Windows wheels are prebuilt; macOS builds from source against MoltenVK. Every platform needs a Vulkan 1.3-capable driver. The notebooks stay the same across all of them.</p>
+    </section>
+
+    <!-- Zero-Template Architecture -->
+    <section class="arch-strip" id="architecture" aria-label="Zero-Template Architecture">
+      <div class="arch-strip-head">
+        <h2 class="arch-strip-title">Zero-Template Architecture</h2>
+        <span class="arch-strip-meta">extern &quot;C&quot; (~6.3k LOC) &middot; Vulkan 1.3 + AMD VMA &middot; Cached SPIR-V</span>
+      </div>
+      <p class="arch-strip-lead">
+        Instead of C++ template metaprogramming hierarchies (ATen, <code>cuDF</code>, <code>rocPRIM</code>), <code>vkCascade</code> uses a flat C runtime for device memory and compute dispatch, with every higher-level library implemented in Python and compiled GLSL/Slang shaders.
+      </p>
+      <div class="arch-cols">
+        <div class="arch-col" style="--col-accent:var(--dom-geo);">
+          <div class="arch-col-head">
+            <span>Flat C Core</span>
+            <span class="arch-col-tag">~6,300 lines</span>
+          </div>
+          <p><code>libvknumpy</code>, <code>libvkshader</code>, and <code>libvkspatial</code> handle Vulkan device setup, AMD VMA suballocation, and <code>vkn_dispatch_spv</code> across a plain C ABI.</p>
+        </div>
+        <div class="arch-col" style="--col-accent:var(--dom-vector);">
+          <div class="arch-col-head">
+            <span>Python + SPIR-V Layers</span>
+            <span class="arch-col-tag">0 C++ changes</span>
+          </div>
+          <p>Packages such as <code>vkpandas</code>, <code>vksparse</code>, <code>vkgraph</code>, <code>vktorch</code>, <code>vkbio</code>, and <code>vkquantum</code> run as Python modules over <code>@vnp.kernel</code> shaders compiled to SPIR-V through GLSL or Slang.</p>
+        </div>
+        <div class="arch-col" style="--col-accent:var(--dom-graph);">
+          <div class="arch-col-head">
+            <span>Zero-Copy VRAM Buffers</span>
+            <span class="arch-col-tag">shared VkBuffer</span>
+          </div>
+          <p>Every package operates directly on the same <code>vknumpy</code> <code>VkBuffer</code> handles in device memory, avoiding host transfers and cross-extension wrapper conversions.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- How to work through the material -->
+    <section class="howto-strip" id="how-to" aria-label="How to work through the material">
+      <h2 class="howto-title">How to work through the material</h2>
+      <div class="howto-grid">
+        <div class="howto-step">
+          <span class="howto-num">1</span>
+          <strong><a class="howto-link" href="#foundations">Foundations</a> first</strong>
+          <p>About 30 minutes. A single neuron, then a network that can bend space.</p>
+        </div>
+        <div class="howto-step">
+          <span class="howto-num">2</span>
+          <strong>Pick one domain</strong>
+          <p>Each domain is a self-contained pair: a classical baseline, then its neural counterpart on the same data. Each guide names the winner and the axis &mdash; accuracy, speed or memory.</p>
+        </div>
+        <div class="howto-step">
+          <span class="howto-num">3</span>
+          <strong>Compare, don't collect</strong>
+          <p>Every pair ends with the same question: which method wins, and on what? Each guide entry answers it before you open the notebook.</p>
+        </div>
+      </div>
+      <p class="howto-note">No GPU? The prebuilt Colab wheel runs every notebook on a free T4, and the same code runs on a Steam Deck. Code cells start collapsed &mdash; tap <code>&lt;/&gt; Show Code</code> to expand them.</p>
+    </section>
+
+    <!-- Why run this on a GPU? -->
+    <section class="why-gpu" id="why-gpu" aria-label="Why run this on the GPU">
+      <div class="why-gpu-head">
+        <h2>Why run this on a GPU?</h2>
+        <p>A GPU is not automatically faster &mdash; it is faster when the work is <em>wide</em>. Every chapter runs its classical baseline on the GPU too, so the comparison is about the method: accuracy first, then speed.</p>
+      </div>
+      <div class="why-gpu-grid">
+        <div class="why-gpu-col good">
+          <h3>Good fit</h3>
+          <ul>
+            <li><strong>Many independent items</strong> &mdash; distances, pixels, DNA sequences, graph edges.</li>
+            <li><strong>Dense math</strong> &mdash; matrix multiplies, convolutions, FFTs.</li>
+            <li><strong>Data already in VRAM</strong> &mdash; zero-copy kernels, no host round-trips.</li>
+          </ul>
+        </div>
+        <div class="why-gpu-col bad">
+          <h3>Poor fit</h3>
+          <ul>
+            <li><strong>Tiny data</strong> &mdash; 20k rows fit in a CPU cache; launch overhead dominates.</li>
+            <li><strong>Step-by-step algorithms</strong> &mdash; tree growth, greedy search, branchy control flow.</li>
+            <li><strong>Constant host round-trips</strong> &mdash; if every step copies back to the CPU, the bus wins.</li>
+          </ul>
+        </div>
+      </div>
+      <p class="why-gpu-rule">Rule of thumb: if you can phrase the work as &ldquo;do this to a million things at once&rdquo;, the GPU wins. If it is &ldquo;do this, then decide the next thing&rdquo;, it usually does not.</p>
+    </section>
+
+    <!-- Foundations & Data Formats -->
+    <section id="foundations">
+      <div class="sec-head">
+        <div>
+          <h2>Foundations</h2>
+          <p class="sec-sub">A single neuron, then a network that can bend space &mdash; the only pair that builds on itself.</p>
+        </div>
+      </div>
+
+      <div class="two-col">
+        <a class="found-card" href="../../chapters/00_the_perceptron.html" style="--accent:var(--dom-foundations);">
+          <div class="found-top">
+            <span class="dom-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="6" r="2.5"/><circle cx="5" cy="18" r="2.5"/><circle cx="19" cy="12" r="3"/><line x1="7.5" y1="7" x2="16" y2="11"/><line x1="7.5" y1="17" x2="16" y2="13"/></svg>
+            </span>
+            <span class="meta-line">Foundations &middot; 5 Gates &rarr; XOR Wall</span>
+          </div>
+          <h3>The Perceptron</h3>
+          <p>Weighted votes (AND, OR, NOT, NAND, NOR), watching a straight line learn with <code>vklearn.Perceptron</code>, and running a smooth neuron on Vulkan GPU.</p>
+          <span class="card-link-cue">Read The Perceptron &rarr;</span>
+        </a>
+
+        <a class="found-card" href="../../chapters/00b_multi_layer_perceptron.html" style="--accent:var(--dom-timeseries);">
+          <div class="found-top">
+            <span class="dom-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="4" cy="7" r="2"/><circle cx="4" cy="17" r="2"/><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/><circle cx="20" cy="12" r="2.5"/><path d="M6 7l4-1.5M6 7l4 4.5M6 17l4-4.5M6 17l4 1.5M14 5.5l4 5.5M14 12h3.5M14 18.5l4-5.5"/></svg>
+            </span>
+            <span class="meta-line">Foundations &middot; XOR 100% &rarr; 8B LLMs</span>
+          </div>
+          <h3>Multi-Layer Perceptrons (MLPs)</h3>
+          <p>Solve XOR by hand, see why <code>GELU</code> prevents linear collapse, watch MLPs sculpt concentric circles, and trace the parameter ladder up to 8B LLMs.</p>
+          <span class="card-link-cue">Read MLPs &rarr;</span>
+        </a>
+      </div>
+
+      <div class="format-note" id="data-formats">
+        <h3>CSV is the on-ramp, not the native format</h3>
+        <p>The notebooks load a portable CSV or array sample so every chapter runs the same way. That is a teaching choice, not a claim that one extension covers every domain. When the data grows, use the container the domain already uses.</p>
+        <ul class="format-grid">
+          <li><strong>Tabular</strong><span>CSV &middot; Parquet &middot; Arrow</span></li>
+          <li><strong>Images</strong><span>PNG / JPEG / TIFF &middot; NPZ / HDF5 arrays</span></li>
+          <li><strong>Text &amp; retrieval</strong><span>JSONL &middot; Parquet &middot; embeddings in NPY</span></li>
+          <li><strong>Graphs</strong><span>edge-list CSV &middot; Matrix Market &middot; GraphML</span></li>
+          <li><strong>Time series</strong><span>CSV &middot; Parquet &middot; NetCDF / HDF5</span></li>
+          <li><strong>Geospatial</strong><span>GeoJSON &middot; GeoParquet &middot; GeoPackage</span></li>
+          <li><strong>Point clouds</strong><span>PLY &middot; LAS / LAZ &middot; PCD</span></li>
+          <li><strong>Genomics</strong><span>FASTA / FASTQ &middot; VCF &middot; BAM / CRAM</span></li>
+          <li><strong>Quantum</strong><span>QASM / Quil / JSON &middot; statevectors as binary arrays</span></li>
+          <li><strong>Simulation</strong><span>HDF5 &middot; NetCDF &middot; Zarr</span></li>
+        </ul>
+        <p class="format-llm"><strong>Do frontier models use CSV?</strong> Not natively. A CSV is turned into text tokens, so every row, comma and quote spends context. Production systems let the model call a tool &mdash; pandas, SQL or DuckDB &mdash; and hand it a schema plus a small sample. Models are good at writing the query and explaining the result; they are not a database. CSV is fine for interchange and debugging; Parquet or Arrow is better at scale, and a database is better when access must be governed.</p>
+        <div class="format-dc">
+          <h4>Where this lives in a data center</h4>
+          <p>A data center is not one big computer. It is a tiered system: durable storage, a query layer, and a pool of accelerators. The same table follows that path as it grows.</p>
+          <div class="dc-chain">
+            <div><span>Notebook</span><strong>CSV / NPZ</strong><em>One file, one GPU, every step visible.</em></div>
+            <div><span>Team server</span><strong>Parquet / Arrow</strong><em>Partitioned, compressed, queried with SQL or DuckDB.</em></div>
+            <div><span>Data center</span><strong>Object storage + GPU pool</strong><em>S3 / GCS / Azure Blob, a query engine, and scheduled accelerators.</em></div>
+          </div>
+          <p>That is the data center&rsquo;s role: keep the authoritative copy, run the query where the bytes already are, and schedule the GPUs that train or serve the model. Moving petabytes to a laptop is the expensive part, so production sends the code to the data instead. The notebook teaches the algorithm on a sample; the same arrays, kernels and models run unchanged once the paths point at the lake.</p>
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer-note">
+      <div>
+        <strong>Continue exploring the docs:</strong>
+        Next stop &mdash; <a href="../kernels/">GPU Systems &amp; Kernels</a>, <a href="../ml/">ML &amp; Deep Learning</a>, or <a href="../science/">Scientific Computing</a>.
+      </div>
+      <div>
+        <a href="../../index.html">Home</a> &middot;
+        <a href="../../glossary.html">Glossary</a> &middot;
+        <a href="../../reference.html">API Reference</a>
+      </div>
+    </footer>
+  </main>
+</body>
+</html>

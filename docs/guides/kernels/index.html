@@ -1,42 +1,94 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="vivid">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>GPU Systems &amp; Custom Kernels — vkCascade</title>
-<link rel="stylesheet" href="../../docs.css">
-<link rel="stylesheet" href="../guides.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GPU Systems &amp; Custom Kernels — vkCascade</title>
+  <link rel="icon" type="image/png" href="../../assets/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..600&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../docs.css">
+  <link rel="stylesheet" href="../guides.css">
+  <script src="../../docs.js"></script>
 </head>
 <body class="gd-page">
-<main class="gd-wrap">
-  <nav class="gd-nav" aria-label="Guide navigation">
-    <a href="../../index.html">&larr; All guides &amp; toolkit</a>
-    <a href="../../index.html#install">Install</a>
-    <a href="../../glossary.html">Glossary</a>
-    <a href="../../reference.html">API reference</a>
-  </nav>
-  <p class="gd-kicker">Systems</p>
-  <h1>GPU Systems &amp; Custom Kernels</h1>
-  <p class="gd-lead">The Vulkan layer the rest of the toolkit stands on. Write kernels in Python, read the SPIR-V they become, manage VRAM, and measure the result against the hardware you already own.</p>
-  <ul class="gd-list">
-    <li class="gd-item"><a href="../../chapters/00_vulkan_gpu_puzzles.html">
-      <strong>Vulkan GPU Puzzles</strong>
-      <span>Write GPU kernels in Python &mdash; map, zip, workgroups, shared memory, structs, 2D grids, reductions &mdash; and watch them compile to SPIR-V.</span>
-    </a></li>
-    <li class="gd-item"><a href="../../chapters/00_spirv_toolchain.html">
-      <strong>SPIR-V Anatomy &amp; the Khronos Toolchain</strong>
-      <span>Compile, inspect, validate, optimize and dispatch SPIR-V produced by any toolchain, and export your own kernels.</span>
-    </a></li>
-    <li class="gd-item"><a href="../../chapters/bonus_vram_profiling.html">
-      <strong>Vulkan VRAM Profiling, OOM &amp; Streaming</strong>
-      <span>Watch memory pressure live, trigger a real out-of-memory, and stream data that does not fit in VRAM.</span>
-    </a></li>
-    <li class="gd-item"><a href="../../chapters/bonus_gpu_benchmarks.html">
-      <strong>Open Vulkan vs. a 15 W Jetson</strong>
-      <span>FP32 GEMM, bandwidth, reductions and inference on the GPU you already own.</span>
-    </a></li>
-  </ul>
-  <p class="gd-note">Every package and exported API lives in the <a href="../../reference.html">API reference</a>; terms are explained in the <a href="../../glossary.html">glossary</a>.</p>
-</main>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="../../index.html">
+        <img src="../../assets/vkcascade-logo.png" alt="vkCascade" height="44" style="height:44px;width:auto;max-width:104px;display:block;">
+      </a>
+
+      <nav class="header-nav" aria-label="Documentation sections">
+        <a href="../getting-started/">Getting Started</a>
+        <a href="./" aria-current="page">Systems</a>
+        <a href="../ml/">ML &amp; DL</a>
+        <a href="../science/">Science</a>
+        <a href="../getting-started/#install">Install</a>
+        <a href="../../glossary.html">Glossary</a>
+        <a href="../../reference.html">API</a>
+      </nav>
+
+      <a class="header-cta" href="../../chapters/00_vulkan_gpu_puzzles.html">Open GPU Puzzles &rarr;</a>
+    </div>
+  </header>
+
+  <main class="gd-wrap">
+    <nav class="gd-nav" aria-label="Guide navigation">
+      <a href="../../index.html">&larr; Toolkit Home</a>
+      <a href="../getting-started/">Getting Started</a>
+      <a href="../getting-started/#architecture">Architecture</a>
+      <a href="../ml/">ML &amp; DL</a>
+      <a href="../science/">Science</a>
+      <a href="../../glossary.html">Glossary</a>
+      <a href="../../reference.html">API Reference</a>
+    </nav>
+
+    <p class="gd-kicker">Systems &amp; Kernels</p>
+    <h1>GPU Systems &amp; Custom Kernels</h1>
+    <p class="gd-lead">The Vulkan layer the rest of the toolkit stands on. Write kernels in Python (<code>@vnp.kernel</code>), inspect the SPIR-V they become, manage VRAM, and measure performance against the hardware you already own. See <a href="../getting-started/#architecture" style="color:var(--vk-accent);">Zero-Template Architecture</a> for how the plain-C core shares <code>VkBuffer</code> handles across layers.</p>
+
+    <ul class="gd-list">
+      <li class="gd-item"><a href="../../chapters/00_vulkan_gpu_puzzles.html">
+        <strong>Vulkan GPU Puzzles (<code>@vnp.kernel</code> &rarr; GLSL &amp; Slang)</strong>
+        <span>Write GPU kernels in Python &mdash; map, zip, workgroups, shared memory, <code>@dataclass</code> structs, 2D grids, reductions, and reverse-mode <code>autodiff=True</code> &mdash; and watch them compile to SPIR-V.</span>
+      </a></li>
+      <li class="gd-item"><a href="../../chapters/00_spirv_toolchain.html">
+        <strong>SPIR-V Anatomy &amp; the Khronos Toolchain</strong>
+        <span>Compile, inspect with <code>vnp.describe_spirv</code>, validate, optimize and dispatch SPIR-V produced by GLSL, Slang, or HLSL, and export your own kernels for C++ or Rust hosts.</span>
+      </a></li>
+      <li class="gd-item"><a href="../../chapters/bonus_vram_profiling.html">
+        <strong>Vulkan VRAM Profiling, OOM &amp; Streaming</strong>
+        <span>Watch memory pressure live (4 GB BIOS UMA vs. 12 GB GTT spillover), trigger a real out-of-memory, and stream 10M+ rows with <code>vpd.scan_csv</code>.</span>
+      </a></li>
+      <li class="gd-item"><a href="../../chapters/bonus_gpu_benchmarks.html">
+        <strong>Open Vulkan 1.4 vs. Jetson Orin Nano (15 W Strict FP32)</strong>
+        <span>Compare FP32 GEMM, STREAM Triad bandwidth, fused MSE reductions, Vulkan 1.4 timeline batching, and 4-layer MLP inference on open hardware.</span>
+      </a></li>
+    </ul>
+
+    <div class="arch-grid" id="numeric-types">
+      <details class="arch-box" style="--accent:var(--dom-timeseries);" open>
+        <summary>
+          <div class="arch-top">
+            <span class="arch-title">Low-Precision &amp; Hardware Numeric Types</span>
+            <span class="arch-chev">&#9662;</span>
+          </div>
+          <span class="meta-line">FP16 / BF16 &middot; FP8 / OCP MX &middot; INT4 / Q4_K &middot; coopmat</span>
+        </summary>
+        <div class="arch-body">
+          <p>While domain workloads describe <em>what</em> your data represents, packed numeric types describe <em>how</em> values live in <code>VkBuffer</code> memory and shader registers (inspect live hardware support via <code>vnp.device_info()</code>):</p>
+          <ul>
+            <li><strong style="color:var(--dom-tabular);">16-Bit Floating Point (<code>FP16</code> &amp; <code>BF16</code>):</strong> <code>FP16</code> halves inference bandwidth; <code>BF16</code> keeps <code>float32</code>&rsquo;s 8-bit exponent range so training gradients don&rsquo;t underflow.</li>
+            <li><strong style="color:var(--dom-timeseries);">8-Bit &amp; Microscaling Floats (<code>FP8</code> &amp; <code>OCP MX</code>):</strong> <code>E4M3</code>/<code>E5M2</code> and block-scaled <code>MXFP8</code>/<code>MXFP4</code> pack weights tightly with shared exponent scales.</li>
+            <li><strong style="color:var(--dom-vector);">Block-Quantized Integers (<code>INT8</code>, <code>INT4</code>, <code>Q4_K</code>):</strong> Bit-packed payloads with per-block scale headers powered by <code>llama.cpp</code> / <code>ggml</code> pipelines.</li>
+            <li><strong style="color:var(--dom-seq);">Opaque Tile Fragments (<code>coopmat</code>):</strong> Subgroup-distributed hardware matrix tiles via <code>VK_KHR_cooperative_matrix</code>.</li>
+          </ul>
+        </div>
+      </details>
+    </div>
+
+    <p class="gd-note">Every package and exported API lives in the <a href="../../reference.html">API reference</a>; terms are explained in the <a href="../../glossary.html">glossary</a>.</p>
+  </main>
 </body>
 </html>
