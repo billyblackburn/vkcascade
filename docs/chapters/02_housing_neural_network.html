@@ -8803,6 +8803,21 @@ Custom Neighborhood Appraisals (vktorch Residual Neural Network):
 </div>
 </main>
 
+<aside class="vk-verdict" id="vk-verdict">
+  <h3>Pair verdict: which one wins, and on what</h3>
+  <div class="vk-verdict-row">
+    <span class="vk-verdict-axis">Accuracy</span>
+    <span><span class="vk-verdict-win">XGBoost</span> &mdash; USD 46.9k vs 47.9k test RMSE (R² 0.837 vs 0.830).</span>
+  </div>
+  <div class="vk-verdict-row">
+    <span class="vk-verdict-axis">Speed / cost</span>
+    <span><span class="vk-verdict-win">XGBoost</span> &mdash; About 12.8 s to fit the trees vs roughly 35 s to train the ResNet.</span>
+  </div>
+  <div class="vk-verdict-row">
+    <span class="vk-verdict-axis">Pick the neural model when</span>
+    <span>The table is much larger, interactions are dense, or the model shares embeddings with text or images.</span>
+  </div>
+</aside>
 <div class="vkdocs-footer"><a href="01_housing_classical_ml.html">&larr; Prev</a><a href="../glossary.html">Acronym Glossary</a><a href="../reference.html">vkCascade API Docs</a><a href="03_fashion_classical_ml.html">Next &rarr;</a></div>
 <div id="vk-tip-box" role="dialog" aria-live="polite">
   <div class="vk-tip-head">

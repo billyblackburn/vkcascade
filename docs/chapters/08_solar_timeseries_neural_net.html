@@ -8506,6 +8506,21 @@ Saved &amp; reloaded vktorch checkpoint (30 KB) + vktime.TimeSeries (3,334 month
 </div>
 </main>
 
+<aside class="vk-verdict" id="vk-verdict">
+  <h3>Pair verdict: which one wins, and on what</h3>
+  <div class="vk-verdict-row">
+    <span class="vk-verdict-axis">Accuracy</span>
+    <span><span class="vk-verdict-win">Neural</span> &mdash; 34.56 vs 35.39 test RMSE — about 2% lower error.</span>
+  </div>
+  <div class="vk-verdict-row">
+    <span class="vk-verdict-axis">Speed / cost</span>
+    <span><span class="vk-verdict-win">Classical</span> &mdash; One Ridge solve on spectral features vs training the skip-MLP forecaster.</span>
+  </div>
+  <div class="vk-verdict-row">
+    <span class="vk-verdict-axis">Pick the classical model when</span>
+    <span>The history is short, seasonality is strong, or you need a forecast you can explain today.</span>
+  </div>
+</aside>
 <div class="vkdocs-footer"><a href="07_solar_timeseries_classical_ml.html">&larr; Prev</a><a href="../glossary.html">Acronym Glossary</a><a href="../reference.html">vkCascade API Docs</a><a href="09_graph_classical_ml.html">Next &rarr;</a></div>
 <div id="vk-tip-box" role="dialog" aria-live="polite">
   <div class="vk-tip-head">

@@ -8418,6 +8418,25 @@ Model (Cora Citations · Same 1,083 Test Papers)          | Test Acc |   Time
 </div>
 </main>
 
+<aside class="vk-verdict" id="vk-verdict">
+  <h3>Pair verdict: which one wins, and on what</h3>
+  <div class="vk-verdict-row">
+    <span class="vk-verdict-axis">Accuracy</span>
+    <span><span class="vk-verdict-win is-tie">Tie</span> &mdash; 87.17% for both the GCN and A_hat² @ X + Ridge; an edge-blind MLP gets 73.96%.</span>
+  </div>
+  <div class="vk-verdict-row">
+    <span class="vk-verdict-axis">Speed</span>
+    <span><span class="vk-verdict-win is-tie">Tie</span> &mdash; 40 epochs in 0.56 s vs 0.65 s for smoothed features — close enough to call even.</span>
+  </div>
+  <div class="vk-verdict-row">
+    <span class="vk-verdict-axis">Memory</span>
+    <span><span class="vk-verdict-win">GCN</span> &mdash; Sparse CSR cuts A_hat 251× (to 114 KB) and X 38×.</span>
+  </div>
+  <div class="vk-verdict-row">
+    <span class="vk-verdict-axis">Pick the classical model when</span>
+    <span>You need a transparent propagation baseline or the graph is too large to train on.</span>
+  </div>
+</aside>
 <div class="vkdocs-footer"><a href="09_graph_classical_ml.html">&larr; Prev</a><a href="../glossary.html">Acronym Glossary</a><a href="../reference.html">vkCascade API Docs</a><a href="11_geospatial_classical_ml.html">Next &rarr;</a></div>
 <div id="vk-tip-box" role="dialog" aria-live="polite">
   <div class="vk-tip-head">

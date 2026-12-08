@@ -8650,6 +8650,21 @@ Best Classical ML Model: 5. PCA + Edge/HOG + OvR LogisticReg -&gt; 86.45% Test A
 </div>
 </main>
 
+<aside class="vk-verdict" id="vk-verdict">
+  <h3>Pair verdict: which one wins, and on what</h3>
+  <div class="vk-verdict-row">
+    <span class="vk-verdict-axis">Accuracy</span>
+    <span><span class="vk-verdict-win">CNN</span> &mdash; About 87.5% vs 86.45% for PCA + Sobel/HOG features — roughly one point.</span>
+  </div>
+  <div class="vk-verdict-row">
+    <span class="vk-verdict-axis">Speed / cost</span>
+    <span><span class="vk-verdict-win">Classical</span> &mdash; 4.7 s for the hand-built PCA + Sobel/HOG pipeline vs about 24 s to train the CNN.</span>
+  </div>
+  <div class="vk-verdict-row">
+    <span class="vk-verdict-axis">Pick the neural model when</span>
+    <span>The images are more varied than Fashion-MNIST and hand-built descriptors stop transferring.</span>
+  </div>
+</aside>
 <div class="vkdocs-footer"><a href="02_housing_neural_network.html">&larr; Prev</a><a href="../glossary.html">Acronym Glossary</a><a href="../reference.html">vkCascade API Docs</a><a href="04_fashion_cnn_deep_learning.html">Next &rarr;</a></div>
 <div id="vk-tip-box" role="dialog" aria-live="polite">
   <div class="vk-tip-head">

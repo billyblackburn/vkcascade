@@ -8783,6 +8783,21 @@ Every single synonym pair scores 0.000! In Chapter 6, we train a vktorch Neural 
 </div>
 </main>
 
+<aside class="vk-verdict" id="vk-verdict">
+  <h3>Pair verdict: which one wins, and on what</h3>
+  <div class="vk-verdict-row">
+    <span class="vk-verdict-axis">Accuracy</span>
+    <span><span class="vk-verdict-win is-tie">Near-tie</span> &mdash; 97.5% vs 97.30%; the real gain is paraphrase recall, not fractions of a point.</span>
+  </div>
+  <div class="vk-verdict-row">
+    <span class="vk-verdict-axis">Speed</span>
+    <span><span class="vk-verdict-win">Lexical</span> &mdash; 0.94 s to fit TF-IDF + Ridge vs 10.6 s to train the encoder.</span>
+  </div>
+  <div class="vk-verdict-row">
+    <span class="vk-verdict-axis">Storage</span>
+    <span><span class="vk-verdict-win">Embeddings</span> &mdash; 64-D vectors are 31× smaller than 2,000-D TF-IDF — which is what makes a hybrid index practical.</span>
+  </div>
+</aside>
 <div class="vkdocs-footer"><a href="04_fashion_cnn_deep_learning.html">&larr; Prev</a><a href="../glossary.html">Acronym Glossary</a><a href="../reference.html">vkCascade API Docs</a><a href="06_vector_embeddings_neural_net.html">Next &rarr;</a></div>
 <div id="vk-tip-box" role="dialog" aria-live="polite">
   <div class="vk-tip-head">

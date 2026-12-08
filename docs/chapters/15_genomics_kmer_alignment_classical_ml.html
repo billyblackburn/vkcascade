@@ -9161,6 +9161,21 @@ In <strong>DeepBind 1D-CNN</strong>, we throw away all hand-crafted motifs and l
 </div>
 </main>
 
+<aside class="vk-verdict" id="vk-verdict">
+  <h3>Pair verdict: which one wins, and on what</h3>
+  <div class="vk-verdict-row">
+    <span class="vk-verdict-axis">Accuracy</span>
+    <span><span class="vk-verdict-win">1D CNN</span> &mdash; 95.30% peak vs 79.94% for k-mers + XGBoost — about 15 points.</span>
+  </div>
+  <div class="vk-verdict-row">
+    <span class="vk-verdict-axis">Speed / cost</span>
+    <span><span class="vk-verdict-win">Classical</span> &mdash; About 9.9 s to fit XGBoost (features take milliseconds) vs 18.1 s to train the CNN.</span>
+  </div>
+  <div class="vk-verdict-row">
+    <span class="vk-verdict-axis">Pick the classical model when</span>
+    <span>You already know the motif, need alignment scores, or want an interpretable baseline.</span>
+  </div>
+</aside>
 <div class="vkdocs-footer"><a href="14_sequence_transformer_deep_learning.html">&larr; Prev</a><a href="../glossary.html">Acronym Glossary</a><a href="../reference.html">vkCascade API Docs</a><a href="16_genomics_motif_cnn_deep_learning.html">Next &rarr;</a></div>
 <div id="vk-tip-box" role="dialog" aria-live="polite">
   <div class="vk-tip-head">

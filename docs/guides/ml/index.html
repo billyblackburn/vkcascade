@@ -30,27 +30,32 @@
     <li class="gd-item"><a href="../../chapters/01_housing_classical_ml.html">
       <strong>Tabular Data</strong>
       <span>Trees and a residual network on California housing.</span>
+      <span class="gd-verdict"><b>Accuracy</b> XGBoost &middot; USD 46.9k vs 47.9k RMSE &middot; <b>Speed</b> XGBoost &middot; 12.8 s vs ~35 s</span>
       <span class="gd-when"><strong>Use when:</strong> XGBoost for small-to-medium tables and fast, interpretable baselines; the neural model for much larger data, dense interactions, or shared text/image embeddings.</span>
     </a></li>
     <li class="gd-item"><a href="../../chapters/03_fashion_classical_ml.html">
       <strong>Image Data</strong>
       <span>Hand-built edges and a 2D CNN on Fashion-MNIST.</span>
+      <span class="gd-verdict"><b>Accuracy</b> CNN &middot; ~87.5% vs 86.45% &middot; <b>Speed</b> Classical &middot; 4.7 s vs ~24 s</span>
     </a></li>
     <li class="gd-item"><a href="../../chapters/05_vector_search_classical_ml.html">
       <strong>Vector &amp; Text</strong>
       <span>TF-IDF and RAG, then embeddings and hybrid search.</span>
+      <span class="gd-verdict"><b>Accuracy</b> Near-tie &middot; 97.5% vs 97.30% &middot; <b>Speed</b> Lexical &middot; 0.94 s vs 10.6 s &middot; <b>Storage</b> Embeddings &middot; 31&times; smaller</span>
       <span class="gd-when"><strong>Use when:</strong> lexical search for exact names, codes and low latency; embeddings for paraphrase and multilingual queries; hybrid when both matter.</span>
     </a></li>
     <li class="gd-item"><a href="../../chapters/09_graph_classical_ml.html">
       <strong>Graph &amp; Network</strong>
       <span>CSR semirings and a two-layer GCN.</span>
+      <span class="gd-verdict"><b>Accuracy</b> Tie &middot; 87.17% both vs 73.96% MLP &middot; <b>Speed</b> Tie &middot; 0.56 s vs 0.65 s &middot; <b>Memory</b> GCN &middot; 251&times; smaller A_hat</span>
     </a></li>
     <li class="gd-item"><a href="../../chapters/13_sequence_ngrams_classical_ml.html">
       <strong>Sequence &amp; Language</strong>
       <span>N-grams, then a small transformer.</span>
+      <span class="gd-verdict"><b>Accuracy</b> Transformer &middot; 5.14 vs 7.67 PPL &middot; <b>Speed</b> N-grams &middot; 1.62 s vs 160.9 s</span>
     </a></li>
   </ul>
-  <p class="gd-note">Each domain's deep-learning half is linked at the top of its classical chapter, and the whole set is compared side by side on the <a href="../../index.html#how-to">toolkit page</a>.</p>
+  <p class="gd-note">Each domain's neural half is linked at the top of its classical chapter. Every entry above names which method wins and on what axis &mdash; accuracy, speed, memory or setup.</p>
 </main>
 </body>
 </html>

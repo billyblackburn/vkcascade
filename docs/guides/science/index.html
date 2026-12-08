@@ -22,20 +22,24 @@
     <li class="gd-item"><a href="../../chapters/11_geospatial_classical_ml.html">
       <strong>Geospatial Data</strong>
       <span>Earthquakes: Haversine, Morton order, DBSCAN, and a Fourier seismic network.</span>
+      <span class="gd-verdict"><b>Accuracy</b> Fourier net &middot; 84.42% vs 83.29% &middot; <b>Speed</b> Classical &middot; 1.5 s vs 18.5 s</span>
       <span class="gd-when"><strong>Use when:</strong> domain features and DBSCAN for small coordinate sets or interpretable clusters; the Fourier net for dense grids and multi-scale interactions.</span>
     </a></li>
     <li class="gd-item"><a href="../../chapters/07_solar_timeseries_classical_ml.html">
       <strong>Time-Series Data</strong>
       <span>Find the solar cycle with spectral tools, then forecast it.</span>
+      <span class="gd-verdict"><b>Accuracy</b> Neural &middot; 34.56 vs 35.39 RMSE &middot; <b>Speed</b> Classical &middot; one Ridge solve vs training</span>
       <span class="gd-when"><strong>Use when:</strong> spectral and lag baselines for short, strongly seasonal series; the neural forecaster for long histories and many related series.</span>
     </a></li>
     <li class="gd-item"><a href="../../chapters/19_pointclouds_classical_ml.html">
       <strong>3D Point Clouds</strong>
       <span>Neighbourhood eigen-shapes and DBSCAN, then PointNet on stars and LiDAR.</span>
+      <span class="gd-verdict"><b>Accuracy</b> PointNet &middot; 98.44% vs 94.22% &middot; <b>Setup</b> Classical &middot; no training loop; PointNet 7 s</span>
     </a></li>
     <li class="gd-item"><a href="../../chapters/15_genomics_kmer_alignment_classical_ml.html">
       <strong>Genomics &amp; Bioinformatics</strong>
       <span>K-mer spectra, Smith-Waterman alignment, and a DeepBind CNN.</span>
+      <span class="gd-verdict"><b>Accuracy</b> 1D CNN &middot; 95.30% vs 79.94% &middot; <b>Speed</b> Classical &middot; 9.9 s vs 18.1 s</span>
     </a></li>
     <li class="gd-item"><a href="../../chapters/00c_qubits_and_quantum_gates.html">
       <strong>Qubits &amp; Quantum Gates</strong>
@@ -44,6 +48,7 @@
     <li class="gd-item"><a href="../../chapters/17_quantum_circuits_and_grover.html">
       <strong>Quantum Computing</strong>
       <span>Statevectors, QFT, Grover's search, and VQE for chemistry.</span>
+      <span class="gd-verdict"><b>Verdict</b> Not a contest &middot; exact vs variational &middot; <b>Use</b> Statevector for small circuits &middot; VQE for chemistry</span>
       <span class="gd-when"><strong>Use when:</strong> statevectors to learn or verify small circuits; VQE for a chemistry ground state under a shallow ansatz. This is exact &rarr; variational, not classical &rarr; deep.</span>
     </a></li>
   </ul>

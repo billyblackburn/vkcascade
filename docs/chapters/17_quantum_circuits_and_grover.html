@@ -9364,6 +9364,21 @@ Classical expected checks: 8,192 vs. Grover iterations: 100 (81.9x fewer oracle 
 </div>
 </main>
 
+<aside class="vk-verdict" id="vk-verdict">
+  <h3>Pair verdict: which one wins, and on what</h3>
+  <div class="vk-verdict-row">
+    <span class="vk-verdict-axis">Exact statevector</span>
+    <span><span class="vk-verdict-win">Learning and verification</span> &mdash; Grover finds the marked state 99.99% of the time; memory grows as 2ⁿ.</span>
+  </div>
+  <div class="vk-verdict-row">
+    <span class="vk-verdict-axis">Variational hybrid (VQE)</span>
+    <span><span class="vk-verdict-win">Chemistry</span> &mdash; Reaches chemical accuracy (&lt;1.6 mHa) with four angles on a shallow circuit.</span>
+  </div>
+  <div class="vk-verdict-row">
+    <span class="vk-verdict-axis">Verdict</span>
+    <span><span class="vk-verdict-win is-tie">Neither wins</span> &mdash; Different jobs — not a classical-vs-neural contest.</span>
+  </div>
+</aside>
 <div class="vkdocs-footer"><a href="16_genomics_motif_cnn_deep_learning.html">&larr; Prev</a><a href="../glossary.html">Acronym Glossary</a><a href="../reference.html">vkCascade API Docs</a><a href="18_quantum_vqe_chemistry.html">Next &rarr;</a></div>
 <div id="vk-tip-box" role="dialog" aria-live="polite">
   <div class="vk-tip-head">

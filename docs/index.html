@@ -852,13 +852,6 @@
       color: var(--vk-muted);
     }
     .mod-use strong { color: var(--vk-text-strong); }
-    .scoreboard-note {
-      margin: 8px 2px 0;
-      font-size: 12.5px;
-      line-height: 1.55;
-      color: var(--vk-muted);
-    }
-
     /* Data-format note in Foundations */
     .format-note {
       margin-top: 16px;
@@ -1136,36 +1129,29 @@
       .howto-grid { grid-template-columns: 1fr; }
     }
 
-    /* Classical vs deep scoreboard */
-    .howto-compare { margin-top: 16px; }
-    .howto-compare-title {
-      margin: 0 0 6px;
-      font-size: 11px;
+    /* Per-domain verdict chips */
+    .mod-verdict {
+      display: grid;
+      gap: 5px;
+      margin: 0 0 12px;
+    }
+    .mod-verdict > span {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 7px;
+      font-size: 12.6px;
+      line-height: 1.5;
+      color: var(--vk-text);
+    }
+    .mod-verdict b {
+      flex: 0 0 64px;
+      font-size: 9.5px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
       text-transform: uppercase;
-      letter-spacing: 0.05em;
       color: var(--vk-muted);
-      font-weight: 600;
     }
-    table.scoreboard.compact { min-width: 460px; }
-    .scoreboard-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
-    table.scoreboard { width: 100%; min-width: 680px; border-collapse: collapse; font-size: 13.3px; }
-    table.scoreboard th,
-    table.scoreboard td {
-      text-align: left;
-      padding: 9px 12px;
-      border-bottom: 1px solid var(--vk-border);
-      vertical-align: top;
-    }
-    table.scoreboard th {
-      font-size: 11px;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      color: var(--vk-muted);
-      font-weight: 600;
-    }
-    table.scoreboard td:first-child { font-weight: 700; color: var(--vk-text-strong); white-space: nowrap; }
-    table.scoreboard td:nth-child(2) { color: var(--vk-muted); }
-    table.scoreboard tbody tr:last-child td { border-bottom: 0; }
 
     /* Guide strip */
     .guide-strip {
@@ -1374,7 +1360,7 @@
             <ul class="mission-beliefs">
               <li><strong>Open compute.</strong> Vulkan is a Khronos standard: the code runs on AMD, Intel, NVIDIA and Apple hardware and belongs to none of them.</li>
               <li><strong>Understanding over deference.</strong> Every claim is a notebook you can run, measure and change.</li>
-              <li><strong>Honest results.</strong> Classical methods often win, a GPU is not always faster, and small models teach more than leaderboards.</li>
+              <li><strong>Honest results.</strong> Classical methods often win on accuracy, speed or both, a GPU is not always faster, and small models teach more than leaderboards.</li>
             </ul>
             
           </div>
@@ -1461,32 +1447,13 @@ pixi run lab</code></pre>
         <div class="howto-step">
           <span class="howto-num">2</span>
           <strong>Pick one domain</strong>
-          <p>Each domain is a self-contained pair: a classical baseline, then its neural counterpart on the same data &mdash; and the guide says when the baseline still wins.</p>
+          <p>Each domain is a self-contained pair: a classical baseline, then its neural counterpart on the same data. The guide names the winner and the axis &mdash; accuracy, speed or memory.</p>
         </div>
         <div class="howto-step">
           <span class="howto-num">3</span>
           <strong>Compare, don't collect</strong>
-          <p>Every pair ends with the same question &mdash; the table below lines them up in one line each.</p>
+          <p>Every pair ends with the same question: which method wins, and on what? Each guide entry answers it before you open the notebook.</p>
         </div>
-      </div>
-      <div class="howto-compare">
-        <p class="howto-compare-title">What the pairs compare</p>
-        <div class="scoreboard-wrap">
-          <table class="scoreboard compact">
-            <thead>
-              <tr><th>Project</th><th>Classical &rarr; Neural</th><th>What it shows</th></tr>
-            </thead>
-            <tbody>
-            <tr><td>House prices</td><td>XGBoost &rarr; small neural net</td><td>On 20k rows, the tree still wins.</td></tr>
-            <tr><td>Clothing photos</td><td>PCA + edges &rarr; CNN</td><td>The CNN learns which edges matter.</td></tr>
-            <tr><td>News search</td><td>lexical &rarr; semantic</td><td>Meaning finds synonyms that words miss.</td></tr>
-            <tr><td>Chat-style text</td><td>n-grams &rarr; tiny transformer</td><td>Word order is what attention buys.</td></tr>
-            <tr><td>Earthquakes</td><td>geo features &rarr; Fourier net</td><td>Good features beat a bigger model.</td></tr>
-            <tr><td>DNA</td><td><i>k</i>-mer counts &rarr; 1D CNN</td><td>Motifs are local, so convolution fits.</td></tr>
-            </tbody>
-          </table>
-        </div>
-        <p class="scoreboard-note">Deep learning is a subset of machine learning. &ldquo;Classical&rdquo; here means the pre-neural baseline &mdash; and where it still wins, the row says so.</p>
       </div>
       <p class="howto-note">No GPU? The prebuilt Colab wheel runs every notebook on a free T4, and the same code runs on a Steam Deck. Code cells start collapsed &mdash; tap <code>&lt;/&gt; Show Code</code> to expand them.</p>
     </section>
@@ -1703,7 +1670,8 @@ pixi run lab</code></pre>
             <span class="mod-chev" aria-hidden="true">&#9662;</span>
           </summary>
           <div class="mod-body"><p class="mod-desc">20,640 California districts: spatial EDA, GPU KNN, and <code>XGBRegressor</code> vs. a residual <code>HousingResNet</code> trained in VRAM.</p>
-          <p class="mod-takeaway">At ~20k rows, engineered features plus XGBoost still win; deep tabular models need more data and tuning to pay off.</p>
+          <div class="mod-verdict"><span><b>Accuracy</b> XGBoost &middot; USD 46.9k vs 47.9k RMSE</span><span><b>Speed</b> XGBoost &middot; 12.8 s vs ~35 s</span></div>
+          <p class="mod-takeaway">At ~20k rows the tree wins both axes, but the ResNet is close (R² 0.830 vs 0.837) after about 35 s of training.</p>
           <p class="mod-use"><strong>Use when:</strong> XGBoost for small-to-medium tables, mixed feature types, missing values, fast iteration or interpretation. Reach for a neural table model when the data is much larger, interactions are dense, or the table shares embeddings with text or images.</p>
           <p class="mod-gpu"><span class="mod-gpu-tag">GPU fit</span> mixed &mdash; a 20k &times; 20k distance matrix is wide, but tree growth is branchy and the rows are few.</p>
           <div class="mod-chapters">
@@ -1742,7 +1710,8 @@ pixi run lab</code></pre>
             <span class="mod-chev" aria-hidden="true">&#9662;</span>
           </summary>
           <div class="mod-body"><p class="mod-desc">10 clothing classes (28&times;28 pixels): PCA Eigen-Clothes &amp; Sobel/HOG edges vs. a 100%-VRAM SPIR-V 2D Convolutional Neural Network.</p>
-          <p class="mod-takeaway">Convolutions beat hand-crafted edges by about 1.3 points &mdash; the gain is learned, reused spatial filters.</p>
+          <div class="mod-verdict"><span><b>Accuracy</b> CNN &middot; ~87.5% vs 86.45%</span><span><b>Speed</b> Classical &middot; 4.7 s vs ~24 s</span></div>
+          <p class="mod-takeaway">The CNN buys about one point with roughly 5&times; the training time; the classical pipeline is the better first pass.</p>
           <p class="mod-gpu"><span class="mod-gpu-tag">GPU fit</span> strong &mdash; every pixel, filter and image is independent work.</p>
           <div class="mod-chapters">
             <a class="ch-link" href="chapters/03_fashion_classical_ml.html">
@@ -1780,7 +1749,8 @@ pixi run lab</code></pre>
             <span class="mod-chev" aria-hidden="true">&#9662;</span>
           </summary>
           <div class="mod-body"><p class="mod-desc">2,225 full BBC articles: TF-IDF &amp; RAG chunking vs. 64-D Neural Embeddings, BM25 Hybrid Search, and GPU Voronoi <code>IVFIndex</code>.</p>
-          <p class="mod-takeaway">Bag-of-words already scores 97.3% here; embeddings add 0.23 points and, more usefully, break the synonym wall.</p>
+          <div class="mod-verdict"><span><b>Accuracy</b> Near-tie &middot; 97.5% vs 97.30%</span><span><b>Speed</b> Lexical &middot; 0.94 s vs 10.6 s</span><span><b>Storage</b> Embeddings &middot; 31&times; smaller vectors</span></div>
+          <p class="mod-takeaway">On this set accuracy is a tie; embeddings win paraphrase recall, BM25 wins latency, embeddings win storage, and hybrid wins production.</p>
           <p class="mod-use"><strong>Use when:</strong> BM25/TF-IDF for exact names, codes, rare terms, low latency and zero training data. Embeddings for paraphrase, synonyms and multilingual queries. Hybrid when both matter &mdash; usually the default.</p>
           <p class="mod-gpu"><span class="mod-gpu-tag">GPU fit</span> mixed &mdash; TF-IDF is sparse and small; embedding matmuls and vector search are dense and wide.</p>
           <div class="mod-chapters">
@@ -1822,7 +1792,8 @@ pixi run lab</code></pre>
             <span class="mod-chev" aria-hidden="true">&#9662;</span>
           </summary>
           <div class="mod-body"><p class="mod-desc">Zero-copy CSR semirings (PageRank, BFS, Louvain), a 1M-node Poisson grid dodging a 4 TB OOM crash, and a dual-sparse 2-layer <code>GCN</code>.</p>
-          <p class="mod-takeaway">Edges carry the signal: the GCN beats a plain MLP by ~13 points because neighbors inform each label.</p>
+          <div class="mod-verdict"><span><b>Accuracy</b> Tie &middot; 87.17% both vs 73.96% MLP</span><span><b>Speed</b> Tie &middot; 0.56 s vs 0.65 s</span><span><b>Memory</b> GCN &middot; 251&times; smaller A_hat</span></div>
+          <p class="mod-takeaway">Edges carry the signal, not the network: smoothing alone reaches the same 87.17%; the GCN learns the filters and stores the graph 251&times; smaller.</p>
           <p class="mod-gpu"><span class="mod-gpu-tag">GPU fit</span> strong at scale &mdash; SpMV and PageRank parallelise over edges; a 34-node graph is launch-bound.</p>
           <div class="mod-chapters">
             <a class="ch-link" href="chapters/09_graph_classical_ml.html">
@@ -1863,7 +1834,8 @@ pixi run lab</code></pre>
             <span class="mod-chev" aria-hidden="true">&#9662;</span>
           </summary>
           <div class="mod-body"><p class="mod-desc">Break Bag-of-Words, build classical N-Gram language models, then train a decoder-only Mini-Llama (<code>RoPE</code>, <code>SwiGLU</code>, <code>KVCache</code>) in VRAM.</p>
-          <p class="mod-takeaway">Word order is the lesson: attention cuts perplexity from 7.67 to 5.14 with zero host transfers per step.</p>
+          <div class="mod-verdict"><span><b>Accuracy</b> Transformer &middot; 5.14 vs 7.67 PPL</span><span><b>Speed</b> N-grams &middot; 1.62 s vs 160.9 s</span></div>
+          <p class="mod-takeaway">Attention buys better text for about 100&times; the training time; the Markov model is the cheap baseline.</p>
           <p class="mod-gpu"><span class="mod-gpu-tag">GPU fit</span> strong &mdash; attention is a stack of large matrix multiplies.</p>
           <div class="mod-chapters">
             <a class="ch-link" href="chapters/13_sequence_ngrams_classical_ml.html">
@@ -1946,7 +1918,8 @@ pixi run lab</code></pre>
             <span class="mod-chev" aria-hidden="true">&#9662;</span>
           </summary>
           <div class="mod-body"><p class="mod-desc">1,763 live global earthquakes: Haversine, Morton Z-order indexing, GPU <code>DBSCAN</code> fault-line clustering vs. Spherical Fourier <code>GeoSeismicNet</code>.</p>
-          <p class="mod-takeaway">Domain features do the heavy lifting &mdash; Haversine, Morton order and DBSCAN find the belts; Fourier position features add ~1.1 points.</p>
+          <div class="mod-verdict"><span><b>Accuracy</b> Fourier net &middot; 84.42% vs 83.29%</span><span><b>Speed</b> Classical &middot; 1.5 s vs 18.5 s</span></div>
+          <p class="mod-takeaway">Domain features do the heavy lifting; the neural model buys ~1 point for roughly 12&times; the training time.</p>
           <p class="mod-use"><strong>Use when:</strong> Haversine/DBSCAN/GBDT when coordinates and a few domain features carry the signal, the dataset is small, or cluster boundaries matter. The Fourier net when you need a continuous spatial basis, dense gridded inputs, or multi-scale interactions.</p>
           <p class="mod-gpu"><span class="mod-gpu-tag">GPU fit</span> mixed &mdash; 1.7k earthquakes are tiny; batching every pair is where the GPU helps.</p>
           <div class="mod-chapters">
@@ -1984,7 +1957,8 @@ pixi run lab</code></pre>
             <span class="mod-chev" aria-hidden="true">&#9662;</span>
           </summary>
           <div class="mod-body"><p class="mod-desc">3,334 monthly observations (1749&ndash;2026): GPU spectral discovery (<code>periodogram</code>, <code>phase_fold</code>) vs. <code>SolarForecasterNet</code>.</p>
-          <p class="mod-takeaway">The 11.1-year solar cycle is visible without ML; the network shaves 0.83 RMSE by combining the cycle with recent context.</p>
+          <div class="mod-verdict"><span><b>Accuracy</b> Neural &middot; 34.56 vs 35.39 RMSE</span><span><b>Speed</b> Classical &middot; one Ridge solve vs training</span></div>
+          <p class="mod-takeaway">The network wins by about 2% error; the spectral baseline stays the sensible, explainable first forecast.</p>
           <p class="mod-use"><strong>Use when:</strong> the spectral/lag baseline for short histories, strong seasonality, or a fast, explainable forecast. The neural forecaster for long histories, many related series, or nonlinear multivariate drivers.</p>
           <p class="mod-gpu"><span class="mod-gpu-tag">GPU fit</span> mixed &mdash; FFTs scale, but 3.3k monthly points are small.</p>
           <div class="mod-chapters">
@@ -2022,7 +1996,8 @@ pixi run lab</code></pre>
             <span class="mod-chev" aria-hidden="true">&#9662;</span>
           </summary>
           <div class="mod-body"><p class="mod-desc">Unordered 3D coordinate sets in <code>vkastro</code> &amp; <code>vkshader</code>: 3D k-NN covariance eigen-shapes &amp; DBSCAN vs. permutation-invariant <code>PointNet</code>.</p>
-          <p class="mod-takeaway">Order should not matter: PointNet's permutation invariance matches neighbourhood eigen-shapes without hand-built descriptors.</p>
+          <div class="mod-verdict"><span><b>Accuracy</b> PointNet &middot; 98.44% vs 94.22%</span><span><b>Setup</b> Classical &middot; no training loop; PointNet 7 s</span></div>
+          <p class="mod-takeaway">PointNet wins accuracy without hand-built descriptors; the classical pipeline wins setup time and interpretability.</p>
           <p class="mod-gpu"><span class="mod-gpu-tag">GPU fit</span> strong &mdash; 12k stars &times; <i>k</i> neighbors is hundreds of millions of distance checks.</p>
           <div class="mod-chapters">
             <a class="ch-link" href="chapters/19_pointclouds_classical_ml.html">
@@ -2059,7 +2034,8 @@ pixi run lab</code></pre>
             <span class="mod-chev" aria-hidden="true">&#9662;</span>
           </summary>
           <div class="mod-body"><p class="mod-desc">Parabricks-style GPU <em>k</em>-mer radix counting &amp; batched Smith-Waterman alignment in <code>vkbio</code> vs. DeepBind 1D-CNN motif discovery.</p>
-          <p class="mod-takeaway">Motifs are local, so a 1D CNN fits: one-hot DNA lifts splice-site accuracy from 79.9% to 95.3%.</p>
+          <div class="mod-verdict"><span><b>Accuracy</b> 1D CNN &middot; 95.30% vs 79.94%</span><span><b>Speed</b> Classical &middot; 9.9 s vs 18.1 s</span></div>
+          <p class="mod-takeaway">Motifs are local, so the CNN wins accuracy decisively; the k-mer pipeline fits in about half the time and stays easier to interpret.</p>
           <p class="mod-gpu"><span class="mod-gpu-tag">GPU fit</span> strong &mdash; thousands of independent alignments plus a 175k-element radix sort.</p>
           <div class="mod-chapters">
             <a class="ch-link" href="chapters/15_genomics_kmer_alignment_classical_ml.html">
@@ -2097,7 +2073,8 @@ pixi run lab</code></pre>
             <span class="mod-chev" aria-hidden="true">&#9662;</span>
           </summary>
           <div class="mod-body"><p class="mod-desc"><code>cuQuantum</code>-style pure-Vulkan statevectors in <code>vkquantum</code>: 1,048,576 simultaneous states in VRAM, QFT, Grover&rsquo;s Search, and H&#8322; VQE.</p>
-          <p class="mod-takeaway">Simulate first, then optimize: statevectors show the algorithm, VQE reaches chemical accuracy with a shallow ansatz.</p>
+          <div class="mod-verdict"><span><b>Not a contest</b> Exact vs variational</span><span><b>Use</b> Statevector for small circuits &middot; VQE for chemistry</span></div>
+          <p class="mod-takeaway">These are different jobs: exact statevectors teach and verify the circuit; VQE reaches chemical accuracy when exact matrices stop fitting.</p>
           <p class="mod-use"><strong>Use when:</strong> statevector simulation to learn or verify a circuit at small qubit counts. VQE for a chemistry ground state under a shallow ansatz &mdash; a hybrid quantum-classical loop, not a deep-learning comparison.</p>
           <p class="mod-gpu"><span class="mod-gpu-tag">GPU fit</span> strong &mdash; statevectors are large dense complex vectors, one parallel transform per gate.</p>
           <div class="mod-chapters">

@@ -8785,6 +8785,21 @@ ggml_vulkan: 0 = AMD Custom GPU 0405 (RADV VANGOGH) (radv) | uma: 1 | rebar: 1 |
 </div>
 </main>
 
+<aside class="vk-verdict" id="vk-verdict">
+  <h3>Pair verdict: which one wins, and on what</h3>
+  <div class="vk-verdict-row">
+    <span class="vk-verdict-axis">Accuracy</span>
+    <span><span class="vk-verdict-win">PointNet</span> &mdash; 98.44% vs 94.22% for XGBoost on eigen-shape features.</span>
+  </div>
+  <div class="vk-verdict-row">
+    <span class="vk-verdict-axis">Setup / cost</span>
+    <span><span class="vk-verdict-win">Classical</span> &mdash; Descriptor features are computed once; PointNet needs about 7 s of GPU training.</span>
+  </div>
+  <div class="vk-verdict-row">
+    <span class="vk-verdict-axis">Interpretability</span>
+    <span><span class="vk-verdict-win">Classical</span> &mdash; Eigen-shape and k-NN features are inspectable; PointNet&#x27;s channels are not.</span>
+  </div>
+</aside>
 <div class="vkdocs-footer"><a href="18_quantum_vqe_chemistry.html">&larr; Prev</a><a href="../glossary.html">Acronym Glossary</a><a href="../reference.html">vkCascade API Docs</a><a href="20_pointclouds_pointnet_deep_learning.html">Next &rarr;</a></div>
 <div id="vk-tip-box" role="dialog" aria-live="polite">
   <div class="vk-tip-head">
