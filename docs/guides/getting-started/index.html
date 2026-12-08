@@ -251,11 +251,6 @@ pixi run lab</code></pre>
         </ul>
         <p class="format-llm"><strong>Do frontier models use CSV?</strong> Not natively. A CSV is turned into text tokens, so every row, comma and quote spends context. Production systems let the model call a tool &mdash; pandas, SQL or DuckDB &mdash; and hand it a schema plus a small sample. Models are good at writing the query and explaining the result; they are not a database. CSV is fine for interchange and debugging; Parquet or Arrow is better at scale, and a database is better when access must be governed.</p>
         <div class="format-dc">
-          <h4>Arrow in, Arrow out</h4>
-          <p><code>vnp.from_arrow()</code> and <code>vnp.to_arrow()</code> copy by default. On host-visible memory they can share instead: <code>ndarray.numpy_view()</code> exposes the GPU buffer to NumPy, <code>__arrow_c_array__</code> lets <code>pa.table({"x": column})</code> pull a column directly, and <code>from_arrow(..., zero_copy=True)</code> imports an aligned Arrow buffer without copying. Because that is the standard Arrow PyCapsule protocol, Polars, pandas&rsquo; Arrow backend and DuckDB can read the column without knowing anything about vkCascade.</p>
-          <p>Every zero-copy path needs memory the driver exposes to the CPU &mdash; a UMA APU, a ReBAR card, or <code>VK_EXT_external_memory_host</code> &mdash; and falls back to a copy with a clear error when it is not available. <code>vnp.HostBuffer(nbytes)</code> allocates memory with the alignment the driver requires, so Arrow arrays built over it can be imported in place.</p>
-        </div>
-        <div class="format-dc">
           <h4>Where this lives in a data center</h4>
           <p>A data center is not one big computer. It is a tiered system: durable storage, a query layer, and a pool of accelerators. The same table follows that path as it grows.</p>
           <div class="dc-chain">

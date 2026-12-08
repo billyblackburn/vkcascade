@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import ctypes
 import math
 from typing import Any, Optional, Sequence, Tuple, Union
 import numpy as _np
@@ -20,18 +19,6 @@ from ._backend import (
 
 def _prod(shape: Tuple[int, ...]) -> int:
     return math.prod(shape) if shape else 1
-
-
-class _HostView(_np.ndarray):
-    """NumPy view that keeps the owning vknumpy array alive."""
-
-    _owner: Any
-
-
-def _wrap_host_view(view: _np.ndarray, owner: Any) -> _np.ndarray:
-    out = view.view(_HostView)
-    out._owner = owner
-    return out
 
 
 class ndarray:
@@ -183,53 +170,6 @@ class ndarray:
         if self._transposed_last2 and self.ndim >= 2:
             return _np.ascontiguousarray(_np.swapaxes(raw, -1, -2))
         return raw
-
-    def numpy_view(self) -> _np.ndarray:
-        """Zero-copy NumPy view of device memory (host-visible allocations only).
-
-        On UMA iGPUs, ReBAR systems, and buffers imported from host memory, the CPU
-        can address the same bytes the shaders write. The returned array aliases GPU
-        memory: writes through either side are visible to the other, and the view
-        keeps this array alive. Call :func:`vknumpy.flush` before reading after a
-        dispatch.
-
-        Raises:
-            RuntimeError: if the allocation lives only on the device (use
-                :meth:`to_numpy` to copy), or if the array is a transposed view.
-        """
-        if self._transposed_last2 and self.ndim >= 2:
-            raise RuntimeError(
-                "numpy_view() cannot expose a transposed array without copying; use to_numpy()"
-            )
-        buf = self._buf
-        if not buf.is_host_visible:
-            raise RuntimeError(
-                "device memory is not host-visible on this device; use to_numpy() to copy"
-            )
-        nbytes = int(_np.prod(self._shape, dtype=_np.int64)) * self._dtype.itemsize
-        if nbytes == 0:
-            return _np.empty(self._shape, dtype=self._dtype)
-        addr = buf.host_ptr(self._offset)
-        if not addr:
-            raise RuntimeError("host pointer unavailable for this allocation")
-        raw = _np.ctypeslib.as_array((ctypes.c_char * nbytes).from_address(addr))
-        view = raw.view(self._dtype).reshape(self._shape)
-        return _wrap_host_view(view, self)
-
-    def __arrow_c_array__(self, requested_schema: Any = None):
-        """Arrow PyCapsule export (``pa.array(obj)`` / ``pa.table(...)``).
-
-        Zero-copy when the allocation is host-visible, copying otherwise.
-        """
-        from ._backend import flush as _flush
-        from .ops import to_arrow
-
-        _flush()
-        try:
-            array = to_arrow(self, zero_copy=True)
-        except Exception:
-            array = to_arrow(self)
-        return array.__arrow_c_array__(requested_schema)
 
     get = to_numpy
 

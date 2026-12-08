@@ -223,8 +223,7 @@ bool vkn_vma_is_active() {
     return g_vma.active && g_vma.allocator != VK_NULL_HANDLE;
 }
 
-ggml_backend_buffer_t vkn_vma_alloc_buffer(size_t alloc_size, std::string& err_out, void** out_host_ptr) {
-    if (out_host_ptr) *out_host_ptr = nullptr;
+ggml_backend_buffer_t vkn_vma_alloc_buffer(size_t alloc_size, std::string& err_out) {
     VmaAllocator allocator = VK_NULL_HANDLE;
     ggml_backend_t backend = nullptr;
     int uma = 0, rebar = 0, bda = 0, prefer_host = 0, disable_hvv = 0, allow_sysmem = 0;
@@ -364,8 +363,6 @@ ggml_backend_buffer_t vkn_vma_alloc_buffer(size_t alloc_size, std::string& err_o
         // Never allow ggml-vulkan to treat an unmapped/non-coherent buffer as CPU-dereferenceable
         ggml_mem_props &= ~static_cast<uint32_t>(VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT);
     }
-
-    if (out_host_ptr) *out_host_ptr = mapped_ptr;
 
     auto* handle = new VknVmaHandle{allocator, vk_buf, allocation};
     ggml_backend_buffer_t wrapped = ggml_backend_vk_wrap_vma_buffer(
