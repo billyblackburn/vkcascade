@@ -1,7 +1,7 @@
 [workspace]
 name = "vkcascade"
 version = "0.1.0"
-description = "Hands-On GPU Computing in Python with Khronos Vulkan, SPIR-V, GLSL & Slang — 20 Python packages and a Pythonic GPU kernel language"
+description = "Open-source GPU computing toolkit and hands-on docs in Python via Khronos Vulkan, SPIR-V, GLSL & Slang — zero-copy GPU buffers & Pythonic kernels on the hardware you already own (WIP)."
 channels = ["conda-forge"]
 platforms = ["linux-64"]
 
