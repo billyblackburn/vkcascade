@@ -858,6 +858,59 @@
       color: var(--vk-muted);
     }
 
+    /* Data-format note in Foundations */
+    .format-note {
+      margin-top: 16px;
+      padding: 18px 20px;
+      border: 1px solid var(--vk-border);
+      border-radius: 14px;
+      background: var(--vk-surface);
+    }
+    .format-note h3 {
+      margin: 0 0 6px;
+      font-size: 17px;
+      color: var(--vk-text-strong);
+    }
+    .format-note > p {
+      margin: 0 0 12px;
+      font-size: 13.8px;
+      line-height: 1.6;
+      color: var(--vk-muted);
+    }
+    .format-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 0 22px;
+      margin: 0 0 14px;
+      padding: 0;
+      list-style: none;
+    }
+    .format-grid li {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 5px 0;
+      border-bottom: 1px dashed var(--vk-border);
+      font-size: 12.8px;
+      line-height: 1.45;
+    }
+    .format-grid strong {
+      color: var(--vk-text-strong);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .format-grid span {
+      color: var(--vk-muted);
+      text-align: right;
+    }
+    .format-llm {
+      margin: 0 !important;
+      padding-top: 12px;
+      border-top: 1px solid var(--vk-border);
+      font-size: 13.2px !important;
+    }
+    .format-llm strong { color: var(--vk-text-strong); }
+
     /* How-to-read strip */
     .howto-strip {
       margin: 26px 0 6px;
@@ -1263,6 +1316,24 @@
           <p>Solve XOR by hand, see why <code>GELU</code> prevents linear collapse, watch MLPs sculpt concentric circles, and trace the parameter ladder up to 8B LLMs.</p>
           <span class="card-link-cue">Read MLPs &rarr;</span>
         </a>
+      </div>
+
+      <div class="format-note">
+        <h3>CSV is the on-ramp, not the native format</h3>
+        <p>The notebooks load a portable CSV or array sample so every chapter runs the same way. That is a teaching choice, not a claim that one extension covers every domain. When the data grows, use the container the domain already uses.</p>
+        <ul class="format-grid">
+          <li><strong>Tabular</strong><span>CSV &middot; Parquet &middot; Arrow</span></li>
+          <li><strong>Images</strong><span>PNG / JPEG / TIFF &middot; NPZ / HDF5 arrays</span></li>
+          <li><strong>Text &amp; retrieval</strong><span>JSONL &middot; Parquet &middot; embeddings in NPY</span></li>
+          <li><strong>Graphs</strong><span>edge-list CSV &middot; Matrix Market &middot; GraphML</span></li>
+          <li><strong>Time series</strong><span>CSV &middot; Parquet &middot; NetCDF / HDF5</span></li>
+          <li><strong>Geospatial</strong><span>GeoJSON &middot; GeoParquet &middot; GeoPackage</span></li>
+          <li><strong>Point clouds</strong><span>PLY &middot; LAS / LAZ &middot; PCD</span></li>
+          <li><strong>Genomics</strong><span>FASTA / FASTQ &middot; VCF &middot; BAM / CRAM</span></li>
+          <li><strong>Quantum</strong><span>QASM / Quil / JSON &middot; statevectors as binary arrays</span></li>
+          <li><strong>Simulation</strong><span>HDF5 &middot; NetCDF &middot; Zarr</span></li>
+        </ul>
+        <p class="format-llm"><strong>Do frontier models use CSV?</strong> Not natively. A CSV is turned into text tokens, so every row, comma and quote spends context. Production systems let the model call a tool &mdash; pandas, SQL or DuckDB &mdash; and hand it a schema plus a small sample. Models are good at writing the query and explaining the result; they are not a database. CSV is fine for interchange and debugging; Parquet or Arrow is better at scale, and a database is better when access must be governed.</p>
       </div>
       </div>
     </details>
