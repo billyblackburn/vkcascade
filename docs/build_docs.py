@@ -516,7 +516,7 @@ SYNTHWAVE84_CSS = """
   .highlight .p { color: #9aa4b2 !important; }
 
   /* Sticky Antigravity Dark top & bottom chapter navigation */
-  .vkbook-nav {
+  .vkdocs-nav {
     position: sticky; top: 0; z-index: 1000;
     background: #14171c;
     color: #e6ebf2;
@@ -527,33 +527,33 @@ SYNTHWAVE84_CSS = """
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     font-size: 14px;
   }
-  .vkbook-nav a {
+  .vkdocs-nav a {
     color: #e6ebf2; text-decoration: none; font-weight: 500;
     padding: 5px 10px; border-radius: 6px; background: #1e232b;
     border: 1px solid #2e3541;
     text-shadow: none;
   }
-  .vkbook-nav a.gloss-btn {
+  .vkdocs-nav a.gloss-btn {
     color: #93b4f8; border-color: #2e3541;
     text-shadow: none;
   }
-  .vkbook-nav a:hover { background: #262d38; border-color: #8ab4f8; color: #ffffff; }
-  .vkbook-nav .title {
+  .vkdocs-nav a:hover { background: #262d38; border-color: #8ab4f8; color: #ffffff; }
+  .vkdocs-nav .title {
     color: #ffffff; font-weight: 600;
     text-shadow: none;
   }
-  .vkbook-footer {
+  .vkdocs-footer {
     margin: 32px 0 24px; padding: 14px;
     border-top: 1px solid #262b33;
     display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap;
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   }
-  .vkbook-footer a {
+  .vkdocs-footer a {
     color: #8ab4f8; text-decoration: none; font-weight: 500;
     padding: 8px 14px; background: #14171c;
     border: 1px solid #262b33; border-radius: 8px;
   }
-  .vkbook-footer a:hover { background: #1e232b; border-color: #8ab4f8; }
+  .vkdocs-footer a:hover { background: #1e232b; border-color: #8ab4f8; }
 
   /* In-chapter tap-to-explain glossary drawer */
   #vk-tip-box {
@@ -578,15 +578,15 @@ SYNTHWAVE84_CSS = """
   #vk-tip-box a { color: #8ab4f8; font-size: 13px; font-weight: 600; text-decoration: none; }
 
   /* Collapsible Python Code Cells (Reader Mode by default — tap to inspect code!) */
-  .vkbook-nav button.code-all-btn,
-  .vkbook-nav button.font-btn {
+  .vkdocs-nav button.code-all-btn,
+  .vkdocs-nav button.font-btn {
     color: #a8db8f; background: #1e232b; border: 1px solid #2e3541;
     border-radius: 6px; padding: 5px 10px; font-weight: 600; font-size: 13.5px;
     cursor: pointer; font-family: inherit;
   }
-  .vkbook-nav button.font-btn { color: #e2e8f0; padding: 5px 9px; }
-  .vkbook-nav button.code-all-btn:hover { background: #262d38; border-color: #a8db8f; color: #ffffff; }
-  .vkbook-nav button.font-btn:hover { background: #262d38; border-color: #8ab4f8; color: #ffffff; }
+  .vkdocs-nav button.font-btn { color: #e2e8f0; padding: 5px 9px; }
+  .vkdocs-nav button.code-all-btn:hover { background: #262d38; border-color: #a8db8f; color: #ffffff; }
+  .vkdocs-nav button.font-btn:hover { background: #262d38; border-color: #8ab4f8; color: #ffffff; }
   .vk-reader-banner {
     max-width: 960px; margin: 14px auto 4px; padding: 12px 16px;
     background: #14171c; border: 1px solid #262b33; border-left: 3px solid #8ab4f8;
@@ -735,7 +735,7 @@ POPOVER_JS = """
 
   // 3. Persistent A- / A+ reading font-size controls (saved in localStorage)
   (function initFontScale() {
-    const KEY = 'vkbook_font_scale';
+    const KEY = 'vkdocs_font_scale';
     let scale = parseFloat(localStorage.getItem(KEY) || '1');
     if (isNaN(scale) || scale < 0.85 || scale > 1.45) scale = 1;
     function apply(s) {
@@ -783,14 +783,14 @@ CHAPTER_DOMAINS = {
 }
 
 SHARED_CHAPTER_HEAD = (
-    '<!-- vkbook-shared-start -->\n'
+    '<!-- vkdocs-shared-start -->\n'
     '  <link rel="icon" type="image/png" href="../assets/favicon.png">\n'
     '  <link rel="preconnect" href="https://fonts.googleapis.com">\n'
     '  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n'
     '  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..600&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">\n'
-    '  <link rel="stylesheet" href="../book.css">\n'
-    '  <script src="../book.js"></script>\n'
-    '<!-- vkbook-shared-end -->'
+    '  <link rel="stylesheet" href="../docs.css">\n'
+    '  <script src="../docs.js"></script>\n'
+    '<!-- vkdocs-shared-end -->'
 )
 
 
@@ -904,7 +904,7 @@ def _apply_vivid_visuals(html_text: str) -> str:
             rebuilt.append(marker + _transform_output_chunk(seg[:end_m.start()]) + seg[end_m.start():])
         else:
             # Stop before footer/body closing if last output in document
-            foot_m = re.search(r'<div class="vkbook-footer">|</body>', seg)
+            foot_m = re.search(r'<div class="vkdocs-footer">|</body>', seg)
             if foot_m:
                 rebuilt.append(marker + _transform_output_chunk(seg[:foot_m.start()]) + seg[foot_m.start():])
             else:
@@ -923,14 +923,14 @@ def _apply_shared_chapter_theme(html_text: str, fname: str, title: str | None = 
     if title:
         html_text = re.sub(
             r'<title>.*?</title>',
-            f'<title>{title} &mdash; vkCascade Book</title>',
+            f'<title>{title} &mdash; vkCascade</title>',
             html_text,
             count=1,
             flags=re.S,
         )
-    if "<!-- vkbook-shared-start -->" in html_text:
+    if "<!-- vkdocs-shared-start -->" in html_text:
         html_text = re.sub(
-            r'<!-- vkbook-shared-start -->.*?<!-- vkbook-shared-end -->',
+            r'<!-- vkdocs-shared-start -->.*?<!-- vkdocs-shared-end -->',
             SHARED_CHAPTER_HEAD,
             html_text,
             count=1,
@@ -948,7 +948,7 @@ for idx, (_, fname, title) in enumerate(CHAPTERS):
     prev_link = f'<a href="{CHAPTERS[idx-1][1]}">&larr; Prev</a>' if idx > 0 else ""
     next_link = f'<a href="{CHAPTERS[idx+1][1]}">Next &rarr;</a>' if idx + 1 < len(CHAPTERS) else ""
     nav_html = (
-        f'<div class="vkbook-nav">'
+        f'<div class="vkdocs-nav">'
         f'<span style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">'
         f'<a href="../index.html" class="vk-nav-brand" style="background:none !important;border:none !important;padding:0 4px 0 0 !important;display:inline-flex !important;align-items:center !important;" title="vkCascade Home"><img src="../assets/vkcascade-logo.png" alt="vkCascade" height="38" style="height:38px !important;width:auto !important;max-width:96px !important;display:block !important;"></a>'
         f'<a href="../index.html">&larr; Home</a>'
@@ -963,21 +963,21 @@ for idx, (_, fname, title) in enumerate(CHAPTERS):
         f'</div>'
         f'<div class="vk-reader-banner">'
         f'<strong>Reader Mode:</strong> Modern coding assistants can write and run this code for you &mdash; '
-        f'so Python cells start collapsed to keep the book easy to read. Tap any <code>&lt;/&gt; Show Code</code> bar '
+        f'so Python cells start collapsed to keep each page easy to read. Tap any <code>&lt;/&gt; Show Code</code> bar '
         f'(or <strong>Show All Code</strong> above) whenever you want to peek under the hood and see how it works.'
         f'</div>'
     )
-    prev_footer = prev_link or '<a href="../index.html">&larr; Book Home</a>'
+    prev_footer = prev_link or '<a href="../index.html">&larr; Home</a>'
     next_footer = next_link or '<a href="../index.html">Back to Table of Contents &rarr;</a>'
     footer_html = (
-        f'<div class="vkbook-footer">'
+        f'<div class="vkdocs-footer">'
         f'{prev_footer}'
         f'<a href="../glossary.html">Acronym Glossary</a>'
         f'<a href="../reference.html">vkCascade API Docs</a>'
         f'{next_footer}'
         f'</div>'
     )
-    if "vkbook-nav" in html:
+    if "vkdocs-nav" in html:
         # Refresh CSS + top nav/banner + bottom footer + popover/collapsible-code JS in place
         html = re.sub(
             r'<meta name="viewport"[^>]*>.*?</style>',
@@ -985,11 +985,11 @@ for idx, (_, fname, title) in enumerate(CHAPTERS):
             html, count=1, flags=re.S,
         )
         html = re.sub(
-            r'<div class="vkbook-nav">.*?</div>(?:\s*<div class="vk-reader-banner">.*?</div>)?',
+            r'<div class="vkdocs-nav">.*?</div>(?:\s*<div class="vk-reader-banner">.*?</div>)?',
             lambda _m: nav_html,
             html, count=1, flags=re.S,
         )
-        html = re.sub(r'<div class="vkbook-footer">.*?</div>', lambda _m: footer_html, html, count=1, flags=re.S)
+        html = re.sub(r'<div class="vkdocs-footer">.*?</div>', lambda _m: footer_html, html, count=1, flags=re.S)
         html = re.sub(r'<div id="vk-tip-box".*?</script>', lambda _m: POPOVER_JS.strip(), html, count=1, flags=re.S)
         html = _apply_shared_chapter_theme(html, fname, title=title)
         fp.write_text(html, encoding="utf-8")
@@ -1088,12 +1088,12 @@ glossary_html = f"""<!DOCTYPE html>
     <span class="title">Acronym Glossary ({len(GLOSSARY)} Terms)</span>
     <span style="display:flex;gap:6px;flex-wrap:wrap;">
       <a href="reference.html" style="color:var(--mint);border-color:rgba(114,241,184,0.45);">&#128218; API Docs</a>
-      <a href="index.html">Book Home</a>
+      <a href="index.html">Home</a>
     </span>
   </div>
   <div class="wrap">
     <h1>Plain-English Acronym Glossary</h1>
-    <p class="sub">Every acronym in the book is clickable (dotted cyan underline) and links straight here. Looking for Python functions &amp; signatures across all 20 packages? Jump to the <a href="reference.html" style="color:var(--mint);font-weight:700;text-decoration:none;border-bottom:1px dotted var(--mint);">vkCascade API Reference &rarr;</a></p>
+    <p class="sub">Every acronym on this site is clickable (dotted cyan underline) and links straight here. Looking for Python functions &amp; signatures across all 20 packages? Jump to the <a href="reference.html" style="color:var(--mint);font-weight:700;text-decoration:none;border-bottom:1px dotted var(--mint);">vkCascade API Reference &rarr;</a></p>
     <input class="search" id="q" type="search" placeholder="Filter acronyms (e.g. MLP, RMSE, SPIR-V, GELU, PCA)..." autofocus>
     <div class="grid" id="list">
 {chr(10).join(cards_html)}
@@ -1303,7 +1303,7 @@ index_html = f"""<!DOCTYPE html>
 <body>
   <div class="wrap">
     <div class="top-bar">
-      <span class="badge">Interactive Follow-Along Book &middot; Khronos Vulkan, SPIR-V, GLSL &amp; Slang</span>
+      <span class="badge">Interactive Follow-Along Notebooks &middot; Khronos Vulkan, SPIR-V, GLSL &amp; Slang</span>
       <a class="gloss-pill" href="glossary.html">&#128214; Acronym Glossary ({len(GLOSSARY)} Terms)</a>
       <a class="gloss-pill" href="reference.html" style="color:var(--mint);border-color:rgba(114,241,184,0.55);background:rgba(114,241,184,0.10);">&#128218; vkCascade API Reference (20 Packages)</a>
     </div>
@@ -1751,7 +1751,7 @@ index_html = f"""<!DOCTYPE html>
           <span class="pill">Tap-to-Explain in Every Chapter</span>
         </div>
         <h3>Plain-English ML, Deep Learning &amp; Vulkan Acronym Glossary</h3>
-        <p>Instant definitions for every acronym and layer name in the book &mdash; from <code>MLP</code>, <code>GELU</code>, and <code>Conv2d</code> to <code>SPIR-V</code>, <code>TF-IDF</code>, <code>BM25</code>, <code>RRF</code>, and <code>RoPE</code>.</p>
+        <p>Instant definitions for every acronym and layer name on this site &mdash; from <code>MLP</code>, <code>GELU</code>, and <code>Conv2d</code> to <code>SPIR-V</code>, <code>TF-IDF</code>, <code>BM25</code>, <code>RRF</code>, and <code>RoPE</code>.</p>
       </a>
     </div>
 

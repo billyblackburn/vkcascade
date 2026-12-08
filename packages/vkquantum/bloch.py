@@ -164,7 +164,7 @@ def render_bloch_3d(
 
 
 class BlochWidget:
-    """Self-contained interactive 3D HTML5 Canvas Bloch Sphere (works in JupyterLab & static HTML book)."""
+    """Self-contained interactive 3D HTML5 Canvas Bloch Sphere (works in JupyterLab & static HTML export)."""
 
     def __init__(self, ar: float, ai: float, br: float, bi: float, width: int, height: int, title: str) -> None:
         self.ar = float(ar)

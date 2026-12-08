@@ -6,7 +6,7 @@ on disk unless `--in-place` is passed.
 
 Usage:
     pixi run test-notebooks
-    pixi run test-notebooks --book-only
+    pixi run test-notebooks --guide-only
     pixi run test-notebooks -k housing -k fashion
     pixi run test-notebooks examples/00_foundations/00a_the_perceptron.ipynb
 """
@@ -72,16 +72,16 @@ def _matches_pattern(rel_posix: str, pattern: str) -> bool:
 
 
 def _load_book_chapters(repo_root: Path = _REPO_ROOT) -> list[Path]:
-    """Parse CHAPTERS from docs/build_book.py via AST without importing it."""
-    build_book = repo_root / "docs" / "build_book.py"
-    tree = ast.parse(build_book.read_text(encoding="utf-8"), filename=str(build_book))
+    """Parse CHAPTERS from docs/build_docs.py via AST without importing it."""
+    build_docs = repo_root / "docs" / "build_docs.py"
+    tree = ast.parse(build_docs.read_text(encoding="utf-8"), filename=str(build_docs))
     for node in tree.body:
         if isinstance(node, ast.Assign):
             for target in node.targets:
                 if isinstance(target, ast.Name) and target.id == "CHAPTERS":
                     entries = ast.literal_eval(node.value)
                     return [(repo_root / entry[0]).resolve() for entry in entries]
-    raise RuntimeError(f"Could not find CHAPTERS assignment in {build_book}")
+    raise RuntimeError(f"Could not find CHAPTERS assignment in {build_docs}")
 
 
 def discover_notebooks(
@@ -298,9 +298,9 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         help="Exclude notebooks matching substring or glob pattern (repeatable).",
     )
     parser.add_argument(
-        "--book-only",
+        "--guide-only",
         action="store_true",
-        help="Run only the 25 book chapter notebooks listed in docs/build_book.py.",
+        help="Run only the guide notebooks listed in docs/build_docs.py.",
     )
     parser.add_argument(
         "--timeout",

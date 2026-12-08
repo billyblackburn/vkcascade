@@ -555,8 +555,8 @@ def build_reference() -> Tuple[int, int]:
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..600&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
   <title>vkCascade API Reference ({len(PACKAGES)} Vulkan GPU Packages)</title>
   <link rel="icon" type="image/png" href="assets/favicon.png" />
-  <link rel="stylesheet" href="book.css" />
-  <script src="book.js"></script>
+  <link rel="stylesheet" href="docs.css" />
+  <script src="docs.js"></script>
   <style>
     .top-nav {{
       position: sticky; top: 0; z-index: 100;
@@ -658,7 +658,7 @@ def build_reference() -> Tuple[int, int]:
     <div class="nav-inner">
       <div class="nav-group">
         <a href="index.html" class="vk-nav-brand" style="background:none !important;border:none !important;padding:0 4px 0 0 !important;display:inline-flex !important;align-items:center !important;" title="vkCascade Home"><img src="assets/vkcascade-logo.png" alt="vkCascade" height="38" style="height:38px !important;width:auto !important;max-width:96px !important;display:block !important;"></a>
-        <a href="index.html">&larr; Book Home</a>
+        <a href="index.html">&larr; Home</a>
       </div>
       <span class="nav-title">vkCascade API Reference &middot; {len(PACKAGES)} Packages</span>
       <div class="nav-group">

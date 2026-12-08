@@ -4,16 +4,16 @@
 
 # `vkCascade` — Hands-On GPU Computing in Python with Khronos Vulkan, SPIR-V, GLSL & Slang
 
-*AI became infrastructure faster than most of us learned how it works. This book is how you open it.*
+*AI became infrastructure faster than most of us learned how it works. These notebooks are how you open it.*
 
 [![CI](https://github.com/billyblackburn/vkcascade/actions/workflows/ci.yml/badge.svg)](https://github.com/billyblackburn/vkcascade/actions/workflows/ci.yml)
 
-> **Read the Interactive Online Book:** **[https://billyblackburn.github.io/vkcascade/](https://billyblackburn.github.io/vkcascade/)**  
+> **Read the Interactive Notebooks:** **[https://billyblackburn.github.io/vkcascade/](https://billyblackburn.github.io/vkcascade/)**  
 > **[Vulkan GPU Puzzles](https://billyblackburn.github.io/vkcascade/chapters/00_vulkan_gpu_puzzles.html)** &nbsp;|&nbsp; **[SPIR-V Anatomy & the Khronos Toolchain](https://billyblackburn.github.io/vkcascade/chapters/00_spirv_toolchain.html)** &nbsp;|&nbsp; **[API Reference (20 Packages)](https://billyblackburn.github.io/vkcascade/reference.html)** &nbsp;|&nbsp; **[Interactive Glossary](https://billyblackburn.github.io/vkcascade/glossary.html)** &nbsp;|&nbsp; **[GPU Benchmarks](https://billyblackburn.github.io/vkcascade/chapters/bonus_gpu_benchmarks.html)** &nbsp;|&nbsp; **[Roadmap](ROADMAP.md)**
 
-`vkCascade` is a **cross-vendor Khronos Vulkan 1.3+** GPU computing toolkit (**20 Python packages** plus a Pythonic GPU kernel language targeting Khronos SPIR-V through GLSL or Slang) paired with an interactive, follow-along online book. Everything runs live on the Vulkan GPU you already own — **Steam Deck, AMD APUs/Radeon, Intel Arc/iGPU, NVIDIA, or Apple Silicon (MoltenVK)**.
+`vkCascade` is a **cross-vendor Khronos Vulkan 1.3+** GPU computing toolkit (**20 Python packages** plus a Pythonic GPU kernel language targeting Khronos SPIR-V through GLSL or Slang) paired with interactive, follow-along notebooks. Everything runs live on the Vulkan GPU you already own — **Steam Deck, AMD APUs/Radeon, Intel Arc/iGPU, NVIDIA, or Apple Silicon (MoltenVK)**.
 
-> **Why this book exists.** AI became infrastructure faster than most of us learned how it works. Handing someone a calculator doesn't teach arithmetic, and handing someone a chatbot doesn't teach them how a model thinks. This book is the opposite of a black box: every chapter is a notebook that runs on the GPU you already own, so you can open the machinery, measure it and change it — on open, vendor-neutral Khronos Vulkan, with no CUDA or ROCm.
+> **Why vkCascade exists.** AI became infrastructure faster than most of us learned how it works. Handing someone a calculator doesn't teach arithmetic, and handing someone a chatbot doesn't teach them how a model thinks. These notebooks are the opposite of a black box: every chapter is a notebook that runs on the GPU you already own, so you can open the machinery, measure it and change it — on open, vendor-neutral Khronos Vulkan, with no CUDA or ROCm.
 
 ---
 
@@ -38,7 +38,7 @@ pixi run setup      # Fetch pinned third_party/llama.cpp and apply Vulkan owners
 pixi run build      # Build native Vulkan backends (libvknumpy, libvkshader, libvkspatial)
 pixi run gpu-specs  # Inspect your Vulkan GPU specs & run a 1-second bandwidth check
 pixi run test       # Run the full test suite (249 tests across all 20 packages)
-pixi run lab        # Launch JupyterLab to run any book chapter locally
+pixi run lab        # Launch JupyterLab to run any notebook locally
 ```
 
 ---
@@ -121,7 +121,7 @@ spv_bytes = my_kernel.to_spirv()            # take a @vnp.kernel to C++ / Rust
 
 ## Scope & What's Inside (3 GPU Computing Pillars)
 
-Both the toolkit ([`packages/`](packages/) · [API Docs](https://billyblackburn.github.io/vkcascade/reference.html)) and the interactive book ([`examples/`](examples/) · [`ROADMAP.md`](ROADMAP.md)) cover the full spectrum of GPU-accelerated computing:
+Both the toolkit ([`packages/`](packages/) · [API Docs](https://billyblackburn.github.io/vkcascade/reference.html)) and the interactive notebooks ([`examples/`](examples/) · [`ROADMAP.md`](ROADMAP.md)) cover the full spectrum of GPU-accelerated computing:
 
 ### 1. GPU Systems & Custom Kernels
 - **Kernel Compilation & Graph Fusion:** `@vnp.kernel` (Python AST &rarr; GLSL/Slang &rarr; SPIR-V), lazy kernel fusion (`with vnp.fuse():`), async batching (`with vnp.batch():`), and persistent `vnp.Graph` (`ggml_cgraph`).

@@ -202,7 +202,7 @@ def main() -> None:
     print(f"  FP32 GEMM (1024x1024): {bench['gemm_ms']:6.2f} ms  ->  {bench['gemm_gflops']:7.1f} GFLOPS")
     print(f"  SPIR-V Mem Bandwidth : {bench['bw_ms']:6.2f} ms  ->  {bench['bw_gbs']:7.1f} GB/s  (4M float32)")
     print("-" * 66)
-    print("  Tips for Following Along in the Book:")
+    print("  Tips for Following Along:")
     print(f"  • Pick local_size multiples of {subgroup} (e.g. 64, 128, 256) in Part II GPU Puzzles.")
     print(f"  • Fused SPIR-V kernels (LayerNorm/RMSNorm/Softmax) use up to {shared_kb:.0f} KB shared mem.")
     print(f"{line}\n")

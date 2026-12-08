@@ -1,5 +1,5 @@
 /* ==========================================================================
-   vkcascade Interactive Book — Shared Design System (docs/book.css)
+   vkcascade Documentation — Shared Design System (docs/docs.css)
    Vulkan Vivid palette — rich, colorful dark slate with per-domain accents
    ========================================================================== */
 
@@ -344,7 +344,7 @@ body.jp-Notebook {
 .highlight .p { color: var(--syn-punct) !important; }
 
 /* Chapter Sticky Top Navigation */
-.vkbook-nav {
+.vkdocs-nav {
   position: sticky !important;
   top: 0 !important;
   z-index: 1000 !important;
@@ -364,15 +364,15 @@ body.jp-Notebook {
   font-size: 13px !important;
 }
 
-.vkbook-nav > span:first-child,
-.vkbook-nav > span:last-child {
+.vkdocs-nav > span:first-child,
+.vkdocs-nav > span:last-child {
   flex-shrink: 0 !important;
   flex-wrap: nowrap !important;
 }
 
-.vkbook-nav a,
-.vkbook-nav button.code-all-btn,
-.vkbook-nav button.font-btn {
+.vkdocs-nav a,
+.vkdocs-nav button.code-all-btn,
+.vkdocs-nav button.font-btn {
   color: var(--vk-text) !important;
   background: var(--vk-surface-2) !important;
   border: 1px solid var(--vk-border-strong) !important;
@@ -385,23 +385,23 @@ body.jp-Notebook {
   transition: border-color 150ms ease, background-color 150ms ease, color 150ms ease !important;
 }
 
-.vkbook-nav a.gloss-btn {
+.vkdocs-nav a.gloss-btn {
   color: var(--vk-accent) !important;
 }
 
-.vkbook-nav button.code-all-btn {
+.vkdocs-nav button.code-all-btn {
   color: var(--dom-vector) !important;
 }
 
-.vkbook-nav a:hover,
-.vkbook-nav button.code-all-btn:hover,
-.vkbook-nav button.font-btn:hover {
+.vkdocs-nav a:hover,
+.vkdocs-nav button.code-all-btn:hover,
+.vkdocs-nav button.font-btn:hover {
   border-color: var(--vk-accent) !important;
   background: var(--vk-surface-hover) !important;
   color: var(--vk-text-strong) !important;
 }
 
-.vkbook-nav a.vk-nav-brand,
+.vkdocs-nav a.vk-nav-brand,
 .top-nav a.vk-nav-brand {
   background: transparent !important;
   border: none !important;
@@ -411,7 +411,7 @@ body.jp-Notebook {
   flex-shrink: 0 !important;
 }
 
-.vkbook-nav a.vk-nav-brand img,
+.vkdocs-nav a.vk-nav-brand img,
 .top-nav a.vk-nav-brand img {
   height: 38px !important;
   width: auto !important;
@@ -419,7 +419,7 @@ body.jp-Notebook {
   display: block !important;
 }
 
-.vkbook-nav .title {
+.vkdocs-nav .title {
   font-family: var(--vk-font-display) !important;
   color: var(--vk-text-strong) !important;
   font-weight: 700 !important;
@@ -527,14 +527,14 @@ body.jp-Notebook {
 }
 
 /* Chapter Footer & Glossary Popover */
-.vkbook-footer {
+.vkdocs-footer {
   max-width: 960px !important;
   margin: 36px auto 28px !important;
   padding: 18px 24px !important;
   border-top: 1px solid var(--vk-border) !important;
 }
 
-.vkbook-footer a {
+.vkdocs-footer a {
   color: var(--vk-accent) !important;
   background: var(--vk-surface) !important;
   border: 1px solid var(--vk-border) !important;
@@ -543,7 +543,7 @@ body.jp-Notebook {
   font-weight: 600 !important;
 }
 
-.vkbook-footer a:hover {
+.vkdocs-footer a:hover {
   background: var(--vk-surface-hover) !important;
   border-color: var(--vk-accent) !important;
 }
@@ -637,16 +637,16 @@ body.jp-Notebook {
 }
 
 @media (max-width: 1024px) {
-  .vkbook-nav {
+  .vkdocs-nav {
     flex-wrap: wrap !important;
     padding: 8px 12px !important;
     gap: 6px !important;
   }
-  .vkbook-nav > span:first-child,
-  .vkbook-nav > span:last-child {
+  .vkdocs-nav > span:first-child,
+  .vkdocs-nav > span:last-child {
     flex-wrap: wrap !important;
   }
-  .vkbook-nav .title {
+  .vkdocs-nav .title {
     display: none !important;
   }
   .vk-reader-banner {

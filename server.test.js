@@ -22,7 +22,7 @@ test('serves book home, shared theme assets, glossary, reference, and domain-tag
     assert.equal(home.status, 200);
     const homeHtml = await home.text();
     assert.match(homeHtml, /Hands-On ML/);
-    assert.match(homeHtml, /book\.css/);
+    assert.match(homeHtml, /docs\.css/);
     assert.match(homeHtml, /data-theme="vivid"/);
     assert.doesNotMatch(homeHtml, /vk-theme-switcher/);
     assert.doesNotMatch(homeHtml, /stats-strip/);
@@ -31,13 +31,13 @@ test('serves book home, shared theme assets, glossary, reference, and domain-tag
     assert.doesNotMatch(homeHtml, /Ch\.\s*\d+/);
     assert.doesNotMatch(homeHtml, /Part\s+[12ABC]\b/);
 
-    const css = await fetch(`${baseUrl}/book.css`);
+    const css = await fetch(`${baseUrl}/docs.css`);
     assert.equal(css.status, 200);
     const cssText = await css.text();
     assert.match(cssText, /data-theme="vivid"/);
     assert.doesNotMatch(cssText, /data-theme="light"/);
 
-    const js = await fetch(`${baseUrl}/book.js`);
+    const js = await fetch(`${baseUrl}/docs.js`);
     assert.equal(js.status, 200);
     assert.match(await js.text(), /vk-read-progress/);
 
@@ -60,10 +60,10 @@ test('serves book home, shared theme assets, glossary, reference, and domain-tag
     const chapter = await fetch(`${baseUrl}/chapters/00_the_perceptron.html`);
     assert.equal(chapter.status, 200);
     const chHtml = await chapter.text();
-    assert.match(chHtml, /<title>Foundations &middot; The Perceptron &mdash; vkcascade Book<\/title>/);
+    assert.match(chHtml, /<title>Foundations &middot; The Perceptron &mdash; vkCascade<\/title>/);
     assert.doesNotMatch(chHtml, /Part [12ABC]:/);
     assert.match(chHtml, /data-domain="foundations"/);
-    assert.match(chHtml, /\.\.\/book\.css/);
+    assert.match(chHtml, /\.\.\/docs\.css/);
     assert.match(chHtml, /#0d1326/);
     assert.match(chHtml, /DM Sans/);
     assert.match(chHtml, /Class 0<\/button>/);
@@ -73,7 +73,7 @@ test('serves book home, shared theme assets, glossary, reference, and domain-tag
     const quantum = await fetch(`${baseUrl}/chapters/17_quantum_circuits_and_grover.html`);
     assert.equal(quantum.status, 200);
     const qHtml = await quantum.text();
-    assert.match(qHtml, /<title>Quantum Computing &middot; Statevectors, QFT &amp; Grover &mdash; vkcascade Book<\/title>/);
+    assert.match(qHtml, /<title>Quantum Computing &middot; Statevectors, QFT &amp; Grover &mdash; vkCascade<\/title>/);
     assert.doesNotMatch(qHtml, /Part [12ABC]:/);
     assert.match(qHtml, /data-domain="quantum"/);
     assert.match(qHtml, /#0d1326/);

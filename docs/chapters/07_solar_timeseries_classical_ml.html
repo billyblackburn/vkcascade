@@ -3,7 +3,7 @@
 <html lang="en" data-theme="vivid" data-domain="timeseries">
 <head><meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
-<title>Time-Series &middot; Classical Forecasting &mdash; vkCascade Book</title><script src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.1.10/require.min.js"></script>
+<title>Time-Series &middot; Classical Forecasting &mdash; vkCascade</title><script src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.1.10/require.min.js"></script>
 <style type="text/css">
     pre { line-height: 125%; }
 td.linenos .normal { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
@@ -7991,7 +7991,7 @@ a.anchor-link {
   .highlight .p { color: #9aa4b2 !important; }
 
   /* Sticky Antigravity Dark top & bottom chapter navigation */
-  .vkbook-nav {
+  .vkdocs-nav {
     position: sticky; top: 0; z-index: 1000;
     background: #14171c;
     color: #e6ebf2;
@@ -8002,33 +8002,33 @@ a.anchor-link {
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     font-size: 14px;
   }
-  .vkbook-nav a {
+  .vkdocs-nav a {
     color: #e6ebf2; text-decoration: none; font-weight: 500;
     padding: 5px 10px; border-radius: 6px; background: #1e232b;
     border: 1px solid #2e3541;
     text-shadow: none;
   }
-  .vkbook-nav a.gloss-btn {
+  .vkdocs-nav a.gloss-btn {
     color: #93b4f8; border-color: #2e3541;
     text-shadow: none;
   }
-  .vkbook-nav a:hover { background: #262d38; border-color: #8ab4f8; color: #ffffff; }
-  .vkbook-nav .title {
+  .vkdocs-nav a:hover { background: #262d38; border-color: #8ab4f8; color: #ffffff; }
+  .vkdocs-nav .title {
     color: #ffffff; font-weight: 600;
     text-shadow: none;
   }
-  .vkbook-footer {
+  .vkdocs-footer {
     margin: 32px 0 24px; padding: 14px;
     border-top: 1px solid #262b33;
     display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap;
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   }
-  .vkbook-footer a {
+  .vkdocs-footer a {
     color: #8ab4f8; text-decoration: none; font-weight: 500;
     padding: 8px 14px; background: #14171c;
     border: 1px solid #262b33; border-radius: 8px;
   }
-  .vkbook-footer a:hover { background: #1e232b; border-color: #8ab4f8; }
+  .vkdocs-footer a:hover { background: #1e232b; border-color: #8ab4f8; }
 
   /* In-chapter tap-to-explain glossary drawer */
   #vk-tip-box {
@@ -8053,15 +8053,15 @@ a.anchor-link {
   #vk-tip-box a { color: #8ab4f8; font-size: 13px; font-weight: 600; text-decoration: none; }
 
   /* Collapsible Python Code Cells (Reader Mode by default — tap to inspect code!) */
-  .vkbook-nav button.code-all-btn,
-  .vkbook-nav button.font-btn {
+  .vkdocs-nav button.code-all-btn,
+  .vkdocs-nav button.font-btn {
     color: #a8db8f; background: #1e232b; border: 1px solid #2e3541;
     border-radius: 6px; padding: 5px 10px; font-weight: 600; font-size: 13.5px;
     cursor: pointer; font-family: inherit;
   }
-  .vkbook-nav button.font-btn { color: #e2e8f0; padding: 5px 9px; }
-  .vkbook-nav button.code-all-btn:hover { background: #262d38; border-color: #a8db8f; color: #ffffff; }
-  .vkbook-nav button.font-btn:hover { background: #262d38; border-color: #8ab4f8; color: #ffffff; }
+  .vkdocs-nav button.font-btn { color: #e2e8f0; padding: 5px 9px; }
+  .vkdocs-nav button.code-all-btn:hover { background: #262d38; border-color: #a8db8f; color: #ffffff; }
+  .vkdocs-nav button.font-btn:hover { background: #262d38; border-color: #8ab4f8; color: #ffffff; }
   .vk-reader-banner {
     max-width: 960px; margin: 14px auto 4px; padding: 12px 16px;
     background: #14171c; border: 1px solid #262b33; border-left: 3px solid #8ab4f8;
@@ -8136,17 +8136,17 @@ a.anchor-link {
   }
 </style>
 
-<!-- vkbook-shared-start -->
+<!-- vkdocs-shared-start -->
   <link rel="icon" type="image/png" href="../assets/favicon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..600&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../book.css">
-  <script src="../book.js"></script>
-<!-- vkbook-shared-end -->
+  <link rel="stylesheet" href="../docs.css">
+  <script src="../docs.js"></script>
+<!-- vkdocs-shared-end -->
 </head>
 <body class="jp-Notebook" data-jp-theme-light="true" data-jp-theme-name="JupyterLab Light">
-<div class="vkbook-nav"><span style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;"><a href="../index.html" class="vk-nav-brand" style="background:none !important;border:none !important;padding:0 4px 0 0 !important;display:inline-flex !important;align-items:center !important;" title="vkCascade Home"><img src="../assets/vkcascade-logo.png" alt="vkCascade" height="38" style="height:38px !important;width:auto !important;max-width:96px !important;display:block !important;"></a><a href="../index.html">&larr; Home</a><a class="gloss-btn" href="../glossary.html">Glossary</a><a class="gloss-btn" href="../reference.html">API Docs</a><button type="button" class="code-all-btn" id="vk-toggle-all-code">Show All Code</button><button type="button" class="font-btn" id="vk-font-dec" title="Decrease font size">A&minus;</button><button type="button" class="font-btn" id="vk-font-inc" title="Increase font size">A+</button></span><span class="title">Time-Series &middot; Classical Forecasting</span><span style="display:flex;gap:6px;"><a href="06_vector_embeddings_neural_net.html">&larr; Prev</a><a href="08_solar_timeseries_neural_net.html">Next &rarr;</a></span></div><div class="vk-reader-banner"><strong>Reader Mode:</strong> Modern coding assistants can write and run this code for you &mdash; so Python cells start collapsed to keep the book easy to read. Tap any <code>&lt;/&gt; Show Code</code> bar (or <strong>Show All Code</strong> above) whenever you want to peek under the hood and see how it works.</div>
+<div class="vkdocs-nav"><span style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;"><a href="../index.html" class="vk-nav-brand" style="background:none !important;border:none !important;padding:0 4px 0 0 !important;display:inline-flex !important;align-items:center !important;" title="vkCascade Home"><img src="../assets/vkcascade-logo.png" alt="vkCascade" height="38" style="height:38px !important;width:auto !important;max-width:96px !important;display:block !important;"></a><a href="../index.html">&larr; Home</a><a class="gloss-btn" href="../glossary.html">Glossary</a><a class="gloss-btn" href="../reference.html">API Docs</a><button type="button" class="code-all-btn" id="vk-toggle-all-code">Show All Code</button><button type="button" class="font-btn" id="vk-font-dec" title="Decrease font size">A&minus;</button><button type="button" class="font-btn" id="vk-font-inc" title="Increase font size">A+</button></span><span class="title">Time-Series &middot; Classical Forecasting</span><span style="display:flex;gap:6px;"><a href="06_vector_embeddings_neural_net.html">&larr; Prev</a><a href="08_solar_timeseries_neural_net.html">Next &rarr;</a></span></div><div class="vk-reader-banner"><strong>Reader Mode:</strong> Modern coding assistants can write and run this code for you &mdash; so Python cells start collapsed to keep each page easy to read. Tap any <code>&lt;/&gt; Show Code</code> bar (or <strong>Show All Code</strong> above) whenever you want to peek under the hood and see how it works.</div>
 
 <main>
 <div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=97e9ad28">
@@ -8643,7 +8643,7 @@ Classical Time-Series Model (12-Month-Ahead Forecast)  |   RMSE |    MAE |     R
 </div>
 </main>
 
-<div class="vkbook-footer"><a href="06_vector_embeddings_neural_net.html">&larr; Prev</a><a href="../glossary.html">Acronym Glossary</a><a href="../reference.html">vkCascade API Docs</a><a href="08_solar_timeseries_neural_net.html">Next &rarr;</a></div>
+<div class="vkdocs-footer"><a href="06_vector_embeddings_neural_net.html">&larr; Prev</a><a href="../glossary.html">Acronym Glossary</a><a href="../reference.html">vkCascade API Docs</a><a href="08_solar_timeseries_neural_net.html">Next &rarr;</a></div>
 <div id="vk-tip-box" role="dialog" aria-live="polite">
   <div class="vk-tip-head">
     <span class="vk-tip-term" id="vk-t-abbr"></span>
@@ -8716,7 +8716,7 @@ Classical Time-Series Model (12-Month-Ahead Forecast)  |   RMSE |    MAE |     R
 
   // 3. Persistent A- / A+ reading font-size controls (saved in localStorage)
   (function initFontScale() {
-    const KEY = 'vkbook_font_scale';
+    const KEY = 'vkdocs_font_scale';
     let scale = parseFloat(localStorage.getItem(KEY) || '1');
     if (isNaN(scale) || scale < 0.85 || scale > 1.45) scale = 1;
     function apply(s) {

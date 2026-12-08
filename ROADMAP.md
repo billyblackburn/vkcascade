@@ -1,6 +1,6 @@
-# `vkCascade` Book & Khronos Vulkan GPU Toolkit Roadmap
+# `vkCascade` & Khronos Vulkan GPU Toolkit Roadmap
 
-This roadmap tracks what is complete and where to build next across both the **interactive follow-along book** ([billyblackburn.github.io/vkcascade](https://billyblackburn.github.io/vkcascade/)) and the bundled **Khronos Vulkan GPU computing toolkit** (**20 Python packages · SPIR-V via GLSL & Slang**).
+This roadmap tracks what is complete and where to build next across both the **interactive follow-along notebooks** ([billyblackburn.github.io/vkcascade](https://billyblackburn.github.io/vkcascade/)) and the bundled **Khronos Vulkan GPU computing toolkit** (**20 Python packages · SPIR-V via GLSL & Slang**).
 
 The project is organized into three pillars covering the full spectrum of GPU-accelerated computing:
 1. **GPU Systems & Custom Kernels** — Vulkan runtime, VRAM management, parallel math/algorithms primitives, and `@vnp.kernel` (Python → GLSL or Slang → SPIR-V).
@@ -60,7 +60,7 @@ The project is organized into three pillars covering the full spectrum of GPU-ac
 ## 3. Data, Science, Simulation & Media
 
 ### Completed Domains & Toolkits
-- [x] **Interactive Online Book Infrastructure ([`docs/`](docs/)):** Responsive typography, Reader Mode collapsible code cells, **106-term interactive Glossary** ([`docs/glossary.html`](docs/glossary.html)), **searchable API Docs** ([`docs/reference.html`](docs/reference.html) — **20 packages**), and Vulkan Vivid playgrounds (`vkcolorcet`, `vkholoviews`, `vkgeoviews`, `vkplot`, `vkpanel`).
+- [x] **Interactive Documentation Infrastructure ([`docs/`](docs/)):** Responsive typography, Reader Mode collapsible code cells, **106-term interactive Glossary** ([`docs/glossary.html`](docs/glossary.html)), **searchable API Docs** ([`docs/reference.html`](docs/reference.html) — **20 packages**), and Vulkan Vivid playgrounds (`vkcolorcet`, `vkholoviews`, `vkgeoviews`, `vkplot`, `vkpanel`).
 - [x] **Dataframes, Search, Graphs, Spatial, Signal & Rendering Toolkits:** `vkpandas`, `vkvec`, `vkgraph`, `vktime`, `vkspatial` (`BarnesHut3D`), `vkvis`, `vkastro`, `vkshader`.
 - [x] **Earth, Sky & 3D Science Domains:** USGS Earthquakes (`77.90%` → `83.29%` spherical + GPU `DBSCAN` + GBDT vs. **`84.42%`** Fourier `GeoSeismicNet`), 277-yr SILSO Sunspots (`35.39` Ridge vs. **`34.56`** `SolarForecasterNet`, `R² = 0.752`), and 12k Gaia Stars / LiDAR geometry (3D *k*-NN eigen-shapes & `DBSCAN` vs. permutation-invariant **`PointNet`**).
 - [x] **Genomics & Bioinformatics / DNA Sequences (`vkbio`):** GPU *k*-mer spectra (`cub.radix_sort` + `run_length_encode`), zero-copy batched Smith-Waterman alignment (`3.08 ms` for 6,380 pairs, `0.00 MB` H2D/D2H), and DeepBind 1D-CNN motif discovery (`vktorch.nn.Conv1d`, **`95.30%`** peak accuracy on UCI primate splice-junction DNA).

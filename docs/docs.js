@@ -1,11 +1,11 @@
 /* ==========================================================================
-   vkcascade Interactive Book — Shared Runtime Enhancements (docs/book.js)
+   vkcascade Documentation — Shared Runtime Enhancements (docs/docs.js)
    - Vulkan Vivid theme
    - Reading scroll progress bar (compositor-only scaleX)
    - One-click Copy buttons on code blocks & API examples
    ========================================================================== */
 
-(function initVkBook() {
+(function initVkDocs() {
   document.documentElement.setAttribute('data-theme', 'vivid');
 
   document.addEventListener('DOMContentLoaded', () => {
