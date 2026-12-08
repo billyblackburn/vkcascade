@@ -1768,8 +1768,15 @@ index_html = f"""<!DOCTYPE html>
 </body>
 </html>
 """
-Path("docs/index.html").write_text(index_html, encoding="utf-8")
-print("Styled Vulkan Vivid -> docs/index.html")
+# The landing page is maintained by hand (the Core section and the landscape map
+# are not in this template). Generate it only when it is missing so a docs rebuild
+# cannot clobber edits.
+index_path = Path("docs/index.html")
+if not index_path.exists():
+    index_path.write_text(index_html, encoding="utf-8")
+    print("Generated docs/index.html (was missing)")
+else:
+    print("Kept existing docs/index.html (hand-maintained)")
 
 # Also regenerate the searchable 20-package vkcascade API reference
 import sys
