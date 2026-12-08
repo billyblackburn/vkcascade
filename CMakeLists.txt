@@ -173,8 +173,8 @@ set_target_properties(vkspatial PROPERTIES
 
 # Install rules for scikit-build-core wheel packaging (only our shared libs, not static ggml/ncnn archives)
 install(TARGETS vknumpy
-    LIBRARY DESTINATION vknumpy/_lib COMPONENT vkcascade
-    RUNTIME DESTINATION vknumpy/_lib COMPONENT vkcascade
+    LIBRARY DESTINATION vknumbers/_lib COMPONENT vkcascade
+    RUNTIME DESTINATION vknumbers/_lib COMPONENT vkcascade
 )
 install(TARGETS vkshader
     LIBRARY DESTINATION vkshader/_lib COMPONENT vkcascade
