@@ -676,7 +676,8 @@
 
     /* Responsive */
     @media (max-width: 960px) {
-      .hero-grid { grid-template-columns: 1fr; }
+      .hero-grid { grid-template-columns: minmax(0, 1fr); }
+      .hero-grid > * { min-width: 0; }
       .hero-visual { display: none; }
       .prose-grid { grid-template-columns: 1fr; }
       .docs-grid { grid-template-columns: 1fr; }
@@ -688,6 +689,14 @@
     }
     @media (max-width: 720px) {
       .header-inner { padding: 11px 16px; gap: 12px; }
+      .hero-badge { font-size: 12px; line-height: 1.45; white-space: normal; }
+      .install-cmd-box { align-items: stretch; flex-direction: column; gap: 8px; }
+      .cmd-copy-btn { align-self: flex-end; }
+      .hero-sub { font-size: 15.5px; }
+      .hero-actions { flex-direction: column; align-items: stretch; }
+      .hero-actions .hero-btn-primary,
+      .hero-actions .hero-btn-secondary { width: 100%; justify-content: center; }
+      .brief p, .brief-link a { text-wrap: pretty; }
       .page-wrap { padding: 18px 16px 56px; }
       .hero { padding: 24px 20px; }
       .prose-card { padding: 20px 18px; }
