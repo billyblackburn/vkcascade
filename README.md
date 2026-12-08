@@ -11,7 +11,7 @@
 > **Read the Interactive Notebooks:** **[https://billyblackburn.github.io/vkcascade/](https://billyblackburn.github.io/vkcascade/)**  
 > **[Vulkan GPU Puzzles](https://billyblackburn.github.io/vkcascade/chapters/00_vulkan_gpu_puzzles.html)** &nbsp;|&nbsp; **[SPIR-V Anatomy & the Khronos Toolchain](https://billyblackburn.github.io/vkcascade/chapters/00_spirv_toolchain.html)** &nbsp;|&nbsp; **[API Reference (20 Packages)](https://billyblackburn.github.io/vkcascade/reference.html)** &nbsp;|&nbsp; **[Interactive Glossary](https://billyblackburn.github.io/vkcascade/glossary.html)** &nbsp;|&nbsp; **[GPU Benchmarks](https://billyblackburn.github.io/vkcascade/chapters/bonus_gpu_benchmarks.html)** &nbsp;|&nbsp; **[Roadmap](ROADMAP.md)**
 
-`vkCascade` is a **cross-vendor Khronos Vulkan 1.3+** GPU computing toolkit (**20 Python packages** plus a Pythonic GPU kernel language targeting Khronos SPIR-V through GLSL or Slang) paired with interactive, follow-along notebooks. Everything runs live on the Vulkan GPU you already own — **Steam Deck, AMD APUs/Radeon, Intel Arc/iGPU, NVIDIA, or Apple Silicon (MoltenVK)**.
+`vkCascade` is a **cross-vendor Khronos Vulkan 1.3+** GPU computing toolkit (**20 Python packages** plus a Pythonic GPU kernel language targeting Khronos SPIR-V through GLSL or Slang) paired with interactive, follow-along notebooks. Everything runs live on the GPU you already own — **Steam Deck, AMD APUs/Radeon, Intel Arc/iGPU, NVIDIA, or Apple Silicon (MoltenVK)**.
 
 > **Why vkCascade exists.** AI became infrastructure faster than most of us learned how it works. Handing someone a calculator doesn't teach arithmetic, and handing someone a chatbot doesn't teach them how a model thinks. These notebooks are the opposite of a black box: every chapter is a notebook that runs on the GPU you already own, so you can open the machinery, measure it and change it — on open, vendor-neutral Khronos Vulkan, with no CUDA or ROCm.
 
@@ -19,19 +19,37 @@
 
 ## Quick Start
 
-### Option 1 · Prebuilt Linux / Google Colab Wheel (~5 seconds)
+### Option 1 · pip or uv (prebuilt wheel, ~5 seconds)
 
 ```bash
 # Ubuntu / Debian / Google Colab (Vulkan loader + glslangValidator)
 sudo apt-get -qq install -y libvulkan1 glslang-tools
 
-# Install pre-release directly from PyPI (or from the GitHub Release wheel below)
+# Install the pre-release from PyPI
 pip install --pre "vkcascade[all]"
-# Or install the universal Linux x86_64 wheel (Python 3.10–3.13):
+# or, with uv:
+uv pip install --pre "vkcascade[all]"
+
+# Or install the universal Linux x86_64 wheel directly (Python 3.10–3.13):
 pip install "vkcascade[all] @ https://github.com/billyblackburn/vkcascade/releases/download/v0.1.0a2/vkcascade-0.1.0a2-py3-none-manylinux_2_35_x86_64.whl"
 ```
 
-### Option 2 · Build from Source with Pixi
+Windows wheels are published on the same release. macOS builds from source against MoltenVK (`brew install molten-vk`), and every platform needs a Vulkan 1.3-capable driver.
+
+### Option 2 · micromamba or conda (conda-forge environment)
+
+```bash
+micromamba env create -f environment.yml
+micromamba activate vkcascade
+pip install --pre "vkcascade[all]"
+
+# conda works the same way:
+# conda env create -f environment.yml && conda activate vkcascade
+```
+
+[`environment.yml`](environment.yml) pulls Python, NumPy, the Vulkan loader, glslang, shaderc and Jupyter from conda-forge; pip then installs the `vkcascade[all]` wheel. This is the closest match to a normal scientific-Python setup.
+
+### Option 3 · pixi (build from source)
 
 ```bash
 pixi run setup      # Fetch pinned third_party/llama.cpp and apply Vulkan ownership patch
@@ -40,6 +58,34 @@ pixi run gpu-specs  # Inspect your Vulkan GPU specs & run a 1-second bandwidth c
 pixi run test       # Run the full test suite (249 tests across all 20 packages)
 pixi run lab        # Launch JupyterLab to run any notebook locally
 ```
+
+### Option 4 · Google Colab (no local GPU)
+
+```bash
+!pip install --pre "vkcascade[all]"
+```
+
+Every notebook runs on a free T4. The same code runs on a Steam Deck, an AMD APU, Intel Arc, NVIDIA or Apple Silicon.
+
+---
+
+## Ecosystem fit: Khronos standards, PyData habits
+
+We want to bring Vulkan and SPIR-V into the mature Python ecosystem — the arrays, frames, notebooks, wheels and environments Python users already rely on — not build a parallel universe beside it.
+
+**The Khronos way**
+
+- Vulkan 1.3 core plus registered extensions, with no private runtime and no CUDA/ROCm dependency.
+- GLSL through `glslang`, Slang through `shader-slang`, and SPIR-V you can check with SPIRV-Tools (`spirv-val`, `spirv-dis`, `spirv-opt`).
+- The Khronos loader and validation layers, any conformant driver on AMD, Intel or NVIDIA, and MoltenVK on Apple.
+- SPIR-V stays portable: export it, validate it, or hand it to a C++ or Rust host.
+
+**The PyData & Anaconda way**
+
+- NumPy interop through `__array__`, pandas-shaped frames, and Jupyter notebooks.
+- A `scikit-build-core` wheel on PyPI, plus conda-forge packages for the Vulkan loader, glslang and shaderc.
+- `pip`, `uv`, `pixi`, `micromamba` and `conda` are all supported; there is no bespoke installer.
+- If you can install NumPy, you already know how to install this.
 
 ---
 
@@ -132,13 +178,14 @@ Both the toolkit ([`packages/`](packages/) · [API Docs](https://billyblackburn.
 
 ### 2. Machine Learning & Deep Learning
 - **Foundations & Toolkits (`vktorch`, `vklearn`):** Perceptron & MLP foundations plus fused SPIR-V `Conv1d`, `Conv2d`, `MaxPool2d`, `LayerNorm`, `RMSNorm`, `SwiGLU`, `RoPE`, `KVCache`, `LoRALinear`, and GPU `XGBRegressor`/`XGBClassifier`.
-- **5 Classical & Deep Learning Pairs:** Tabular Housing (`XGBRegressor` vs. `HousingResNet`), Computer Vision (`PCA + HOG` vs. `FashionCNN`), Vector Search & RAG (`TF-IDF` vs. 64-D Neural Embeddings + `IVFIndex`), Graphs (`CSR Semirings` vs. 2-layer `GCN`), and Language Models (`N-Grams` vs. `Mini-Llama`). The science-flavoured pairs now live in pillar 3.
+- **5 Classical & Neural Pairs:** Tabular Housing (`XGBRegressor` vs. `HousingResNet`), Computer Vision (`PCA + HOG` vs. `FashionCNN`), Vector Search & RAG (`TF-IDF` vs. 64-D Neural Embeddings + `IVFIndex`), Graphs (`CSR Semirings` vs. 2-layer `GCN`), and Language Models (`N-Grams` vs. `Mini-Llama`). The science-flavoured pairs now live in pillar 3.
 
-### 3. Data, Science, Simulation & Media
+### 3. Scientific Computing
 - **Earth, Sky, Life & Matter (Science Domains):** Geospatial (`Haversine`/`Morton`/`DBSCAN` vs. Fourier `GeoSeismicNet`), Time-Series (`Periodogram`/`phase_fold` vs. `SolarForecasterNet`), 3D Point Clouds (`k-NN` Eigen-Shapes vs. `PointNet`), Genomics (`k`-mers/Smith-Waterman vs. DeepBind CNN), and Quantum (statevectors/Grover vs. `VQE`).
 - **DataFrames, Search, Graphs & Spatial:** GPU joins/groupbys (`vkpandas`), hybrid BM25/RRF retrieval (`vkvec`), GraphBLAS semirings (`vkgraph`), Morton Z-order & Barnes-Hut 3D (`vkspatial`), Datashader-style rendering & 3D viewers (`vkshader`, `vkvis`, `vkcolorcet`, `vkholoviews`, `vkgeoviews`, `vkplot`, `vkpanel`).
 - **Science, Signal & Quantum:** Spectral FFT/STFT & periodograms (`vktime`), astrophysics (`vkastro`), GPU *k*-mers + batched Smith-Waterman + DeepBind DNA CNN (`vkbio`), and 20+-qubit SPIR-V statevectors, QFT, Grover's Search & $H_2$ VQE (`vkquantum`).
 - **Expanding Beyond ML ([`ROADMAP.md`](ROADMAP.md)):** Core `VkImage`/sampler support, `VK_KHR_ray_query` BVH traversal, counter-based GPU RNG (Philox/PCG/Sobol), parallel compression/hashing (`vknumpy.cub`), differentiable physics (`vksim` via `@vnp.kernel(autodiff=True)`), CV/audio/video DSP, and `vksql`.
+- **Formats & data centers:** samples ship as CSV/NPZ so every chapter runs the same way. Production uses Parquet/Arrow for tables, HDF5/NetCDF/Zarr for arrays, GeoParquet for geospatial, LAS/LAZ for point clouds, FASTA/VCF/BAM for genomics, and QASM for circuits. In a data center the same table lives in object storage behind a query engine, with GPU nodes scheduled next to the bytes; the notebook code is unchanged once the paths point at the lake.
 
 ---
 

@@ -10,17 +10,24 @@ readme = "README.md"
 license = { text = "MIT" }
 requires-python = ">=3.10"
 authors = [{ name = "Billy Blackburn" }]
-keywords = ["vulkan", "gpu", "numpy", "pandas", "datashader", "holoviews", "scikit-learn", "ggml"]
+keywords = ["vulkan", "spirv", "khronos", "gpu", "numpy", "pandas", "jupyter", "scientific-computing", "datashader", "holoviews", "scikit-learn", "ggml"]
 classifiers = [
     "Development Status :: 3 - Alpha",
+    "Framework :: Jupyter",
     "Intended Audience :: Developers",
     "Intended Audience :: Science/Research",
     "Operating System :: POSIX :: Linux",
     "Operating System :: Microsoft :: Windows",
     "Operating System :: MacOS",
     "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
     "Programming Language :: C++",
     "Topic :: Scientific/Engineering",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+    "Topic :: Software Development :: Libraries :: Python Modules",
 ]
 dependencies = [
     "numpy>=1.26",
@@ -33,7 +40,10 @@ all = ["pyarrow>=15.0", "pillow>=10.0", "requests>=2.31", "ipywidgets>=8.0", "an
 
 [project.urls]
 Homepage = "https://github.com/billyblackburn/vkcascade"
+Documentation = "https://billyblackburn.github.io/vkcascade/"
 Repository = "https://github.com/billyblackburn/vkcascade"
+Issues = "https://github.com/billyblackburn/vkcascade/issues"
+Changelog = "https://github.com/billyblackburn/vkcascade/releases"
 
 [tool.scikit-build]
 cmake.version = ">=3.26"
