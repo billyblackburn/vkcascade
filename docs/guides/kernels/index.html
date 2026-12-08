@@ -61,6 +61,14 @@
         <strong>What Happens When You Call a Kernel</strong>
         <span>Follow one dispatch from Python source to <code>vkCmdDispatch</code>: the AST, the GLSL, the push constants, the buffer pointers, the three caches, and the SPIR-V you can export.</span>
       </a></li>
+      <li class="gd-item"><a href="../../chapters/00_differentiable_kernels.html">
+        <strong>Differentiable Kernels on Vulkan</strong>
+        <span>Reverse-mode autodiff through Slang: check gradients against finite differences, then train a model using nothing but kernels and SGD.</span>
+      </a></li>
+      <li class="gd-item"><a href="../../chapters/00_zero_copy_pipeline.html">
+        <strong>One Buffer, Four Libraries</strong>
+        <span>Parquet &rarr; dataframes &rarr; sparse &rarr; graph with zero host transfers, proven with byte counters, pointer identity, and a kernel that edits the shared weights.</span>
+      </a></li>
       <li class="gd-item"><a href="../../chapters/bonus_vram_profiling.html">
         <strong>Vulkan VRAM Profiling, OOM &amp; Streaming</strong>
         <span>Watch memory pressure live (4 GB BIOS UMA vs. 12 GB GTT spillover), trigger a real out-of-memory, and stream 10M+ rows with <code>vpd.scan_csv</code>.</span>

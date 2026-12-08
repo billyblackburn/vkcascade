@@ -31,6 +31,8 @@ Read, validate, optimize and dispatch SPIR-V from any toolchain — and take a `
 
 Follow one dispatch from Python source to `vkCmdDispatch` — the AST, GLSL, push constants, buffer pointers, the three caches, and the exported module:
 - [`kernel_lifecycle.ipynb`](00_systems/kernel_lifecycle.ipynb)
+- [`differentiable_kernels.ipynb`](00_systems/differentiable_kernels.ipynb) — reverse-mode autodiff through Slang, checked against finite differences, then a trained model.
+- [`zero_copy_pipeline.ipynb`](00_systems/zero_copy_pipeline.ipynb) — Parquet → dataframes → sparse → graph with zero host transfers, proven with counters and pointer identity.
 
 ## Bonus Labs (`bonus_labs/`)
 - **[`bonus_labs/vram_profiling_and_oom.ipynb`](bonus_labs/vram_profiling_and_oom.ipynb)** — Featured Bonus Chapter: Vulkan VRAM profiling (`memory_info`, `profile_memory`, `memory_summary`, `empty_cache`), 2.0 GB staircase, & triggering/catching a real Vulkan `ErrorOutOfDeviceMemory`!

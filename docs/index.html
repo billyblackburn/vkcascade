@@ -265,6 +265,65 @@
       gap: 20px;
       margin-top: 28px;
     }
+
+    /* The core: four claims, each with a proof */
+    .core { margin-top: 40px; }
+    .core-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(238px, 1fr));
+      gap: 14px;
+    }
+    .core-card {
+      display: flex;
+      flex-direction: column;
+      padding: 18px 20px;
+      border-radius: 16px;
+      border: 1px solid var(--vk-border);
+      background: var(--vk-surface);
+    }
+    .core-eyebrow {
+      margin: 0 0 6px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--vk-accent);
+    }
+    .core-card h3 {
+      margin: 0 0 8px;
+      font-size: 16.5px;
+      line-height: 1.32;
+      color: var(--vk-text-strong);
+    }
+    .core-card p {
+      margin: 0 0 10px;
+      font-size: 13.6px;
+      line-height: 1.6;
+      color: var(--vk-muted);
+    }
+    .core-card .core-link {
+      margin-top: auto;
+      padding-top: 10px;
+      border-top: 1px dashed var(--vk-border);
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--vk-accent);
+      text-decoration: none;
+    }
+    .core-card .core-link:hover { text-decoration: underline; }
+    .core-note {
+      margin: 14px 0 0;
+      font-size: 13px;
+      line-height: 1.6;
+      color: var(--vk-muted);
+    }
+    .core-note strong { color: var(--vk-text); }
+    @media (min-width: 700px) {
+      .core-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (min-width: 1100px) {
+      .core-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    }
     .prose-card {
       display: flex;
       flex-direction: column;
@@ -693,7 +752,49 @@
       </div>
     </section>
 
-    <!-- 2. Why vkCascade & 3. Work in Progress / Learning in Public -->
+    <!-- 2. The core -->
+    <section class="core" id="core" aria-label="What the core does">
+      <div class="sec-head">
+        <div>
+          <h2>The core</h2>
+          <p class="sec-sub">Four properties worth checking before the package list. Each one has a runnable proof.</p>
+        </div>
+      </div>
+
+      <div class="core-grid">
+        <article class="core-card">
+          <p class="core-eyebrow">Readable</p>
+          <h3>Every stage, from Python to SPIR-V</h3>
+          <p>A kernel you write in Python becomes GLSL or Slang, then a SPIR-V module you can print, validate and export. The C core is about 6,300 lines; nothing important hides behind a proprietary runtime.</p>
+          <a class="core-link" href="chapters/00_kernel_lifecycle.html">Follow one dispatch &rarr;</a>
+        </article>
+
+        <article class="core-card">
+          <p class="core-eyebrow">Differentiable</p>
+          <h3>Gradients on any Vulkan driver</h3>
+          <p><code>@vnp.kernel(autodiff=True)</code> uses Slang's <code>bwd_diff</code> to generate the backward pass as a second SPIR-V module. Reverse-mode autodiff without CUDA, checked against finite differences.</p>
+          <a class="core-link" href="chapters/00_differentiable_kernels.html">Train a model with kernels &rarr;</a>
+        </article>
+
+        <article class="core-card">
+          <p class="core-eyebrow">Composable</p>
+          <h3>One buffer, twenty libraries</h3>
+          <p>DataFrames, sparse matrices, graphs and tensors share the same <code>VkBuffer</code>. Conversions move zero bytes, and the notebook proves it with the engine's own counters and raw pointer identities.</p>
+          <a class="core-link" href="chapters/00_zero_copy_pipeline.html">Run the pipeline &rarr;</a>
+        </article>
+
+        <article class="core-card">
+          <p class="core-eyebrow">Honest</p>
+          <h3>Comparisons with named winners</h3>
+          <p>Every domain pairs a classical method with a neural one on the same data, then says which won and on which axis. A GPU is not automatically faster, and the notebooks say so.</p>
+          <a class="core-link" href="guides/ml/">Open the ML guide &rarr;</a>
+        </article>
+      </div>
+
+      <p class="core-note"><strong>How to read the packages:</strong> they are reference implementations built on this core &mdash; worked examples of what a cross-vendor GPU stack can carry, not claims of replacing a production ecosystem.</p>
+    </section>
+
+    <!-- 3. Why vkCascade & 4. Work in Progress / Learning in Public -->
     <section class="prose-grid" aria-label="Project overview and status">
       <article class="prose-card" id="why-vkcascade">
         <p class="prose-eyebrow">Design Philosophy</p>
@@ -702,7 +803,7 @@
           GPU computing in Python usually pushes you to one of two extremes. On one side are production ecosystems like PyTorch and NVIDIA RAPIDS: fast and battle-tested, but tied to vendor toolchains and hidden behind millions of lines of C++ templates. On the other side are low-level shader wrappers and small teaching repos: great for writing an isolated kernel, but missing the arrays, DataFrames, graphs, and scientific tools you need to build real workflows.
         </p>
         <p>
-          <code>vkCascade</code> sits in the middle. It pairs a small, plain-C Vulkan runtime with a growing set of Python packages and GLSL/Slang shaders that all share the same zero-copy GPU buffers. Every layer is meant to be readable&mdash;you can use the high-level APIs directly, or open the code and follow a computation all the way down to the compiled SPIR-V.
+          <code>vkCascade</code> sits in the middle. It pairs a small, plain-C Vulkan runtime with twenty reference implementations in Python and GLSL/Slang shaders that all share the same zero-copy GPU buffers. Every layer is meant to be readable&mdash;you can use the high-level APIs directly, or open the code and follow a computation all the way down to the compiled SPIR-V.
         </p>
         <p>
           Vulkan is what makes the cross-vendor part possible: AMD, Intel and NVIDIA each ship a driver for one open specification, and MoltenVK brings it to Apple Silicon. Code written against it runs on all of them, so what you learn is the GPU itself rather than one vendor's toolkit.
