@@ -6,7 +6,7 @@ from pathlib import Path
 from typing import List, Tuple, Union
 import urllib.request
 import numpy as np
-import vknumpy as vnp
+import vknumbers as vnp
 
 from .graph import Graph
 

@@ -14,10 +14,10 @@ _USGS_URL = "https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/2.5_month
 def load_earthquakes(data_dir: str | Path | None = None):
     """Download/cache real USGS Global Earthquakes (M >= 2.5, past 30 days) as ``(df, gdf)``.
 
-    Returns a GPU ``vkpandas.DataFrame`` and a ``vkspatial.GeoDataFrame`` with columns
+    Returns a GPU ``vkdataframes.DataFrame`` and a ``vkspatial.GeoDataFrame`` with columns
     ``latitude``, ``longitude``, ``depth``, ``mag``, ``rms``, ``place``, and ``mag_type``.
     """
-    import vkpandas as vpd
+    import vkdataframes as vpd
 
     if data_dir is None:
         repo_cache = Path(__file__).resolve().parent.parent.parent / "examples" / "data"

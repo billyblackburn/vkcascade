@@ -210,10 +210,10 @@ def _reset_lut_gpu_cache() -> None:
 
 
 def get_lut_gpu(cmap: Any = "fire") -> Any:
-    """Return a cached 256-entry int32 vknumpy GPU buffer holding packed RGBA8 LUT entries."""
+    """Return a cached 256-entry int32 vknumbers GPU buffer holding packed RGBA8 LUT entries."""
     global _LUT_RESET_HOOK_REGISTERED
-    import vknumpy as vnp
-    from vknumpy._backend import register_device_reset_hook
+    import vknumbers as vnp
+    from vknumbers._backend import register_device_reset_hook
 
     if not _LUT_RESET_HOOK_REGISTERED:
         register_device_reset_hook(_reset_lut_gpu_cache)

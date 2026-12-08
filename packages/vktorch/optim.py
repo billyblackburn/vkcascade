@@ -6,7 +6,7 @@ import math
 from typing import Iterable, List, Optional
 
 import numpy as _np
-import vknumpy as vnp
+import vknumbers as vnp
 
 from ._kernels import fused_adam_step, fused_sgd_step
 from .tensor import Tensor

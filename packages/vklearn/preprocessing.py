@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Any, Optional, Tuple
 import numpy as np
-import vknumpy as vnp
+import vknumbers as vnp
 
 from ._utils import to_gpu_2d
 
@@ -116,7 +116,7 @@ class SimpleImputer:
             rows, cols = np.nonzero(nan_mask)
             arr[rows, cols] = self.statistics_[cols]
         if hasattr(X, "columns") and hasattr(X, "_columns"):
-            import vkpandas as vpd
+            import vkdataframes as vpd
 
             return vpd.DataFrame({c: vnp.array(arr[:, i], dtype=np.float32) for i, c in enumerate(X.columns)})
         return vnp.array(arr.ravel() if was_1d else arr, dtype=np.float32)

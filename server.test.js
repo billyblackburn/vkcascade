@@ -50,7 +50,7 @@ test('serves book home, shared theme assets, glossary, reference, and domain-tag
     const ref = await fetch(`${baseUrl}/reference.html`);
     assert.equal(ref.status, 200);
     const refHtml = await ref.text();
-    assert.match(refHtml, /vknumpy/);
+    assert.match(refHtml, /vknumbers/);
     assert.match(refHtml, /class="grp-btn"/);
     assert.match(refHtml, /vulkan_vivid/);
     assert.doesNotMatch(refHtml, /--accent:#36f9f6/);

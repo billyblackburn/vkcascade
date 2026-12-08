@@ -7,9 +7,9 @@ import struct
 from typing import Any, Optional
 
 import numpy as np
-import vknumpy as vnp
-from vknumpy._backend import dispatch_spv_gpu, spv_runtime_info
-from vknumpy.cub import _WG, _grid, _launch
+import vknumbers as vnp
+from vknumbers._backend import dispatch_spv_gpu, spv_runtime_info
+from vknumbers.cub import _WG, _grid, _launch
 
 
 _GLSL_ERF_F64 = """#version 450

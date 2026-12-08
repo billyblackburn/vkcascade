@@ -5,7 +5,7 @@ from __future__ import annotations
 from typing import Tuple
 
 import numpy as _np
-import vknumpy as vnp
+import vknumbers as vnp
 
 
 def _to_f32_2d(X) -> _np.ndarray:

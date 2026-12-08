@@ -4,8 +4,8 @@ from __future__ import annotations
 
 from typing import Any, List, Optional, Tuple
 import numpy as np
-import vknumpy as vnp
-import vkpandas as vpd
+import vknumbers as vnp
+import vkdataframes as vpd
 
 from .ops import (
     lonlat_to_mercator,

@@ -1,14 +1,14 @@
-"""GPU-backed Series class for vkpandas (numeric + dictionary-encoded strings)."""
+"""GPU-backed Series class for vkdataframes (numeric + dictionary-encoded strings)."""
 
 from __future__ import annotations
 
 from typing import Any, Optional, Sequence
 import numpy as _np
-import vknumpy as vnp
+import vknumbers as vnp
 
 
 class Rolling:
-    """Rolling window view over a vkpandas Series (backed by GPU cumsum)."""
+    """Rolling window view over a vkdataframes Series (backed by GPU cumsum)."""
 
     def __init__(self, series: "Series", window: int) -> None:
         self._series = series

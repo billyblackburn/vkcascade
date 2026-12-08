@@ -1,5 +1,5 @@
 import numpy as np
-import vkpandas as vpd
+import vkdataframes as vpd
 import vkgeoviews as gv
 
 

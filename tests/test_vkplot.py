@@ -1,7 +1,7 @@
 import numpy as np
-import vkpandas as vpd
+import vkdataframes as vpd
 import vkspatial as vksp
-import vkplot.vkpandas  # noqa: F401 - registers .vkplot accessor
+import vkplot.vkdataframes  # noqa: F401 - registers .vkplot accessor
 
 
 def test_vkplot_dataframe_series_and_geodataframe():

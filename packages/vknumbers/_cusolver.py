@@ -1,4 +1,4 @@
-"""vknumpy._cusolver: cuSOLVER-style Pure-VRAM Vulkan GPU Dense Linear Algebra.
+"""vknumbers._cusolver: cuSOLVER-style Pure-VRAM Vulkan GPU Dense Linear Algebra.
 
 Combines zero-copy Vulkan SPIR-V panel kernels with Level-3 BLAS (``matmul`` +
 ``solve_triangular``) so dense decompositions stay 100% in GPU VRAM:

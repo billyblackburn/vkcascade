@@ -11,21 +11,21 @@ from typing import Any, Dict, List, Tuple
 # (pkg_name, category, accent_hex, equivalent, summary, example_code, extra_submodules)
 PACKAGES: List[Tuple[str, str, str, str, str, str, List[str]]] = [
     (
-        "vknumpy",
+        "vknumbers",
         "Core Compute & Data",
         "#38bdf8",
         "NumPy / CuPy / cuSOLVER / CUB",
-        "Core Vulkan GPU ndarray engine backed by ggml-vulkan and zero-copy SPIR-V compute shaders: @vnp.kernel compiler, with vnp.fuse(): lazy fusion, with vnp.batch(): async batching, vnp.Graph persistent graphs, cuSOLVER-style vknumpy.linalg, and CUB/Thrust-style vknumpy.cub parallel primitives.",
-        "import vknumpy as vnp\na = vnp.array([[4.0, 1.0], [1.0, 3.0]])\nL = vnp.linalg.cholesky(a)\nidx = vnp.cub.argsort(vnp.array([3.0, 1.0, 2.0]))",
-        ["vknumpy.linalg", "vknumpy.cub", "vknumpy.spirv"],
+        "Core Vulkan GPU ndarray engine backed by ggml-vulkan and zero-copy SPIR-V compute shaders: @vnp.kernel compiler, with vnp.fuse(): lazy fusion, with vnp.batch(): async batching, vnp.Graph persistent graphs, cuSOLVER-style vknumbers.linalg, and CUB/Thrust-style vknumbers.cub parallel primitives.",
+        "import vknumbers as vnp\na = vnp.array([[4.0, 1.0], [1.0, 3.0]])\nL = vnp.linalg.cholesky(a)\nidx = vnp.cub.argsort(vnp.array([3.0, 1.0, 2.0]))",
+        ["vknumbers.linalg", "vknumbers.cub", "vknumbers.spirv"],
     ),
     (
-        "vkpandas",
+        "vkdataframes",
         "Core Compute & Data",
         "#38bdf8",
         "pandas / cuDF",
         "GPU-resident DataFrame and Series for tabular data: filtering, groupby aggregations, inner joins, sorting, rolling windows, Parquet/CSV I/O, and zero-copy handoffs to vksparse (.to_csr) and vkgraph (.to_graph) directly in VRAM.",
-        "import vkpandas as vpd\ndf = vpd.DataFrame({'city': ['LA', 'SF', 'LA'], 'price': [500, 900, 650]})\nprint(df.groupby('city')['price'].mean())",
+        "import vkdataframes as vpd\ndf = vpd.DataFrame({'city': ['LA', 'SF', 'LA'], 'price': [500, 900, 650]})\nprint(df.groupby('city')['price'].mean())",
         [],
     ),
     (
@@ -33,7 +33,7 @@ PACKAGES: List[Tuple[str, str, str, str, str, str, List[str]]] = [
         "Core Compute & Data",
         "#38bdf8",
         "SciPy Sparse / cuSPARSE / GraphBLAS",
-        "Zero-copy Vulkan GPU sparse matrices over three 1D vknumpy VkBuffers (rowptr, col, val): csr_matrix & csc_matrix, zero-copy vkpandas edge ingestion (from_vkpandas), Vulkan 1.1 subgroup SpMV, coalesced SpMM with vktorch GNN autograd, ESC SpGEMM, and GraphBLAS semiring_spmv.",
+        "Zero-copy Vulkan GPU sparse matrices over three 1D vknumbers VkBuffers (rowptr, col, val): csr_matrix & csc_matrix, zero-copy vkdataframes edge ingestion (from_vkdataframes), Vulkan 1.1 subgroup SpMV, coalesced SpMM with vktorch GNN autograd, ESC SpGEMM, and GraphBLAS semiring_spmv.",
         "import vksparse\nA = df_edges.to_csr(src='src', dst='dst', weight='w', num_nodes=n, already_sorted=True)\ny = vksparse.spmv(A, x)\ndist = vksparse.semiring_spmv(A, d, semiring='min_plus')",
         [],
     ),
@@ -96,7 +96,7 @@ PACKAGES: List[Tuple[str, str, str, str, str, str, List[str]]] = [
         "ML, Search & Time-Series",
         "#c084fc",
         "NetworkX / PyG / cuGraph / GraphBLAS",
-        "Zero-copy GPU Graph Database & GraphBLAS Semiring Analytics over vksparse CSR buffers: Graph.from_vkpandas / from_csr, (*, +) PageRank, (AND, OR) BFS & shortest_path, tropical (+, min) SSSP, (first, min) connected_components, Louvain community detection, exact triangle_count, Label Propagation, sparse_normalized_adjacency for vktorch GCNs, and Vulkan Vivid render_graph.",
+        "Zero-copy GPU Graph Database & GraphBLAS Semiring Analytics over vksparse CSR buffers: Graph.from_vkdataframes / from_csr, (*, +) PageRank, (AND, OR) BFS & shortest_path, tropical (+, min) SSSP, (first, min) connected_components, Louvain community detection, exact triangle_count, Label Propagation, sparse_normalized_adjacency for vktorch GCNs, and Vulkan Vivid render_graph.",
         "import vkgraph\ng, factions = vkgraph.karate_club()\npr = g.pagerank()\ncomms, Q = g.louvain()\ntri = g.triangle_count()",
         [],
     ),
@@ -150,7 +150,7 @@ PACKAGES: List[Tuple[str, str, str, str, str, str, List[str]]] = [
         "Visualization & Dashboards",
         "#e879f9",
         "hvPlot",
-        "One-line .vkplot EDA plotting accessor registered on vkpandas DataFrames, Series, and vkspatial GeoDataFrames.",
+        "One-line .vkplot EDA plotting accessor registered on vkdataframes DataFrames, Series, and vkspatial GeoDataFrames.",
         "import vkplot\ndf.vkplot.scatter(x='longitude', y='latitude', c='price')",
         [],
     ),
@@ -416,7 +416,7 @@ def _safe_sig(obj: Any) -> str:
     except (ValueError, TypeError):
         return "(...)"
     # Clean overly verbose typing annotations for readability
-    sig = sig.replace("typing.", "").replace("numpy.", "np.").replace("vknumpy.ndarray.ndarray", "vnp.ndarray")
+    sig = sig.replace("typing.", "").replace("numpy.", "np.").replace("vknumbers.ndarray.ndarray", "vnp.ndarray")
     if len(sig) > 110:
         sig = sig[:107] + "...)"
     return sig
@@ -701,7 +701,7 @@ def build_reference() -> Tuple[int, int]:
       const grpBtns = Array.from(document.querySelectorAll('.grp-btn'));
       const pills = Array.from(document.querySelectorAll('.pkg-pill'));
       const GROUP_MAP = {{
-        'pkg-vknumpy': 'core', 'pkg-vkpandas': 'core', 'pkg-vksparse': 'core', 'pkg-vkscipy': 'core',
+        'pkg-vknumbers': 'core', 'pkg-vkdataframes': 'core', 'pkg-vksparse': 'core', 'pkg-vkscipy': 'core',
         'pkg-vklearn': 'ml', 'pkg-vktorch': 'ml', 'pkg-vkvec': 'ml', 'pkg-vktime': 'ml', 'pkg-vkgraph': 'ml', 'pkg-vkvis': 'ml',
         'pkg-vkshader': 'viz', 'pkg-vkcolorcet': 'viz', 'pkg-vkholoviews': 'viz', 'pkg-vkgeoviews': 'viz', 'pkg-vkplot': 'viz', 'pkg-vkpanel': 'viz',
         'pkg-vkspatial': 'science', 'pkg-vkastro': 'science', 'pkg-vkbio': 'science', 'pkg-vkquantum': 'science',

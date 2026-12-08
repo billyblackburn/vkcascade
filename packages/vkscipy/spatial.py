@@ -5,7 +5,7 @@ from __future__ import annotations
 from typing import Any
 
 import numpy as np
-import vknumpy as vnp
+import vknumbers as vnp
 
 from .special import _to_f32
 

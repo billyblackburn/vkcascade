@@ -13,7 +13,7 @@ During training (when gradients are enabled), it transparently delegates to auto
 from __future__ import annotations
 
 from typing import Any, Dict, Tuple
-import vknumpy as vnp
+import vknumbers as vnp
 
 from .tensor import Tensor, is_grad_enabled
 from . import nn

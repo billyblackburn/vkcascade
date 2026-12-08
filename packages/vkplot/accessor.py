@@ -1,4 +1,4 @@
-"""hvPlot-style .vkplot accessor for vkpandas DataFrame/Series and vkspatial GeoDataFrame."""
+"""hvPlot-style .vkplot accessor for vkdataframes DataFrame/Series and vkspatial GeoDataFrame."""
 
 from __future__ import annotations
 
@@ -151,9 +151,9 @@ class vkPlot:
         range: Optional[Tuple[float, float]] = None,
         **opts: Any,
     ) -> hv.Histogram:
-        """1D GPU-accelerated Histogram computed via vknumpy.histogram."""
+        """1D GPU-accelerated Histogram computed via vknumbers.histogram."""
         if not hasattr(self._df, "columns"):
-            # vkpandas.Series
+            # vkdataframes.Series
             name = getattr(self._df, "name", None) or "value"
             elem = hv.Histogram({name: self._df}, name, bins=bins, range=range)
             return _apply_opts(elem, opts)
@@ -167,7 +167,7 @@ class vkPlot:
         y: Optional[str] = None,
         **opts: Any,
     ) -> hv.Bars:
-        """Vertical bar chart (ideal for vkpandas groupby outputs)."""
+        """Vertical bar chart (ideal for vkdataframes groupby outputs)."""
         rx, ry = self._resolve_xy(x, y)
         return _apply_opts(hv.Bars(self._df, rx, ry), opts)
 

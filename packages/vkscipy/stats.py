@@ -6,7 +6,7 @@ import math
 from typing import Any, Optional, Tuple
 
 import numpy as np
-import vknumpy as vnp
+import vknumbers as vnp
 
 from .special import _to_f32, ndtr
 

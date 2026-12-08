@@ -1,7 +1,7 @@
 """Tests for vnp.Graph (multi-op persistent ggml_cgraph) and vktorch.compile(model)."""
 
 import numpy as np
-import vknumpy as vnp
+import vknumbers as vnp
 import vktorch as vt
 
 

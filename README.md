@@ -72,5 +72,5 @@ Source code lives under [`packages/`](packages/), benchmarks under [`benchmarks/
 
 ## Acknowledgments
 
-- **[`llama.cpp` / `ggml-vulkan`](https://github.com/ggml-org/llama.cpp)** — powers `vknumpy`'s core Vulkan GEMM/BLAS kernels and unified device allocator.
-- **[Tencent `ncnn`](https://github.com/Tencent/ncnn)** — `vknumpy`'s early Vulkan compute architecture, elementwise math/reduction coverage, and atomic histogram/bincount shader patterns were directly inspired by `ncnn`'s Vulkan design before evolving into our zero-copy native SPIR-V fusion engine.
+- **[`llama.cpp` / `ggml-vulkan`](https://github.com/ggml-org/llama.cpp)** — powers `vknumbers`'s core Vulkan GEMM/BLAS kernels and unified device allocator.
+- **[Tencent `ncnn`](https://github.com/Tencent/ncnn)** — `vknumbers`'s early Vulkan compute architecture, elementwise math/reduction coverage, and atomic histogram/bincount shader patterns were directly inspired by `ncnn`'s Vulkan design before evolving into our zero-copy native SPIR-V fusion engine.

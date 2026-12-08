@@ -6,8 +6,8 @@ import math
 from typing import Any, Dict, List, Optional, Sequence, Tuple, Union
 
 import numpy as _np
-import vknumpy as vnp
-from vknumpy.ndarray import ndarray
+import vknumbers as vnp
+from vknumbers.ndarray import ndarray
 
 from .state import StateVector
 

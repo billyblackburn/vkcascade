@@ -20,7 +20,7 @@ import math
 import sys
 from pathlib import Path
 
-_root = next((p for p in [Path.cwd(), *Path.cwd().parents] if (p / "packages" / "vknumpy").is_dir()), Path.cwd())
+_root = next((p for p in [Path.cwd(), *Path.cwd().parents] if (p / "packages" / "vknumbers").is_dir()), Path.cwd())
 _pkgs = _root / "packages"
 if _pkgs.is_dir() and str(_pkgs) not in sys.path:
     sys.path.insert(0, str(_pkgs))

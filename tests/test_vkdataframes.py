@@ -1,8 +1,8 @@
-"""End-to-end pytest suite for vkpandas on top of vknumpy (AMD RADV Vulkan GPU)."""
+"""End-to-end pytest suite for vkdataframes on top of vknumbers (AMD RADV Vulkan GPU)."""
 
 from pathlib import Path
 import numpy as np
-import vkpandas as vpd
+import vkdataframes as vpd
 
 
 def test_series_ops_and_missing_values():

@@ -6,7 +6,7 @@ import math
 from typing import Any
 
 import numpy as np
-import vknumpy as vnp
+import vknumbers as vnp
 
 from .coordinates import _to_f32
 

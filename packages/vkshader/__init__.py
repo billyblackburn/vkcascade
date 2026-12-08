@@ -1,4 +1,4 @@
-"""vkshader: Zero-copy Vulkan GPU Datashader-style visualization on vknumpy."""
+"""vkshader: Zero-copy Vulkan GPU Datashader-style visualization on vknumbers."""
 
 from ._backend import download_rgba_gpu, hdr_bloom, image_io_info, upload_rgba_gpu
 from .basemap import get_esri_mosaic_gpu

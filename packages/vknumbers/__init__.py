@@ -1,4 +1,4 @@
-"""vknumpy: NumPy drop-in accelerated by llama.cpp's ggml-vulkan GEMM & BLAS."""
+"""vknumbers: NumPy drop-in accelerated by llama.cpp's ggml-vulkan GEMM & BLAS."""
 
 from __future__ import annotations
 

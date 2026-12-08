@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Any, List, Optional
 import numpy as np
-import vknumpy as vnp
+import vknumbers as vnp
 
 
 def _slice_rows(arr: Any, idx: vnp.ndarray) -> Any:
@@ -25,7 +25,7 @@ def train_test_split(
     shuffle: bool = True,
     random_state: Optional[int] = None,
 ) -> List[Any]:
-    """Split GPU vknumpy/vkpandas arrays into random train and test subsets."""
+    """Split GPU vknumbers/vkdataframes arrays into random train and test subsets."""
     if not arrays:
         raise ValueError("At least one array required")
     n = len(arrays[0])

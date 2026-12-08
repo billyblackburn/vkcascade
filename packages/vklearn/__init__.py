@@ -1,4 +1,4 @@
-"""vklearn: scikit-learn / cuML-style Vulkan GPU machine learning on vknumpy & vkpandas."""
+"""vklearn: scikit-learn / cuML-style Vulkan GPU machine learning on vknumbers & vkdataframes."""
 
 from . import (
     accel,

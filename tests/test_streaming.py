@@ -1,10 +1,10 @@
-"""Tests for Polars/Dask-cuDF style out-of-core GPU streaming in vkpandas."""
+"""Tests for Polars/Dask-cuDF style out-of-core GPU streaming in vkdataframes."""
 
 from __future__ import annotations
 
 import numpy as np
 
-import vkpandas as vpd
+import vkdataframes as vpd
 
 
 def test_read_csv_chunksize_and_scan_csv_streaming(tmp_path):

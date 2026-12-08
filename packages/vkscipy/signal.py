@@ -5,7 +5,7 @@ from __future__ import annotations
 from typing import Any, Tuple
 
 import numpy as np
-import vknumpy as vnp
+import vknumbers as vnp
 
 from .special import _to_f32
 
@@ -55,7 +55,7 @@ def spectrogram(
 ) -> Tuple[vnp.ndarray, vnp.ndarray, vnp.ndarray]:
     """Compute STFT power spectrogram via batched Vulkan GPU GEMM (Hann-windowed DFT).
 
-    Returns ``(freqs, times, Sxx)`` as GPU ``vknumpy.ndarray``s.
+    Returns ``(freqs, times, Sxx)`` as GPU ``vknumbers.ndarray``s.
     """
     x_np = _to_f32(x).ravel().to_numpy()
     n = len(x_np)

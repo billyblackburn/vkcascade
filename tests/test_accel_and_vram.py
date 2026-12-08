@@ -1,12 +1,12 @@
-"""Tests for Vulkan VRAM profiling (vknumpy) and zero-code-change accelerators (vkpandas.accel, vklearn.accel)."""
+"""Tests for Vulkan VRAM profiling (vknumbers) and zero-code-change accelerators (vkdataframes.accel, vklearn.accel)."""
 
 from __future__ import annotations
 
 import sys
 
 import vklearn.accel as vkl_accel
-import vknumpy as vnp
-import vkpandas.accel as vpd_accel
+import vknumbers as vnp
+import vkdataframes.accel as vpd_accel
 
 
 def test_vram_memory_profiling_and_empty_cache():
@@ -38,7 +38,7 @@ def test_vram_memory_profiling_and_empty_cache():
     assert vnp.memory_allocated() <= base + 1024
 
 
-def test_vkpandas_zero_code_change_accel():
+def test_vkdataframes_zero_code_change_accel():
     assert not vpd_accel.is_installed()
     vpd_accel.reset_stats()
     vpd_accel.install()

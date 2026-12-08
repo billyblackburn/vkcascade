@@ -11,9 +11,9 @@ import sys
 
 import numpy as np
 import pytest
-import vknumpy as vnp
-import vknumpy.slang as slang_mod
-from vknumpy._backend import (
+import vknumbers as vnp
+import vknumbers.slang as slang_mod
+from vknumbers._backend import (
     completed_spv_timeline,
     spv_runtime_info,
     submit_spv_async,
@@ -519,7 +519,7 @@ public float transform(float x) {
 def test_slang_vulkan_1_3_fallback_subprocess():
     code = """
 import numpy as np
-import vknumpy as vnp
+import vknumbers as vnp
 
 info = vnp.slang_compiler_info()
 assert info["available"] is True

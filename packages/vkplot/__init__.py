@@ -18,9 +18,9 @@ from .charts import (
 
 
 def register() -> None:
-    """Attach the `.vkplot` property to vkpandas.DataFrame, Series, and vkspatial.GeoDataFrame."""
+    """Attach the `.vkplot` property to vkdataframes.DataFrame, Series, and vkspatial.GeoDataFrame."""
     try:
-        import vkpandas as vpd
+        import vkdataframes as vpd
 
         if not hasattr(vpd.DataFrame, "vkplot"):
             vpd.DataFrame.vkplot = property(lambda self: vkPlot(self))

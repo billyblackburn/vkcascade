@@ -1,4 +1,4 @@
-"""vknumpy.random: Pure-Vulkan SPIR-V Philox-4x32-10 counter-based GPU PRNG.
+"""vknumbers.random: Pure-Vulkan SPIR-V Philox-4x32-10 counter-based GPU PRNG.
 
 Generates uniform, normal (Box-Muller), integer (Lemire fast-range), Bernoulli,
 and exponential random arrays directly in Vulkan VRAM with zero CPU generation

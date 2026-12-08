@@ -1,4 +1,4 @@
-"""Zero-copy Vulkan bridge from libvkspatial.so to vknumpy's VkDevice and VkBuffers."""
+"""Zero-copy Vulkan bridge from libvkspatial.so to vknumbers's VkDevice and VkBuffers."""
 
 from __future__ import annotations
 
@@ -10,8 +10,8 @@ from pathlib import Path
 from typing import Optional
 
 import numpy as _np
-import vknumpy as vnp
-from vknumpy._backend import lib as vkn_lib
+import vknumbers as vnp
+from vknumbers._backend import lib as vkn_lib
 
 _lib: Optional[ctypes.CDLL] = None
 _initialized: bool = False
@@ -24,7 +24,7 @@ def _reset_vkspatial() -> None:
     _last_device_gen = 0
 
 
-from vknumpy._backend import register_device_reset_hook as _register_device_reset_hook  # noqa: E402
+from vknumbers._backend import register_device_reset_hook as _register_device_reset_hook  # noqa: E402
 
 _register_device_reset_hook(_reset_vkspatial)
 
@@ -119,7 +119,7 @@ def _ensure_init() -> ctypes.CDLL:
     dev = vl.vkn_vk_get_device()
     qfam = vl.vkn_vk_get_compute_queue_family()
     if not dev or qfam == 0xFFFFFFFF:
-        raise RuntimeError("vknumpy Vulkan device unavailable for vkspatial")
+        raise RuntimeError("vknumbers Vulkan device unavailable for vkspatial")
     submit_ptr = ctypes.cast(vl.vkn_vk_submit_compute, c_void_p).value
     sync_ptr = ctypes.cast(vl.vkn_vk_synchronize, c_void_p).value
     rc = lib.vksp_init(dev, qfam, submit_ptr, sync_ptr)
@@ -275,7 +275,7 @@ def dispatch_spv_gpu(
     push_bytes: bytes,
     grid: tuple[int, int, int],
 ) -> None:
-    """Dispatch a runtime-compiled SPIR-V compute shader zero-copy on vknumpy.ndarray buffers."""
+    """Dispatch a runtime-compiled SPIR-V compute shader zero-copy on vknumbers.ndarray buffers."""
     lib = _ensure_init()
     vl = vkn_lib()
 
@@ -284,7 +284,7 @@ def dispatch_spv_gpu(
     raw_ptrs = (c_void_p * max(1, n_bufs))()
     for idx, buf in enumerate(buffers):
         if not isinstance(buf, vnp.ndarray):
-            raise TypeError(f"Buffer argument {idx} must be a vknumpy.ndarray, got {type(buf)}")
+            raise TypeError(f"Buffer argument {idx} must be a vknumbers.ndarray, got {type(buf)}")
         raw_ptrs[idx] = vl.vkn_vk_get_raw_buffer(buf._buf.ptr)
 
     pc_buf = ctypes.create_string_buffer(push_bytes) if push_bytes else None

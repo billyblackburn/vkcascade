@@ -9,7 +9,7 @@ from typing import Optional, Tuple, Union
 import numpy as _np
 from PIL import Image, ImageDraw
 
-import vknumpy as vnp
+import vknumbers as vnp
 import vkshader as vks
 
 from .circuit import QuantumCircuit

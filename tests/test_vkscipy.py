@@ -1,6 +1,6 @@
 import math
 import numpy as np
-import vknumpy as vnp
+import vknumbers as vnp
 import vkscipy as vsp
 
 

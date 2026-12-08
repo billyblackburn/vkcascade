@@ -6,7 +6,7 @@ import math
 from typing import Any, Optional, Tuple
 
 import numpy as np
-import vknumpy as vnp
+import vknumbers as vnp
 
 # Exact Hipparcos / IAU J2000 ICRS -> Galactic 3x3 orthogonal rotation matrix
 _ICRS_TO_GAL = np.array([

@@ -13,7 +13,7 @@ _SUNSPOTS_COLS = ["year", "month", "frac_year", "sunspots", "std", "obs", "defin
 
 def load_sunspots(data_dir: str | Path | None = None):
     """Download/cache 277 years of SILSO Monthly Sunspots (1749–present) as ``(df, ts)``."""
-    import vkpandas as vpd
+    import vkdataframes as vpd
 
     if data_dir is None:
         repo_cache = (

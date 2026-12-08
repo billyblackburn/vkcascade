@@ -7,7 +7,7 @@ Run with:
 from __future__ import annotations
 
 import time
-import vknumpy as vnp
+import vknumbers as vnp
 import vktorch as vt
 
 

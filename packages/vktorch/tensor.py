@@ -7,7 +7,7 @@ import math
 from typing import Callable, Iterable, List, Optional, Sequence, Tuple, Union
 
 import numpy as _np
-import vknumpy as vnp
+import vknumbers as vnp
 
 _GRAD_ENABLED: bool = True
 _UNIT_SCALAR_F32: Optional[vnp.ndarray] = None
@@ -74,7 +74,7 @@ def _swap_last2(a: vnp.ndarray) -> vnp.ndarray:
 
 
 class Tensor:
-    """PyTorch-style Vulkan GPU Tensor backed by ``vknumpy.ndarray`` with reverse-mode autograd."""
+    """PyTorch-style Vulkan GPU Tensor backed by ``vknumbers.ndarray`` with reverse-mode autograd."""
 
     def __init__(
         self,

@@ -9,7 +9,7 @@ from typing import Any, Optional, Tuple
 
 import numpy as np
 from PIL import Image
-import vknumpy as vnp
+import vknumbers as vnp
 
 from ._backend import download_rgba_gpu, raster_lines_gpu, shade_aux_rgba_gpu, shade_rgba_gpu
 from .basemap import get_esri_mosaic_gpu, get_tile_mosaic_gpu

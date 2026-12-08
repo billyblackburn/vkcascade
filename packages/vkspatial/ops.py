@@ -5,7 +5,7 @@ from __future__ import annotations
 import math
 from typing import Any, Optional, Tuple
 import numpy as np
-import vknumpy as vnp
+import vknumbers as vnp
 
 from ._backend import morton_2d_gpu, point_in_polygon_gpu, sjoin_polygons_gpu
 

@@ -6,7 +6,7 @@ import math
 from typing import Optional
 
 import numpy as _np
-import vknumpy as vnp
+import vknumbers as vnp
 
 from .tensor import Tensor, _to_vnp, is_grad_enabled
 
@@ -266,7 +266,7 @@ def _reset_causal_mask_cache() -> None:
     _CAUSAL_MASK_CACHE.clear()
 
 
-from vknumpy._backend import register_device_reset_hook as _register_device_reset_hook  # noqa: E402
+from vknumbers._backend import register_device_reset_hook as _register_device_reset_hook  # noqa: E402
 
 _register_device_reset_hook(_reset_causal_mask_cache)
 

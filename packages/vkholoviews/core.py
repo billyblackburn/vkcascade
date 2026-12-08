@@ -84,7 +84,7 @@ class Viewable:
 
 
 class Element(Viewable):
-    """Base declarative data element wrapping GPU-resident vkpandas / vknumpy data."""
+    """Base declarative data element wrapping GPU-resident vkdataframes / vknumbers data."""
 
     def __init__(
         self,

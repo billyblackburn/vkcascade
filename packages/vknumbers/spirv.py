@@ -1,8 +1,8 @@
-"""vknumpy.spirv: SPIR-V interop — inspect, validate, load and dispatch SPIR-V from any toolchain.
+"""vknumbers.spirv: SPIR-V interop — inspect, validate, load and dispatch SPIR-V from any toolchain.
 
 Everything in vkCascade ultimately runs through ``vkn_dispatch_spv``: a SPIR-V compute
 module plus a flat list of GPU buffers and an optional push-constant blob. Until now that
-path was internal to :mod:`vknumpy.kernel` and :mod:`vknumpy.slang`. This module makes it
+path was internal to :mod:`vknumbers.kernel` and :mod:`vknumbers.slang`. This module makes it
 public in both directions:
 
 * **Bring your own SPIR-V** — compile with ``glslangValidator``, ``slangc``, DXC, ``spirv-opt``

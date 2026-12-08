@@ -1,4 +1,4 @@
-"""Device inspection and RMM/PyTorch-style Vulkan VRAM profiling utilities for vknumpy."""
+"""Device inspection and RMM/PyTorch-style Vulkan VRAM profiling utilities for vknumbers."""
 
 from __future__ import annotations
 
@@ -287,7 +287,7 @@ def set_device(idx: int) -> None:
 
 
 def is_vulkan_available() -> bool:
-    """Return True if vknumpy is executing on a Vulkan GPU via ggml-vulkan."""
+    """Return True if vknumbers is executing on a Vulkan GPU via ggml-vulkan."""
     return bool(lib().vkn_is_vulkan())
 
 
@@ -327,7 +327,7 @@ def memory_info() -> dict[str, int | float | str]:
 
 
 def memory_allocated() -> int:
-    """Return live Vulkan VRAM bytes currently held by vknumpy buffers."""
+    """Return live Vulkan VRAM bytes currently held by vknumbers buffers."""
     return int(_mem_tracker.snapshot()["allocated"])
 
 
@@ -411,7 +411,7 @@ def profile_memory(label: str = "", *, verbose: bool = False) -> Iterator[dict[s
 
 
 def device_info() -> dict[str, object]:
-    """Return a summary dictionary of the active vknumpy backend device and hardware capabilities."""
+    """Return a summary dictionary of the active vknumbers backend device and hardware capabilities."""
     l = lib()
     mem = memory_info()
     caps = VknDeviceCapabilitiesC()

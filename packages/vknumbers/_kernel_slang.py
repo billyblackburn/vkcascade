@@ -1,4 +1,4 @@
-"""vknumpy._kernel_slang: Python AST -> Slang -> SPIR-V transpilers for @vnp.kernel.
+"""vknumbers._kernel_slang: Python AST -> Slang -> SPIR-V transpilers for @vnp.kernel.
 
 Supports all Vulkan compute features available in @vnp.kernel (zero-descriptor BDA
 pointers, subgroup/wave ops & rotate, quad control, float/int64 atomics with CAS

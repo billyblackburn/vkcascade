@@ -13,9 +13,9 @@ import struct
 from typing import Dict, List, Optional, Tuple
 
 import numpy as np
-import vknumpy as vnp
-from vknumpy._backend import dispatch_spv_gpu, register_device_reset_hook, spv_runtime_info
-from vknumpy.kernel import _compile_glsl_to_spirv, resolve_spirv_target_env
+import vknumbers as vnp
+from vknumbers._backend import dispatch_spv_gpu, register_device_reset_hook, spv_runtime_info
+from vknumbers.kernel import _compile_glsl_to_spirv, resolve_spirv_target_env
 
 
 _GLSL_GBDT_HIST_CHUNK = """#version 450

@@ -2,7 +2,7 @@
 
 import numpy as np
 
-import vknumpy as vnp
+import vknumbers as vnp
 from vkscipy import sparse
 from vkscipy.sparse import linalg as sla
 

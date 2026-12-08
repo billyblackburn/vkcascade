@@ -1,4 +1,4 @@
-"""vknumpy.fuse: Lazy elementwise & reduction kernel fusion compiler (GLSL 450 -> SPIR-V).
+"""vknumbers.fuse: Lazy elementwise & reduction kernel fusion compiler (GLSL 450 -> SPIR-V).
 
 Records elementwise and reduction ops inside ``with vnp.fuse():`` or ``@vnp.fuse`` into a
 lightweight expression DAG, then lowers the fused subgraph into a single Vulkan SPIR-V

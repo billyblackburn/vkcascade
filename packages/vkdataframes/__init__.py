@@ -1,4 +1,4 @@
-"""vkpandas: Vulkan GPU DataFrame library built on top of vknumpy."""
+"""vkdataframes: Vulkan GPU DataFrame library built on top of vknumbers."""
 
 from . import accel
 from .dataframe import DataFrame, GroupBy

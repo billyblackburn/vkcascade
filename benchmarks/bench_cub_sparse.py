@@ -1,4 +1,4 @@
-"""Benchmark: vknumpy.cub (CUB/Thrust) + vkscipy.sparse (cuSPARSE/cuDSS) on Vulkan vs NumPy CPU.
+"""Benchmark: vknumbers.cub (CUB/Thrust) + vkscipy.sparse (cuSPARSE/cuDSS) on Vulkan vs NumPy CPU.
 
 Run: PYTHONPATH=packages pixi run python benchmarks/bench_cub_sparse.py
 """
@@ -7,8 +7,8 @@ import time
 
 import numpy as np
 
-import vknumpy as vnp
-from vknumpy import cub
+import vknumbers as vnp
+from vknumbers import cub
 from vkscipy import sparse
 from vkscipy.sparse import linalg as sla
 

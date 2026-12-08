@@ -1,6 +1,6 @@
 """vksparse: Zero-copy Vulkan GPU sparse matrices & GraphBLAS semiring kernels.
 
-A CSR matrix is a thin zero-copy view over three 1D ``vknumpy`` GPU arrays
+A CSR matrix is a thin zero-copy view over three 1D ``vknumbers`` GPU arrays
 (``indptr`` / ``rowptr``, ``indices`` / ``col``, ``data`` / ``val``) backed by
 VkBuffers in VRAM and executed with pure SPIR-V compute shaders (Vulkan 1.1
 subgroup-accelerated SpMV, coalesced SpMM, ESC SpGEMM, and GraphBLAS semirings).
@@ -13,10 +13,10 @@ from typing import Any, Optional, Sequence, Tuple
 
 import numpy as _np
 
-import vknumpy as vnp
-from vknumpy import cub as _cub
-from vknumpy.cub import _launch
-from vknumpy.ndarray import ndarray
+import vknumbers as vnp
+from vknumbers import cub as _cub
+from vknumbers.cub import _launch
+from vknumbers.ndarray import ndarray
 
 from ._kernels import (
     _GLSL_DIVMOD,
@@ -45,7 +45,7 @@ __all__ = [
     "csc_matrix",
     "coo_to_csr",
     "coo_to_csc",
-    "from_vkpandas",
+    "from_vkdataframes",
     "spmv",
     "spmm",
     "semiring_spmv",
@@ -111,7 +111,7 @@ class csr_matrix:
         csr_matrix(dense)                                   # vnp / numpy 2D array
         csr_matrix((data, (row, col)), shape=(m, n))        # COO triplets
         csr_matrix((data, indices, indptr), shape=(m, n))   # raw CSR (zero-copy for VkBuffers)
-        csr_matrix.from_vkpandas(df, ...)                   # zero-copy vkpandas edge table
+        csr_matrix.from_vkdataframes(df, ...)                   # zero-copy vkdataframes edge table
     """
 
     format = "csr"
@@ -239,7 +239,7 @@ class csr_matrix:
 
     # ---------------- constructors ----------------
     @classmethod
-    def from_vkpandas(
+    def from_vkdataframes(
         cls,
         df: Any,
         *,
@@ -252,13 +252,13 @@ class csr_matrix:
         already_sorted: bool = False,
         sum_duplicates: bool = False,
     ) -> "csr_matrix":
-        """Build a CSR matrix zero-copy from a numeric ``vkpandas.DataFrame`` edge table."""
+        """Build a CSR matrix zero-copy from a numeric ``vkdataframes.DataFrame`` edge table."""
         src_col = df[src]
         dst_col = df[dst]
         if getattr(src_col, "is_string", False) or getattr(dst_col, "is_string", False):
             raise TypeError(
-                "vksparse.from_vkpandas requires integer node index columns; "
-                "use vkgraph.Graph.from_vkpandas for string node labels"
+                "vksparse.from_vkdataframes requires integer node index columns; "
+                "use vkgraph.Graph.from_vkdataframes for string node labels"
             )
         src_arr = _as_index_vec(src_col._data)
         dst_arr = _as_index_vec(dst_col._data)
@@ -976,7 +976,7 @@ class csc_matrix:
 # Functional API & Constructors
 # ----------------------------------------------------------------------
 
-def from_vkpandas(
+def from_vkdataframes(
     df: Any,
     *,
     src: str = "src",
@@ -988,8 +988,8 @@ def from_vkpandas(
     already_sorted: bool = False,
     sum_duplicates: bool = False,
 ) -> csr_matrix:
-    """Build a GPU ``csr_matrix`` zero-copy from a ``vkpandas.DataFrame`` edge table."""
-    return csr_matrix.from_vkpandas(
+    """Build a GPU ``csr_matrix`` zero-copy from a ``vkdataframes.DataFrame`` edge table."""
+    return csr_matrix.from_vkdataframes(
         df,
         src=src,
         dst=dst,

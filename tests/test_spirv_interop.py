@@ -8,8 +8,8 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-import vknumpy as vnp
-from vknumpy import SpirvLayoutError, global_id_x
+import vknumbers as vnp
+from vknumbers import SpirvLayoutError, global_id_x
 
 _SAXPY_GLSL = """#version 450
 layout(local_size_x = 64) in;
@@ -335,7 +335,7 @@ def _compile_hlsl(source):
 
 def _spy_dispatch(monkeypatch):
     """Record the arguments SpirvKernel hands to the native dispatcher."""
-    from vknumpy import _backend
+    from vknumbers import _backend
 
     calls = {}
     real = _backend.dispatch_spv_gpu

@@ -5,7 +5,7 @@ from __future__ import annotations
 from typing import Iterator, Optional, Tuple
 
 import numpy as _np
-import vknumpy as vnp
+import vknumbers as vnp
 
 from .tensor import Tensor
 

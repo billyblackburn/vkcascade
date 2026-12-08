@@ -1,15 +1,15 @@
-"""Comprehensive pytest suite verifying vknumpy drop-in parity with NumPy."""
+"""Comprehensive pytest suite verifying vknumbers drop-in parity with NumPy."""
 
 import numpy as np
 import pytest
-import vknumpy as vnp
+import vknumbers as vnp
 
 
 def test_device_info():
     info = vnp.device_info()
     assert isinstance(info["name"], str) and len(info["name"]) > 0
     assert info["backend"] in ("ggml-vulkan", "ggml-cpu")
-    print("Active vknumpy device:", info)
+    print("Active vknumbers device:", info)
 
 
 # ----------------------------------------------------------------------

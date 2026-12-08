@@ -5,7 +5,7 @@ from collections import Counter
 import numpy as np
 
 import vkbio
-import vknumpy as vnp
+import vknumbers as vnp
 import vktorch as vt
 import vktorch.nn as nn
 

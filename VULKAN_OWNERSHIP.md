@@ -1,26 +1,26 @@
-# Path B Architecture Design: Direct `VkInstance` / `VkDevice` Ownership in `vknumpy`
+# Path B Architecture Design: Direct `VkInstance` / `VkDevice` Ownership in `vknumbers`
 
 > **Status:** Implemented (Architectural Prerequisite from [`VULKAN_TODO.md`](VULKAN_TODO.md)) — verified under Mesa Lavapipe (`1.4.318` / `1.3.275` validation layers) with zero VVL errors across repeated init/compute/teardown cycles.  
-> **Scope:** Invert Vulkan device ownership so `vknumpy` owns `VkInstance`, `VkPhysicalDevice` selection, `VkDevice`, `VkQueue`, feature/extension negotiation, and lifecycle teardown — and injects those handles into `ggml-vulkan`, VMA, `vknumpy_vk_direct`, [`vkshader`](cpp/vkshader.cpp), and [`vkspatial`](cpp/vkspatial.cpp).
+> **Scope:** Invert Vulkan device ownership so `vknumbers` owns `VkInstance`, `VkPhysicalDevice` selection, `VkDevice`, `VkQueue`, feature/extension negotiation, and lifecycle teardown — and injects those handles into `ggml-vulkan`, VMA, `vknumbers_vk_direct`, [`vkshader`](cpp/vkshader.cpp), and [`vkspatial`](cpp/vkspatial.cpp).
 
 ---
 
 ## 1. Motivation & Decision (Why Path B)
 
-Today, [`vkcascade`](README.md) does **not** create its own Vulkan instance or logical device. Instead, [`cpp/vknumpy_ggml.cpp`](cpp/vknumpy_ggml.cpp) calls `ggml_backend_vk_init(0)` inside `llama.cpp`'s `ggml-vulkan` backend, and every other Vulkan subsystem in `vkcascade` borrows those handles back via `extern "C"` hooks injected by [`scripts/patch_ggml_vulkan.py`](scripts/patch_ggml_vulkan.py).
+Today, [`vkcascade`](README.md) does **not** create its own Vulkan instance or logical device. Instead, [`cpp/vknumbers_ggml.cpp`](cpp/vknumbers_ggml.cpp) calls `ggml_backend_vk_init(0)` inside `llama.cpp`'s `ggml-vulkan` backend, and every other Vulkan subsystem in `vkcascade` borrows those handles back via `extern "C"` hooks injected by [`scripts/patch_ggml_vulkan.py`](scripts/patch_ggml_vulkan.py).
 
 That inverted ownership blocks the [`VULKAN_TODO.md`](VULKAN_TODO.md) roadmap:
 
 1. **Vulkan 1.4.x Core & Compute Extensions Cannot Be Enabled:** Under Vulkan, device API version (`VkApplicationInfo::apiVersion`), instance extensions/layers, `VkDeviceCreateInfo::ppEnabledExtensionNames`, and `VkPhysicalDeviceFeatures2` chains are locked when `vkCreateInstance` / `vkCreateDevice` execute. Because `ggml-vulkan` creates the device for LLM inference rather than general scientific/ML compute, `vkcascade` cannot enable `VkPhysicalDeviceVulkan14Features`, `VK_KHR_push_descriptor`, `VK_KHR_maintenance5`/`6`, `VK_KHR_shader_subgroup_rotate`, `VK_KHR_shader_float_controls2`, `VK_EXT_shader_atomic_float`/`2`, `VK_EXT_cooperative_vector`, `VK_EXT_host_image_copy`, `VK_KHR_external_memory`, or upcoming 2026 extensions (`VK_EXT_descriptor_heap`, `VK_EXT_shader_object`, `VK_EXT_device_generated_commands`) without patching `llama.cpp`'s device creation code for every single extension.
-2. **Hardcoded Single-GPU (`0`) Initialization:** [`cpp/vknumpy_ggml.cpp`](cpp/vknumpy_ggml.cpp) hardcodes `ggml_backend_vk_init(0)` and passes device index `0` to `ggml_backend_vk_get_device_description(0, ...)` and `ggml_backend_vk_get_device_memory(0, ...)`. This blocks [`ROADMAP.md`](ROADMAP.md) items `vknumpy.list_devices()` and `vknumpy.set_device(idx)`.
-3. **Broken Lifecycle & Teardown Boundaries:** `ggml-vulkan` caches `vk_instance` and `vk_instance.devices[idx]` in process-wide globals that do not release the logical device on `ggml_backend_vk_free()`, while [`cpp/vknumpy_vk_direct.cpp`](cpp/vknumpy_vk_direct.cpp), [`cpp/vkshader.cpp`](cpp/vkshader.cpp), and [`cpp/vkspatial.cpp`](cpp/vkspatial.cpp) never tear down their Vulkan objects cleanly during `vkn_shutdown()`.
+2. **Hardcoded Single-GPU (`0`) Initialization:** [`cpp/vknumbers_ggml.cpp`](cpp/vknumbers_ggml.cpp) hardcodes `ggml_backend_vk_init(0)` and passes device index `0` to `ggml_backend_vk_get_device_description(0, ...)` and `ggml_backend_vk_get_device_memory(0, ...)`. This blocks [`ROADMAP.md`](ROADMAP.md) items `vknumbers.list_devices()` and `vknumbers.set_device(idx)`.
+3. **Broken Lifecycle & Teardown Boundaries:** `ggml-vulkan` caches `vk_instance` and `vk_instance.devices[idx]` in process-wide globals that do not release the logical device on `ggml_backend_vk_free()`, while [`cpp/vknumbers_vk_direct.cpp`](cpp/vknumbers_vk_direct.cpp), [`cpp/vkshader.cpp`](cpp/vkshader.cpp), and [`cpp/vkspatial.cpp`](cpp/vkspatial.cpp) never tear down their Vulkan objects cleanly during `vkn_shutdown()`.
 4. **High Upstream Merge Friction:** Path A (continually extending [`scripts/patch_ggml_vulkan.py`](scripts/patch_ggml_vulkan.py) to mutate `ggml_vk_instance_init()` and `ggml_vk_get_device()`) couples `vkcascade`'s Vulkan 1.4 evolution directly into `ggml-vulkan.cpp`'s 18,900+ lines of fast-moving `llama.cpp` internals.
 
 ### Goals & Non-Goals
 
 | Goals | Non-Goals |
 |---|---|
-| Give `vknumpy` (`VknContext` in `cpp/vknumpy_context.{h,cpp}`) sole ownership of `VkInstance`, `VkPhysicalDevice` enumeration, `VkDevice`, `VkQueue`, and teardown | Rewriting `ggml-vulkan` GEMM/BLAS/graph execution kernels — `ggml-vulkan` stays intact for `vkn_matmul`, `VknGraph`, etc. |
+| Give `vknumbers` (`VknContext` in `cpp/vknumbers_context.{h,cpp}`) sole ownership of `VkInstance`, `VkPhysicalDevice` enumeration, `VkDevice`, `VkQueue`, and teardown | Rewriting `ggml-vulkan` GEMM/BLAS/graph execution kernels — `ggml-vulkan` stays intact for `vkn_matmul`, `VknGraph`, etc. |
 | Preserve `vkcascade`'s **zero-template `extern "C"` core** and zero-copy `VkBuffer` sharing across all 20 packages | Supporting CPU fallback (no-GPU systems still fail cleanly with `RuntimeError`) |
 | Maintain **Vulkan 1.2 / 1.3 runtime fallback** (MoltenVK, older iGPUs, older drivers) alongside capability-gated **Vulkan 1.4.x** activation | Multi-device tensor sharding / P2P graphs across multiple GPUs in the same operation (this design delivers single-active-device selection via `set_device(idx)`) |
 | Shrink the `ggml-vulkan` patch surface to a small, stable handle-injection contract that could even be upstreamed to `ggml-org/llama.cpp` | Eliminating `ggml_vk_context` or changing the Python public tensor API |
@@ -33,13 +33,13 @@ That inverted ownership blocks the [`VULKAN_TODO.md`](VULKAN_TODO.md) roadmap:
 
 ```mermaid
 flowchart TD
-    Py["Python packages (vknumpy, vktorch, vkshader, vkspatial)"] --> GgmlCpp["cpp/vknumpy_ggml.cpp: vkn_init()"]
+    Py["Python packages (vknumbers, vktorch, vkshader, vkspatial)"] --> GgmlCpp["cpp/vknumbers_ggml.cpp: vkn_init()"]
     GgmlCpp -->|"ggml_backend_vk_init(0)"| GgmlVk["third_party/llama.cpp ggml-vulkan.cpp"]
     GgmlVk -->|"Owns & creates"| VkHandles["VkInstance, VkPhysicalDevice, VkDevice, VkQueue"]
     VkHandles -->|"Borrows via 6 patched getters"| Patch["scripts/patch_ggml_vulkan.py (8 hooks)"]
-    Patch --> Vma["cpp/vknumpy_vma.cpp (VmaAllocator + wrap_vma_buffer)"]
-    Patch --> Caps["cpp/vknumpy_caps.cpp (vkn_device_capabilities)"]
-    Patch --> Direct["cpp/vknumpy_vk_direct.cpp (DirectState + vkn_dispatch_spv)"]
+    Patch --> Vma["cpp/vknumbers_vma.cpp (VmaAllocator + wrap_vma_buffer)"]
+    Patch --> Caps["cpp/vknumbers_caps.cpp (vkn_device_capabilities)"]
+    Patch --> Direct["cpp/vknumbers_vk_direct.cpp (DirectState + vkn_dispatch_spv)"]
     Direct -->|"vkn_vk_get_device / submit / sync"| Downstream["cpp/vkshader.cpp & cpp/vkspatial.cpp"]
 ```
 
@@ -48,33 +48,33 @@ flowchart TD
 | File | Current Role & Coupling Points | Key Symbols / Lines |
 |---|---|---|
 | [`scripts/patch_ggml_vulkan.py`](scripts/patch_ggml_vulkan.py) | Appends two `extern "C"` blocks (`MARKER`, `MARKER_V2`) with **8 hooks** into `third_party/llama.cpp/ggml/src/ggml-vulkan/ggml-vulkan.cpp` | `ggml_backend_vk_get_raw_device`, `ggml_backend_vk_get_compute_queue_family`, `ggml_backend_vk_get_raw_buffer`, `ggml_backend_vk_submit_compute_cmd`, `ggml_backend_vk_get_raw_instance`, `ggml_backend_vk_get_raw_physical_device`, `ggml_backend_vk_get_device_alloc_flags`, `ggml_backend_vk_wrap_vma_buffer` (L15–L182) |
-| [`cpp/vknumpy_ggml.cpp`](cpp/vknumpy_ggml.cpp) | Calls `ggml_backend_vk_get_device_count()` and `ggml_backend_vk_init(0)` in `ensure_init_locked()`; hardcodes device `0` for name/free/total memory; exposes internal `ggml` handles; tracks `g_live_buffers` but not live `VknGraph`s | `ensure_init_locked` (L99–L151), `vkn_shutdown` (L162–L189), `vkn_device_free_memory` / `vkn_device_total_memory` (L203–L219), `VknGraph` (L1569–L1605), `vkn_internal_get_backend` / `vkn_internal_get_buffer` (L1761–L1769) |
-| [`cpp/vknumpy_ggml.h`](cpp/vknumpy_ggml.h) | Public C ABI for `libvknumpy`; lacks device enumeration, device selection, generation counter, or downstream shutdown-hook registration | `vkn_init` / `vkn_shutdown` (L65–L71), `VknDeviceCapabilities` (L98–L147), `vkn_vk_get_device` .. `vkn_vk_synchronize` (L510–L514) |
-| [`cpp/vknumpy_vma.cpp`](cpp/vknumpy_vma.cpp) & [`cpp/vknumpy_vma.h`](cpp/vknumpy_vma.h) | `vkn_vma_init(ggml_backend_t)` borrows `VkInstance`, `VkPhysicalDevice`, `VkDevice`, and alloc flags via 4 patched `ggml` hooks; caps VMA at `VK_API_VERSION_1_3`; wraps VMA buffers with `ggml_backend_vk_wrap_vma_buffer` | `vkn_vma_init` (L109–L192), `vkn_vma_shutdown` (L194–L202), `vkn_vma_alloc_buffer` (L209–L357) |
-| [`cpp/vknumpy_caps.cpp`](cpp/vknumpy_caps.cpp) | `vkn_device_capabilities()` calls `vkn_internal_get_backend()`, then borrows `VkInstance`, `VkPhysicalDevice`, and alloc/coopmat/dp4a flags from `ggml-vulkan`; queries `Vulkan11/12/13` props & features | `vkn_caps_reset` (L170–L174), `vkn_device_capabilities` (L339–L627) |
-| [`cpp/vknumpy_vk_direct.cpp`](cpp/vknumpy_vk_direct.cpp) | `DirectState` caches `g_state.cached_backend`, borrows `VkDevice` + compute queue family, submits command buffers via `ggml_backend_vk_submit_compute_cmd`, syncs via `ggml_backend_synchronize(backend)`, and exports `vkn_vk_*` for downstream libraries | `DirectState` / `g_direct_mutex` (L51–L78), `ensure_direct_locked` (L150–L249), `vkn_vk_*` (L332–L364), `flush_spv_locked` / `vkn_dispatch_spv` (L635–L826) |
+| [`cpp/vknumbers_ggml.cpp`](cpp/vknumbers_ggml.cpp) | Calls `ggml_backend_vk_get_device_count()` and `ggml_backend_vk_init(0)` in `ensure_init_locked()`; hardcodes device `0` for name/free/total memory; exposes internal `ggml` handles; tracks `g_live_buffers` but not live `VknGraph`s | `ensure_init_locked` (L99–L151), `vkn_shutdown` (L162–L189), `vkn_device_free_memory` / `vkn_device_total_memory` (L203–L219), `VknGraph` (L1569–L1605), `vkn_internal_get_backend` / `vkn_internal_get_buffer` (L1761–L1769) |
+| [`cpp/vknumbers_ggml.h`](cpp/vknumbers_ggml.h) | Public C ABI for `libvknumbers`; lacks device enumeration, device selection, generation counter, or downstream shutdown-hook registration | `vkn_init` / `vkn_shutdown` (L65–L71), `VknDeviceCapabilities` (L98–L147), `vkn_vk_get_device` .. `vkn_vk_synchronize` (L510–L514) |
+| [`cpp/vknumbers_vma.cpp`](cpp/vknumbers_vma.cpp) & [`cpp/vknumbers_vma.h`](cpp/vknumbers_vma.h) | `vkn_vma_init(ggml_backend_t)` borrows `VkInstance`, `VkPhysicalDevice`, `VkDevice`, and alloc flags via 4 patched `ggml` hooks; caps VMA at `VK_API_VERSION_1_3`; wraps VMA buffers with `ggml_backend_vk_wrap_vma_buffer` | `vkn_vma_init` (L109–L192), `vkn_vma_shutdown` (L194–L202), `vkn_vma_alloc_buffer` (L209–L357) |
+| [`cpp/vknumbers_caps.cpp`](cpp/vknumbers_caps.cpp) | `vkn_device_capabilities()` calls `vkn_internal_get_backend()`, then borrows `VkInstance`, `VkPhysicalDevice`, and alloc/coopmat/dp4a flags from `ggml-vulkan`; queries `Vulkan11/12/13` props & features | `vkn_caps_reset` (L170–L174), `vkn_device_capabilities` (L339–L627) |
+| [`cpp/vknumbers_vk_direct.cpp`](cpp/vknumbers_vk_direct.cpp) | `DirectState` caches `g_state.cached_backend`, borrows `VkDevice` + compute queue family, submits command buffers via `ggml_backend_vk_submit_compute_cmd`, syncs via `ggml_backend_synchronize(backend)`, and exports `vkn_vk_*` for downstream libraries | `DirectState` / `g_direct_mutex` (L51–L78), `ensure_direct_locked` (L150–L249), `vkn_vk_*` (L332–L364), `flush_spv_locked` / `vkn_dispatch_spv` (L635–L826) |
 | [`cpp/vkshader.cpp`](cpp/vkshader.cpp) & [`cpp/vkshader.h`](cpp/vkshader.h) | Already `ggml`-agnostic (`vks_init(vk_device, qfam, submit_fn, sync_fn)`), but stores a singleton `State` with no teardown or reset API | `vks_init` (L148–L162), `if (g_st.ready) return 0;` (L155) |
 | [`cpp/vkspatial.cpp`](cpp/vkspatial.cpp) & [`cpp/vkspatial.h`](cpp/vkspatial.h) | Already `ggml`-agnostic (`vksp_init(vk_device, qfam, submit_fn, sync_fn)`), also singleton `State` with no teardown or reset API | `vksp_init` (L179–L193), `if (g_st.ready) return 0;` (L186) |
-| [`packages/vknumpy/_backend.py`](packages/vknumpy/_backend.py) & [`packages/vknumpy/device.py`](packages/vknumpy/device.py) | `_LibHandle` sets `GGML_VK_DISABLE_F16`/`COOPMAT`/`COOPMAT2` defaults before `vkn_init()`, binds ctypes, registers `atexit(self._shutdown)`; `device.py` exposes `device_info()` / `memory_info()` | `_LibHandle` (L272–L308), `device_info` (L276–L296) |
+| [`packages/vknumbers/_backend.py`](packages/vknumbers/_backend.py) & [`packages/vknumbers/device.py`](packages/vknumbers/device.py) | `_LibHandle` sets `GGML_VK_DISABLE_F16`/`COOPMAT`/`COOPMAT2` defaults before `vkn_init()`, binds ctypes, registers `atexit(self._shutdown)`; `device.py` exposes `device_info()` / `memory_info()` | `_LibHandle` (L272–L308), `device_info` (L276–L296) |
 | [`packages/vkshader/_backend.py`](packages/vkshader/_backend.py) & [`packages/vkspatial/_backend.py`](packages/vkspatial/_backend.py) | Lazy one-time init using `_initialized` bool + module-level `_scratch_stats` / `_scratch_cdf` GPU arrays | `vkshader` `_ensure_init` (L133–L156), `vkspatial` `_ensure_init` (L97–L113) |
-| [`CMakeLists.txt`](CMakeLists.txt) | Compiles `libvknumpy.so` statically against `ggml` + `ggml-vulkan` + `Vulkan::Vulkan`; compiles `libvkshader.so` and `libvkspatial.so` against `Vulkan::Vulkan` only | `VKNUMPY_SOURCES` / `VKNUMPY_LIBS` (L46–L76) |
+| [`CMakeLists.txt`](CMakeLists.txt) | Compiles `libvknumbers.so` statically against `ggml` + `ggml-vulkan` + `Vulkan::Vulkan`; compiles `libvkshader.so` and `libvkspatial.so` against `Vulkan::Vulkan` only | `VKNUMPY_SOURCES` / `VKNUMPY_LIBS` (L46–L76) |
 
 ### 4 Existing Lifecycle & Synchronization Hazards Found During Audit
 
-1. **Zero Teardown in [`cpp/vknumpy_vk_direct.cpp`](cpp/vknumpy_vk_direct.cpp):** `vkn_shutdown()` never notifies `vknumpy_vk_direct.cpp`. `g_state.cmd_pool`, `fence`, `spv_fence`, `desc_pool`, `batch_pool`, `p_*`, and `dyn_cache` (`VkShaderModule`, `VkDescriptorSetLayout`, `VkPipelineLayout`, `VkPipeline`) are never destroyed, and `g_state.initialized` / `g_state.cached_backend` are never cleared. Destroying `VkDevice` under Path B without cleaning `g_state` first will trigger immediate Vulkan Validation Layer (VVL) `VUID-vkDestroyDevice-device-00378` leaks/crashes.
+1. **Zero Teardown in [`cpp/vknumbers_vk_direct.cpp`](cpp/vknumbers_vk_direct.cpp):** `vkn_shutdown()` never notifies `vknumbers_vk_direct.cpp`. `g_state.cmd_pool`, `fence`, `spv_fence`, `desc_pool`, `batch_pool`, `p_*`, and `dyn_cache` (`VkShaderModule`, `VkDescriptorSetLayout`, `VkPipelineLayout`, `VkPipeline`) are never destroyed, and `g_state.initialized` / `g_state.cached_backend` are never cleared. Destroying `VkDevice` under Path B without cleaning `g_state` first will trigger immediate Vulkan Validation Layer (VVL) `VUID-vkDestroyDevice-device-00378` leaks/crashes.
 2. **No Shutdown or Device-Change Reset in [`vkshader`](cpp/vkshader.cpp) / [`vkspatial`](cpp/vkspatial.cpp):** Both libraries cache raw `VkDevice` handles and pipelines behind `if (g_st.ready) return 0;`, while [`packages/vkshader/_backend.py`](packages/vkshader/_backend.py) also caches `_scratch_stats` / `_scratch_cdf` `vnp.ndarray`s. Neither library can survive `vkn_shutdown()` + re-init or `set_device()`.
-3. **Split Queue Mutexes (`g_mutex` vs. `g_direct_mutex`):** [`cpp/vknumpy_ggml.cpp`](cpp/vknumpy_ggml.cpp) guards calls with `g_mutex`, whereas [`cpp/vknumpy_vk_direct.cpp`](cpp/vknumpy_vk_direct.cpp) uses `g_direct_mutex` (and [`vkshader`](cpp/vkshader.cpp) / [`vkspatial`](cpp/vkspatial.cpp) have their own per-library mutexes). Because all four share one `VkQueue`, `vkQueueSubmit()` requires external synchronization per the Vulkan spec unless `VK_KHR_internally_synchronized_queues` is active (and upstream `ggml-vulkan` also takes `device->queue_submit_mutex` on NVIDIA drivers due to driver bugs).
+3. **Split Queue Mutexes (`g_mutex` vs. `g_direct_mutex`):** [`cpp/vknumbers_ggml.cpp`](cpp/vknumbers_ggml.cpp) guards calls with `g_mutex`, whereas [`cpp/vknumbers_vk_direct.cpp`](cpp/vknumbers_vk_direct.cpp) uses `g_direct_mutex` (and [`vkshader`](cpp/vkshader.cpp) / [`vkspatial`](cpp/vkspatial.cpp) have their own per-library mutexes). Because all four share one `VkQueue`, `vkQueueSubmit()` requires external synchronization per the Vulkan spec unless `VK_KHR_internally_synchronized_queues` is active (and upstream `ggml-vulkan` also takes `device->queue_submit_mutex` on NVIDIA drivers due to driver bugs).
 4. **Global `vk_instance` Retention in `ggml-vulkan.cpp`:** In upstream `llama.cpp`, `ggml_backend_vk_free()` calls `ggml_vk_cleanup(ctx)` and deletes `ctx`/`backend`, **but leaves `vk_instance.devices[idx]` (`std::shared_ptr<vk_device_struct>`) alive in the global `vk_instance`** until process exit static destruction, when `~vk_device_struct()` unconditionally calls `device.destroy()`. Meanwhile, `vk_instance.instance` is never destroyed at all. Path B must explicitly release `vk_instance.devices[idx]` before `vkDestroyDevice` and guard `device.destroy()` so `vk_device_struct` never destroys a `VkDevice` owned by `VknContext`.
 
 ---
 
 ## 3. Target Architecture (`VknContext` Owns Vulkan)
 
-In Path B, a new C++ runtime core (`cpp/vknumpy_context.h` + `cpp/vknumpy_context.cpp`) sits at the base of `libvknumpy`. It owns the Vulkan loader, instance, physical device list, active logical device, queues, and device-level function dispatch table. Every consumer — including `ggml-vulkan` — becomes a client of `VknContext`.
+In Path B, a new C++ runtime core (`cpp/vknumbers_context.h` + `cpp/vknumbers_context.cpp`) sits at the base of `libvknumbers`. It owns the Vulkan loader, instance, physical device list, active logical device, queues, and device-level function dispatch table. Every consumer — including `ggml-vulkan` — becomes a client of `VknContext`.
 
 ```mermaid
 flowchart TD
-    subgraph VkNumpyCore["libvknumpy Core (cpp/vknumpy_context.h + .cpp)"]
+    subgraph VkNumpyCore["libvknumbers Core (cpp/vknumbers_context.h + .cpp)"]
         Ctx["VknContext Singleton"]
         Inst["VknInstanceState: VkInstance, apiVersion, PhysicalDevice list"]
         Dev["VknDeviceContext: VkDevice, VknDeviceDispatch, VknEnabledFeatures, VknMemoryProfile"]
@@ -84,9 +84,9 @@ flowchart TD
         Ctx --> Queue
     end
 
-    Dev -->|"Same VkInstance + VkDevice + VknMemoryProfile"| Vma["cpp/vknumpy_vma.cpp (VmaAllocator)"]
-    Dev -->|"Enabled features/exts + VkPhysicalDevice"| Caps["cpp/vknumpy_caps.cpp (device_info)"]
-    Queue -->|"Shared queue + submit mutex"| Direct["cpp/vknumpy_vk_direct.cpp (vkn_dispatch_spv)"]
+    Dev -->|"Same VkInstance + VkDevice + VknMemoryProfile"| Vma["cpp/vknumbers_vma.cpp (VmaAllocator)"]
+    Dev -->|"Enabled features/exts + VkPhysicalDevice"| Caps["cpp/vknumbers_caps.cpp (device_info)"]
+    Queue -->|"Shared queue + submit mutex"| Direct["cpp/vknumbers_vk_direct.cpp (vkn_dispatch_spv)"]
 
     Inst -->|"ggml_backend_vk_set_external_instance()"| Ggml["ggml-vulkan (Compute BLAS & VknGraph)"]
     Dev -->|"ggml_backend_vk_init_external_device()"| Ggml
@@ -98,15 +98,15 @@ flowchart TD
 
 ### Key Architectural Invariants
 
-1. **Single Source of Truth for Capabilities:** Feature/extension support is probed once during device creation in `VknContext`, and **the exact set of enabled extensions and feature structs** is stored on `VknDeviceContext`. Neither `ggml-vulkan` nor [`cpp/vknumpy_caps.cpp`](cpp/vknumpy_caps.cpp) ever confuses *"extension exists on physical device"* with *"extension enabled on `VkDevice`"*.
+1. **Single Source of Truth for Capabilities:** Feature/extension support is probed once during device creation in `VknContext`, and **the exact set of enabled extensions and feature structs** is stored on `VknDeviceContext`. Neither `ggml-vulkan` nor [`cpp/vknumbers_caps.cpp`](cpp/vknumbers_caps.cpp) ever confuses *"extension exists on physical device"* with *"extension enabled on `VkDevice`"*.
 2. **`VknContext` Controls `VkDevice` Lifetime:** `ggml-vulkan` owns its own pipelines, pools, descriptor layouts, staging/grid buffers, and command pools, and destroys all of them in `ggml_backend_vk_release_device()`. `VknContext` owns `vkDestroyDevice` and `vkDestroyInstance`.
-3. **Zero-Copy Remains Unchanged:** `VknBuffer` remains backed by VMA `VkBuffer` handles wrapped via `ggml_backend_vk_wrap_vma_buffer()`, so `ggml_cgraph`, `vknumpy.cub`, `@vnp.kernel`, `vnp.fuse()`, `vkshader`, and `vkspatial` continue operating on the exact same `VkBuffer` in VRAM.
+3. **Zero-Copy Remains Unchanged:** `VknBuffer` remains backed by VMA `VkBuffer` handles wrapped via `ggml_backend_vk_wrap_vma_buffer()`, so `ggml_cgraph`, `vknumbers.cub`, `@vnp.kernel`, `vnp.fuse()`, `vkshader`, and `vkspatial` continue operating on the exact same `VkBuffer` in VRAM.
 
 ---
 
-## 4. `cpp/vknumpy_context.{h,cpp}` Design
+## 4. `cpp/vknumbers_context.{h,cpp}` Design
 
-All interfaces follow `vkcascade`'s zero-template C core philosophy: plain structs and functions in `cpp/vknumpy_context.h` (internal to `libvknumpy`), without C++ templates across module boundaries.
+All interfaces follow `vkcascade`'s zero-template C core philosophy: plain structs and functions in `cpp/vknumbers_context.h` (internal to `libvknumbers`), without C++ templates across module boundaries.
 
 ### 4.1 `VknInstanceState`
 
@@ -224,9 +224,9 @@ struct VknEnabledExtensions {
 ```
 
 Key negotiation rules matching `ggml-vulkan` and `vkcascade` runtime flags:
-- Respect `GGML_VK_DISABLE_F16`, `GGML_VK_DISABLE_COOPMAT`, `GGML_VK_DISABLE_COOPMAT2`, `GGML_VK_DISABLE_OCP_FP4`, and `VKNUMPY_FAST_FP16` (note: [`packages/vknumpy/_backend.py`](packages/vknumpy/_backend.py#L281-L284) sets `GGML_VK_DISABLE_F16/COOPMAT/COOPMAT2=1` before calling `vkn_init()` when `VKNUMPY_FAST_FP16 != 1`, though `VknContext` can still enable `VK_KHR_cooperative_matrix` / `fp16` on the `VkDevice` if desired or honor the env toggles consistently).
+- Respect `GGML_VK_DISABLE_F16`, `GGML_VK_DISABLE_COOPMAT`, `GGML_VK_DISABLE_COOPMAT2`, `GGML_VK_DISABLE_OCP_FP4`, and `VKNUMPY_FAST_FP16` (note: [`packages/vknumbers/_backend.py`](packages/vknumbers/_backend.py#L281-L284) sets `GGML_VK_DISABLE_F16/COOPMAT/COOPMAT2=1` before calling `vkn_init()` when `VKNUMPY_FAST_FP16 != 1`, though `VknContext` can still enable `VK_KHR_cooperative_matrix` / `fp16` on the `VkDevice` if desired or honor the env toggles consistently).
 - Enable `bufferDeviceAddress` (`VkPhysicalDeviceVulkan12Features::bufferDeviceAddress`) whenever supported (needed for VMA `VMA_ALLOCATOR_CREATE_BUFFER_DEVICE_ADDRESS_BIT` and Phase 2 BDA shaders).
-- Gate `VK_KHR_cooperative_matrix` with `ggml-vulkan`'s vendor/driver safety check (matching [`cpp/vknumpy_caps.cpp`](cpp/vknumpy_caps.cpp#L310-L318) and `ggml_vk_khr_cooperative_matrix_support`: skip emulated AMD proprietary drivers prior to RDNA3, skip older non-Xe2/non-iGPU Intel Arc drivers that regress).
+- Gate `VK_KHR_cooperative_matrix` with `ggml-vulkan`'s vendor/driver safety check (matching [`cpp/vknumbers_caps.cpp`](cpp/vknumbers_caps.cpp#L310-L318) and `ggml_vk_khr_cooperative_matrix_support`: skip emulated AMD proprietary drivers prior to RDNA3, skip older non-Xe2/non-iGPU Intel Arc drivers that regress).
 - Do not enable `shaderInt8` / `shaderFloat16` / `shaderBFloat16` / `shaderFloat8` / `shaderAtomicFloat*` unless the probed feature bit is `VK_TRUE` and the corresponding extension (if not core in `effective_api`) is present.
 
 ### 4.3 `VknDeviceDispatch` (Per-Device Function Pointers)
@@ -235,7 +235,7 @@ Do **not** rely solely on a process-global Vulkan-Hpp device dispatcher (`VULKAN
 
 ```cpp
 struct VknDeviceDispatch {
-    // Core & 1.3/1.4 dispatch PFNs used by vknumpy_vk_direct / VMA / caps
+    // Core & 1.3/1.4 dispatch PFNs used by vknumbers_vk_direct / VMA / caps
     PFN_vkGetDeviceQueue2            getDeviceQueue2            = nullptr;
     PFN_vkDeviceWaitIdle             deviceWaitIdle             = nullptr;
     PFN_vkQueueSubmit                queueSubmit                = nullptr;
@@ -265,7 +265,7 @@ struct VknQueueState {
     bool     internally_synchronized = false; // VK_KHR_internally_synchronized_queues
 
     // Single shared mutex protecting vkQueueSubmit on compute_queue across:
-    // ggml-vulkan, vknumpy_vk_direct, vkshader, and vkspatial.
+    // ggml-vulkan, vknumbers_vk_direct, vkshader, and vkspatial.
     std::mutex* compute_submit_mutex = nullptr;
 };
 
@@ -284,7 +284,7 @@ struct VknMemoryProfile {
 Queue family selection mirrors `ggml-vulkan` (`GGML_VK_ALLOW_GRAPHICS_QUEUE`):
 1. Prefer a compute queue family **without** `VK_QUEUE_GRAPHICS_BIT` (improves async compute overlap on AMD RADV such as the Steam Deck), falling back to a graphics+compute family when none exists.
 2. Prefer a dedicated transfer-only family (no graphics/compute bits), or a second queue (`queue_index = 1`) in the compute family when `queueCount >= 2`.
-3. `VknMemoryProfile` computes `uma`, `rebar`, `prefer_host_memory`, `disable_host_visible_vidmem`, `allow_sysmem_fallback`, and `max_buffer_size` directly in `VknContext` — completely eliminating `ggml_backend_vk_get_device_alloc_flags` from [`scripts/patch_ggml_vulkan.py`](scripts/patch_ggml_vulkan.py) and [`cpp/vknumpy_vma.cpp`](cpp/vknumpy_vma.cpp).
+3. `VknMemoryProfile` computes `uma`, `rebar`, `prefer_host_memory`, `disable_host_visible_vidmem`, `allow_sysmem_fallback`, and `max_buffer_size` directly in `VknContext` — completely eliminating `ggml_backend_vk_get_device_alloc_flags` from [`scripts/patch_ggml_vulkan.py`](scripts/patch_ggml_vulkan.py) and [`cpp/vknumbers_vma.cpp`](cpp/vknumbers_vma.cpp).
 
 ### 4.5 `VknDeviceContext` & Generation Counter
 
@@ -372,7 +372,7 @@ typedef struct ggml_vk_external_device_desc {
    - Allocates `vk_device` (`std::make_shared<vk_device_struct>()`), sets `device->external_device = true`, `device->physical_device`, and `device->device = vk::Device(static_cast<VkDevice>(desc->device))`.
    - **Skips** `physical_device.createDevice(...)`.
    - Queries physical properties/driver properties/coopmat shapes as usual, **but gates every `device->*` capability flag strictly by what `desc->enabled_extensions` and `desc->enabled_features2_pnext` actually enabled** (e.g., `fp16`, `bf16`, `coopmat_support`, `coopmat2`, `coopmat_maintenance1`, `shader_int64`, `buffer_device_address`, `subgroup_size_control`, `integer_dot_product`, `pipeline_robustness`, `device_fault`, `ocp_fp4`, `shader_64bit_indexing`, `workgroup_memory_explicit_layout`).
-   - Initializes `device->compute_queue` and `device->transfer_queue` using `desc->compute_queue` / `desc->transfer_queue` (wrapping them in `vk_queue_handle_synchronized` when `!desc->internally_synchronized_queues` or `vk_queue_handle_unsynchronized` when internally synchronized) and sets `h->device_submit_mutex = static_cast<std::mutex*>(desc->external_compute_submit_mutex)` (superseding the NVIDIA-only check so **all** vendors serialize `vkQueueSubmit` with `vknumpy_vk_direct`, `vkshader`, and `vkspatial` when sharing a `VkQueue`).
+   - Initializes `device->compute_queue` and `device->transfer_queue` using `desc->compute_queue` / `desc->transfer_queue` (wrapping them in `vk_queue_handle_synchronized` when `!desc->internally_synchronized_queues` or `vk_queue_handle_unsynchronized` when internally synchronized) and sets `h->device_submit_mutex = static_cast<std::mutex*>(desc->external_compute_submit_mutex)` (superseding the NVIDIA-only check so **all** vendors serialize `vkQueueSubmit` with `vknumbers_vk_direct`, `vkshader`, and `vkspatial` when sharing a `VkQueue`).
    - Creates `device->dsl`, loads `ggml` shaders (`ggml_vk_load_shaders`), initializes `iq_grid_buf`, `fence`, `buffer_type`, publishes `vk_instance.devices[desc->device_idx] = device`, and returns `ggml_backend_t` via `ggml_backend_vk_context`.
 3. **`void ggml_backend_vk_release_device(size_t dev_idx)`**
    - Moves `vk_instance.devices[dev_idx]` out and explicitly breaks all three `std::shared_ptr<vk_device_struct>` self-reference cycles held on `vk_device_struct` before calling `dev.reset()` (`ggml_backend_vk_free(backend)` must run first):
@@ -422,11 +422,11 @@ typedef struct ggml_vk_external_device_desc {
 
 1. **Phase 1 (Shared Compute Queue + Unified Mutex):**
    - `VknContext` passes `&VknQueueState::compute_submit_mutex` into `ggml-vulkan` via `external_compute_submit_mutex`.
-   - [`cpp/vknumpy_vk_direct.cpp`](cpp/vknumpy_vk_direct.cpp) (`vkn_vk_submit_compute`) locks the exact same `compute_submit_mutex` around `vkQueueSubmit()`, eliminating the current `g_mutex` vs. `g_direct_mutex` split.
+   - [`cpp/vknumbers_vk_direct.cpp`](cpp/vknumbers_vk_direct.cpp) (`vkn_vk_submit_compute`) locks the exact same `compute_submit_mutex` around `vkQueueSubmit()`, eliminating the current `g_mutex` vs. `g_direct_mutex` split.
    - `vkn_vk_synchronize()` flushes pending batched SPIR-V work (`vkn_spv_flush()`) and executes `ggml_backend_synchronize(backend)` + `vkQueueWaitIdle` / fence wait under consistent ordering.
    - [`cpp/vkshader.cpp`](cpp/vkshader.cpp) and [`cpp/vkspatial.cpp`](cpp/vkspatial.cpp) continue calling `submit_fn` (`vkn_vk_submit_compute`) and `sync_fn` (`vkn_vk_synchronize`), so they automatically inherit unified queue locking with zero API breakage.
 2. **Phase 2 Optimization (Dedicated Queue + Timeline Semaphores, Optional):**
-   - When `queueFamily.queueCount >= 2` (or a second compute queue exists), `VknContext` can allocate a dedicated compute `VkQueue` (`queueIndex = 1`) for `vknumpy_vk_direct` / `vkshader` / `vkspatial` and synchronize cross-queue hazards against `ggml-vulkan` via `VkSemaphore` (`VK_SEMAPHORE_TYPE_TIMELINE`, Vulkan 1.2 core) + `vkQueueSubmit2` instead of full `ggml_backend_synchronize` stalls.
+   - When `queueFamily.queueCount >= 2` (or a second compute queue exists), `VknContext` can allocate a dedicated compute `VkQueue` (`queueIndex = 1`) for `vknumbers_vk_direct` / `vkshader` / `vkspatial` and synchronize cross-queue hazards against `ggml-vulkan` via `VkSemaphore` (`VK_SEMAPHORE_TYPE_TIMELINE`, Vulkan 1.2 core) + `vkQueueSubmit2` instead of full `ggml_backend_synchronize` stalls.
 
 ### 6.2 Deterministic 9-Step Reverse-Construction Teardown Sequence
 
@@ -443,7 +443,7 @@ Step 2: Tear down downstream native libraries (registered shutdown hooks)
         -> vks_shutdown()  (destroys libvkshader pipelines, ShaderModules, DescPool, CmdPool, Fence; resets ready=false)
         -> vksp_shutdown() (destroys libvkspatial pipelines, dynamic_pipes, ShaderModules, DescPool, CmdPool, Fence; resets ready=false)
 
-Step 3: Tear down vknumpy direct/SPIR-V runtime
+Step 3: Tear down vknumbers direct/SPIR-V runtime
         vkn_direct_shutdown()
         -> destroys p_bincount_i32, p_bincount_wf32, p_hist2d_f32, p_hist1d_f32, dyn_cache pipelines/modules/layouts
         -> destroys desc_pool, batch_pool, fence, spv_fence, cmd_pool
@@ -478,9 +478,9 @@ Step 9: (Full vkn_shutdown() only) Reset ggml instance & destroy VkInstance
 
 ## 7. Multi-GPU & Explicit Device Selection (`list_devices` / `set_device`)
 
-Moving ownership into `VknContext` cleanly unlocks `vknumpy.list_devices()` and `vknumpy.set_device(idx)` from [`ROADMAP.md`](ROADMAP.md#L58), and fixes the hardcoded `0` device index in [`cpp/vknumpy_ggml.cpp`](cpp/vknumpy_ggml.cpp#L123-L218).
+Moving ownership into `VknContext` cleanly unlocks `vknumbers.list_devices()` and `vknumbers.set_device(idx)` from [`ROADMAP.md`](ROADMAP.md#L58), and fixes the hardcoded `0` device index in [`cpp/vknumbers_ggml.cpp`](cpp/vknumbers_ggml.cpp#L123-L218).
 
-### 7.1 C ABI Additions ([`cpp/vknumpy_ggml.h`](cpp/vknumpy_ggml.h))
+### 7.1 C ABI Additions ([`cpp/vknumbers_ggml.h`](cpp/vknumbers_ggml.h))
 
 ```c
 typedef struct {
@@ -509,12 +509,12 @@ uint64_t vkn_vk_device_generation(void);
 int      vkn_vk_register_shutdown_hook(void (*fn)(void));
 ```
 
-Also update existing [`cpp/vknumpy_ggml.cpp`](cpp/vknumpy_ggml.cpp) device queries:
+Also update existing [`cpp/vknumbers_ggml.cpp`](cpp/vknumbers_ggml.cpp) device queries:
 - `vkn_device_name()` returns the active `VknPhysicalDeviceEntry::properties.deviceName`.
 - `vkn_device_free_memory()` and `vkn_device_total_memory()` query `VkPhysicalDeviceMemoryProperties2` (+ `VkPhysicalDeviceMemoryBudgetPropertiesEXT` when available) directly for `VknContext::active_physical_device()`, instead of calling `ggml_backend_vk_get_device_memory(0, ...)`.
 - **Instance-Only Enumeration:** `vkn_device_count()` and `vkn_list_device_info()` initialize only `VknInstanceState` (`VkInstance` + physical device probes), **without** creating a `VkDevice` on every GPU in the system.
 
-### 7.2 Python API ([`packages/vknumpy/device.py`](packages/vknumpy/device.py) & [`packages/vknumpy/__init__.py`](packages/vknumpy/__init__.py))
+### 7.2 Python API ([`packages/vknumbers/device.py`](packages/vknumbers/device.py) & [`packages/vknumbers/__init__.py`](packages/vknumbers/__init__.py))
 
 ```python
 vnp.device_count() -> int
@@ -527,7 +527,7 @@ vnp.set_device(idx: int) -> None
 
 Buffers (`VknBuffer` / `VkBuffer`) are bound to a specific `VkDevice` and cannot silently migrate across GPUs:
 
-1. **Before Allocation or After Emptying Cache:** Calling `vnp.set_device(idx)` right after `import vknumpy as vnp` (or after freeing all arrays + calling `vnp.empty_cache()`) is always valid and cheap.
+1. **Before Allocation or After Emptying Cache:** Calling `vnp.set_device(idx)` right after `import vknumbers as vnp` (or after freeing all arrays + calling `vnp.empty_cache()`) is always valid and cheap.
 2. **Non-Empty Device Guard:** If `g_live_buffers` or `g_live_graphs` is non-empty when `vkn_set_device(idx)` is called (and `idx != active_device_index`), `vkn_set_device` **returns `-1` and sets `vkn_last_error()`** explaining that live GPU buffers/graphs still exist on device `old_idx` and must be freed (`del ...; vnp.empty_cache()`) before switching devices — unless those buffers belong solely to downstream internal scratch caches cleared by shutdown hooks.
    - **Important detail for [`vkshader`](packages/vkshader/_backend.py#L20-L21):** `_scratch_stats` and `_scratch_cdf` in `packages/vkshader/_backend.py` are `vnp.ndarray`s allocated at `_ensure_init()` time! If `vkshader` has been used, those two scratch arrays live in `g_live_buffers`. Therefore, Python `vnp.set_device(idx)` (or a Python pre-switch callback / moving `_scratch_stats`/`_scratch_cdf` ownership or clearing them in `vkshader`'s reset hook) must release downstream scratch caches *before* checking `g_live_buffers.empty()`.
 3. **`device_generation` Auto-Reinit:** [`packages/vkshader/_backend.py`](packages/vkshader/_backend.py) and [`packages/vkspatial/_backend.py`](packages/vkspatial/_backend.py) record `_last_device_gen = vl.vkn_vk_device_generation()` on `_ensure_init()`. Whenever `vl.vkn_vk_device_generation() != _last_device_gen`, `_ensure_init()` transparently calls `vks_init(...)` / `vksp_init(...)` against the new `VkDevice` and reallocates any module-level scratch arrays.
@@ -539,20 +539,20 @@ Buffers (`VknBuffer` / `VkBuffer`) are bound to a specific `VkDevice` and cannot
 
 | File | Action | Summary of Changes |
 |---|---|---|
-| `cpp/vknumpy_context.h` | **New** | Internal C++ structs (`VknInstanceState`, `VknEnabledExtensions`, `VknDeviceDispatch`, `VknQueueState`, `VknMemoryProfile`, `VknDeviceContext`) and lifecycle API (`vkn_ctx_*`) |
-| `cpp/vknumpy_context.cpp` | **New** | `VkInstance` creation, API 1.2/1.3/1.4 negotiation, physical device dedup/filtering, queue selection, `VkDevice` creation with non-duplicate pNext chains, memory/ReBAR/UMA probing, `vkDestroyDevice`/`vkDestroyInstance` |
+| `cpp/vknumbers_context.h` | **New** | Internal C++ structs (`VknInstanceState`, `VknEnabledExtensions`, `VknDeviceDispatch`, `VknQueueState`, `VknMemoryProfile`, `VknDeviceContext`) and lifecycle API (`vkn_ctx_*`) |
+| `cpp/vknumbers_context.cpp` | **New** | `VkInstance` creation, API 1.2/1.3/1.4 negotiation, physical device dedup/filtering, queue selection, `VkDevice` creation with non-duplicate pNext chains, memory/ReBAR/UMA probing, `vkDestroyDevice`/`vkDestroyInstance` |
 | [`scripts/patch_ggml_vulkan.py`](scripts/patch_ggml_vulkan.py) | **Update** | Replace 6 handle-getter hooks with `ggml_backend_vk_set_external_instance`, `ggml_backend_vk_init_external_device`, `ggml_backend_vk_release_device`, `ggml_backend_vk_reset_external_instance`; keep `get_raw_buffer` + `wrap_vma_buffer`; add patch anchor assertions |
-| [`cpp/vknumpy_ggml.h`](cpp/vknumpy_ggml.h) | **Update** | Add `VknDeviceSummary`, `vkn_device_count`, `vkn_list_device_info`, `vkn_get_device`, `vkn_set_device`, `vkn_vk_device_generation`, `vkn_vk_register_shutdown_hook` |
-| [`cpp/vknumpy_ggml.cpp`](cpp/vknumpy_ggml.cpp) | **Update** | Delegate instance/device init & teardown to `VknContext`; track `g_live_graphs`; implement 9-step `vkn_shutdown` and `vkn_set_device`; fix hardcoded device `0` memory/name queries |
-| [`cpp/vknumpy_vma.h`](cpp/vknumpy_vma.h) & [`cpp/vknumpy_vma.cpp`](cpp/vknumpy_vma.cpp) | **Update** | Initialize `VmaAllocator` directly from `VknDeviceContext` + `VknMemoryProfile` (zero `ggml` raw getters); pass `backend` only to `ggml_backend_vk_wrap_vma_buffer` |
-| [`cpp/vknumpy_caps.cpp`](cpp/vknumpy_caps.cpp) | **Update** | Query `VknContext` handles & `enabled_exts`/`enabled_feats` directly instead of calling `ggml` raw getters; report negotiated API version vs physical version |
-| [`cpp/vknumpy_vk_direct.cpp`](cpp/vknumpy_vk_direct.cpp) | **Update** | Use `VknContext`'s `VkDevice`, `VkQueue`, and shared `compute_submit_mutex` directly; add `vkn_direct_shutdown()` destroying all cached pipelines, shader modules, pools, and fences |
+| [`cpp/vknumbers_ggml.h`](cpp/vknumbers_ggml.h) | **Update** | Add `VknDeviceSummary`, `vkn_device_count`, `vkn_list_device_info`, `vkn_get_device`, `vkn_set_device`, `vkn_vk_device_generation`, `vkn_vk_register_shutdown_hook` |
+| [`cpp/vknumbers_ggml.cpp`](cpp/vknumbers_ggml.cpp) | **Update** | Delegate instance/device init & teardown to `VknContext`; track `g_live_graphs`; implement 9-step `vkn_shutdown` and `vkn_set_device`; fix hardcoded device `0` memory/name queries |
+| [`cpp/vknumbers_vma.h`](cpp/vknumbers_vma.h) & [`cpp/vknumbers_vma.cpp`](cpp/vknumbers_vma.cpp) | **Update** | Initialize `VmaAllocator` directly from `VknDeviceContext` + `VknMemoryProfile` (zero `ggml` raw getters); pass `backend` only to `ggml_backend_vk_wrap_vma_buffer` |
+| [`cpp/vknumbers_caps.cpp`](cpp/vknumbers_caps.cpp) | **Update** | Query `VknContext` handles & `enabled_exts`/`enabled_feats` directly instead of calling `ggml` raw getters; report negotiated API version vs physical version |
+| [`cpp/vknumbers_vk_direct.cpp`](cpp/vknumbers_vk_direct.cpp) | **Update** | Use `VknContext`'s `VkDevice`, `VkQueue`, and shared `compute_submit_mutex` directly; add `vkn_direct_shutdown()` destroying all cached pipelines, shader modules, pools, and fences |
 | [`cpp/vkshader.h`](cpp/vkshader.h) & [`cpp/vkshader.cpp`](cpp/vkshader.cpp) | **Update** | Add `vks_shutdown()` destroying all `Pipe`s, `bloom_blur_sets`, `desc_pool`, `cmd_pool`, `fence` and resetting `g_st.ready = false` |
 | [`cpp/vkspatial.h`](cpp/vkspatial.h) & [`cpp/vkspatial.cpp`](cpp/vkspatial.cpp) | **Update** | Add `vksp_shutdown()` destroying all `Pipe`s, `dynamic_pipes`, `desc_pool`, `cmd_pool`, `fence` and resetting `g_st.ready = false` |
-| [`packages/vknumpy/_backend.py`](packages/vknumpy/_backend.py) | **Update** | Bind `VknDeviceSummaryC` and new multi-GPU/generation C symbols; pre-switch hook cleanup |
-| [`packages/vknumpy/device.py`](packages/vknumpy/device.py) & [`packages/vknumpy/__init__.py`](packages/vknumpy/__init__.py) | **Update** | Expose `device_count()`, `list_devices()`, `current_device()`, `set_device(idx)` |
+| [`packages/vknumbers/_backend.py`](packages/vknumbers/_backend.py) | **Update** | Bind `VknDeviceSummaryC` and new multi-GPU/generation C symbols; pre-switch hook cleanup |
+| [`packages/vknumbers/device.py`](packages/vknumbers/device.py) & [`packages/vknumbers/__init__.py`](packages/vknumbers/__init__.py) | **Update** | Expose `device_count()`, `list_devices()`, `current_device()`, `set_device(idx)` |
 | [`packages/vkshader/_backend.py`](packages/vkshader/_backend.py) & [`packages/vkspatial/_backend.py`](packages/vkspatial/_backend.py) | **Update** | Register C++ shutdown hooks; re-init automatically when `vkn_vk_device_generation()` changes |
-| [`CMakeLists.txt`](CMakeLists.txt) | **Update** | Add `cpp/vknumpy_context.cpp` to `VKNUMPY_SOURCES` |
+| [`CMakeLists.txt`](CMakeLists.txt) | **Update** | Add `cpp/vknumbers_context.cpp` to `VKNUMPY_SOURCES` |
 | `tests/test_device_ownership.py` | **New** | Lifecycle, VVL clean teardown, device enumeration, `set_device` safety, and zero-copy interop tests |
 
 ---
@@ -563,10 +563,10 @@ Each milestone lands cleanly as an independent, testable PR without breaking exi
 
 | Milestone | Scope | Exit Criteria |
 |---|---|---|
-| **PR 1: `VknContext` Core & `ggml-vulkan` Injection** | Add `cpp/vknumpy_context.{h,cpp}`, update [`CMakeLists.txt`](CMakeLists.txt), update [`scripts/patch_ggml_vulkan.py`](scripts/patch_ggml_vulkan.py), migrate [`cpp/vknumpy_ggml.cpp`](cpp/vknumpy_ggml.cpp), [`cpp/vknumpy_vma.cpp`](cpp/vknumpy_vma.cpp), [`cpp/vknumpy_caps.cpp`](cpp/vknumpy_caps.cpp), and [`cpp/vknumpy_vk_direct.cpp`](cpp/vknumpy_vk_direct.cpp) away from the 6 removed `ggml` getters | Full 176+ pytest suite passes on Steam Deck (RADV) and CI Lavapipe with zero VVL errors |
+| **PR 1: `VknContext` Core & `ggml-vulkan` Injection** | Add `cpp/vknumbers_context.{h,cpp}`, update [`CMakeLists.txt`](CMakeLists.txt), update [`scripts/patch_ggml_vulkan.py`](scripts/patch_ggml_vulkan.py), migrate [`cpp/vknumbers_ggml.cpp`](cpp/vknumbers_ggml.cpp), [`cpp/vknumbers_vma.cpp`](cpp/vknumbers_vma.cpp), [`cpp/vknumbers_caps.cpp`](cpp/vknumbers_caps.cpp), and [`cpp/vknumbers_vk_direct.cpp`](cpp/vknumbers_vk_direct.cpp) away from the 6 removed `ggml` getters | Full 176+ pytest suite passes on Steam Deck (RADV) and CI Lavapipe with zero VVL errors |
 | **PR 2: Deterministic Teardown & Downstream Hooks** | Implement `vkn_direct_shutdown()`, `vks_shutdown()`, `vksp_shutdown()`, `g_live_graphs` tracking, unified `compute_submit_mutex`, and `vkn_vk_register_shutdown_hook` + `device_generation` tracking in [`vkshader`](packages/vkshader/_backend.py) & [`vkspatial`](packages/vkspatial/_backend.py) | Repeated `vkn_init()` -> compute (`ggml` + SPIR-V + `vkshader` + `vkspatial`) -> `vkn_shutdown()` loops pass with **zero** `VUID-*` leak errors under `VK_LAYER_KHRONOS_validation` |
-| **PR 3: Multi-GPU `list_devices` / `set_device` API** | Add `VknDeviceSummary`, `vkn_device_count`, `vkn_list_device_info`, `vkn_get_device`, `vkn_set_device`, and Python wrappers in [`packages/vknumpy/device.py`](packages/vknumpy/device.py) & [`packages/vknumpy/__init__.py`](packages/vknumpy/__init__.py); remove all hardcoded device `0` lookups | `list_devices()` works without creating logical devices; `set_device()` blocks with helpful error when live user buffers exist and succeeds cleanly after `empty_cache()` |
-| **PR 4+: Unblock [`VULKAN_TODO.md`](VULKAN_TODO.md) Phases 1–4** | Wire `VkPhysicalDeviceVulkan14Features`, push descriptors (`VK_KHR_push_descriptor`), persistent `VkPipelineCache`, 256B push constants, `VK_KHR_synchronization2` + timeline semaphores, FP8/BF16/atomic float, cooperative vector, and `VK_EXT_descriptor_heap` directly in `VknContext` + `vknumpy_vk_direct.cpp` | Zero additional patches required in `third_party/llama.cpp` |
+| **PR 3: Multi-GPU `list_devices` / `set_device` API** | Add `VknDeviceSummary`, `vkn_device_count`, `vkn_list_device_info`, `vkn_get_device`, `vkn_set_device`, and Python wrappers in [`packages/vknumbers/device.py`](packages/vknumbers/device.py) & [`packages/vknumbers/__init__.py`](packages/vknumbers/__init__.py); remove all hardcoded device `0` lookups | `list_devices()` works without creating logical devices; `set_device()` blocks with helpful error when live user buffers exist and succeeds cleanly after `empty_cache()` |
+| **PR 4+: Unblock [`VULKAN_TODO.md`](VULKAN_TODO.md) Phases 1–4** | Wire `VkPhysicalDeviceVulkan14Features`, push descriptors (`VK_KHR_push_descriptor`), persistent `VkPipelineCache`, 256B push constants, `VK_KHR_synchronization2` + timeline semaphores, FP8/BF16/atomic float, cooperative vector, and `VK_EXT_descriptor_heap` directly in `VknContext` + `vknumbers_vk_direct.cpp` | Zero additional patches required in `third_party/llama.cpp` |
 
 ---
 
@@ -578,19 +578,19 @@ Each milestone lands cleanly as an independent, testable PR without breaking exi
 |---|---|
 | **GitHub Actions Linux CI (Mesa Lavapipe + `VK_LAYER_KHRONOS_validation`)** | Vulkan 1.4 instance/device path, strict `pNext` chain conformance (`VUID-*` zero-error check in [`tests/conftest.py`](tests/conftest.py)), clean `vkDestroyDevice` / `vkDestroyInstance` teardown |
 | **Steam Deck (AMD RADV UMA, Linux)** | Non-graphics compute queue selection, UMA + ReBAR allocation flags, VMA suballocation, `ggml` + `@vnp.kernel` + `vkshader` + `vkspatial` shared-queue sync |
-| **NVIDIA dGPU (Linux / Colab / Windows MSVC)** | `VK_KHR_cooperative_matrix`, `VK_NV_cooperative_matrix2`, shared `compute_submit_mutex` serialization across `ggml-vulkan` and `vknumpy_vk_direct` |
+| **NVIDIA dGPU (Linux / Colab / Windows MSVC)** | `VK_KHR_cooperative_matrix`, `VK_NV_cooperative_matrix2`, shared `compute_submit_mutex` serialization across `ggml-vulkan` and `vknumbers_vk_direct` |
 | **macOS / Apple Silicon (MoltenVK)** | Vulkan 1.2/1.3 runtime fallback, `VK_KHR_portability_enumeration`, skipping UUID dedup for MoltenVK physical devices, optional 1.4 feature gating |
 
 ### Required Automated Test Cases (`tests/test_device_ownership.py`)
 
-1. **Idempotent Shutdown / Re-Init Under VVL:** Call `vkn_init()`, run `vnp.matmul` (`ggml-vulkan`), `@vnp.kernel` (`vknumpy_vk_direct`), `vks.shade_rgba_gpu` (`vkshader`), and `vksp.morton_2d_gpu` (`vkspatial`), call `vkn_shutdown()`, and repeat 3 times; assert 0 validation errors on stderr.
+1. **Idempotent Shutdown / Re-Init Under VVL:** Call `vkn_init()`, run `vnp.matmul` (`ggml-vulkan`), `@vnp.kernel` (`vknumbers_vk_direct`), `vks.shade_rgba_gpu` (`vkshader`), and `vksp.morton_2d_gpu` (`vkspatial`), call `vkn_shutdown()`, and repeat 3 times; assert 0 validation errors on stderr.
 2. **Instance-Only Device Listing:** Query `vnp.device_count()` and `vnp.list_devices()` and verify accurate memory/driver/UMA/ReBAR metadata without breaking active allocations.
 3. **Device Switch Guard & Auto-Reinit:** Allocate a tensor -> assert `vnp.set_device(...)` raises cleanly with live buffer guidance (or switches cleanly when `device_count() > 1` after `del` + `empty_cache()`) and verify `vkshader`/`vkspatial` reinitialize when `vkn_vk_device_generation()` advances.
 4. **Upstream Sync Check:** Re-run `pixi run setup` / `pixi run update-deps` and verify [`scripts/patch_ggml_vulkan.py`](scripts/patch_ggml_vulkan.py) applies idempotently and fails fast if upstream `llama.cpp` moves an anchor.
 
 ### Top Pitfalls to Avoid
 
-- **Duplicate `pNext` Structs on Vulkan 1.3 / 1.4:** Always guard `Vulkan13Features`/`Properties` vs `KHR`/`EXT` and `Vulkan14Features`/`Properties` vs `KHR`/`EXT` mutually exclusively, matching the pattern established in [`cpp/vknumpy_caps.cpp`](cpp/vknumpy_caps.cpp#L419-L510).
+- **Duplicate `pNext` Structs on Vulkan 1.3 / 1.4:** Always guard `Vulkan13Features`/`Properties` vs `KHR`/`EXT` and `Vulkan14Features`/`Properties` vs `KHR`/`EXT` mutually exclusively, matching the pattern established in [`cpp/vknumbers_caps.cpp`](cpp/vknumbers_caps.cpp#L419-L510).
 - **Assumed Feature Enablement in `ggml-vulkan`:** `ggml_backend_vk_init_external_device()` must check `desc->enabled_extensions` / `desc->enabled_features2_pnext` rather than calling `vkGetPhysicalDeviceFeatures2()` independently and assuming a supported feature was actually enabled on `VkDevice`.
 - **Uninitialized `vk_instance.devices[idx]` Release:** Never call `vkDestroyDevice()` before `ggml_backend_vk_release_device(idx)` has dropped `ggml-vulkan`'s `std::shared_ptr<vk_device_struct>` and destroyed all `ggml` pipelines/fences/pools.
 - **Global Vulkan-Hpp Device Dispatcher Overwrite:** Never call `VULKAN_HPP_DEFAULT_DISPATCHER.init(device)` globally; keep it at `vk_instance.instance` scope and resolve per-device PFNs in `VknDeviceDispatch`.

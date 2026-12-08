@@ -15,7 +15,7 @@ from __future__ import annotations
 import heapq
 from typing import Any, List, Optional, Tuple
 import numpy as np
-import vknumpy as vnp
+import vknumbers as vnp
 
 from ._hist_gpu import build_node_histograms, prebin_features
 from ._utils import to_gpu_1d, to_gpu_2d

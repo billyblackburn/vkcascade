@@ -1,4 +1,4 @@
-"""vktorch: PyTorch-style Vulkan GPU deep learning & autograd built on vknumpy."""
+"""vktorch: PyTorch-style Vulkan GPU deep learning & autograd built on vknumbers."""
 
 from . import data, functional as F, nn, optim
 from .compile import CompiledModule, compile

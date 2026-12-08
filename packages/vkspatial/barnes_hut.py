@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import numpy as _np
-import vknumpy as vnp
+import vknumbers as vnp
 
 from ._backend import barnes_hut_step_gpu
 

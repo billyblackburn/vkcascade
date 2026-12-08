@@ -1,8 +1,8 @@
-"""Tests for Philox-4x32-10 Vulkan GPU PRNG (vknumpy.random)."""
+"""Tests for Philox-4x32-10 Vulkan GPU PRNG (vknumbers.random)."""
 
 import numpy as np
 import pytest
-import vknumpy as vnp
+import vknumbers as vnp
 
 
 def test_philox_zero_pcie_uploads_and_determinism():

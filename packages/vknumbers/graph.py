@@ -1,4 +1,4 @@
-"""vknumpy.graph: Persistent multi-op ggml_cgraph builder & replay engine (llama.cpp / CUDA-Graph style).
+"""vknumbers.graph: Persistent multi-op ggml_cgraph builder & replay engine (llama.cpp / CUDA-Graph style).
 
 Records a multi-layer chain of ``matmul``, ``add``/``sub``/``mul``/``div``, activations
 (``relu``, ``gelu``, ``silu``, ``tanh``, ``sigmoid``), ``layer_norm``, ``rms_norm``, and

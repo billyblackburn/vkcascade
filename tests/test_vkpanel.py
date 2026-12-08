@@ -1,4 +1,4 @@
-import vkpandas as vpd
+import vkdataframes as vpd
 import vkpanel as pn
 
 

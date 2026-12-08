@@ -2,7 +2,7 @@
 
 - ``cg``       : (Preconditioned) Conjugate Gradient for SPD systems
 - ``bicgstab`` : BiCGSTAB for general non-symmetric systems
-- ``spsolve``  : direct GPU LU (via ``vknumpy.linalg``) for n <= 4096, otherwise
+- ``spsolve``  : direct GPU LU (via ``vknumbers.linalg``) for n <= 4096, otherwise
                  Jacobi-preconditioned BiCGSTAB to tight tolerance
 - ``norm``     : Frobenius / 1 / inf norms
 
@@ -22,9 +22,9 @@ from typing import Any, Callable, Optional, Tuple, Union
 
 import numpy as _np
 
-import vknumpy as vnp
-from vknumpy.cub import _WG, _launch
-from vknumpy.ndarray import ndarray
+import vknumbers as vnp
+from vknumbers.cub import _WG, _launch
+from vknumbers.ndarray import ndarray
 
 __all__ = ["cg", "bicgstab", "spsolve", "norm", "jacobi_preconditioner"]
 
@@ -383,7 +383,7 @@ def spsolve(A: Any, b: Any, *, dense_threshold: int = 4096, rtol: float = 1e-6) 
     """Solve ``A x = b`` on GPU.
 
     ``n <= dense_threshold``: densify in VRAM and use the blocked GPU LU from
-    ``vknumpy.linalg.solve`` (exact direct solve). Larger systems use
+    ``vknumbers.linalg.solve`` (exact direct solve). Larger systems use
     Jacobi-preconditioned BiCGSTAB (falls back to CG if BiCGSTAB breaks down).
     """
     from . import issparse

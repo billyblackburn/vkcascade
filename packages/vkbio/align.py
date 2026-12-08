@@ -14,9 +14,9 @@ from typing import Tuple, Union
 
 import numpy as _np
 
-import vknumpy as vnp
-from vknumpy.cub import _WG, _launch
-from vknumpy.ndarray import ndarray
+import vknumbers as vnp
+from vknumbers.cub import _WG, _launch
+from vknumbers.ndarray import ndarray
 
 from .seq import INT_TO_BASE, encode_dna
 

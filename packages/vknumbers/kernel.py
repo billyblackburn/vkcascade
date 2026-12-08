@@ -1,4 +1,4 @@
-"""vknumpy.kernel: Python-syntax Vulkan GPU compute kernels via AST -> GLSL 450 -> SPIR-V."""
+"""vknumbers.kernel: Python-syntax Vulkan GPU compute kernels via AST -> GLSL 450 -> SPIR-V."""
 
 from __future__ import annotations
 
@@ -1270,7 +1270,7 @@ def _spv_cache_dir() -> Optional[Path]:
     env = os.environ.get("VKNUMPY_SPV_CACHE_DIR")
     if env == "":
         return None
-    base = Path(env) if env else (Path.home() / ".cache" / "vknumpy" / "spv")
+    base = Path(env) if env else (Path.home() / ".cache" / "vknumbers" / "spv")
     try:
         base.mkdir(parents=True, exist_ok=True)
         return base
@@ -1955,7 +1955,7 @@ class VulkanKernel:
         return _launch
 
     def _resolve_ad_args(self, args: Tuple[Any, ...]):
-        import vknumpy as _vnp
+        import vknumbers as _vnp
 
         if not self.autodiff:
             raise RuntimeError(f"@vnp.kernel {self.name!r} was not compiled with autodiff=True")
@@ -1980,7 +1980,7 @@ class VulkanKernel:
 
     def forward(self, *args):
         """Allocate output and execute forward pass for an ``autodiff=True`` kernel."""
-        import vknumpy as _vnp
+        import vknumbers as _vnp
         from ._backend import dispatch_spv_gpu
         from ._kernel_slang import pack_push_constants
 
@@ -2006,7 +2006,7 @@ class VulkanKernel:
 
     def grad(self, *args, grad_out: Any = None):
         """Compute reverse-mode input gradients via Slang ``bwd_diff`` for ``autodiff=True``."""
-        import vknumpy as _vnp
+        import vknumbers as _vnp
         from ._backend import dispatch_spv_gpu
         from ._kernel_slang import pack_push_constants
 

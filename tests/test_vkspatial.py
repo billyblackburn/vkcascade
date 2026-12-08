@@ -1,6 +1,6 @@
 import numpy as np
-import vknumpy as vnp
-import vkpandas as vpd
+import vknumbers as vnp
+import vkdataframes as vpd
 import vkspatial as vksp
 
 

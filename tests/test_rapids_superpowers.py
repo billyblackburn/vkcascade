@@ -5,7 +5,7 @@ from __future__ import annotations
 import numpy as np
 
 import vklearn as vkl
-import vknumpy as vnp
+import vknumbers as vnp
 import vkvec
 
 

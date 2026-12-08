@@ -82,7 +82,7 @@ class Button(_WidgetBase):
 
 
 def dataframe_to_html(df: Any, max_rows: int = 15) -> str:
-    """Render a vkpandas.DataFrame (or dict) as a sleek dark-themed HTML table."""
+    """Render a vkdataframes.DataFrame (or dict) as a sleek dark-themed HTML table."""
     if hasattr(df, "head") and hasattr(df, "columns"):
         n_total = len(df)
         sub = df.head(max_rows)
@@ -116,7 +116,7 @@ def dataframe_to_html(df: Any, max_rows: int = 15) -> str:
 
 
 class DataTable(_WidgetBase):
-    """Dark-themed interactive table widget for vkpandas DataFrames."""
+    """Dark-themed interactive table widget for vkdataframes DataFrames."""
 
     def __init__(self, df: Any = None, max_rows: int = 15) -> None:
         self.max_rows = int(max_rows)

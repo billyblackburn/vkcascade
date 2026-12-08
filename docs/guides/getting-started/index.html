@@ -130,21 +130,21 @@ pixi run lab</code></pre>
             <span>Flat C Core</span>
             <span class="arch-col-tag">~6,300 lines</span>
           </div>
-          <p><code>libvknumpy</code>, <code>libvkshader</code>, and <code>libvkspatial</code> handle Vulkan device setup, AMD VMA suballocation, and <code>vkn_dispatch_spv</code> across a plain C ABI.</p>
+          <p><code>libvknumbers</code>, <code>libvkshader</code>, and <code>libvkspatial</code> handle Vulkan device setup, AMD VMA suballocation, and <code>vkn_dispatch_spv</code> across a plain C ABI.</p>
         </div>
         <div class="arch-col" style="--col-accent:var(--dom-vector);">
           <div class="arch-col-head">
             <span>Python + SPIR-V Layers</span>
             <span class="arch-col-tag">0 C++ changes</span>
           </div>
-          <p>Packages such as <code>vkpandas</code>, <code>vksparse</code>, <code>vkgraph</code>, <code>vktorch</code>, <code>vkbio</code>, and <code>vkquantum</code> run as Python modules over <code>@vnp.kernel</code> shaders compiled to SPIR-V through GLSL or Slang.</p>
+          <p>Packages such as <code>vkdataframes</code>, <code>vksparse</code>, <code>vkgraph</code>, <code>vktorch</code>, <code>vkbio</code>, and <code>vkquantum</code> run as Python modules over <code>@vnp.kernel</code> shaders compiled to SPIR-V through GLSL or Slang.</p>
         </div>
         <div class="arch-col" style="--col-accent:var(--dom-graph);">
           <div class="arch-col-head">
             <span>Zero-Copy VRAM Buffers</span>
             <span class="arch-col-tag">shared VkBuffer</span>
           </div>
-          <p>Every package operates directly on the same <code>vknumpy</code> <code>VkBuffer</code> handles in device memory, avoiding host transfers and cross-extension wrapper conversions.</p>
+          <p>Every package operates directly on the same <code>vknumbers</code> <code>VkBuffer</code> handles in device memory, avoiding host transfers and cross-extension wrapper conversions.</p>
         </div>
       </div>
     </section>

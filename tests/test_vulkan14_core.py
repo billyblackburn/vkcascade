@@ -1,5 +1,5 @@
 """Comprehensive tests for all 5 Vulkan 1.4 Core Compute Features:
-- VK_KHR_shader_subgroup_rotate (+ clustered) in vknumpy.cub & vktime FFT
+- VK_KHR_shader_subgroup_rotate (+ clustered) in vknumbers.cub & vktime FFT
 - VK_KHR_shader_float_controls2 & VK_KHR_shader_expect_assume across fuse, @vnp.kernel, and SlangKernel
 - VK_KHR_global_priority query, selection, and fallback
 - VK_EXT_pipeline_robustness (bounds / off / default modes)
@@ -18,13 +18,13 @@ import sys
 
 import numpy as np
 import pytest
-import vknumpy as vnp
+import vknumbers as vnp
 import vkshader as vks
 import vktime
-from vknumpy import assume, cub, expect, global_id_x
-from vknumpy._backend import dispatch_spv_gpu, spv_runtime_info
-from vknumpy._spirv_rewrite import apply_float_controls2, has_expect_assume, has_float_controls2
-from vknumpy.kernel import _compile_glsl_to_spirv, resolve_spirv_target_env
+from vknumbers import assume, cub, expect, global_id_x
+from vknumbers._backend import dispatch_spv_gpu, spv_runtime_info
+from vknumbers._spirv_rewrite import apply_float_controls2, has_expect_assume, has_float_controls2
+from vknumbers.kernel import _compile_glsl_to_spirv, resolve_spirv_target_env
 
 _REPO_ROOT = Path(__file__).resolve().parent.parent
 _PACKAGES_DIR = _REPO_ROOT / "packages"
@@ -99,9 +99,9 @@ def test_subgroup_rotate_cub_scan_and_disable_fallback():
 
     # Subprocess fallback when VKCASCADE_DISABLE_SUBGROUP_ROTATE=1
     code = """
-import numpy as np, vknumpy as vnp
-from vknumpy import cub
-from vknumpy._backend import spv_runtime_info
+import numpy as np, vknumbers as vnp
+from vknumbers import cub
+from vknumbers._backend import spv_runtime_info
 
 assert spv_runtime_info()["subgroup_rotate_active"] is False
 assert cub.uses_subgroup_rotate() is False
@@ -160,7 +160,7 @@ def test_subgroup_rotate_clustered_vktime_fft_and_periodogram():
     # Subprocess fallback when VKCASCADE_DISABLE_SUBGROUP_ROTATE=1
     code = """
 import numpy as np, vktime
-from vknumpy._backend import spv_runtime_info
+from vknumbers._backend import spv_runtime_info
 
 assert spv_runtime_info()["subgroup_rotate_clustered_active"] is False
 assert vktime.fft_uses_subgroup_rotate() is False
@@ -281,9 +281,9 @@ void fcSlang(uint3 tid : SV_DispatchThreadID) {
 
     # 5. Subprocess fallback with VKCASCADE_DISABLE_FLOAT_CONTROLS2=1 + VKCASCADE_DISABLE_EXPECT_ASSUME=1
     code = """
-import numpy as np, vknumpy as vnp
-from vknumpy import assume, expect, global_id_x
-from vknumpy._backend import spv_runtime_info
+import numpy as np, vknumbers as vnp
+from vknumbers import assume, expect, global_id_x
+from vknumbers._backend import spv_runtime_info
 
 rt = spv_runtime_info()
 assert rt["float_controls2_active"] is False
@@ -329,8 +329,8 @@ def test_global_priority_query_and_selection_subprocesses():
 
     for req in ("low", "medium", "high"):
         code = f"""
-import numpy as np, vknumpy as vnp
-from vknumpy._backend import spv_runtime_info
+import numpy as np, vknumbers as vnp
+from vknumbers._backend import spv_runtime_info
 
 info = spv_runtime_info()
 sup = info["supported_global_priorities"]
@@ -434,8 +434,8 @@ void robMain(uint3 tid : SV_DispatchThreadID) {
     # Subprocess with VKCASCADE_PIPELINE_ROBUSTNESS=bounds + VKCASCADE_DISABLE_PIPELINE_ROBUSTNESS=1
     proc_env = _run_subprocess(
         """
-import numpy as np, vknumpy as vnp
-from vknumpy._backend import spv_runtime_info
+import numpy as np, vknumbers as vnp
+from vknumbers._backend import spv_runtime_info
 
 with vnp.fuse():
     z = vnp.ones((64,), dtype=np.float32) + 2.0
@@ -452,8 +452,8 @@ print("PR_ENV_OK")
 
     proc_dis = _run_subprocess(
         """
-import numpy as np, vknumpy as vnp
-from vknumpy._backend import spv_runtime_info
+import numpy as np, vknumbers as vnp
+from vknumbers._backend import spv_runtime_info
 
 assert spv_runtime_info()["pipeline_robustness_active"] is False
 with vnp.fuse(robustness="bounds"):
@@ -515,8 +515,8 @@ def test_vkshader_host_image_copy_pipeline_and_fallback():
     # Subprocess with VKCASCADE_DISABLE_HOST_IMAGE_COPY=1
     proc = _run_subprocess(
         """
-import numpy as np, vknumpy as vnp, vkshader as vks
-from vknumpy._backend import spv_runtime_info
+import numpy as np, vknumbers as vnp, vkshader as vks
+from vknumbers._backend import spv_runtime_info
 
 assert spv_runtime_info()["host_image_copy_active"] is False
 assert vks.image_io_info()["host_image_copy_active"] is False

@@ -5,7 +5,7 @@ from __future__ import annotations
 from typing import Callable, List, Optional
 
 import numpy as _np
-import vknumpy as vnp
+import vknumbers as vnp
 
 from ._common import GPUAdam, init_embedding, umap_fuzzy_weights
 from .knn import _to_f32_2d, knn_search, symmetrize_knn_table

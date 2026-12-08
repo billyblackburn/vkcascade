@@ -6,8 +6,8 @@ import sys
 from pathlib import Path
 
 import numpy as np
-import vknumpy as vnp
-from vknumpy._backend import lib, spv_runtime_info
+import vknumbers as vnp
+from vknumbers._backend import lib, spv_runtime_info
 
 
 def test_async_spv_batching_chain_and_auto_flush():
@@ -158,9 +158,9 @@ def test_inline_shader_modules_and_persistent_pipeline_cache_roundtrip(tmp_path)
 import json
 import os
 import numpy as np
-import vknumpy as vnp
-from vknumpy import global_id_x
-from vknumpy._backend import spv_runtime_info
+import vknumbers as vnp
+from vknumbers import global_id_x
+from vknumbers._backend import spv_runtime_info
 
 @vnp.kernel(local_size=(64, 1, 1))
 def k_scale2(out, inp, n: int):
@@ -219,8 +219,8 @@ def test_legacy_pool_and_shader_module_fallback_subprocess(tmp_path):
     script.write_text(
         """
 import numpy as np
-import vknumpy as vnp
-from vknumpy._backend import lib, spv_runtime_info
+import vknumbers as vnp
+from vknumbers._backend import lib, spv_runtime_info
 
 rt0 = spv_runtime_info()
 assert rt0["push_descriptor_active"] is False

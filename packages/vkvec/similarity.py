@@ -5,7 +5,7 @@ from __future__ import annotations
 from typing import Any, List
 
 import numpy as np
-import vknumpy as vnp
+import vknumbers as vnp
 
 
 def _to_gpu_2d(x: Any) -> vnp.ndarray:

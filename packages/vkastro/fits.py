@@ -1,4 +1,4 @@
-"""Lightweight zero-dependency FITS image reader directly into vknumpy GPU arrays."""
+"""Lightweight zero-dependency FITS image reader directly into vknumbers GPU arrays."""
 
 from __future__ import annotations
 
@@ -6,7 +6,7 @@ from pathlib import Path
 from typing import Any, Dict, Tuple, Union
 
 import numpy as np
-import vknumpy as vnp
+import vknumbers as vnp
 
 _BITPIX_DTYPE = {
     8: ">u1",
@@ -18,7 +18,7 @@ _BITPIX_DTYPE = {
 
 
 def read_fits(path: Union[str, Path]) -> Tuple[vnp.ndarray, Dict[str, Any]]:
-    """Read the primary HDU image from a FITS file directly into a float32 vknumpy GPU array."""
+    """Read the primary HDU image from a FITS file directly into a float32 vknumbers GPU array."""
     raw = Path(path).read_bytes()
     header: Dict[str, Any] = {}
     pos = 0

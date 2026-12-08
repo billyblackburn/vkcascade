@@ -1,4 +1,4 @@
-"""Core GPU-backed ndarray class for vknumpy."""
+"""Core GPU-backed ndarray class for vknumbers."""
 
 from __future__ import annotations
 

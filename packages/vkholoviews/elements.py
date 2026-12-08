@@ -1,11 +1,11 @@
-"""Declarative HoloViews-style Elements backed by Vulkan GPU data (vkpandas / vknumpy)."""
+"""Declarative HoloViews-style Elements backed by Vulkan GPU data (vkdataframes / vknumbers)."""
 
 from __future__ import annotations
 
 from typing import Any, Optional, Sequence, Tuple, Union
 
 import numpy as np
-import vknumpy as vnp
+import vknumbers as vnp
 
 from .core import Element
 
@@ -73,7 +73,7 @@ class Path(Element):
 
 
 class Histogram(Element):
-    """1D GPU-accelerated Histogram Element computed via vknumpy.bincount."""
+    """1D GPU-accelerated Histogram Element computed via vknumbers.bincount."""
 
     def __init__(
         self,
@@ -111,7 +111,7 @@ class Histogram(Element):
 
 
 class Bars(Element):
-    """Vertical bar chart Element (ideal for vkpandas groupby outputs)."""
+    """Vertical bar chart Element (ideal for vkdataframes groupby outputs)."""
 
     def __init__(
         self,

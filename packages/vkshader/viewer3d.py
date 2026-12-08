@@ -9,7 +9,7 @@ from typing import Any, Callable, Dict, Optional, Tuple
 import anywidget
 import numpy as np
 import traitlets
-import vknumpy as vnp
+import vknumbers as vnp
 
 from ._backend import download_rgba_gpu, render_3d_gpu
 from .basemap import get_esri_mosaic_gpu

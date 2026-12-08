@@ -1,5 +1,5 @@
 import numpy as np
-import vknumpy as vnp
+import vknumbers as vnp
 import vkshader as vks
 
 

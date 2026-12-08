@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Any, Optional, Tuple
 import numpy as np
-import vknumpy as vnp
+import vknumbers as vnp
 
 from ._utils import to_gpu_1d, to_gpu_2d
 from .metrics import accuracy_score, r2_score

@@ -1,16 +1,16 @@
-"""vkpandas.accel: Zero-code-change Vulkan GPU accelerator for pandas (like cudf.pandas).
+"""vkdataframes.accel: Zero-code-change Vulkan GPU accelerator for pandas (like cudf.pandas).
 
 Usage::
 
-    import vkpandas.accel
-    vkpandas.accel.install()
+    import vkdataframes.accel
+    vkdataframes.accel.install()
 
     import pandas as pd          # Transparently accelerated on Vulkan GPU!
     df = pd.DataFrame({"a": [1, 2, 3], "b": [4, 5, 6]})
 
 In Jupyter notebooks::
 
-    %load_ext vkpandas.accel
+    %load_ext vkdataframes.accel
 """
 
 from __future__ import annotations
@@ -25,7 +25,7 @@ import types
 from contextlib import contextmanager
 from typing import Any, Iterator
 
-import vkpandas as _vpd
+import vkdataframes as _vpd
 
 
 class _AccelStats:
@@ -113,7 +113,7 @@ def _build_proxy_module(real_pd: types.ModuleType | None) -> types.ModuleType:
     mod.__package__ = "pandas"
     mod.__path__ = []
     mod.__vkcascade_accel__ = True
-    mod.__version__ = getattr(real_pd, "__version__", f"{_vpd.__version__}+vkpandas")
+    mod.__version__ = getattr(real_pd, "__version__", f"{_vpd.__version__}+vkdataframes")
 
     gpu_exports = {
         "DataFrame": _vpd.DataFrame,
@@ -142,7 +142,7 @@ def _build_proxy_module(real_pd: types.ModuleType | None) -> types.ModuleType:
                     return _from_real_pandas(val(*c_args, **c_kwargs))
                 return _cpu_only
             return val
-        raise AttributeError(f"module 'pandas' (vkpandas.accel) has no attribute {attr!r}")
+        raise AttributeError(f"module 'pandas' (vkdataframes.accel) has no attribute {attr!r}")
 
     mod.__getattr__ = _module_getattr  # type: ignore[method-assign]
     return mod
@@ -224,7 +224,7 @@ def install() -> None:
 
 
 def uninstall() -> None:
-    """Deactivate vkpandas.accel and restore the original pandas module state."""
+    """Deactivate vkdataframes.accel and restore the original pandas module state."""
     global _installed, _meta_finder, _proxy_module
     if not _installed:
         return
@@ -240,17 +240,17 @@ def uninstall() -> None:
 
 
 def is_installed() -> bool:
-    """Return True if vkpandas.accel is currently intercepting ``import pandas``."""
+    """Return True if vkdataframes.accel is currently intercepting ``import pandas``."""
     return _installed
 
 
 def stats() -> dict[str, Any]:
-    """Return GPU vs. CPU fallback call counts recorded by vkpandas.accel."""
+    """Return GPU vs. CPU fallback call counts recorded by vkdataframes.accel."""
     return _stats.snapshot()
 
 
 def reset_stats() -> None:
-    """Reset vkpandas.accel GPU/CPU call counters."""
+    """Reset vkdataframes.accel GPU/CPU call counters."""
     _stats.reset()
 
 
@@ -277,18 +277,18 @@ def profile(*, verbose: bool = True) -> Iterator[dict[str, Any]]:
         if verbose:
             total = max(1, gpu_n + cpu_n)
             print(
-                f"[vkpandas.accel] GPU calls: {gpu_n} ({gpu_n / total:.0%}) | "
+                f"[vkdataframes.accel] GPU calls: {gpu_n} ({gpu_n / total:.0%}) | "
                 f"CPU fallbacks: {cpu_n} | {elapsed_ms:.2f} ms"
             )
 
 
 def load_ipython_extension(ipython: Any = None) -> None:
-    """Enable ``%load_ext vkpandas.accel`` in Jupyter notebooks."""
+    """Enable ``%load_ext vkdataframes.accel`` in Jupyter notebooks."""
     install()
 
 
 def unload_ipython_extension(ipython: Any = None) -> None:
-    """Enable ``%unload_ext vkpandas.accel`` in Jupyter notebooks."""
+    """Enable ``%unload_ext vkdataframes.accel`` in Jupyter notebooks."""
     uninstall()
 
 

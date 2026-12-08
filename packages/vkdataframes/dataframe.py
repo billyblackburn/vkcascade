@@ -1,11 +1,11 @@
-"""GPU-backed columnar DataFrame and GroupBy for vkpandas."""
+"""GPU-backed columnar DataFrame and GroupBy for vkdataframes."""
 
 from __future__ import annotations
 
 from typing import Any, Dict, Iterable, List, Optional, Sequence, Tuple, Union
 import html as _html
 import numpy as _np
-import vknumpy as vnp
+import vknumbers as vnp
 
 from .series import Series
 
@@ -23,7 +23,7 @@ class _SummaryTable(str):
 
 
 class GroupBy:
-    """GPU-accelerated GroupBy over a vkpandas DataFrame using vknumpy.groupby_agg."""
+    """GPU-accelerated GroupBy over a vkdataframes DataFrame using vknumbers.groupby_agg."""
 
     def __init__(self, df: "DataFrame", by: str) -> None:
         if by not in df._columns:
@@ -89,7 +89,7 @@ class GroupBy:
 
 
 class DataFrame:
-    """Columnar Vulkan GPU DataFrame built on top of vknumpy."""
+    """Columnar Vulkan GPU DataFrame built on top of vknumbers."""
 
     def __init__(self, data: Optional[Dict[str, Any]] = None) -> None:
         self._columns: Dict[str, Series] = {}
@@ -263,7 +263,7 @@ class DataFrame:
         """Hand off GPU edge columns zero-copy to a ``vksparse.csr_matrix``."""
         import vksparse
 
-        return vksparse.from_vkpandas(
+        return vksparse.from_vkdataframes(
             self,
             src=src,
             dst=dst,
@@ -292,7 +292,7 @@ class DataFrame:
         """Build a GPU ``vkgraph.Graph`` zero-copy from this edge DataFrame."""
         import vkgraph
 
-        return vkgraph.Graph.from_vkpandas(
+        return vkgraph.Graph.from_vkdataframes(
             self,
             src_col=src_col,
             dst_col=dst_col,
@@ -315,7 +315,7 @@ class DataFrame:
         how: str = "inner",
         suffixes: Tuple[str, str] = ("_x", "_y"),
     ) -> "DataFrame":
-        """GPU inner join using vknumpy.merge_indices (right key must be unique)."""
+        """GPU inner join using vknumbers.merge_indices (right key must be unique)."""
         if how != "inner":
             raise NotImplementedError(f"how={how!r} not yet implemented; currently supports how='inner'")
         lk_name = on if on is not None else left_on
@@ -357,7 +357,7 @@ class DataFrame:
         """Return a GPU-computed summary table (prints cleanly in terminals & renders as a spreadsheet in Jupyter)."""
         n_rows, n_cols = self.shape
         col_w = max((len(c) for c in self._columns), default=8)
-        lines = [f"vkpandas.DataFrame ({n_rows:,} rows x {n_cols} columns)"]
+        lines = [f"vkdataframes.DataFrame ({n_rows:,} rows x {n_cols} columns)"]
         html_rows: List[str] = []
 
         for name, s in self._columns.items():
@@ -404,7 +404,7 @@ class DataFrame:
         table_html = (
             f"<div style='overflow-x:auto;'>"
             f"<div style='font-size:12px;opacity:0.8;margin-bottom:4px;'>"
-            f"<strong>vkpandas.DataFrame</strong> &middot; {n_rows:,} rows &times; {n_cols} columns (Vulkan GPU)</div>"
+            f"<strong>vkdataframes.DataFrame</strong> &middot; {n_rows:,} rows &times; {n_cols} columns (Vulkan GPU)</div>"
             f"<table style='border-collapse:collapse;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px;'>"
             f"<thead><tr style='border-bottom:2px solid #ff7edb;'>"
             f"<th style='text-align:left;padding:6px 10px;'>Column</th>"

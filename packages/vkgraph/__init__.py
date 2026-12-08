@@ -6,7 +6,7 @@ from .graph import (
     bfs,
     connected_components,
     from_csr,
-    from_vkpandas,
+    from_vkdataframes,
     louvain,
     pagerank,
     sssp,
@@ -16,7 +16,7 @@ from .viz import render_graph, spring_layout
 
 __all__ = [
     "Graph",
-    "from_vkpandas",
+    "from_vkdataframes",
     "from_csr",
     "pagerank",
     "bfs",

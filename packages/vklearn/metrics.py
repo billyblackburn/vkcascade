@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Any, Optional
 import numpy as np
-import vknumpy as vnp
+import vknumbers as vnp
 
 from ._utils import to_gpu_1d
 
@@ -51,7 +51,7 @@ def accuracy_score(y_true: Any, y_pred: Any) -> float:
 
 
 def confusion_matrix(y_true: Any, y_pred: Any, num_classes: Optional[int] = None) -> vnp.ndarray:
-    """Compute (K, K) confusion matrix on GPU via zero-copy O(N) vknumpy.bincount."""
+    """Compute (K, K) confusion matrix on GPU via zero-copy O(N) vknumbers.bincount."""
     yt = to_gpu_1d(y_true, np.int32)
     yp = to_gpu_1d(y_pred, np.int32)
     if num_classes is None:

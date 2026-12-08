@@ -12,7 +12,7 @@ from .widgets import _WidgetBase, dataframe_to_html
 
 
 def _obj_to_html(obj: Any) -> str:
-    """Convert any vkcascade object (vkholoviews, vkshader, PIL.Image, vkpandas.DataFrame, str) to HTML."""
+    """Convert any vkcascade object (vkholoviews, vkshader, PIL.Image, vkdataframes.DataFrame, str) to HTML."""
     if obj is None:
         return ""
     if isinstance(obj, str):

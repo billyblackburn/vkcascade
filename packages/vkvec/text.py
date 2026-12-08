@@ -7,7 +7,7 @@ from collections import Counter
 from typing import Dict, Iterable, List, Optional, Sequence, Set
 
 import numpy as np
-import vknumpy as vnp
+import vknumbers as vnp
 
 from .similarity import normalize
 

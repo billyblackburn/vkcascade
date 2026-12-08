@@ -1,4 +1,4 @@
-"""Zero-copy Vulkan bridge from libvkshader.so to vknumpy's VkDevice and VkBuffers."""
+"""Zero-copy Vulkan bridge from libvkshader.so to vknumbers's VkDevice and VkBuffers."""
 
 from __future__ import annotations
 
@@ -10,8 +10,8 @@ from pathlib import Path
 from typing import Optional, Tuple
 
 import numpy as _np
-import vknumpy as vnp
-from vknumpy._backend import lib as vkn_lib
+import vknumbers as vnp
+from vknumbers._backend import lib as vkn_lib
 
 _SHADE_HOW_MAP = {"eq_hist": 0, "log": 1, "cbrt": 2, "linear": 3}
 
@@ -53,7 +53,7 @@ def _reset_vkshader() -> None:
             getattr(mod, attr_name).clear()
 
 
-from vknumpy._backend import register_device_reset_hook as _register_device_reset_hook  # noqa: E402
+from vknumbers._backend import register_device_reset_hook as _register_device_reset_hook  # noqa: E402
 
 _register_device_reset_hook(_reset_vkshader)
 
@@ -185,7 +185,7 @@ def _ensure_init() -> ctypes.CDLL:
     dev = vl.vkn_vk_get_device()
     qfam = vl.vkn_vk_get_compute_queue_family()
     if not dev or qfam == 0xFFFFFFFF:
-        raise RuntimeError("vknumpy Vulkan device is not available for zero-copy vkshader interop")
+        raise RuntimeError("vknumbers Vulkan device is not available for zero-copy vkshader interop")
 
     # Pass C function pointers from libvknumpy.so directly into libvkshader.so
     submit_ptr = ctypes.cast(vl.vkn_vk_submit_compute, c_void_p).value
@@ -214,7 +214,7 @@ def shade_rgba_gpu(
 ) -> vnp.ndarray:
     """Shade a 2D int32 count grid with any vkcolorcet colormap + optional GPU basemap compositing.
 
-    Runs 100% on vknumpy's VkDevice with zero host intermediate copies.
+    Runs 100% on vknumbers's VkDevice with zero host intermediate copies.
     Returns a GPU int32 array of shape (H, W) whose bytes are packed RGBA8.
     """
     if how not in _SHADE_HOW_MAP:
@@ -496,7 +496,7 @@ def _should_use_hic(override: Optional[bool] = None) -> bool:
     if env in ("1", "true", "yes", "on"):
         return True
     try:
-        from vknumpy._backend import spv_runtime_info
+        from vknumbers._backend import spv_runtime_info
 
         return bool(spv_runtime_info().get("host_image_copy_active", False))
     except Exception:
@@ -504,7 +504,7 @@ def _should_use_hic(override: Optional[bool] = None) -> bool:
 
 
 def _acquire_hic_image(width: int, height: int):
-    from vknumpy._backend import HostImage2D
+    from vknumbers._backend import HostImage2D
 
     _ensure_init()
     key = (int(height), int(width))
@@ -571,7 +571,7 @@ def download_rgba_gpu(
 
 def image_io_info() -> dict[str, object]:
     """Return ``VK_EXT_host_image_copy`` status & transfer counters for ``vkshader``."""
-    from vknumpy._backend import spv_runtime_info
+    from vknumbers._backend import spv_runtime_info
 
     try:
         rt_hic = bool(spv_runtime_info().get("host_image_copy_active", False))

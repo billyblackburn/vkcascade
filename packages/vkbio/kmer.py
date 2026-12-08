@@ -1,6 +1,6 @@
 """vkbio.kmer: GPU k-mer encoding, counting, frequency matrices & Jaccard similarity.
 
-Built directly on ``vknumpy.cub`` (LSD radix sort + stream compaction + run-length
+Built directly on ``vknumbers.cub`` (LSD radix sort + stream compaction + run-length
 encoding) so k-mer spectra on millions of base pairs stay 100% in Vulkan VRAM.
 """
 
@@ -11,10 +11,10 @@ from typing import Tuple, Union
 
 import numpy as _np
 
-import vknumpy as vnp
-from vknumpy import cub as _cub
-from vknumpy.cub import _WG, _fill_i32, _launch
-from vknumpy.ndarray import ndarray
+import vknumbers as vnp
+from vknumbers import cub as _cub
+from vknumbers.cub import _WG, _fill_i32, _launch
+from vknumbers.ndarray import ndarray
 
 from .seq import INT_TO_BASE, encode_dna
 

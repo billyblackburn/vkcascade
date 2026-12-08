@@ -8,7 +8,7 @@ import numpy as np
 from PIL import Image, ImageDraw
 
 import vkcolorcet as vkc
-import vkpandas as vpd
+import vkdataframes as vpd
 import vkshader as vks
 from .html_render import (
     ChartImage,

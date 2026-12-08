@@ -83,12 +83,12 @@ target_include_directories(vknumpy PRIVATE
 
 target_link_libraries(vknumpy PRIVATE ${VKNUMPY_LIBS})
 
-# Output libvknumpy.so / vknumpy.dll directly into packages/vknumpy/_lib/ for immediate Python import
+# Output libvknumpy.so / vknumpy.dll directly into packages/vknumbers/_lib/ for immediate Python import
 set_target_properties(vknumpy PROPERTIES
-    LIBRARY_OUTPUT_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/packages/vknumpy/_lib"
-    RUNTIME_OUTPUT_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/packages/vknumpy/_lib"
-    LIBRARY_OUTPUT_DIRECTORY_RELEASE "${CMAKE_CURRENT_SOURCE_DIR}/packages/vknumpy/_lib"
-    RUNTIME_OUTPUT_DIRECTORY_RELEASE "${CMAKE_CURRENT_SOURCE_DIR}/packages/vknumpy/_lib"
+    LIBRARY_OUTPUT_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/packages/vknumbers/_lib"
+    RUNTIME_OUTPUT_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/packages/vknumbers/_lib"
+    LIBRARY_OUTPUT_DIRECTORY_RELEASE "${CMAKE_CURRENT_SOURCE_DIR}/packages/vknumbers/_lib"
+    RUNTIME_OUTPUT_DIRECTORY_RELEASE "${CMAKE_CURRENT_SOURCE_DIR}/packages/vknumbers/_lib"
 )
 
 # Build libvkshader.so (zero-copy GPU shading & basemap compositing on vknumpy's VkDevice)

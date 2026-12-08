@@ -8,7 +8,7 @@ from typing import Dict, List, Optional, Sequence, Tuple, Union
 import numpy as _np
 from PIL import Image, ImageDraw
 import vkcolorcet as cc
-import vkpandas as vpd
+import vkdataframes as vpd
 import vkshader as vks
 
 

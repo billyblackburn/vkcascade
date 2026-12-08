@@ -318,13 +318,13 @@
         <div class="term-full">Angle-Based Vector Similarity</div>
         <p class="term-desc">Measures how closely two vectors point in the same direction (1.0 = identical direction, 0.0 = unrelated). For unit-length vectors, it&#x27;s just one dot product!</p>
       </article>
-      <article class="term-card" id="term-csr" data-cat="data &amp; ml" data-search="csr compressed sparse row matrix (vksparse.csr_matrix) data &amp; ml a zero-copy sparse matrix format storing only three 1d gpu arrays — val (non-zeros), col (column indices), and rowptr (row boundaries) — shared seamlessly across vkpandas edge tables, vksparse, vkgraph, and vktorch (shrinking cora&#x27;s adjacency matrix 251x from 28 mb to 114 kb)." style="--cat-accent:var(--dom-pointcloud);">
+      <article class="term-card" id="term-csr" data-cat="data &amp; ml" data-search="csr compressed sparse row matrix (vksparse.csr_matrix) data &amp; ml a zero-copy sparse matrix format storing only three 1d gpu arrays — val (non-zeros), col (column indices), and rowptr (row boundaries) — shared seamlessly across vkdataframes edge tables, vksparse, vkgraph, and vktorch (shrinking cora&#x27;s adjacency matrix 251x from 28 mb to 114 kb)." style="--cat-accent:var(--dom-pointcloud);">
         <div class="term-head">
           <span class="term-abbr">CSR</span>
           <span class="term-cat">Data &amp; ML</span>
         </div>
         <div class="term-full">Compressed Sparse Row Matrix (vksparse.csr_matrix)</div>
-        <p class="term-desc">A zero-copy sparse matrix format storing only three 1D GPU arrays — val (non-zeros), col (column indices), and rowptr (row boundaries) — shared seamlessly across vkpandas edge tables, vksparse, vkgraph, and vktorch (shrinking Cora&#x27;s adjacency matrix 251x from 28 MB to 114 KB).</p>
+        <p class="term-desc">A zero-copy sparse matrix format storing only three 1D GPU arrays — val (non-zeros), col (column indices), and rowptr (row boundaries) — shared seamlessly across vkdataframes edge tables, vksparse, vkgraph, and vktorch (shrinking Cora&#x27;s adjacency matrix 251x from 28 MB to 114 KB).</p>
       </article>
       <article class="term-card" id="term-csv" data-cat="data &amp; ml" data-search="csv comma-separated values data &amp; ml a plain-text table format where each line is a row and columns are separated by commas." style="--cat-accent:var(--dom-pointcloud);">
         <div class="term-head">
@@ -334,13 +334,13 @@
         <div class="term-full">Comma-Separated Values</div>
         <p class="term-desc">A plain-text table format where each line is a row and columns are separated by commas.</p>
       </article>
-      <article class="term-card" id="term-cub-thrust" data-cat="hardware &amp; vulkan" data-search="cub / thrust gpu parallel primitives (vknumpy.cub) hardware &amp; vulkan nvidia&#x27;s foundational gpu building blocks: prefix scan, lsd radix sort, stream compaction, run-length encoding, and reduce-by-key. in vkcascade, vknumpy.cub implements them in portable glsl 450 spir-v." style="--cat-accent:var(--dom-geo);">
+      <article class="term-card" id="term-cub-thrust" data-cat="hardware &amp; vulkan" data-search="cub / thrust gpu parallel primitives (vknumbers.cub) hardware &amp; vulkan nvidia&#x27;s foundational gpu building blocks: prefix scan, lsd radix sort, stream compaction, run-length encoding, and reduce-by-key. in vkcascade, vknumbers.cub implements them in portable glsl 450 spir-v." style="--cat-accent:var(--dom-geo);">
         <div class="term-head">
           <span class="term-abbr">CUB / Thrust</span>
           <span class="term-cat">Hardware &amp; Vulkan</span>
         </div>
-        <div class="term-full">GPU Parallel Primitives (vknumpy.cub)</div>
-        <p class="term-desc">NVIDIA&#x27;s foundational GPU building blocks: prefix scan, LSD radix sort, stream compaction, run-length encoding, and reduce-by-key. In vkCascade, vknumpy.cub implements them in portable GLSL 450 SPIR-V.</p>
+        <div class="term-full">GPU Parallel Primitives (vknumbers.cub)</div>
+        <p class="term-desc">NVIDIA&#x27;s foundational GPU building blocks: prefix scan, LSD radix sort, stream compaction, run-length encoding, and reduce-by-key. In vkCascade, vknumbers.cub implements them in portable GLSL 450 SPIR-V.</p>
       </article>
       <article class="term-card" id="term-cuda" data-cat="hardware &amp; vulkan" data-search="cuda compute unified device architecture hardware &amp; vulkan nvidia&#x27;s proprietary gpu programming platform. most ml and deep learning libraries require it — vkcascade uses open vulkan instead so you don&#x27;t need an nvidia card!" style="--cat-accent:var(--dom-geo);">
         <div class="term-head">
@@ -350,13 +350,13 @@
         <div class="term-full">Compute Unified Device Architecture</div>
         <p class="term-desc">NVIDIA&#x27;s proprietary GPU programming platform. Most ML and deep learning libraries require it — vkCascade uses open Vulkan instead so you don&#x27;t need an NVIDIA card!</p>
       </article>
-      <article class="term-card" id="term-cusolver" data-cat="hardware &amp; vulkan" data-search="cusolver gpu dense linear algebra solvers (vknumpy.linalg) hardware &amp; vulkan nvidia&#x27;s dense matrix factorization library (cholesky, qr, lu, eigensolvers, svd). in vkcascade, vknumpy.linalg implements the same blocked level-3 blas + spir-v panel algorithms in pure vulkan vram." style="--cat-accent:var(--dom-geo);">
+      <article class="term-card" id="term-cusolver" data-cat="hardware &amp; vulkan" data-search="cusolver gpu dense linear algebra solvers (vknumbers.linalg) hardware &amp; vulkan nvidia&#x27;s dense matrix factorization library (cholesky, qr, lu, eigensolvers, svd). in vkcascade, vknumbers.linalg implements the same blocked level-3 blas + spir-v panel algorithms in pure vulkan vram." style="--cat-accent:var(--dom-geo);">
         <div class="term-head">
           <span class="term-abbr">cuSOLVER</span>
           <span class="term-cat">Hardware &amp; Vulkan</span>
         </div>
-        <div class="term-full">GPU Dense Linear Algebra Solvers (vknumpy.linalg)</div>
-        <p class="term-desc">NVIDIA&#x27;s dense matrix factorization library (Cholesky, QR, LU, eigensolvers, SVD). In vkCascade, vknumpy.linalg implements the same blocked Level-3 BLAS + SPIR-V panel algorithms in pure Vulkan VRAM.</p>
+        <div class="term-full">GPU Dense Linear Algebra Solvers (vknumbers.linalg)</div>
+        <p class="term-desc">NVIDIA&#x27;s dense matrix factorization library (Cholesky, QR, LU, eigensolvers, SVD). In vkCascade, vknumbers.linalg implements the same blocked Level-3 BLAS + SPIR-V panel algorithms in pure Vulkan VRAM.</p>
       </article>
       <article class="term-card" id="term-cv" data-cat="general" data-search="cv computer vision general teaching computers to understand images and video — from hand-crafted edge detectors (classical cv) to learned 2d cnns." style="--cat-accent:var(--dom-foundations);">
         <div class="term-head">
@@ -758,12 +758,12 @@
         <div class="term-full">Quantum Bit (vkquantum)</div>
         <p class="term-desc">Unlike a classical bit (strictly 0 or 1), a qubit exists in a superposition of both states at once and produces percentage probabilities P(0) + P(1) = 100% when measured.</p>
       </article>
-      <article class="term-card" id="term-radix-sort" data-cat="hardware &amp; vulkan" data-search="radix sort non-comparison o(n) gpu sorting (vknumpy.cub.radix_sort) hardware &amp; vulkan sorts millions of integers or floats in 8 fixed 4-bit passes using histograms and prefix scans — avoiding o(n log n) comparisons and running 16× faster than cpu argsort on vulkan." style="--cat-accent:var(--dom-geo);">
+      <article class="term-card" id="term-radix-sort" data-cat="hardware &amp; vulkan" data-search="radix sort non-comparison o(n) gpu sorting (vknumbers.cub.radix_sort) hardware &amp; vulkan sorts millions of integers or floats in 8 fixed 4-bit passes using histograms and prefix scans — avoiding o(n log n) comparisons and running 16× faster than cpu argsort on vulkan." style="--cat-accent:var(--dom-geo);">
         <div class="term-head">
           <span class="term-abbr">Radix Sort</span>
           <span class="term-cat">Hardware &amp; Vulkan</span>
         </div>
-        <div class="term-full">Non-Comparison O(N) GPU Sorting (vknumpy.cub.radix_sort)</div>
+        <div class="term-full">Non-Comparison O(N) GPU Sorting (vknumbers.cub.radix_sort)</div>
         <p class="term-desc">Sorts millions of integers or floats in 8 fixed 4-bit passes using histograms and prefix scans — avoiding O(N log N) comparisons and running 16× faster than CPU argsort on Vulkan.</p>
       </article>
       <article class="term-card" id="term-rag" data-cat="vector &amp; text" data-search="rag retrieval-augmented generation vector &amp; text searching a vector database for the most relevant documents first, then feeding those retrieved snippets into an llm so it answers with grounded facts." style="--cat-accent:var(--dom-vector);">

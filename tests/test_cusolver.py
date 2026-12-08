@@ -1,8 +1,8 @@
-"""Tests for cuSOLVER-style GPU dense linear algebra in vknumpy.linalg."""
+"""Tests for cuSOLVER-style GPU dense linear algebra in vknumbers.linalg."""
 
 import numpy as np
 import pytest
-import vknumpy as vnp
+import vknumbers as vnp
 
 
 def test_gpu_blocked_cholesky_and_cholesky_solve():

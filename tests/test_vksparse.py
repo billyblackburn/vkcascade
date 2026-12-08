@@ -1,10 +1,10 @@
-"""Tests for vksparse — zero-copy vkpandas CSR/CSC, subgroup SpMV, SpMM, semirings & vktorch GNN autograd."""
+"""Tests for vksparse — zero-copy vkdataframes CSR/CSC, subgroup SpMV, SpMM, semirings & vktorch GNN autograd."""
 
 import numpy as np
 
-import vknumpy as vnp
-from vknumpy._backend import _mem_tracker
-import vkpandas as vpd
+import vknumbers as vnp
+from vknumbers._backend import _mem_tracker
+import vkdataframes as vpd
 import vksparse
 from vkscipy.sparse import linalg as sla
 import vktorch
@@ -73,8 +73,8 @@ def _cpu_csr_reference_semiring(indptr, indices, data, x, semiring: str):
     return np.array(out, dtype=dtype)
 
 
-def test_zero_copy_vkpandas_to_csr():
-    # Pre-sorted edge table in vkpandas (0 bytes H2D/D2H expected on GPU handoff)
+def test_zero_copy_vkdataframes_to_csr():
+    # Pre-sorted edge table in vkdataframes (0 bytes H2D/D2H expected on GPU handoff)
     src_np = np.array([0, 0, 1, 3, 3, 4, 9], dtype=np.int32)
     dst_np = np.array([1, 2, 2, 0, 4, 1, 8], dtype=np.int32)
     w_np = np.array([1.5, 2.0, 0.5, 3.0, 4.0, 1.0, 2.5], dtype=np.float32)
@@ -93,7 +93,7 @@ def test_zero_copy_vkpandas_to_csr():
 
     assert snap1["upload_bytes"] - snap0["upload_bytes"] == 0
     assert snap1["download_bytes"] - snap0["download_bytes"] == 0
-    # Exact same VkBuffers shared zero-copy with vkpandas columns!
+    # Exact same VkBuffers shared zero-copy with vkdataframes columns!
     assert A_zc.col._buf.ptr == df_sorted["dst"]._data._buf.ptr
     assert A_zc.val._buf.ptr == df_sorted["weight"]._data._buf.ptr
     assert A_zc.shape == (10, 10) and A_zc.nnz == len(src_np)
@@ -102,7 +102,7 @@ def test_zero_copy_vkpandas_to_csr():
     D_ref[src_np, dst_np] = w_np
     np.testing.assert_allclose(A_zc.toarray().to_numpy(), D_ref, atol=1e-5)
 
-    # Unsorted weighted edge table via vksparse.from_vkpandas (unweighted default = 1.0)
+    # Unsorted weighted edge table via vksparse.from_vkdataframes (unweighted default = 1.0)
     rng = np.random.default_rng(11)
     u_src = rng.integers(0, 40, size=180, dtype=np.int32)
     u_dst = rng.integers(0, 40, size=180, dtype=np.int32)
@@ -113,7 +113,7 @@ def test_zero_copy_vkpandas_to_csr():
         }
     )
     snap2 = _mem_tracker.snapshot()
-    A_unweighted = vksparse.from_vkpandas(df_unsorted, num_nodes=40, sum_duplicates=True)
+    A_unweighted = vksparse.from_vkdataframes(df_unsorted, num_nodes=40, sum_duplicates=True)
     snap3 = _mem_tracker.snapshot()
     # At most the GPU stream compaction scalar read when duplicates are merged, zero H2D!
     assert snap3["upload_bytes"] - snap2["upload_bytes"] == 0

@@ -43,9 +43,9 @@ def test_spirv_toolchain_compiles_and_validates(tmp_path: Path) -> None:
     )
 
 
-def test_vknumpy_vector_add() -> None:
+def test_vknumbers_vector_add() -> None:
     """Smoke test: run a small vector addition on the active Vulkan device."""
-    vknp = pytest.importorskip("vknumpy")
+    vknp = pytest.importorskip("vknumbers")
 
     n = 1024
     rng = np.random.default_rng(42)

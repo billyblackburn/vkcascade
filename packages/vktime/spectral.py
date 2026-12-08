@@ -7,9 +7,9 @@ import struct
 from typing import Any, Dict, Optional, Tuple
 
 import numpy as np
-import vknumpy as vnp
-from vknumpy._backend import dispatch_spv_gpu, register_device_reset_hook
-from vknumpy.kernel import _compile_glsl_to_spirv, resolve_spirv_target_env
+import vknumbers as vnp
+from vknumbers._backend import dispatch_spv_gpu, register_device_reset_hook
+from vknumbers.kernel import _compile_glsl_to_spirv, resolve_spirv_target_env
 
 from .features import _to_np_f32, rolling_mean, rolling_std
 
@@ -26,7 +26,7 @@ register_device_reset_hook(_reset_fft_cache)
 def fft_uses_subgroup_rotate() -> bool:
     """Return True when Vulkan 1.4 ``shaderSubgroupRotateClustered`` accelerates ``vktime.fft``."""
     try:
-        from vknumpy._backend import spv_runtime_info
+        from vknumbers._backend import spv_runtime_info
 
         if not vnp.is_vulkan_available():
             return False
@@ -170,7 +170,7 @@ def fft(
     log_n = int(math.log2(n))
     use_rot = fft_uses_subgroup_rotate()
     if use_rot:
-        from vknumpy._backend import spv_runtime_info
+        from vknumbers._backend import spv_runtime_info
 
         min_sg = int(spv_runtime_info()["min_subgroup_size"])
         max_cluster = min(n, min_sg)

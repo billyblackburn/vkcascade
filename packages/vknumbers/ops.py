@@ -2250,7 +2250,7 @@ def merge_indices(left_keys: Any, right_keys: Any) -> Tuple[ndarray, ndarray]:
 
 
 # ======================================================================
-# Missing-Value / NaN Semantics (vkpandas Track E)
+# Missing-Value / NaN Semantics (vkdataframes Track E)
 # ======================================================================
 
 def isnan(x: Any) -> ndarray:
@@ -2403,7 +2403,7 @@ def bfill(a: Any) -> ndarray:
 
 
 # ======================================================================
-# Rolling Windows, Multi-Key Sort, Categoricals & Arrow (vkpandas Track F)
+# Rolling Windows, Multi-Key Sort, Categoricals & Arrow (vkdataframes Track F)
 # ======================================================================
 
 def rolling_sum(a: Any, window: int) -> ndarray:
@@ -2464,7 +2464,7 @@ def factorize(values: Any, sort_uniques: bool = False) -> Tuple[ndarray, _np.nda
 
 
 def from_arrow(arrow_array: Any) -> Any:
-    """Convert a pyarrow Array/ChunkedArray to a GPU vknumpy.ndarray (or (codes, dict) for strings)."""
+    """Convert a pyarrow Array/ChunkedArray to a GPU vknumbers.ndarray (or (codes, dict) for strings)."""
     try:
         import pyarrow as pa
     except ImportError as exc:
@@ -2483,7 +2483,7 @@ def from_arrow(arrow_array: Any) -> Any:
 
 
 def to_arrow(a: ndarray) -> Any:
-    """Convert a GPU vknumpy.ndarray to a pyarrow.Array."""
+    """Convert a GPU vknumbers.ndarray to a pyarrow.Array."""
     try:
         import pyarrow as pa
     except ImportError as exc:

@@ -1,4 +1,4 @@
-"""I/O and concatenation helpers for vkpandas."""
+"""I/O and concatenation helpers for vkdataframes."""
 
 from __future__ import annotations
 
@@ -6,14 +6,14 @@ import csv
 from pathlib import Path
 from typing import Any, Dict, List, Sequence, Union
 import numpy as _np
-import vknumpy as vnp
+import vknumbers as vnp
 
 from .dataframe import DataFrame
 from .series import Series
 
 
 def concat(objs: Sequence[DataFrame], axis: int = 0) -> DataFrame:
-    """Concatenate DataFrames vertically (axis=0) on GPU via vknumpy.concatenate."""
+    """Concatenate DataFrames vertically (axis=0) on GPU via vknumbers.concatenate."""
     if not objs:
         return DataFrame()
     if axis != 0:
@@ -77,7 +77,7 @@ def read_csv(
     names: Union[Sequence[str], None] = None,
     chunksize: Union[int, None] = None,
 ) -> Any:
-    """Load a CSV/delimited file directly into GPU-backed vkpandas columns.
+    """Load a CSV/delimited file directly into GPU-backed vkdataframes columns.
 
     Pass ``chunksize=N`` to stream the file out-of-core as an iterator of GPU DataFrames.
     """
@@ -106,7 +106,7 @@ def read_csv(
 
 
 def read_parquet(path: Union[str, Path], columns: Any = None) -> DataFrame:
-    """Load a Parquet file into GPU-backed vkpandas columns via pyarrow + vknumpy.from_arrow."""
+    """Load a Parquet file into GPU-backed vkdataframes columns via pyarrow + vknumbers.from_arrow."""
     try:
         import pyarrow.parquet as pq
     except ImportError as exc:

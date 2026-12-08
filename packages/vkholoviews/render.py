@@ -8,7 +8,7 @@ from typing import Any, List, Optional, Tuple
 
 import numpy as np
 from PIL import Image, ImageDraw
-import vknumpy as vnp
+import vknumbers as vnp
 import vkshader as vks
 
 from .core import Layout, Overlay, Viewable

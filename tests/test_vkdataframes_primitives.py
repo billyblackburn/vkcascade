@@ -1,7 +1,7 @@
-"""Tests for vkpandas readiness primitives (Track A & Track B)."""
+"""Tests for vkdataframes readiness primitives (Track A & Track B)."""
 
 import numpy as np
-import vknumpy as vnp
+import vknumbers as vnp
 
 
 def test_track_a_int32_gpu_ops():

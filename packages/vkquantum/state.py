@@ -16,10 +16,10 @@ from typing import Dict, List, Optional, Sequence, Tuple
 
 import numpy as _np
 
-import vknumpy as vnp
-from vknumpy._backend import spv_runtime_info
-from vknumpy.cub import _WG, _launch
-from vknumpy.ndarray import ndarray
+import vknumbers as vnp
+from vknumbers._backend import spv_runtime_info
+from vknumbers.cub import _WG, _launch
+from vknumbers.ndarray import ndarray
 
 __all__ = ["StateVector", "fp64_supported"]
 

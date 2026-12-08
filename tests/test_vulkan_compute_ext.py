@@ -12,11 +12,11 @@ import subprocess
 import sys
 
 import numpy as np
-import vknumpy as vnp
+import vknumbers as vnp
 import vkquantum as vkq
 import vktorch as vt
 from vklearn._hist_gpu import build_node_histograms, hist_uses_atomic_float, prebin_features
-from vknumpy import (
+from vknumbers import (
     barrier,
     dFdxFine,
     dFdyFine,
@@ -40,8 +40,8 @@ from vknumpy import (
     atomic_max,
     atomic_min,
 )
-from vknumpy._backend import spv_runtime_info
-from vknumpy._spirv_rewrite import (
+from vknumbers._backend import spv_runtime_info
+from vknumbers._spirv_rewrite import (
     has_atomic_float_add,
     has_atomic_float_minmax,
     has_compute_derivatives,
@@ -158,10 +158,10 @@ def test_atomic_float_minmax_and_disable_fallback(tmp_path: Path):
         tmp_path / "sub_minmax_cas.py",
         """from __future__ import annotations
 import numpy as np
-import vknumpy as vnp
-from vknumpy import atomic_max, atomic_min, global_id_x
-from vknumpy._backend import spv_runtime_info
-from vknumpy._spirv_rewrite import has_atomic_float_minmax
+import vknumbers as vnp
+from vknumbers import atomic_max, atomic_min, global_id_x
+from vknumbers._backend import spv_runtime_info
+from vknumbers._spirv_rewrite import has_atomic_float_minmax
 
 rt = spv_runtime_info()
 assert rt["atomic_float32_minmax_active"] is False
@@ -282,11 +282,11 @@ def test_atomic_float_add_paths_and_fallback(tmp_path: Path):
         tmp_path / "sub_atomic_add_fallback.py",
         """from __future__ import annotations
 import numpy as np
-import vknumpy as vnp
+import vknumbers as vnp
 from vklearn._hist_gpu import build_node_histograms, hist_uses_atomic_float, prebin_features
-from vknumpy import atomic_add, barrier, global_id_x, local_id_x, shared_array
-from vknumpy._backend import spv_runtime_info
-from vknumpy._spirv_rewrite import has_atomic_float_add
+from vknumbers import atomic_add, barrier, global_id_x, local_id_x, shared_array
+from vknumbers._backend import spv_runtime_info
+from vknumbers._spirv_rewrite import has_atomic_float_add
 from vktorch._kernels import embedding_backward_uses_atomic_float, fused_embedding_backward
 
 rt = spv_runtime_info()
@@ -544,7 +544,7 @@ def test_kernel_subgroups_reconvergence_and_quad_control(tmp_path: Path):
         proc = _run_subprocess_script(
             tmp_path / "sub_no_reconv.py",
             """from __future__ import annotations
-from vknumpy._backend import spv_runtime_info
+from vknumbers._backend import spv_runtime_info
 
 rt = spv_runtime_info()
 assert rt["maximal_reconvergence_active"] is False
@@ -623,9 +623,9 @@ def test_kernel_shader_clock(tmp_path: Path):
     proc = _run_subprocess_script(
         tmp_path / "sub_no_clock.py",
         """from __future__ import annotations
-import vknumpy as vnp
-from vknumpy import global_id_x, shader_clock
-from vknumpy._backend import spv_runtime_info
+import vknumbers as vnp
+from vknumbers import global_id_x, shader_clock
+from vknumbers._backend import spv_runtime_info
 
 rt = spv_runtime_info()
 assert rt["shader_subgroup_clock_active"] is False
@@ -717,7 +717,7 @@ def test_compute_shader_derivatives_and_gradient_2d(tmp_path: Path):
         tmp_path / "sub_no_derivs.py",
         """from __future__ import annotations
 import numpy as np
-from vknumpy._backend import spv_runtime_info
+from vknumbers._backend import spv_runtime_info
 from vkscipy import ndimage
 
 rt = spv_runtime_info()

@@ -114,12 +114,12 @@ GLOSSARY = [
      "A C-like language for writing GPU compute shaders that compile to SPIR-V for Vulkan."),
     ("Kernel Fusion", "Automatic GPU Kernel Fusion (with vnp.fuse():)", "Hardware & Vulkan",
      "Combining a chain of elementwise math ops (and even reductions like mean/sum) into a single Vulkan SPIR-V shader so intermediate arrays stay in fast GPU registers instead of round-tripping through VRAM."),
-    ("cuSOLVER", "GPU Dense Linear Algebra Solvers (vknumpy.linalg)", "Hardware & Vulkan",
-     "NVIDIA's dense matrix factorization library (Cholesky, QR, LU, eigensolvers, SVD). In vkCascade, vknumpy.linalg implements the same blocked Level-3 BLAS + SPIR-V panel algorithms in pure Vulkan VRAM."),
-    ("CUB / Thrust", "GPU Parallel Primitives (vknumpy.cub)", "Hardware & Vulkan",
-     "NVIDIA's foundational GPU building blocks: prefix scan, LSD radix sort, stream compaction, run-length encoding, and reduce-by-key. In vkCascade, vknumpy.cub implements them in portable GLSL 450 SPIR-V."),
+    ("cuSOLVER", "GPU Dense Linear Algebra Solvers (vknumbers.linalg)", "Hardware & Vulkan",
+     "NVIDIA's dense matrix factorization library (Cholesky, QR, LU, eigensolvers, SVD). In vkCascade, vknumbers.linalg implements the same blocked Level-3 BLAS + SPIR-V panel algorithms in pure Vulkan VRAM."),
+    ("CUB / Thrust", "GPU Parallel Primitives (vknumbers.cub)", "Hardware & Vulkan",
+     "NVIDIA's foundational GPU building blocks: prefix scan, LSD radix sort, stream compaction, run-length encoding, and reduce-by-key. In vkCascade, vknumbers.cub implements them in portable GLSL 450 SPIR-V."),
     ("CSR", "Compressed Sparse Row Matrix (vksparse.csr_matrix)", "Data & ML",
-     "A zero-copy sparse matrix format storing only three 1D GPU arrays — val (non-zeros), col (column indices), and rowptr (row boundaries) — shared seamlessly across vkpandas edge tables, vksparse, vkgraph, and vktorch (shrinking Cora's adjacency matrix 251x from 28 MB to 114 KB)."),
+     "A zero-copy sparse matrix format storing only three 1D GPU arrays — val (non-zeros), col (column indices), and rowptr (row boundaries) — shared seamlessly across vkdataframes edge tables, vksparse, vkgraph, and vktorch (shrinking Cora's adjacency matrix 251x from 28 MB to 114 KB)."),
     ("SpMV", "Sparse Matrix-Vector Multiplication (vksparse.spmv)", "Hardware & Vulkan",
      "Multiplying a sparse matrix by a dense vector (y = A @ x) using Vulkan 1.1 subgroup reductions (subgroupAdd) per row. Powers iterative PDE solvers (CG, BiCGSTAB) and GraphBLAS algorithms like PageRank."),
     ("SpMM", "Sparse-Dense Matrix Multiplication (vksparse.spmm)", "Hardware & Vulkan",
@@ -136,7 +136,7 @@ GLOSSARY = [
      "Identifies disconnected subgraphs on GPU by propagating minimum node IDs across edges via the (first, min) semiring and pointer jumping."),
     ("Triangle Count", "Local Clustering & Triangle Motif Counting (vkgraph.Graph.triangle_count)", "Graph & Network",
      "Counts every closed 3-node triangle (A-B-C) in a graph on GPU via sorted CSR neighbor-list intersection."),
-    ("Radix Sort", "Non-Comparison O(N) GPU Sorting (vknumpy.cub.radix_sort)", "Hardware & Vulkan",
+    ("Radix Sort", "Non-Comparison O(N) GPU Sorting (vknumbers.cub.radix_sort)", "Hardware & Vulkan",
      "Sorts millions of integers or floats in 8 fixed 4-bit passes using histograms and prefix scans — avoiding O(N log N) comparisons and running 16× faster than CPU argsort on Vulkan."),
     ("k-mer", "DNA Substring of Length k (vkbio.kmer_counts)", "Science & Genomics",
      "Every overlapping k-letter window of a DNA sequence (e.g. 6-mers like CAGGTA). Packing 2 bits per base lets Vulkan GPUs count millions of k-mers via radix sort + run-length encoding."),
@@ -1640,7 +1640,7 @@ index_html = f"""<!DOCTYPE html>
           <a class="dt-part" href="chapters/18_quantum_vqe_chemistry.html">
             <div class="dt-part-tag"><span>Variational Quantum</span><span>&lt;1.6 mHa Chemical Accuracy</span></div>
             <h4>Solving the H&#8322; Molecule with VQE &amp; Parameter-Shift Adam</h4>
-            <p>Optimize a 4-angle quantum circuit on Vulkan GPU to match exact <code>vknumpy.linalg.eigh</code> quantum chemistry across the entire H&#8322; dissociation curve.</p>
+            <p>Optimize a 4-angle quantum circuit on Vulkan GPU to match exact <code>vknumbers.linalg.eigh</code> quantum chemistry across the entire H&#8322; dissociation curve.</p>
           </a>
         </div>
       </details>
@@ -1699,12 +1699,12 @@ index_html = f"""<!DOCTYPE html>
               Traditional GPU stacks rely heavily on <strong>C++ template metaprogramming</strong>: every data type, iterator, functor, and memory layout generates a fresh tree of compiled C++ templates across each layer &mdash; inflating compile times, binary sizes, and C++ ABI complexity.
             </p>
             <p style="margin:8px 0 0;color:var(--muted);">
-              <code>vkCascade</code> takes the opposite path with a <strong>zero-template C core</strong> (~6,300 lines across <code>libvknumpy</code>, <code>libvkshader</code>, and <code>libvkspatial</code>). One thin <code>extern &quot;C&quot;</code> runtime handles Vulkan device setup, AMD VMA <code>VkBuffer</code> suballocation, and SPIR-V compute dispatch (<code>vkn_dispatch_spv</code>). Every higher layer &mdash; <code>vkpandas</code>, <code>vksparse</code>, <code>vkgraph</code>, <code>vktorch</code>, <code>vkscipy</code>, <code>vkbio</code>, and <code>vkquantum</code> &mdash; lives in Python and tiny GLSL/SPIR-V compute shaders sharing the exact same GPU <code>VkBuffer</code> handles <strong>zero-copy</strong>.
+              <code>vkCascade</code> takes the opposite path with a <strong>zero-template C core</strong> (~6,300 lines across <code>libvknumpy</code>, <code>libvkshader</code>, and <code>libvkspatial</code>). One thin <code>extern &quot;C&quot;</code> runtime handles Vulkan device setup, AMD VMA <code>VkBuffer</code> suballocation, and SPIR-V compute dispatch (<code>vkn_dispatch_spv</code>). Every higher layer &mdash; <code>vkdataframes</code>, <code>vksparse</code>, <code>vkgraph</code>, <code>vktorch</code>, <code>vkscipy</code>, <code>vkbio</code>, and <code>vkquantum</code> &mdash; lives in Python and tiny GLSL/SPIR-V compute shaders sharing the exact same GPU <code>VkBuffer</code> handles <strong>zero-copy</strong>.
             </p>
             <ul class="num-list">
               <li><strong style="color:#f7768e;">Native Footprint &amp; Builds:</strong> Traditional stacks (PyTorch, <code>cuDF</code>, <code>rocPRIM</code>) instantiate large C++/CUDA/HIP template hierarchies at compile time; <code>vkCascade</code> uses a flat <code>extern &quot;C&quot;</code> Vulkan runtime (~6.3k lines) for fast native rebuilds.</li>
               <li><strong style="color:#a8db8f;">Adding New Capabilities:</strong> Traditional stacks require new C++ wrappers, custom allocators, or recompiled extensions; <code>vkCascade</code> adds whole layers in pure Python + cached <code>.comp</code> SPIR-V shaders (<code>vksparse</code> &amp; <code>vkgraph</code> required 0 C++ changes).</li>
-              <li><strong style="color:#7dcfff;">Cross-Layer Buffer Sharing:</strong> Traditional stacks bridge separate C++ array/table objects across extension boundaries; all 20 packages wrap the exact same <code>vknumpy</code> <code>VkBuffer</code> handles zero-copy in VRAM.</li>
+              <li><strong style="color:#7dcfff;">Cross-Layer Buffer Sharing:</strong> Traditional stacks bridge separate C++ array/table objects across extension boundaries; all 20 packages wrap the exact same <code>vknumbers</code> <code>VkBuffer</code> handles zero-copy in VRAM.</li>
             </ul>
           </div>
         </div>
@@ -1719,7 +1719,7 @@ index_html = f"""<!DOCTYPE html>
           <span class="pill">4 GB Sharding &middot; Real OOM &middot; 2M rows/s</span>
         </div>
         <h3>Vulkan VRAM Profiling, Out-of-Memory (OOM) &amp; <code>vpd.scan_csv</code> Streaming Lab</h3>
-        <p>Tour every <code>vknumpy</code> memory tool, watch the 4 GB BIOS UMA vs. 12 GB GTT spillover live, push past the 4 GB single-buffer limit, trigger a real Vulkan OOM, and stream 10M+ rows at 2.0M rows/sec with <code>vpd.scan_csv</code>.</p>
+        <p>Tour every <code>vknumbers</code> memory tool, watch the 4 GB BIOS UMA vs. 12 GB GTT spillover live, push past the 4 GB single-buffer limit, trigger a real Vulkan OOM, and stream 10M+ rows at 2.0M rows/sec with <code>vpd.scan_csv</code>.</p>
       </a>
     </div>
 
@@ -1743,7 +1743,7 @@ index_html = f"""<!DOCTYPE html>
           <span class="pill">Searchable Functions, Classes &amp; Signatures</span>
         </div>
         <h3><code>vkcascade</code> Toolset Documentation (Complete Function Guide)</h3>
-        <p>Browse and search every exported class, method, and function across <code>vknumpy</code>, <code>vkpandas</code>, <code>vksparse</code>, <code>vkscipy</code>, <code>vklearn</code>, <code>vktorch</code>, <code>vkvec</code>, <code>vktime</code>, <code>vkgraph</code>, <code>vkvis</code>, <code>vkspatial</code>, <code>vkastro</code>, <code>vkbio</code>, <code>vkquantum</code>, and the visualization stack &mdash; with signatures, plain-English explanations, and quick-start examples.</p>
+        <p>Browse and search every exported class, method, and function across <code>vknumbers</code>, <code>vkdataframes</code>, <code>vksparse</code>, <code>vkscipy</code>, <code>vklearn</code>, <code>vktorch</code>, <code>vkvec</code>, <code>vktime</code>, <code>vkgraph</code>, <code>vkvis</code>, <code>vkspatial</code>, <code>vkastro</code>, <code>vkbio</code>, <code>vkquantum</code>, and the visualization stack &mdash; with signatures, plain-English explanations, and quick-start examples.</p>
       </a>
 
       <a class="card dt-foundations" href="glossary.html">

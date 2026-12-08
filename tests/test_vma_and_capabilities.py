@@ -10,15 +10,15 @@ import subprocess
 import numpy as np
 import pytest
 
-import vknumpy as vnp
-from vknumpy._backend import (
+import vknumbers as vnp
+from vknumbers._backend import (
     VknCoopMatShapeC,
     VknDeviceCapabilitiesC,
     VknRawCapProbeC,
     VknVmaStatsC,
     lib,
 )
-from vknumpy.device import _format_device_capabilities
+from vknumbers.device import _format_device_capabilities
 
 
 def _vk_ver(major: int, minor: int, patch: int = 0) -> int:

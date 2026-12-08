@@ -11,8 +11,8 @@ import sys
 
 import numpy as np
 import pytest
-import vknumpy as vnp
-from vknumpy import (
+import vknumbers as vnp
+from vknumbers import (
     atomic_add,
     atomic_max,
     atomic_min,
@@ -32,7 +32,7 @@ from vknumpy import (
     subgroup_shuffle,
     subgroup_size,
 )
-from vknumpy._backend import spv_runtime_info
+from vknumbers._backend import spv_runtime_info
 
 _REPO_ROOT = Path(__file__).resolve().parent.parent
 _PACKAGES_DIR = _REPO_ROOT / "packages"
@@ -220,8 +220,8 @@ def test_slang_kernel_atomics_and_cas_fallback(tmp_path: Path):
         tmp_path / "sub_slang_cas.py",
         """from __future__ import annotations
 import numpy as np
-import vknumpy as vnp
-from vknumpy import atomic_add, atomic_max, atomic_min, barrier, global_id_x, local_id_x, shared_array
+import vknumbers as vnp
+from vknumbers import atomic_add, atomic_max, atomic_min, barrier, global_id_x, local_id_x, shared_array
 
 @vnp.kernel(local_size=64, backend="slang")
 def k_cas(inp: f32, out_sum: f32, out_min: f32, out_max: f32, n: int):

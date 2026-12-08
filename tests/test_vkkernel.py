@@ -9,9 +9,9 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-import vknumpy as vnp
-from vknumpy import barrier, global_id_x, local_id_x, shared_array
-from vknumpy.kernel import (
+import vknumbers as vnp
+from vknumbers import barrier, global_id_x, local_id_x, shared_array
+from vknumbers.kernel import (
     _compile_glsl_to_spirv,
     _compile_with_glslang,
     _compile_with_shaderc,
@@ -156,9 +156,9 @@ def test_forced_vulkan_1_3_fallback_subprocess(tmp_path):
     pkgs_dir = repo_root / "packages"
     code = """
 import numpy as np
-import vknumpy as vnp
-from vknumpy import global_id_x
-from vknumpy.kernel import resolve_spirv_target_env
+import vknumbers as vnp
+from vknumbers import global_id_x
+from vknumbers.kernel import resolve_spirv_target_env
 
 info = vnp.device_info()
 assert info["effective_api_version"] == "1.3.0", info["effective_api_version"]

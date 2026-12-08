@@ -1,6 +1,6 @@
 """vkbio: Pure-Vulkan GPU Genomics & Bioinformatics (Clara Parabricks / cuAlign style).
 
-Zero-copy SPIR-V compute shaders + ``vknumpy.cub`` parallel primitives for:
+Zero-copy SPIR-V compute shaders + ``vknumbers.cub`` parallel primitives for:
 - DNA encoding, reverse complement, GC content, & Conv1d-ready one-hot tensors
 - Exact GPU k-mer counting (``cub.radix_sort`` + ``cub.run_length_encode``),
   k-mer frequency feature matrices, and k-mer Jaccard similarity

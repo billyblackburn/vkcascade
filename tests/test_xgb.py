@@ -1,7 +1,7 @@
 """Tests for vklearn.xgb: XGBRegressor, XGBClassifier, HistGradientBoosting aliases, and native NaN routing."""
 
 import numpy as np
-import vknumpy as vnp
+import vknumbers as vnp
 import vklearn as vkl
 
 

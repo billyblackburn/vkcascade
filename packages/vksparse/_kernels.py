@@ -8,12 +8,12 @@ from typing import Any, Dict, Optional, Tuple
 
 import numpy as _np
 
-import vknumpy as vnp
-from vknumpy import cub as _cub
-from vknumpy._backend import dispatch_spv_gpu
-from vknumpy.cub import _WG, _fill_i32, _grid, _launch
-from vknumpy.kernel import _compile_glsl_to_spirv
-from vknumpy.ndarray import ndarray
+import vknumbers as vnp
+from vknumbers import cub as _cub
+from vknumbers._backend import dispatch_spv_gpu
+from vknumbers.cub import _WG, _fill_i32, _grid, _launch
+from vknumbers.kernel import _compile_glsl_to_spirv
+from vknumbers.ndarray import ndarray
 
 _SHADER_DIR = Path(__file__).resolve().parent / "shaders"
 _FILE_SPV_CACHE: Dict[str, bytes] = {}

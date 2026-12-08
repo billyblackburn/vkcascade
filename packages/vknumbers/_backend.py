@@ -11,7 +11,7 @@ from pathlib import Path
 from typing import Optional
 import numpy as _np
 
-# Dtypes matching cpp/vknumpy_ggml.h
+# Dtypes matching cpp/vknumbers_ggml.h
 VKN_DTYPE_F32 = 0
 VKN_DTYPE_F16 = 1
 VKN_DTYPE_I32 = 2
@@ -454,15 +454,15 @@ def _find_library() -> Path:
     repo_root = pkg_dir.parent.parent
     candidates = [
         pkg_dir / "_lib" / "libvknumpy.so",
-        pkg_dir / "_lib" / "vknumpy.dll",
+        pkg_dir / "_lib" / "vknumbers.dll",
         pkg_dir / "_lib" / "libvknumpy.dll",
         pkg_dir / "_lib" / "libvknumpy.dylib",
         repo_root / "build" / "libvknumpy.so",
-        repo_root / "build" / "vknumpy.dll",
-        repo_root / "build" / "Release" / "vknumpy.dll",
+        repo_root / "build" / "vknumbers.dll",
+        repo_root / "build" / "Release" / "vknumbers.dll",
         pkg_dir.parent / "build" / "libvknumpy.so",
-        pkg_dir.parent / "build" / "vknumpy.dll",
-        pkg_dir.parent / "build" / "Release" / "vknumpy.dll",
+        pkg_dir.parent / "build" / "vknumbers.dll",
+        pkg_dir.parent / "build" / "Release" / "vknumbers.dll",
     ]
     for path in candidates:
         if path.exists():
@@ -877,7 +877,7 @@ class _LibHandle:
         ]
         lib.vkn_ncnn_reduce_rows.restype = c_int
 
-        # vkpandas Track A & B bindings
+        # vkdataframes Track A & B bindings
         lib.vkn_set_rows.argtypes = [
             c_void_p, c_size_t,
             ctypes.c_int64, ctypes.c_int64,

@@ -10,7 +10,7 @@ from typing import Tuple
 
 import numpy as np
 
-import vknumpy as vnp
+import vknumbers as vnp
 
 FASHION_MNIST_CLASSES = [
     "T-shirt",
@@ -79,7 +79,7 @@ def load_fashion_mnist(
 
     Returns ``(X_train, y_train, X_test, y_test, class_names)`` where images have
     shape ``(N, 28, 28)`` in ``[0, 1]`` and labels have shape ``(N,)`` as
-    ``vknumpy.ndarray`` tensors.
+    ``vknumbers.ndarray`` tensors.
     """
     if data_dir is None:
         repo_cache = (
@@ -129,7 +129,7 @@ _HOUSING_URL = (
 
 def load_california_housing(data_dir: str | Path | None = None):
     """Download/cache the California Housing dataset (20,640 districts) as a GPU DataFrame."""
-    import vkpandas as vpd
+    import vkdataframes as vpd
 
     if data_dir is None:
         repo_cache = (

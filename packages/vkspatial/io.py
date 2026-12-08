@@ -7,7 +7,7 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple, Union
 
 import numpy as np
-import vkpandas as vpd
+import vkdataframes as vpd
 
 from .geodataframe import GeoDataFrame
 from .ops import lonlat_to_mercator, mercator_to_lonlat

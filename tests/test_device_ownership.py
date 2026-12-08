@@ -10,8 +10,8 @@ import sys
 
 import numpy as np
 import pytest
-import vknumpy as vnp
-from vknumpy._backend import raw_lib
+import vknumbers as vnp
+from vknumbers._backend import raw_lib
 
 _REPO_ROOT = Path(__file__).resolve().parent.parent
 _PACKAGES_DIR = _REPO_ROOT / "packages"
@@ -153,9 +153,9 @@ def test_repeated_init_compute_shutdown_zero_vvl_errors(tmp_path):
     code = """
 import gc
 import numpy as np
-import vknumpy as vnp
-from vknumpy import global_id_x
-from vknumpy._backend import _handle, raw_lib
+import vknumbers as vnp
+from vknumbers import global_id_x
+from vknumbers._backend import _handle, raw_lib
 import vkshader as vks
 from vkshader._backend import shade_rgba_gpu
 from vkspatial._backend import morton_2d_gpu
@@ -229,8 +229,8 @@ print("REPEATED_CYCLES_OK")
 def test_preinit_instance_only_enumeration_then_set_device():
     code = """
 import numpy as np
-import vknumpy as vnp
-from vknumpy._backend import raw_lib
+import vknumbers as vnp
+from vknumbers._backend import raw_lib
 
 vl = raw_lib()
 cnt = vnp.device_count()
@@ -270,7 +270,7 @@ def test_cpu_vulkan_refused_by_default():
         pytest.skip("Mesa Lavapipe ICD not found")
 
     code = """
-import vknumpy as vnp
+import vknumbers as vnp
 
 try:
     vnp.is_vulkan_available()
@@ -303,7 +303,7 @@ def test_vkshader_cat_codes_cache_cleared_on_device_switch():
     code = """
 import gc
 import numpy as np
-import vknumpy as vnp
+import vknumbers as vnp
 import vkshader as vks
 from vkshader import canvas as vks_canvas
 from vkshader import viewer3d as vks_viewer3d

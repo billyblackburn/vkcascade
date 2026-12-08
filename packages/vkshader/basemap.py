@@ -11,7 +11,7 @@ from typing import Dict, List, Optional, Tuple
 import numpy as np
 from PIL import Image
 import requests
-import vknumpy as vnp
+import vknumbers as vnp
 
 _MERCATOR_HALF = 20037508.342789244
 _TILE_SOURCES: Dict[str, str] = {
@@ -82,7 +82,7 @@ def get_tile_mosaic_gpu(
 ) -> Optional[Tuple[vnp.ndarray, Tuple[float, float, float, float]]]:
     """Fetch/cache a Web Mercator tile mosaic in GPU VRAM and return (bg_gpu_i32, uv_rect)."""
     src = source.lower()
-    alt_caches = (Path("/tmp/vkpandas_esri_cache"), Path("/tmp/vupy_esri_cache"))
+    alt_caches = (Path("/tmp/vkdataframes_esri_cache"), Path("/tmp/vupy_esri_cache"))
     cache_dir.mkdir(parents=True, exist_ok=True)
 
     if zoom is None:

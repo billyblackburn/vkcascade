@@ -1,4 +1,4 @@
-"""Array creation routines and random submodule for vknumpy."""
+"""Array creation routines and random submodule for vknumbers."""
 
 from __future__ import annotations
 

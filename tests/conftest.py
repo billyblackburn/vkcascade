@@ -1,7 +1,7 @@
 """Shared pytest configuration for the vkcascade test suite.
 
 vkcascade is a pure-Vulkan toolkit with no CPU fallback: on a machine without a
-Vulkan 1.3+ GPU, initialising vknumpy raises
+Vulkan 1.3+ GPU, initialising vknumbers raises
 
     RuntimeError: No Vulkan GPU available on this machine ...
 
@@ -46,7 +46,7 @@ IGNORED_WARNINGS: list[str] = [
 
 def _vulkan_gpu_available() -> bool:
     try:
-        import vknumpy as vnp
+        import vknumbers as vnp
 
         # Probe quietly: a missing GPU prints the RuntimeError message to stderr.
         with contextlib.redirect_stderr(io.StringIO()):

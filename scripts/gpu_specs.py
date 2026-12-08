@@ -27,7 +27,7 @@ if str(_PKGS) not in sys.path:
     sys.path.insert(0, str(_PKGS))
 
 import numpy as np
-import vknumpy as vnp
+import vknumbers as vnp
 
 
 def _parse_vulkaninfo() -> Dict[str, str]:

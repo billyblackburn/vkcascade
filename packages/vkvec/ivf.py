@@ -8,7 +8,7 @@ from typing import Any, Callable, Dict, List, Optional, Sequence, Union
 
 import numpy as np
 
-import vknumpy as vnp
+import vknumbers as vnp
 from .similarity import normalize
 
 

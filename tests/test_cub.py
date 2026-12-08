@@ -1,10 +1,10 @@
-"""Tests for vknumpy.cub — CUB/Thrust-style SPIR-V parallel primitives."""
+"""Tests for vknumbers.cub — CUB/Thrust-style SPIR-V parallel primitives."""
 
 import numpy as np
 import pytest
 
-import vknumpy as vnp
-from vknumpy import cub
+import vknumbers as vnp
+from vknumbers import cub
 
 SIZES = [1, 7, 1024, 1025, 70_001, 1_100_003]
 

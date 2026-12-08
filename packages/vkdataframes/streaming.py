@@ -1,8 +1,8 @@
-"""vkpandas.streaming: Polars-Streaming / Dask-cuDF style out-of-core Vulkan GPU CSV & Parquet engine.
+"""vkdataframes.streaming: Polars-Streaming / Dask-cuDF style out-of-core Vulkan GPU CSV & Parquet engine.
 
 Streams arbitrarily large CSV files (10 GB, 50 GB, 100 GB+) through Vulkan VRAM in
 auto-sized, high-occupancy chunks powered by multi-threaded C++ ``pyarrow.csv`` +
-``vknumpy.from_arrow`` — maximizing GPU throughput while guaranteeing zero OOM!
+``vknumbers.from_arrow`` — maximizing GPU throughput while guaranteeing zero OOM!
 """
 
 from __future__ import annotations
@@ -13,7 +13,7 @@ from pathlib import Path
 from typing import Any, Callable, Dict, Iterator, List, Optional, Sequence, Tuple, Union
 
 import numpy as _np
-import vknumpy as vnp
+import vknumbers as vnp
 
 from .dataframe import DataFrame
 from .series import Series
@@ -72,7 +72,7 @@ def iter_csv_chunks(
     delimiter: str = ",",
     names: Optional[Sequence[str]] = None,
 ) -> Iterator[DataFrame]:
-    """Stream a CSV file as GPU-backed ``vkpandas.DataFrame`` chunks (never loads whole file)."""
+    """Stream a CSV file as GPU-backed ``vkdataframes.DataFrame`` chunks (never loads whole file)."""
     p = Path(path)
     try:
         import pyarrow.csv as pacsv

@@ -5,11 +5,11 @@ from __future__ import annotations
 from typing import Tuple
 
 import numpy as _np
-import vknumpy as vnp
+import vknumbers as vnp
 
 
 def pca_project_gpu(X_np: _np.ndarray, n_components: int, seed: int = 42) -> _np.ndarray:
-    """Fast GPU PCA projection of ``X_np`` (N, D) -> (N, n_components) via vknumpy."""
+    """Fast GPU PCA projection of ``X_np`` (N, D) -> (N, n_components) via vknumbers."""
     n, d = X_np.shape
     k = min(int(n_components), n, d)
     X_gpu = vnp.array(X_np, dtype=_np.float32)
@@ -157,7 +157,7 @@ def fit_umap_ab(spread: float = 1.0, min_dist: float = 0.1) -> Tuple[float, floa
 
 
 class GPUAdam:
-    """Pure Vulkan GPU Adam optimizer operating on ``vknumpy.ndarray`` tensors."""
+    """Pure Vulkan GPU Adam optimizer operating on ``vknumbers.ndarray`` tensors."""
 
     def __init__(self, shape: Tuple[int, ...], lr: float = 1.0, beta1: float = 0.9, beta2: float = 0.999, eps: float = 1e-7) -> None:
         self.lr = float(lr)

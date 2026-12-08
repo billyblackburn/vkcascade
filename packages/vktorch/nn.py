@@ -6,7 +6,7 @@ import math
 from typing import Dict, Iterator, List, Optional, Tuple
 
 import numpy as _np
-import vknumpy as vnp
+import vknumbers as vnp
 
 from . import functional as F
 from .tensor import Tensor, no_grad

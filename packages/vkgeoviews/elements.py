@@ -6,8 +6,8 @@ from typing import Any, Dict, List, Optional, Sequence, Tuple, Union
 
 import numpy as np
 from PIL import Image, ImageDraw
-import vknumpy as vnp
-import vkpandas as vpd
+import vknumbers as vnp
+import vkdataframes as vpd
 import vkspatial as vksp
 from vkholoviews.core import Element
 from vkholoviews.elements import Path as _HVPath, Points as _HVPoints

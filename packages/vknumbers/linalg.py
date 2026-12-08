@@ -1,4 +1,4 @@
-"""Linear algebra routines (vknumpy.linalg) accelerated with ggml-vulkan GEMM/BLAS."""
+"""Linear algebra routines (vknumbers.linalg) accelerated with ggml-vulkan GEMM/BLAS."""
 
 from __future__ import annotations
 

@@ -5,10 +5,10 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Dict
 
-from vknumpy._backend import dispatch_spv_gpu
-from vknumpy.cub import _WG, _grid
-from vknumpy.kernel import _compile_glsl_to_spirv
-from vknumpy.ndarray import ndarray
+from vknumbers._backend import dispatch_spv_gpu
+from vknumbers.cub import _WG, _grid
+from vknumbers.kernel import _compile_glsl_to_spirv
+from vknumbers.ndarray import ndarray
 
 _SHADER_DIR = Path(__file__).resolve().parent / "shaders"
 _FILE_SPV_CACHE: Dict[str, bytes] = {}
@@ -56,7 +56,7 @@ def scatter_iota_i32(keys: ndarray, out_len: int) -> ndarray:
     """Build dense lookup table ``inv[keys[i]] = i`` on GPU."""
     import struct
     import numpy as np
-    from vknumpy.cub import _launch
+    from vknumbers.cub import _launch
 
     inv = ndarray._empty_uninit((int(out_len),), np.int32)
     if keys.size > 0 and out_len > 0:

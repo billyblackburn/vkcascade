@@ -6,7 +6,7 @@ from dataclasses import dataclass
 from typing import Any, Callable, Optional, Tuple
 
 import numpy as np
-import vknumpy as vnp
+import vknumbers as vnp
 
 from .special import _to_f32
 

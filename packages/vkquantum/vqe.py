@@ -7,7 +7,7 @@ from typing import Callable, Dict, List, Optional, Sequence, Tuple
 
 import numpy as _np
 
-import vknumpy as vnp
+import vknumbers as vnp
 
 from .circuit import QuantumCircuit
 from .state import StateVector
@@ -67,7 +67,7 @@ class Hamiltonian:
         return vnp.asarray(H.real.astype(_np.float32))
 
     def exact_ground_energy(self) -> float:
-        """Exact ground-state energy via ``vknumpy.linalg.eigh`` (GPU Jacobi eigensolver)."""
+        """Exact ground-state energy via ``vknumbers.linalg.eigh`` (GPU Jacobi eigensolver)."""
         eigvals, _ = vnp.linalg.eigh(self.to_matrix())
         return float(vnp.min(eigvals).item())
 

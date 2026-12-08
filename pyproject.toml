@@ -51,8 +51,8 @@ cmake.build-type = "Release"
 ninja.make-fallback = false
 install.components = ["vkcascade"]
 wheel.packages = [
-    "packages/vknumpy",
-    "packages/vkpandas",
+    "packages/vknumbers",
+    "packages/vkdataframes",
     "packages/vksparse",
     "packages/vkshader",
     "packages/vkholoviews",

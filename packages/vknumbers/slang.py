@@ -1,4 +1,4 @@
-"""Optional Slang -> SPIR-V shader compiler frontend and kernel launcher for vknumpy."""
+"""Optional Slang -> SPIR-V shader compiler frontend and kernel launcher for vknumbers."""
 
 from __future__ import annotations
 
@@ -516,7 +516,7 @@ def _coerce_push_scalar(value: Any) -> Any:
 
 
 class SlangKernel:
-    """Compiled Slang compute shader kernel executed via vknumpy's SPIR-V dispatcher."""
+    """Compiled Slang compute shader kernel executed via vknumbers's SPIR-V dispatcher."""
 
     def __init__(
         self,

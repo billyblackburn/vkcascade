@@ -10,11 +10,11 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional, Sequence, Tuple, Union
 
 import numpy as np
-import vknumpy as vnp
+import vknumbers as vnp
 import vksparse
-from vknumpy import cub as _cub
-from vknumpy.cub import _read_i32
-from vknumpy.ndarray import ndarray
+from vknumbers import cub as _cub
+from vknumbers.cub import _read_i32
+from vknumbers.ndarray import ndarray
 from vksparse._kernels import (
     _GLSL_PAIR_HEADS,
     coo_to_csr as _coo_to_csr,
@@ -279,7 +279,7 @@ class Graph:
         )
 
     @classmethod
-    def from_vkpandas(
+    def from_vkdataframes(
         cls,
         edges_df: Any,
         *,
@@ -295,7 +295,7 @@ class Graph:
         sum_duplicates: bool = False,
         name: str = "graph",
     ) -> "Graph":
-        """Build a GPU Graph directly from ``vkpandas.DataFrame`` tables (zero-copy for integer IDs)."""
+        """Build a GPU Graph directly from ``vkdataframes.DataFrame`` tables (zero-copy for integer IDs)."""
         src_s = edges_df[src_col]
         dst_s = edges_df[dst_col]
         src_is_str = getattr(src_s, "is_string", False)
@@ -315,7 +315,7 @@ class Graph:
                 ids_col = nodes_df[id_col]
                 if id_col in nodes_df._columns:
                     node_ids_arg = ids_col.to_list()
-            csr = vksparse.from_vkpandas(
+            csr = vksparse.from_vkdataframes(
                 edges_df,
                 src=src_col,
                 dst=dst_col,
@@ -363,8 +363,8 @@ class Graph:
         directed: bool = False,
         name: str = "graph",
     ) -> "Graph":
-        """Build a GPU Graph directly from ``vkpandas.DataFrame`` tables (plug-and-play!)."""
-        return cls.from_vkpandas(
+        """Build a GPU Graph directly from ``vkdataframes.DataFrame`` tables (plug-and-play!)."""
+        return cls.from_vkdataframes(
             edges_df,
             src_col=src_col,
             dst_col=dst_col,
@@ -1028,5 +1028,5 @@ def triangle_count(g: Union[Graph, vksparse.csr_matrix], **kwargs: Any):
     return _as_graph(g, directed=False).triangle_count(**kwargs)
 
 
-from_vkpandas = Graph.from_vkpandas
+from_vkdataframes = Graph.from_vkdataframes
 from_csr = Graph.from_csr

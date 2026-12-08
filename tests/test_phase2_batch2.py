@@ -18,9 +18,9 @@ import sys
 
 import numpy as np
 import pytest
-import vknumpy as vnp
-from vknumpy import global_id_x
-from vknumpy._backend import (
+import vknumbers as vnp
+from vknumbers import global_id_x
+from vknumbers._backend import (
     HostImage2D,
     completed_spv_timeline,
     dispatch_spv_gpu,
@@ -31,7 +31,7 @@ from vknumpy._backend import (
     transfer_wait_all,
     wait_spv_timeline,
 )
-from vknumpy.kernel import _compile_glsl_to_spirv, resolve_spirv_target_env
+from vknumbers.kernel import _compile_glsl_to_spirv, resolve_spirv_target_env
 
 _REPO_ROOT = Path(__file__).resolve().parent.parent
 _PACKAGES_DIR = _REPO_ROOT / "packages"
@@ -210,9 +210,9 @@ def test_disable_subgroup_size_control_fallback_subprocess():
     code = """
 import struct
 import numpy as np
-import vknumpy as vnp
-from vknumpy._backend import dispatch_spv_gpu, spv_runtime_info
-from vknumpy.kernel import _compile_glsl_to_spirv, resolve_spirv_target_env
+import vknumbers as vnp
+from vknumbers._backend import dispatch_spv_gpu, spv_runtime_info
+from vknumbers.kernel import _compile_glsl_to_spirv, resolve_spirv_target_env
 
 info = spv_runtime_info()
 assert info["subgroup_size_control_active"] is False
@@ -287,8 +287,8 @@ def test_sync2_timeline_async_submit_and_ggml_sync_skip():
 def test_disable_sync2_and_timeline_fallback_subprocess():
     code = """
 import numpy as np
-import vknumpy as vnp
-from vknumpy._backend import (
+import vknumbers as vnp
+from vknumbers._backend import (
     completed_spv_timeline,
     spv_runtime_info,
     submit_spv_async,
@@ -408,7 +408,7 @@ def test_host_image_copy_all_formats():
 def test_host_image_copy_disabled_staging_fallback_subprocess():
     code = """
 import numpy as np
-from vknumpy._backend import HostImage2D, spv_runtime_info
+from vknumbers._backend import HostImage2D, spv_runtime_info
 
 info = spv_runtime_info()
 assert info["host_image_copy_active"] is False

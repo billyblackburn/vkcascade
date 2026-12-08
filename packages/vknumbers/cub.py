@@ -1,4 +1,4 @@
-"""vknumpy.cub: CUB / Thrust-style parallel primitives in pure Vulkan SPIR-V.
+"""vknumbers.cub: CUB / Thrust-style parallel primitives in pure Vulkan SPIR-V.
 
 Every primitive runs 100% in GPU VRAM with portable GLSL 450 compute shaders
 (no subgroup extensions, no CUDA). Exact 32-bit integer arithmetic throughout.

@@ -1,9 +1,9 @@
 """Unit tests for vkgraph (Zero-copy GraphBLAS Semirings, PageRank, BFS, SSSP, CC, Louvain, Triangles, GCN)."""
 
 import numpy as np
-import vknumpy as vnp
-from vknumpy._backend import _mem_tracker
-import vkpandas as vpd
+import vknumbers as vnp
+from vknumbers._backend import _mem_tracker
+import vkdataframes as vpd
 import vksparse
 import vktorch
 
@@ -116,7 +116,7 @@ def test_graph_from_dataframes_and_persistence(tmp_path):
     assert g2.num_nodes == 3 and g2.num_edges == 3 and g2.node_ids == ["A", "B", "C"]
 
 
-def test_zero_copy_vkpandas_to_vksparse_to_vkgraph():
+def test_zero_copy_vkdataframes_to_vksparse_to_vkgraph():
     src_np = np.array([0, 0, 1, 2, 3, 4, 7], dtype=np.int32)
     dst_np = np.array([1, 2, 3, 4, 5, 6, 8], dtype=np.int32)
     w_np = np.array([1.0, 2.0, 1.5, 3.0, 0.5, 2.5, 4.0], dtype=np.float32)
@@ -130,7 +130,7 @@ def test_zero_copy_vkpandas_to_vksparse_to_vkgraph():
     )
 
     snap0 = _mem_tracker.snapshot()
-    csr = vksparse.from_vkpandas(edges_df, weight="weight", num_nodes=10, directed=True, already_sorted=True)
+    csr = vksparse.from_vkdataframes(edges_df, weight="weight", num_nodes=10, directed=True, already_sorted=True)
     g = vkgraph.from_csr(csr, directed=True)
     snap1 = _mem_tracker.snapshot()
 

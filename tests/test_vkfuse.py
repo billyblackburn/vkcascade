@@ -1,9 +1,9 @@
-"""Tests for vknumpy.fuse: lazy elementwise & reduction kernel fusion (GLSL 450 -> SPIR-V)."""
+"""Tests for vknumbers.fuse: lazy elementwise & reduction kernel fusion (GLSL 450 -> SPIR-V)."""
 
 import sys
 import numpy as np
 import pytest
-import vknumpy as vnp
+import vknumbers as vnp
 
 
 def test_fuse_gaussian_context_and_glsl_inspection():
@@ -186,7 +186,7 @@ def test_fuse_auto_realize_on_non_fusable_op():
 
 
 def test_fuse_cpu_fallback(monkeypatch):
-    monkeypatch.setattr(sys.modules["vknumpy.fuse"], "is_vulkan_available", lambda: False)
+    monkeypatch.setattr(sys.modules["vknumbers.fuse"], "is_vulkan_available", lambda: False)
     x_np = np.linspace(-2.0, 2.0, 128, dtype=np.float32)
     x = vnp.array(x_np)
 
@@ -199,7 +199,7 @@ def test_fuse_cpu_fallback(monkeypatch):
 
 
 def test_fuse_dynamic_256_byte_push_constants_and_cache_hit(monkeypatch):
-    from vknumpy.fuse import max_push_constant_slots
+    from vknumbers.fuse import max_push_constant_slots
 
     info = vnp.device_info()
     expected_slots = max(32, min(int(info["max_push_constants_size"]) // 4, 256))

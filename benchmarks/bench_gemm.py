@@ -1,8 +1,8 @@
-"""GEMM benchmark comparing vknumpy (llama.cpp ggml-vulkan) vs CPU NumPy."""
+"""GEMM benchmark comparing vknumbers (llama.cpp ggml-vulkan) vs CPU NumPy."""
 
 import time
 import numpy as np
-import vknumpy as vnp
+import vknumbers as vnp
 
 
 def bench_size(n: int, dtype=np.float32, warmup: int = 3, iters: int = 10) -> None:
@@ -24,7 +24,7 @@ def bench_size(n: int, dtype=np.float32, warmup: int = 3, iters: int = 10) -> No
         cpu_ms = (time.perf_counter() - t0) * 1000.0 / iters
         cpu_gflops = (2.0 * n * n * n) / (cpu_ms * 1e-3) / 1e9
 
-    # vknumpy (ggml-vulkan) — B pre-transposed vs standard B
+    # vknumbers (ggml-vulkan) — B pre-transposed vs standard B
     a_vk = vnp.array(a_np)
     b_vk = vnp.array(b_np)
     bt_vk = vnp.array(np.ascontiguousarray(b_np.T)).T  # zero-copy transposed view
@@ -53,8 +53,8 @@ def bench_size(n: int, dtype=np.float32, warmup: int = 3, iters: int = 10) -> No
     print(
         f"N={n:4d} ({np.dtype(dtype).name:7s}) | "
         f"NumPy CPU: {cpu_str} | "
-        f"vknumpy: {vk_ms:7.2f} ms ({vk_gflops:6.1f} GFLOPS) | "
-        f"vknumpy (B.T): {vk_t_ms:7.2f} ms ({vk_t_gflops:6.1f} GFLOPS) | "
+        f"vknumbers: {vk_ms:7.2f} ms ({vk_gflops:6.1f} GFLOPS) | "
+        f"vknumbers (B.T): {vk_t_ms:7.2f} ms ({vk_t_gflops:6.1f} GFLOPS) | "
         f"speedup: {speedup_str} | max_err={max_err:.2e}"
     )
 

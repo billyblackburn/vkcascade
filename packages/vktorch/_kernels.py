@@ -6,9 +6,9 @@ import struct
 from typing import Dict, Optional, Tuple
 
 import numpy as _np
-import vknumpy as vnp
-from vknumpy.kernel import _compile_glsl_to_spirv, resolve_spirv_target_env
-from vknumpy._backend import dispatch_spv_gpu, register_device_reset_hook, spv_runtime_info
+import vknumbers as vnp
+from vknumbers.kernel import _compile_glsl_to_spirv, resolve_spirv_target_env
+from vknumbers._backend import dispatch_spv_gpu, register_device_reset_hook, spv_runtime_info
 
 _SPV_CACHE: Dict[Tuple[str, str], bytes] = {}
 _DUMMY_F32: Optional[vnp.ndarray] = None

@@ -13,7 +13,7 @@ _BBC_URL = (
 
 def load_bbc_news(data_dir: str | Path | None = None):
     """Download/cache the 2,225 full-length BBC News articles as ``(df, class_names)``."""
-    import vkpandas as vpd
+    import vkdataframes as vpd
 
     if data_dir is None:
         repo_cache = (

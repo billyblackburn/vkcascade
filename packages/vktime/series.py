@@ -7,7 +7,7 @@ from pathlib import Path
 from typing import Any, Optional, Union
 
 import numpy as np
-import vknumpy as vnp
+import vknumbers as vnp
 
 from .features import _to_np_f32, rolling_mean
 

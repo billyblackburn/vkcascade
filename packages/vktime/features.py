@@ -5,7 +5,7 @@ from __future__ import annotations
 from typing import Any, Optional, Sequence, Tuple, Union
 
 import numpy as np
-import vknumpy as vnp
+import vknumbers as vnp
 
 
 def _to_np_f32(x: Any) -> np.ndarray:
