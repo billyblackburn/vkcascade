@@ -1,4 +1,4 @@
-"""Low-level ctypes bridge to libvknumpy.so (llama.cpp ggml-vulkan backend)."""
+"""Low-level ctypes bridge to libvkcore.so (llama.cpp ggml-vulkan backend)."""
 
 from __future__ import annotations
 
@@ -453,22 +453,26 @@ def _find_library() -> Path:
     pkg_dir = Path(__file__).resolve().parent
     repo_root = pkg_dir.parent.parent
     candidates = [
+        pkg_dir / "_lib" / "libvkcore.so",
+        pkg_dir / "_lib" / "vkcore.dll",
+        pkg_dir / "_lib" / "libvkcore.dll",
+        pkg_dir / "_lib" / "libvkcore.dylib",
+        repo_root / "build" / "libvkcore.so",
+        repo_root / "build" / "vkcore.dll",
+        repo_root / "build" / "Release" / "vkcore.dll",
+        pkg_dir.parent / "build" / "libvkcore.so",
+        pkg_dir.parent / "build" / "vkcore.dll",
+        pkg_dir.parent / "build" / "Release" / "vkcore.dll",
+        # Builds made before the library was renamed
         pkg_dir / "_lib" / "libvknumpy.so",
-        pkg_dir / "_lib" / "vknumbers.dll",
-        pkg_dir / "_lib" / "libvknumpy.dll",
-        pkg_dir / "_lib" / "libvknumpy.dylib",
+        pkg_dir / "_lib" / "vknumpy.dll",
         repo_root / "build" / "libvknumpy.so",
-        repo_root / "build" / "vknumbers.dll",
-        repo_root / "build" / "Release" / "vknumbers.dll",
-        pkg_dir.parent / "build" / "libvknumpy.so",
-        pkg_dir.parent / "build" / "vknumbers.dll",
-        pkg_dir.parent / "build" / "Release" / "vknumbers.dll",
     ]
     for path in candidates:
         if path.exists():
             return path
     raise RuntimeError(
-        "Could not find libvknumpy shared library. "
+        "Could not find the vkCascade native library (libvkcore). "
         "Build it first with `cmake -B build -G Ninja && cmake --build build`."
     )
 
@@ -1451,7 +1455,7 @@ def dispatch_spv_gpu(
     entry_point: Optional[str] = None,
     bindings: Optional[Sequence[int]] = None,
 ) -> None:
-    """Dispatch an arbitrary SPIR-V compute shader directly via libvknumpy (zero-copy + optional async batching)."""
+    """Dispatch an arbitrary SPIR-V compute shader directly via libvkcore (zero-copy + optional async batching)."""
     n_bufs = len(bufs)
     buf_ptr_addr, off_ptr_addr, _buf_keepalive = _extract_buf_ptrs_and_offsets(bufs, offsets)
     spv_buf = ctypes.create_string_buffer(spv_bytes, len(spv_bytes))

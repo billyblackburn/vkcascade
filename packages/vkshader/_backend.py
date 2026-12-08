@@ -187,7 +187,7 @@ def _ensure_init() -> ctypes.CDLL:
     if not dev or qfam == 0xFFFFFFFF:
         raise RuntimeError("vknumbers Vulkan device is not available for zero-copy vkshader interop")
 
-    # Pass C function pointers from libvknumpy.so directly into libvkshader.so
+    # Pass C function pointers from libvkcore.so directly into libvkshader.so
     submit_ptr = ctypes.cast(vl.vkn_vk_submit_compute, c_void_p).value
     sync_ptr = ctypes.cast(vl.vkn_vk_synchronize, c_void_p).value
 

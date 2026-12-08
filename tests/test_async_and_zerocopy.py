@@ -1,4 +1,4 @@
-"""Tests for #2 (async SPIR-V command-buffer batching in libvknumpy) and #3 (zero-copy native SPIR-V replacing ncnn)."""
+"""Tests for #2 (async SPIR-V command-buffer batching in libvkcore) and #3 (zero-copy native SPIR-V replacing ncnn)."""
 
 import os
 import subprocess

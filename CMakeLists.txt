@@ -10,7 +10,7 @@ if(MSVC)
     add_compile_definitions(NOMINMAX _CRT_SECURE_NO_WARNINGS)
 endif()
 
-# Build ggml (with Vulkan backend) statically and embed into libvknumpy.so
+# Build ggml (with Vulkan backend) statically and embed into libvkcore.so
 set(BUILD_SHARED_LIBS OFF CACHE BOOL "" FORCE)
 set(GGML_VULKAN ON CACHE BOOL "" FORCE)
 set(GGML_NATIVE OFF CACHE BOOL "" FORCE)
@@ -83,8 +83,9 @@ target_include_directories(vknumpy PRIVATE
 
 target_link_libraries(vknumpy PRIVATE ${VKNUMPY_LIBS})
 
-# Output libvknumpy.so / vknumpy.dll directly into packages/vknumbers/_lib/ for immediate Python import
+# Output libvkcore.so / vkcore.dll directly into packages/vknumbers/_lib/ for immediate Python import
 set_target_properties(vknumpy PROPERTIES
+    OUTPUT_NAME vkcore
     LIBRARY_OUTPUT_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/packages/vknumbers/_lib"
     RUNTIME_OUTPUT_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/packages/vknumbers/_lib"
     LIBRARY_OUTPUT_DIRECTORY_RELEASE "${CMAKE_CURRENT_SOURCE_DIR}/packages/vknumbers/_lib"

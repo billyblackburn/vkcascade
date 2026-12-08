@@ -1,4 +1,4 @@
-"""Tests for AMD VMA sub-allocation in libvknumpy and cross-vendor device_info() capabilities."""
+"""Tests for AMD VMA sub-allocation in libvkcore and cross-vendor device_info() capabilities."""
 
 from __future__ import annotations
 

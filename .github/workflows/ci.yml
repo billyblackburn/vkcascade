@@ -53,7 +53,7 @@ jobs:
       - name: Clone & patch third_party (llama.cpp + ncnn)
         run: pixi run setup
 
-      - name: Build libvknumpy.so & libvkshader.so
+      - name: Build libvkcore.so & libvkshader.so
         run: pixi run build
 
       - name: Run full vkcascade test suite on Lavapipe
@@ -195,7 +195,7 @@ jobs:
           whl = next(Path("dist").glob("*win_amd64.whl"))
           with zipfile.ZipFile(whl) as zf:
               names = set(zf.namelist())
-          for dll in ("vknumbers/_lib/vknumpy.dll", "vkshader/_lib/vkshader.dll", "vkspatial/_lib/vkspatial.dll"):
+          for dll in ("vknumbers/_lib/vkcore.dll", "vkshader/_lib/vkshader.dll", "vkspatial/_lib/vkspatial.dll"):
               assert dll in names, f"Missing {dll} in {whl}"
           print("Verified DLLs in wheel:", whl.name)
           EOF
