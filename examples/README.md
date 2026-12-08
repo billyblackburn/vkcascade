@@ -29,6 +29,9 @@ Write real GPU compute kernels in plain Python (`@vnp.kernel` → GLSL 450 → S
 Read, validate, optimize and dispatch SPIR-V from any toolchain — and take a `@vnp.kernel` out as a `.spv`:
 - [`spirv_anatomy_and_toolchain.ipynb`](00_systems/spirv_anatomy_and_toolchain.ipynb)
 
+Follow one dispatch from Python source to `vkCmdDispatch` — the AST, GLSL, push constants, buffer pointers, the three caches, and the exported module:
+- [`kernel_lifecycle.ipynb`](00_systems/kernel_lifecycle.ipynb)
+
 ## Bonus Labs (`bonus_labs/`)
 - **[`bonus_labs/vram_profiling_and_oom.ipynb`](bonus_labs/vram_profiling_and_oom.ipynb)** — Featured Bonus Chapter: Vulkan VRAM profiling (`memory_info`, `profile_memory`, `memory_summary`, `empty_cache`), 2.0 GB staircase, & triggering/catching a real Vulkan `ErrorOutOfDeviceMemory`!
 - **`bonus_labs/package_demos/`** — Focused demos for `vknumpy`, `vkpandas`, `vkscipy`, `vkplot`, `vkpanel`, `vkcolorcet`, `vkshader`, `vkspatial`, `vkgeoviews`, and `vkvis`.

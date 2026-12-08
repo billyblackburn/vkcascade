@@ -342,7 +342,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     try:
         notebooks = discover_notebooks(
             args.paths,
-            book_only=args.book_only,
+            book_only=args.guide_only,
             patterns=args.pattern,
             excludes=args.exclude,
             repo_root=_REPO_ROOT,

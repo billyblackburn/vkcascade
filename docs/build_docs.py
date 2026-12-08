@@ -8,6 +8,7 @@ from pathlib import Path
 CHAPTERS = [
     ("examples/00_vulkan_gpu_puzzles/vulkan_gpu_puzzles.ipynb",         "00_vulkan_gpu_puzzles.html",       "Systems &middot; Vulkan GPU Puzzles (@vnp.kernel)"),
     ("examples/00_systems/spirv_anatomy_and_toolchain.ipynb",         "00_spirv_toolchain.html",            "Systems &middot; SPIR-V Anatomy &amp; the Khronos Toolchain"),
+    ("examples/00_systems/kernel_lifecycle.ipynb",                      "00_kernel_lifecycle.html",           "Systems &middot; What Happens When You Call a Kernel"),
     ("examples/00_foundations/00a_the_perceptron.ipynb",                 "00_the_perceptron.html",            "Foundations &middot; The Perceptron"),
     ("examples/00_foundations/00b_multi_layer_perceptron.ipynb",         "00b_multi_layer_perceptron.html",   "Foundations &middot; Multi-Layer Perceptrons"),
     ("examples/00_foundations/00c_qubits_and_quantum_gates.ipynb",       "00c_qubits_and_quantum_gates.html", "Foundations &middot; Qubits &amp; Quantum Gates"),
