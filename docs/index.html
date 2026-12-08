@@ -266,6 +266,35 @@
       margin-top: 28px;
     }
 
+    /* Short landing sections */
+    .hero-platforms {
+      margin: 14px 0 0;
+      font-size: 12.5px;
+      color: var(--vk-muted);
+      letter-spacing: 0.01em;
+    }
+    .start { margin-top: 38px; }
+    .brief { margin-top: 36px; max-width: 76ch; }
+    .brief h2 {
+      margin: 0 0 8px;
+      font-size: clamp(20px, 1.8vw, 24px);
+      letter-spacing: -0.02em;
+      color: var(--vk-text-strong);
+    }
+    .brief p {
+      margin: 0 0 10px;
+      font-size: 14.8px;
+      line-height: 1.66;
+      color: var(--vk-muted);
+    }
+    .brief-link a {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--vk-accent);
+      text-decoration: none;
+    }
+    .brief-link a:hover { text-decoration: underline; }
+
     /* The core: four claims, each with a proof */
     .core { margin-top: 40px; }
     .core-grid {
@@ -674,12 +703,10 @@
 
       <nav class="header-nav" aria-label="Main sections">
         <a href="guides/getting-started/">Getting Started</a>
-        <a href="guides/kernels/">Systems</a>
-        <a href="guides/ml/">ML &amp; DL</a>
-        <a href="guides/science/">Science</a>
-        <a href="guides/getting-started/#install">Install</a>
-        <a href="glossary.html">Glossary</a>
+        <a href="guides/kernels/">Notebooks</a>
         <a href="reference.html">API</a>
+        <a href="about.html">About</a>
+        <a href="https://github.com/billyblackburn/vkcascade">GitHub</a>
       </nav>
 
       <a class="header-cta" href="guides/getting-started/">Read the Docs &rarr;</a>
@@ -691,10 +718,10 @@
     <section class="hero" aria-label="Introduction">
       <div class="hero-grid">
         <div>
-          <p class="hero-badge">Work in Progress &middot; Open-Source GPU Computing in Python via Khronos Vulkan, SPIR-V, GLSL &amp; Slang</p>
+          <p class="hero-badge">Alpha &middot; Cross-vendor GPU computing in Python</p>
           <h1>vkCascade</h1>
           <p class="hero-sub">
-            Hands-on GPU computing on the hardware you already own&mdash;from a Steam Deck or laptop iGPU to desktop AMD, Intel, NVIDIA, and Apple Silicon (via MoltenVK).
+            Write GPU kernels in Python, run them on the Vulkan driver you already have, and follow every layer from source to SPIR-V.
           </p>
 
           <div class="hero-install">
@@ -704,6 +731,8 @@
             </div>
             <a class="install-alt-link" href="guides/getting-started/#install">Other install options (uv, conda, pixi, Linux Vulkan deps, Google Colab) &rarr;</a>
           </div>
+
+          <p class="hero-platforms">Steam Deck &middot; AMD &middot; Intel &middot; NVIDIA &middot; Apple Silicon via MoltenVK</p>
 
           <div class="hero-actions">
             <a class="hero-btn-primary" href="guides/getting-started/">Read the Docs &rarr;</a>
@@ -752,218 +781,42 @@
       </div>
     </section>
 
-    <!-- 2. The core -->
-    <section class="core" id="core" aria-label="What the core does">
+    <section class="start" aria-label="Start here">
       <div class="sec-head">
         <div>
-          <h2>The core</h2>
-          <p class="sec-sub">Four properties worth checking before the package list. Each one has a runnable proof.</p>
-        </div>
-      </div>
-
-      <div class="core-grid">
-        <article class="core-card">
-          <p class="core-eyebrow">Readable</p>
-          <h3>Every stage, from Python to SPIR-V</h3>
-          <p>A kernel you write in Python becomes GLSL or Slang, then a SPIR-V module you can print, validate and export. The C core is about 6,300 lines; nothing important hides behind a proprietary runtime.</p>
-          <a class="core-link" href="chapters/00_kernel_lifecycle.html">Follow one dispatch &rarr;</a>
-        </article>
-
-        <article class="core-card">
-          <p class="core-eyebrow">Differentiable</p>
-          <h3>Gradients on any Vulkan driver</h3>
-          <p><code>@vnp.kernel(autodiff=True)</code> uses Slang's <code>bwd_diff</code> to generate the backward pass as a second SPIR-V module. Reverse-mode autodiff without CUDA, checked against finite differences.</p>
-          <a class="core-link" href="chapters/00_differentiable_kernels.html">Train a model with kernels &rarr;</a>
-        </article>
-
-        <article class="core-card">
-          <p class="core-eyebrow">Composable</p>
-          <h3>One buffer, twenty libraries</h3>
-          <p>DataFrames, sparse matrices, graphs and tensors share the same <code>VkBuffer</code>. Conversions move zero bytes, and the notebook proves it with the engine's own counters and raw pointer identities.</p>
-          <a class="core-link" href="chapters/00_zero_copy_pipeline.html">Run the pipeline &rarr;</a>
-        </article>
-
-        <article class="core-card">
-          <p class="core-eyebrow">Honest</p>
-          <h3>Comparisons with named winners</h3>
-          <p>Every domain pairs a classical method with a neural one on the same data, then says which won and on which axis. A GPU is not automatically faster, and the notebooks say so.</p>
-          <a class="core-link" href="guides/ml/">Open the ML guide &rarr;</a>
-        </article>
-      </div>
-
-      <p class="core-note"><strong>How to read the packages:</strong> they are reference implementations built on this core &mdash; worked examples of what a cross-vendor GPU stack can carry, not claims of replacing a production ecosystem.</p>
-    </section>
-
-    <!-- 3. Why vkCascade & 4. Work in Progress / Learning in Public -->
-    <section class="prose-grid" aria-label="Project overview and status">
-      <article class="prose-card" id="why-vkcascade">
-        <p class="prose-eyebrow">Design Philosophy</p>
-        <h2>Why vkCascade?</h2>
-        <p>
-          GPU computing in Python usually pushes you to one of two extremes. On one side are production ecosystems like PyTorch and NVIDIA RAPIDS: fast and battle-tested, but tied to vendor toolchains and hidden behind millions of lines of C++ templates. On the other side are low-level shader wrappers and small teaching repos: great for writing an isolated kernel, but missing the arrays, DataFrames, graphs, and scientific tools you need to build real workflows.
-        </p>
-        <p>
-          <code>vkCascade</code> sits in the middle. It pairs a small, plain-C Vulkan runtime with twenty reference implementations in Python and GLSL/Slang shaders that all share the same zero-copy GPU buffers. Every layer is meant to be readable&mdash;you can use the high-level APIs directly, or open the code and follow a computation all the way down to the compiled SPIR-V.
-        </p>
-        <p>
-          Vulkan is what makes the cross-vendor part possible: AMD, Intel and NVIDIA each ship a driver for one open specification, and MoltenVK brings it to Apple Silicon. Code written against it runs on all of them, so what you learn is the GPU itself rather than one vendor's toolkit.
-        </p>
-        <div class="prose-links">
-          <a class="prose-link" href="guides/getting-started/#architecture">Inspect the Zero-Template Architecture &rarr;</a>
-          <a class="prose-link" href="#landscape">Where this fits among GPU tools &rarr;</a>
-        </div>
-      </article>
-
-      <article class="prose-card wip-card" id="work-in-progress">
-        <p class="prose-eyebrow">Project Status</p>
-        <h2>An Honest Note: Work in Progress &amp; Learning in Public</h2>
-        <p>
-          <code>vkCascade</code> is actively under construction&mdash;APIs are still shifting, packages are still being added and refined, and we are nowhere near finished.
-        </p>
-        <p>
-          Just as importantly: I am not an expert in every algorithm, architecture, or scientific field covered in these docs. Nobody is a master of Vulkan internals, deep learning, astrophysics, genomics, and quantum simulation all at once. I'm building <code>vkCascade</code> to teach myself how these systems actually work from the ground up, writing the code and the documentation as I learn. If you spot a mistake, a naive implementation, or a better way to explain a domain you know well, issues and pull requests are genuinely welcome.
-        </p>
-        <a class="prose-link" href="https://github.com/billyblackburn/vkcascade/issues">Open an issue or PR on GitHub &rarr;</a>
-      </article>
-    </section>
-
-    <!-- 4. Where this fits among GPU tools -->
-    <section class="land" id="landscape" aria-label="Where this fits among GPU tools">
-      <div class="sec-head">
-        <div>
-          <h2>Where this fits</h2>
-          <p class="sec-sub">The card above names two extremes. Here is the fuller map &mdash; the projects that already do parts of this, the ones that do parts of it better, and the small corner we are trying to hold.</p>
-        </div>
-      </div>
-
-      <div class="land-grid">
-        <article class="land-card" style="--accent:var(--dom-bonus);">
-          <p class="land-eyebrow">The big frameworks</p>
-          <h3>PyTorch, JAX, RAPIDS</h3>
-          <p>PyTorch's ATen, RAPIDS' <code>cuDF</code> and <code>rocPRIM</code> are built from C++ templates. A template is how one kernel gets recompiled for every dtype, layout and iterator, so each version is fast &mdash; which is why these libraries really are hundreds of thousands of lines. They are not bloated by accident.</p>
-          <p class="land-fit"><strong>They win on</strong> operator count, multi-GPU training, profilers and a decade of tuned kernels. The cost is living inside one vendor's compiler and vocabulary.</p>
-        </article>
-
-        <article class="land-card" style="--accent:var(--dom-vector);">
-          <p class="land-eyebrow">Kernel languages</p>
-          <h3>Triton, Mojo, Numba</h3>
-          <p>These let you write the kernel, not the framework. <a href="https://triton-lang.org">Triton</a> is the default code generator behind <code>torch.compile</code> and runs on NVIDIA, AMD and Intel. <a href="https://www.modular.com/mojo">Mojo</a>, from Chris Lattner's Modular, reached 1.0 in 2026 with Python-shaped syntax over MLIR. Numba's maintained GPU target is CUDA; <a href="https://github.com/arunoruto/numba-vulkan">numba-vulkan</a> is an early alternative.</p>
-          <p class="land-fit"><strong>They win on</strong> squeezing one hot loop. The trade is a compiler and a DSL between you and the machine.</p>
-        </article>
-
-        <article class="land-card" style="--accent:var(--dom-graph);">
-          <p class="land-eyebrow">Small whole stacks</p>
-          <h3>tinygrad, ggml, ncnn</h3>
-          <p><a href="https://tinygrad.org">tinygrad</a> is the best proof a full ML stack can stay small: about 13,000 lines, its own runtime, eight accelerators including WebGPU. <a href="https://github.com/ggml-org/llama.cpp">ggml</a>, the engine inside llama.cpp, is where the battle-tested Vulkan matmul and quantised kernels live, and Tencent's <a href="https://github.com/Tencent/ncnn">ncnn</a> adds more. This project links both rather than rewriting them.</p>
-          <p class="land-fit"><strong>They win on</strong> performance per line and hardware coverage. They are shaped around one workload family.</p>
-        </article>
-
-        <article class="land-card" style="--accent:var(--dom-geo);">
-          <p class="land-eyebrow">Closest relatives</p>
-          <h3>NumPy arrays on Vulkan</h3>
-          <p><a href="https://github.com/ymd-h/vulkpy">vulkpy</a>, <a href="https://pypi.org/project/computeml/">computeml</a>, <a href="https://github.com/HvwtSvwce/vulpy">VulPy</a> and <a href="https://github.com/sharhar/vkdispatch">vkdispatch</a> share the same instinct: NumPy-shaped arrays over Vulkan, no CUDA. <a href="https://github.com/KomputeProject/kompute">Kompute</a> is the mature C++ Vulkan compute SDK with Python bindings, and <a href="https://pypi.org/project/gpuarray/">gpuarray</a> reaches the GPU through WebGPU instead. We tried several of these and read the docs for the rest. We were not happy with the tools or the documentation we found around this idea, so we built our own &mdash; for ourselves first, and for anyone else who finds it useful.</p>
-          <p class="land-fit"><strong>They win on</strong> being small and focused. We are not the first here &mdash; we are just trying a different shape.</p>
-        </article>
-
-        <article class="land-card land-self" style="--accent:var(--vk-accent);">
-          <p class="land-eyebrow">This project</p>
-          <h3>One array layer, twenty packages, docs that show the work</h3>
-          <p><code>vknumbers</code> is a NumPy-shaped array over Vulkan, with nineteen sibling packages sharing the same <code>VkBuffer</code>: pandas, sparse, graph, autograd, bio, quantum. The notebooks measure each of them against a classical baseline. Kernels are GLSL or Slang compiled to cached SPIR-V; the C core is about 6,300 lines of <code>extern "C"</code>, with no templates and no vendor SDK.</p>
-          <p class="land-fit"><strong>We win on</strong> reading the whole stack end to end, honest comparisons, and running wherever Vulkan runs. <strong>We lose on</strong> raw speed, operator count, multi-GPU and ecosystem maturity.</p>
-        </article>
-      </div>
-
-      <div class="land-diff">
-        <div>
-          <h3>Built to be read</h3>
-          <p>The chapters start at one neuron and end with SPIR-V you can export. Nothing important hides behind a proprietary runtime.</p>
-        </div>
-        <div>
-          <h3>Comparisons, not demos</h3>
-          <p>Every domain pairs a classical method with a neural one on the same data, then names the winner and the axis.</p>
-        </div>
-        <div>
-          <h3>Small core, wide surface</h3>
-          <p>Adding a package means Python and a shader, not a new template tree. That is a trade, not a triumph: legibility bought, tuned speed spent.</p>
-        </div>
-      </div>
-
-      <p class="land-credit"><strong>Standing on:</strong> <a href="https://www.khronos.org/vulkan/">Khronos</a> for Vulkan, SPIR-V, GLSL, Slang, <code>glslang</code> and the validation layers; <a href="https://store.steampowered.com/steamos">Valve</a> for SteamOS, Proton, <a href="https://github.com/doitsujin/dxvk">DXVK</a> and <a href="https://github.com/HansKristian-Work/vkd3d-proton">VKD3D-Proton</a>, and for years of funding for Linux graphics work including Mesa's RADV driver &mdash; the reason a Vulkan driver is a safe assumption on a handheld; <a href="https://numpy.org">Travis Oliphant</a> for NumPy, SciPy, Anaconda, NumFOCUS and PyData, whose array protocol and packaging habits this project borrows wholesale; Georgi Gerganov's ggml and Tencent's ncnn for Vulkan kernels; and AMD's Vulkan Memory Allocator.</p>
-    </section>
-
-    <!-- 5. Explore the Docs -->
-    <section class="docs-section" id="docs">
-      <div class="sec-head">
-        <div>
-          <h2>Explore the Docs</h2>
-          <p class="sec-sub">Start with installation and core concepts, inspect the Vulkan kernel layer, or jump directly into worked notebooks and API docs.</p>
+          <h2>Start here</h2>
+          <p class="sec-sub">Install it, run a notebook, look something up.</p>
         </div>
       </div>
 
       <div class="docs-grid">
         <a class="doc-card" href="guides/getting-started/" style="--accent:var(--dom-foundations);">
-          <div class="doc-top">
-            <span class="dom-icon" aria-hidden="true">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polygon points="10 8 16 12 10 16 10 8"/></svg>
-            </span>
-            <span class="meta-line">Install &middot; Architecture &middot; Basics</span>
-          </div>
-          <h3>Getting Started &amp; Foundations</h3>
-          <p>Installation, core concepts, and building up from a single neuron to neural networks.</p>
+          <div class="doc-top"><span class="meta-line">Install &middot; Architecture</span></div>
+          <h3>Getting Started</h3>
+          <p>Install on Linux, Windows or macOS, then build up from a single neuron to kernels and networks.</p>
           <span class="card-link-cue">Open Getting Started &rarr;</span>
         </a>
 
         <a class="doc-card" href="guides/kernels/" style="--accent:var(--dom-geo);">
-          <div class="doc-top">
-            <span class="dom-icon" aria-hidden="true">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
-            </span>
-            <span class="meta-line">@vnp.kernel &middot; SPIR-V &middot; VRAM</span>
-          </div>
-          <h3>GPU Systems &amp; Kernels</h3>
-          <p>Writing Python GPU kernels (<code>@vnp.kernel</code>), SPIR-V inspection, VRAM profiling, and benchmarks.</p>
-          <span class="card-link-cue">Open Systems &amp; Kernels &rarr;</span>
+          <div class="doc-top"><span class="meta-line">@vnp.kernel &middot; SPIR-V &middot; VRAM</span></div>
+          <h3>Notebooks</h3>
+          <p>Twenty worked notebooks: systems and kernels, classical-vs-neural pairs, and scientific pipelines.</p>
+          <span class="card-link-cue">Browse the notebooks &rarr;</span>
         </a>
 
-        <a class="doc-card" href="guides/ml/" style="--accent:var(--dom-tabular);">
-          <div class="doc-top">
-            <span class="dom-icon" aria-hidden="true">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="4" cy="7" r="2"/><circle cx="4" cy="17" r="2"/><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/><circle cx="20" cy="12" r="2.5"/><path d="M6 7l4-1.5M6 7l4 4.5M6 17l4-4.5M6 17l4 1.5M14 5.5l4 5.5M14 12h3.5M14 18.5l4-5.5"/></svg>
-            </span>
-            <span class="meta-line">Classical vs. Neural Pairs</span>
-          </div>
-          <h3>Machine Learning &amp; Deep Learning</h3>
-          <p>Worked examples comparing classical baselines against neural models on the same hardware.</p>
-          <span class="card-link-cue">Open ML &amp; Deep Learning &rarr;</span>
+        <a class="doc-card" href="reference.html" style="--accent:var(--dom-vector);">
+          <div class="doc-top"><span class="meta-line">Functions &middot; Classes &middot; Glossary</span></div>
+          <h3>API &amp; Glossary</h3>
+          <p>Searchable package documentation, plus plain-English definitions for GPU and Vulkan terms.</p>
+          <span class="card-link-cue">Open the reference &rarr;</span>
         </a>
-
-        <a class="doc-card" href="guides/science/" style="--accent:var(--dom-timeseries);">
-          <div class="doc-top">
-            <span class="dom-icon" aria-hidden="true">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="2.2" fill="currentColor"/><ellipse cx="12" cy="12" rx="10" ry="4.2" transform="rotate(30 12 12)"/><ellipse cx="12" cy="12" rx="10" ry="4.2" transform="rotate(-30 12 12)"/><ellipse cx="12" cy="12" rx="10" ry="4.2" transform="rotate(90 12 12)"/></svg>
-            </span>
-            <span class="meta-line">Geo &middot; Bio &middot; Quantum &middot; 3D</span>
-          </div>
-          <h3>Scientific Computing</h3>
-          <p>Applying the same GPU toolkit to geospatial data, time series, 3D point clouds, genomics, and quantum circuits.</p>
-          <span class="card-link-cue">Open Scientific Computing &rarr;</span>
-        </a>
-
-        <div class="doc-card doc-card-wide" style="--accent:var(--dom-vector);">
-          <div class="doc-top">
-            <span class="dom-icon" aria-hidden="true">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
-            </span>
-            <span class="meta-line">Functions &middot; Classes &middot; Definitions</span>
-          </div>
-          <h3>API Reference &amp; Glossary</h3>
-          <p>Searchable package docs and plain-English definitions for GPU, ML, and Vulkan terms.</p>
-          <div class="doc-inline-links">
-            <a href="reference.html">Browse API Reference &rarr;</a>
-            <a href="glossary.html">Open Glossary &rarr;</a>
-          </div>
-        </div>
       </div>
+    </section>
+
+    <section class="brief" aria-label="What vkCascade is">
+      <h2>What it is</h2>
+      <p>vkCascade is a small Vulkan compute core with twenty reference implementations in Python &mdash; arrays, dataframes, sparse matrices, graphs, tensors and scientific tools &mdash; all sharing one GPU buffer. It is built to be read: a kernel can be followed from Python to GLSL or Slang to SPIR-V, on any conformant driver.</p>
+      <p class="brief-link"><a href="about.html">Design philosophy, the core claims, and where this fits &rarr;</a></p>
     </section>
 
     <footer class="footer-note">
@@ -972,14 +825,13 @@
         Clone <a href="https://github.com/billyblackburn/vkcascade">github.com/billyblackburn/vkcascade</a> or run <code>pip install --pre "vkcascade[all]"</code>.
       </div>
       <div>
+        <a href="index.html">Home</a> &middot;
         <a href="guides/getting-started/">Getting Started</a> &middot;
-        <a href="guides/getting-started/#install">Install</a> &middot;
-        <a href="guides/getting-started/#architecture">Architecture</a> &middot;
-        <a href="guides/kernels/">Systems</a> &middot;
-        <a href="guides/ml/">ML &amp; DL</a> &middot;
-        <a href="guides/science/">Science</a> &middot;
+        <a href="guides/kernels/">Notebooks</a> &middot;
+        <a href="reference.html">API Reference</a> &middot;
         <a href="glossary.html">Glossary</a> &middot;
-        <a href="reference.html">API Reference</a>
+        <a href="about.html">About</a> &middot;
+        <a href="https://github.com/billyblackburn/vkcascade">GitHub</a>
       </div>
     </footer>
   </main>

@@ -1,0 +1,908 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="vivid">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="vkCascade — Open-source GPU computing in Python via Khronos Vulkan, SPIR-V, GLSL &amp; Slang. Interactive notebooks, custom Python GPU kernels, ML/DL baselines, and scientific computing.">
+  <meta property="og:title" content="vkCascade — Open-Source GPU Computing in Python via Khronos Vulkan, SPIR-V, GLSL &amp; Slang">
+  <meta property="og:description" content="Cross-vendor Khronos Vulkan GPU computing in Python with zero-copy buffers, @vnp.kernel GLSL/Slang compilation to SPIR-V, and hands-on documentation.">
+  <meta property="og:image" content="https://billyblackburn.github.io/vkcascade/assets/vkcascade-logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..600&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <title>About — vkCascade</title>
+  <link rel="icon" type="image/png" href="assets/favicon.png">
+  <link rel="stylesheet" href="docs.css">
+  <script src="docs.js"></script>
+  <style>
+    /* Sticky Top Navigation */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      background: var(--vk-nav-bg);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--vk-border);
+    }
+    .header-inner {
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: 13px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      font-family: var(--vk-font-display);
+      font-size: 19px;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      color: var(--vk-text-strong);
+      text-decoration: none;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .header-nav {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+    .header-nav a {
+      color: var(--vk-muted);
+      text-decoration: none;
+      font-size: 14.5px;
+      font-weight: 500;
+      white-space: nowrap;
+      flex-shrink: 0;
+      padding: 4px 0;
+      border-bottom: 2px solid transparent;
+      transition: color 150ms ease, border-color 150ms ease;
+    }
+    .header-nav a:hover {
+      color: var(--vk-text-strong);
+      border-bottom-color: var(--vk-accent);
+    }
+    .header-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 16px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, var(--vk-accent), var(--vk-accent-2));
+      color: #0b1020;
+      font-family: var(--vk-font-display);
+      font-size: 13.5px;
+      font-weight: 700;
+      text-decoration: none;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: transform 150ms cubic-bezier(0.16, 1, 0.3, 1), filter 150ms ease;
+    }
+    .header-cta:hover {
+      transform: translateY(-1px);
+      filter: brightness(1.07);
+    }
+
+    /* Main Container */
+    .page-wrap {
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: 28px 24px 72px;
+    }
+    section[id] { scroll-margin-top: 92px; }
+
+    /* Hero */
+    .hero {
+      position: relative;
+      border-radius: 20px;
+      border: 1px solid var(--vk-border);
+      background-color: var(--vk-surface);
+      background-image: var(--vk-hero-grad);
+      padding: 38px 40px 36px;
+      overflow: hidden;
+      box-shadow: var(--vk-shadow);
+    }
+    .hero-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.45fr) minmax(240px, 0.75fr);
+      gap: 32px;
+      align-items: center;
+    }
+    .hero-badge {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin: 0 0 16px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      border: 1px solid color-mix(in srgb, var(--vk-accent) 36%, var(--vk-border));
+      background: color-mix(in srgb, var(--vk-accent) 10%, var(--vk-surface-2));
+      color: var(--vk-accent);
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+    }
+    .hero h1 {
+      font-size: clamp(34px, 4.4vw, 52px);
+      line-height: 1.08;
+      letter-spacing: -0.03em;
+      margin: 0 0 14px;
+      color: var(--vk-text-strong);
+    }
+    .hero-sub {
+      color: var(--vk-muted);
+      font-size: 16.5px;
+      line-height: 1.65;
+      margin: 0 0 22px;
+      max-width: 62ch;
+    }
+
+    /* Single Install Command */
+    .hero-install {
+      margin: 0 0 22px;
+      max-width: 540px;
+    }
+    .install-cmd-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 12px 10px 16px;
+      border-radius: 12px;
+      border: 1px solid var(--vk-border-strong);
+      background: var(--vk-code-bg);
+    }
+    .install-cmd-box code {
+      flex: 1;
+      min-width: 0;
+      font-size: 14px;
+      color: var(--vk-text-strong);
+      overflow-x: auto;
+      white-space: nowrap;
+    }
+    .cmd-copy-btn {
+      flex-shrink: 0;
+      padding: 6px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--vk-border-strong);
+      background: var(--vk-surface-2);
+      color: var(--vk-text);
+      font-family: var(--vk-font-display);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: border-color 150ms ease, background-color 150ms ease, color 150ms ease;
+    }
+    .cmd-copy-btn:hover {
+      border-color: var(--vk-accent);
+      background: var(--vk-surface-hover);
+      color: var(--vk-text-strong);
+    }
+    .cmd-copy-btn.copied {
+      border-color: var(--dom-vector);
+      color: var(--dom-vector);
+    }
+    .install-alt-link {
+      display: inline-block;
+      margin-top: 8px;
+      font-size: 13px;
+      color: var(--vk-muted);
+      text-decoration: none;
+    }
+    .install-alt-link:hover {
+      color: var(--vk-accent);
+      text-decoration: underline;
+    }
+
+    /* Hero CTAs */
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+    }
+    .hero-btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 10px 18px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--vk-accent), var(--vk-accent-2));
+      color: #0b1020;
+      font-family: var(--vk-font-display);
+      font-size: 14.5px;
+      font-weight: 700;
+      text-decoration: none;
+      transition: transform 150ms cubic-bezier(0.16, 1, 0.3, 1), filter 150ms ease;
+    }
+    .hero-btn-primary:hover {
+      transform: translateY(-1px);
+      filter: brightness(1.07);
+    }
+    .hero-btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 10px 18px;
+      border-radius: 10px;
+      border: 1px solid var(--vk-border-strong);
+      background: var(--vk-surface-2);
+      color: var(--vk-text-strong);
+      font-family: var(--vk-font-display);
+      font-size: 14.5px;
+      font-weight: 600;
+      text-decoration: none;
+      transition: transform 150ms ease, border-color 150ms ease, background-color 150ms ease;
+    }
+    .hero-btn-secondary:hover {
+      transform: translateY(-1px);
+      border-color: var(--vk-accent);
+      background: var(--vk-surface-hover);
+    }
+
+    .hero-visual {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .hero-visual svg {
+      width: 100%;
+      max-width: 310px;
+      height: auto;
+      display: block;
+    }
+
+    /* Prose Cards: Why vkCascade & Learning in Public */
+    .prose-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 20px;
+      margin-top: 28px;
+    }
+
+    /* About page */
+    .about-head { padding: 6px 0 4px; }
+    .about-head h1 {
+      margin: 0 0 10px;
+      font-size: clamp(30px, 4vw, 42px);
+      letter-spacing: -0.03em;
+      color: var(--vk-text-strong);
+    }
+    .about-head p {
+      margin: 0;
+      max-width: 74ch;
+      font-size: 16px;
+      line-height: 1.65;
+      color: var(--vk-muted);
+    }
+    .about-head a { color: var(--vk-accent); text-decoration: none; }
+    .about-head a:hover { text-decoration: underline; }
+
+    /* The core: four claims, each with a proof */
+    .core { margin-top: 40px; }
+    .core-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(238px, 1fr));
+      gap: 14px;
+    }
+    .core-card {
+      display: flex;
+      flex-direction: column;
+      padding: 18px 20px;
+      border-radius: 16px;
+      border: 1px solid var(--vk-border);
+      background: var(--vk-surface);
+    }
+    .core-eyebrow {
+      margin: 0 0 6px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--vk-accent);
+    }
+    .core-card h3 {
+      margin: 0 0 8px;
+      font-size: 16.5px;
+      line-height: 1.32;
+      color: var(--vk-text-strong);
+    }
+    .core-card p {
+      margin: 0 0 10px;
+      font-size: 13.6px;
+      line-height: 1.6;
+      color: var(--vk-muted);
+    }
+    .core-card .core-link {
+      margin-top: auto;
+      padding-top: 10px;
+      border-top: 1px dashed var(--vk-border);
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--vk-accent);
+      text-decoration: none;
+    }
+    .core-card .core-link:hover { text-decoration: underline; }
+    .core-note {
+      margin: 14px 0 0;
+      font-size: 13px;
+      line-height: 1.6;
+      color: var(--vk-muted);
+    }
+    .core-note strong { color: var(--vk-text); }
+    @media (min-width: 700px) {
+      .core-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (min-width: 1100px) {
+      .core-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    }
+    .prose-card {
+      display: flex;
+      flex-direction: column;
+      padding: 24px 26px;
+      border-radius: 18px;
+      border: 1px solid var(--vk-border);
+      background: var(--vk-surface);
+    }
+    .prose-card.wip-card {
+      border-color: color-mix(in srgb, var(--dom-bonus) 32%, var(--vk-border));
+      background-image: linear-gradient(160deg, color-mix(in srgb, var(--dom-bonus) 8%, transparent) 0%, transparent 55%);
+    }
+    .prose-eyebrow {
+      margin: 0 0 6px;
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--vk-accent);
+    }
+    .prose-card.wip-card .prose-eyebrow {
+      color: var(--dom-bonus);
+    }
+    .prose-card h2 {
+      margin: 0 0 12px;
+      font-size: clamp(20px, 1.9vw, 24px);
+      letter-spacing: -0.02em;
+      color: var(--vk-text-strong);
+    }
+    .prose-card p {
+      margin: 0 0 12px;
+      font-size: 14.8px;
+      line-height: 1.66;
+      color: var(--vk-muted);
+    }
+    .prose-card p:last-of-type {
+      margin-bottom: 0;
+    }
+    .prose-card code {
+      background: var(--vk-inline-code-bg);
+      color: var(--vk-inline-code-fg);
+      padding: 1px 5px;
+      border-radius: 4px;
+      font-size: 0.88em;
+    }
+    .prose-link {
+      display: inline-block;
+      margin-top: auto;
+      padding-top: 14px;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--vk-accent);
+      text-decoration: none;
+    }
+    .prose-link:hover {
+      text-decoration: underline;
+    }
+    .prose-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 2px 20px;
+      margin-top: auto;
+      padding-top: 14px;
+    }
+    .prose-links .prose-link {
+      margin-top: 0;
+      padding-top: 0;
+    }
+
+    /* Landscape: where this fits among GPU tools */
+    .land {
+      margin-top: 40px;
+    }
+    .land-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(248px, 1fr));
+      gap: 16px;
+    }
+    .land-card {
+      --accent: var(--vk-accent);
+      display: flex;
+      flex-direction: column;
+      padding: 20px 22px;
+      border-radius: 16px;
+      border: 1px solid color-mix(in srgb, var(--accent) 24%, var(--vk-border));
+      background-color: var(--vk-surface);
+      background-image: linear-gradient(165deg, color-mix(in srgb, var(--accent) 9%, transparent) 0%, transparent 58%);
+    }
+    .land-eyebrow {
+      margin: 0 0 6px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+    .land-card h3 {
+      margin: 0 0 8px;
+      font-size: 17px;
+      line-height: 1.3;
+      color: var(--vk-text-strong);
+    }
+    .land-card p {
+      margin: 0 0 10px;
+      font-size: 13.8px;
+      line-height: 1.62;
+      color: var(--vk-muted);
+    }
+    .land-card code {
+      background: var(--vk-inline-code-bg);
+      color: var(--vk-inline-code-fg);
+      padding: 1px 5px;
+      border-radius: 4px;
+      font-size: 0.88em;
+    }
+    .land-card a {
+      color: var(--vk-text-strong);
+      text-decoration: underline;
+      text-decoration-color: color-mix(in srgb, currentColor 30%, transparent);
+      text-underline-offset: 2px;
+    }
+    .land-card a:hover { color: var(--accent); }
+    .land-card .land-fit {
+      margin: auto 0 0;
+      padding-top: 10px;
+      border-top: 1px dashed var(--vk-border);
+      font-size: 12.6px;
+      line-height: 1.55;
+      color: var(--vk-text);
+    }
+    .land-card .land-fit strong { color: var(--vk-text-strong); }
+    .land-card.land-self {
+      border-color: color-mix(in srgb, var(--vk-accent) 50%, var(--vk-border));
+      background-image: linear-gradient(165deg, color-mix(in srgb, var(--vk-accent) 14%, transparent) 0%, transparent 60%);
+    }
+    .land-card.land-self .land-eyebrow { color: var(--vk-accent); }
+    @media (min-width: 700px) {
+      .land-card.land-self { grid-column: span 2; }
+    }
+    @media (min-width: 1100px) {
+      .land-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+    .land-diff {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+      margin-top: 16px;
+      padding-top: 16px;
+      border-top: 1px dashed var(--vk-border);
+    }
+    .land-diff h3 {
+      margin: 0 0 5px;
+      font-size: 11.5px;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      color: var(--vk-text-strong);
+    }
+    .land-diff p {
+      margin: 0;
+      font-size: 13px;
+      line-height: 1.58;
+      color: var(--vk-muted);
+    }
+    .land-credit {
+      margin: 16px 0 0;
+      font-size: 12.8px;
+      line-height: 1.65;
+      color: var(--vk-muted);
+    }
+    .land-credit strong { color: var(--vk-text-strong); }
+    .land-credit a {
+      color: var(--vk-text);
+      text-decoration: underline;
+      text-decoration-color: color-mix(in srgb, currentColor 30%, transparent);
+      text-underline-offset: 2px;
+    }
+    .land-credit a:hover { color: var(--vk-accent); }
+
+    /* Explore the Docs Section */
+    .docs-section {
+      margin-top: 40px;
+    }
+    .sec-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px;
+      margin: 0 0 18px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--vk-border);
+    }
+    .sec-head h2 {
+      margin: 0;
+      font-size: clamp(22px, 2vw, 27px);
+      letter-spacing: -0.02em;
+      color: var(--vk-text-strong);
+    }
+    .sec-sub {
+      margin: 4px 0 0;
+      font-size: 14.5px;
+      color: var(--vk-muted);
+      max-width: 68ch;
+    }
+    .docs-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+    .doc-card {
+      --accent: var(--vk-accent);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      text-decoration: none;
+      color: inherit;
+      background-color: var(--vk-surface);
+      background-image: linear-gradient(165deg, color-mix(in srgb, var(--accent) 12%, transparent) 0%, transparent 56%);
+      border: 1px solid color-mix(in srgb, var(--accent) 26%, var(--vk-border));
+      border-radius: 16px;
+      padding: 20px 22px;
+      transition: transform 160ms cubic-bezier(0.16, 1, 0.3, 1), border-color 160ms ease, background-color 160ms ease;
+    }
+    a.doc-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--accent);
+      background-color: var(--vk-surface-hover);
+    }
+    .doc-card-wide {
+      grid-column: span 2;
+    }
+    .doc-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .dom-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: color-mix(in srgb, var(--accent) 16%, var(--vk-surface-2));
+      color: var(--accent);
+      border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent);
+      flex-shrink: 0;
+    }
+    .meta-line {
+      font-size: 12.2px;
+      font-weight: 600;
+      color: var(--accent);
+      font-variant-numeric: tabular-nums;
+    }
+    .doc-card h3 {
+      margin: 2px 0 0;
+      font-size: 18px;
+      color: var(--vk-text-strong);
+      line-height: 1.28;
+    }
+    .doc-card p {
+      margin: 0;
+      font-size: 14.3px;
+      color: var(--vk-muted);
+      line-height: 1.56;
+      flex: 1;
+    }
+    .doc-card code,
+    .footer-note code {
+      background: var(--vk-inline-code-bg);
+      color: var(--vk-inline-code-fg);
+      padding: 1px 5px;
+      border-radius: 4px;
+      font-size: 0.88em;
+    }
+    .card-link-cue {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--accent);
+      margin-top: 4px;
+    }
+    .doc-inline-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 18px;
+      margin-top: 6px;
+    }
+    .doc-inline-links a {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--accent);
+      text-decoration: none;
+    }
+    .doc-inline-links a:hover {
+      text-decoration: underline;
+    }
+
+    /* Footer */
+    .footer-note {
+      margin-top: 42px;
+      padding: 20px 24px;
+      border-radius: 16px;
+      border: 1px solid var(--vk-border);
+      background: var(--vk-surface);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      font-size: 14px;
+      color: var(--vk-muted);
+    }
+    .footer-note strong { color: var(--vk-text-strong); }
+    .footer-note a {
+      color: var(--vk-accent);
+      text-decoration: none;
+      font-weight: 600;
+    }
+    .footer-note a:hover { text-decoration: underline; }
+
+    /* Responsive */
+    @media (max-width: 960px) {
+      .hero-grid { grid-template-columns: 1fr; }
+      .hero-visual { display: none; }
+      .prose-grid { grid-template-columns: 1fr; }
+      .docs-grid { grid-template-columns: 1fr; }
+      .doc-card-wide { grid-column: span 1; }
+      .land-diff { grid-template-columns: 1fr; gap: 12px; }
+    }
+    @media (max-width: 879px) {
+      .header-nav { display: none; }
+    }
+    @media (max-width: 720px) {
+      .header-inner { padding: 11px 16px; gap: 12px; }
+      .page-wrap { padding: 18px 16px 56px; }
+      .hero { padding: 24px 20px; }
+      .prose-card { padding: 20px 18px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="index.html">
+        <img src="assets/vkcascade-logo.png" alt="vkCascade" height="52" style="height:52px;width:auto;max-width:120px;display:block;">
+      </a>
+
+      <nav class="header-nav" aria-label="Main sections">
+        <a href="guides/getting-started/">Getting Started</a>
+        <a href="guides/kernels/">Notebooks</a>
+        <a href="reference.html">API</a>
+        <a href="about.html">About</a>
+        <a href="https://github.com/billyblackburn/vkcascade">GitHub</a>
+      </nav>
+
+      <a class="header-cta" href="guides/getting-started/">Read the Docs &rarr;</a>
+    </div>
+  </header>
+
+  <main class="page-wrap">
+    <!-- About -->
+    <section class="about-head" aria-label="About the project">
+      <p class="prose-eyebrow">About the project</p>
+      <h1>What this is, and where it fits</h1>
+      <p>The short version lives on the <a href="index.html">landing page</a>. This page keeps the longer argument: the design philosophy, the properties worth checking in the core, and an honest map of the other GPU toolkits.</p>
+    </section>
+
+    <!-- 2. The core -->
+    <section class="core" id="core" aria-label="What the core does">
+      <div class="sec-head">
+        <div>
+          <h2>The core</h2>
+          <p class="sec-sub">Four properties worth checking before the package list. Each one has a runnable proof.</p>
+        </div>
+      </div>
+
+      <div class="core-grid">
+        <article class="core-card">
+          <p class="core-eyebrow">Readable</p>
+          <h3>Every stage, from Python to SPIR-V</h3>
+          <p>A kernel you write in Python becomes GLSL or Slang, then a SPIR-V module you can print, validate and export. The C core is about 6,300 lines; nothing important hides behind a proprietary runtime.</p>
+          <a class="core-link" href="chapters/00_kernel_lifecycle.html">Follow one dispatch &rarr;</a>
+        </article>
+
+        <article class="core-card">
+          <p class="core-eyebrow">Differentiable</p>
+          <h3>Gradients on any Vulkan driver</h3>
+          <p><code>@vnp.kernel(autodiff=True)</code> uses Slang's <code>bwd_diff</code> to generate the backward pass as a second SPIR-V module. Reverse-mode autodiff without CUDA, checked against finite differences.</p>
+          <a class="core-link" href="chapters/00_differentiable_kernels.html">Train a model with kernels &rarr;</a>
+        </article>
+
+        <article class="core-card">
+          <p class="core-eyebrow">Composable</p>
+          <h3>One buffer, twenty libraries</h3>
+          <p>DataFrames, sparse matrices, graphs and tensors share the same <code>VkBuffer</code>. Conversions move zero bytes, and the notebook proves it with the engine's own counters and raw pointer identities.</p>
+          <a class="core-link" href="chapters/00_zero_copy_pipeline.html">Run the pipeline &rarr;</a>
+        </article>
+
+        <article class="core-card">
+          <p class="core-eyebrow">Honest</p>
+          <h3>Comparisons with named winners</h3>
+          <p>Every domain pairs a classical method with a neural one on the same data, then says which won and on which axis. A GPU is not automatically faster, and the notebooks say so.</p>
+          <a class="core-link" href="guides/ml/">Open the ML guide &rarr;</a>
+        </article>
+      </div>
+
+      <p class="core-note"><strong>How to read the packages:</strong> they are reference implementations built on this core &mdash; worked examples of what a cross-vendor GPU stack can carry, not claims of replacing a production ecosystem.</p>
+    </section>
+
+    <!-- 3. Why vkCascade & 4. Work in Progress / Learning in Public -->
+    <section class="prose-grid" aria-label="Project overview and status">
+      <article class="prose-card" id="why-vkcascade">
+        <p class="prose-eyebrow">Design Philosophy</p>
+        <h2>Why vkCascade?</h2>
+        <p>
+          GPU computing in Python usually pushes you to one of two extremes. On one side are production ecosystems like PyTorch and NVIDIA RAPIDS: fast and battle-tested, but tied to vendor toolchains and hidden behind millions of lines of C++ templates. On the other side are low-level shader wrappers and small teaching repos: great for writing an isolated kernel, but missing the arrays, DataFrames, graphs, and scientific tools you need to build real workflows.
+        </p>
+        <p>
+          <code>vkCascade</code> sits in the middle. It pairs a small, plain-C Vulkan runtime with twenty reference implementations in Python and GLSL/Slang shaders that all share the same zero-copy GPU buffers. Every layer is meant to be readable&mdash;you can use the high-level APIs directly, or open the code and follow a computation all the way down to the compiled SPIR-V.
+        </p>
+        <p>
+          Vulkan is what makes the cross-vendor part possible: AMD, Intel and NVIDIA each ship a driver for one open specification, and MoltenVK brings it to Apple Silicon. Code written against it runs on all of them, so what you learn is the GPU itself rather than one vendor's toolkit.
+        </p>
+        <div class="prose-links">
+          <a class="prose-link" href="guides/getting-started/#architecture">Inspect the Zero-Template Architecture &rarr;</a>
+          <a class="prose-link" href="#landscape">Where this fits among GPU tools &rarr;</a>
+        </div>
+      </article>
+
+      <article class="prose-card wip-card" id="work-in-progress">
+        <p class="prose-eyebrow">Project Status</p>
+        <h2>An Honest Note: Work in Progress &amp; Learning in Public</h2>
+        <p>
+          <code>vkCascade</code> is actively under construction&mdash;APIs are still shifting, packages are still being added and refined, and we are nowhere near finished.
+        </p>
+        <p>
+          Just as importantly: I am not an expert in every algorithm, architecture, or scientific field covered in these docs. Nobody is a master of Vulkan internals, deep learning, astrophysics, genomics, and quantum simulation all at once. I'm building <code>vkCascade</code> to teach myself how these systems actually work from the ground up, writing the code and the documentation as I learn. If you spot a mistake, a naive implementation, or a better way to explain a domain you know well, issues and pull requests are genuinely welcome.
+        </p>
+        <a class="prose-link" href="https://github.com/billyblackburn/vkcascade/issues">Open an issue or PR on GitHub &rarr;</a>
+      </article>
+    </section>
+
+    <!-- 4. Where this fits among GPU tools -->
+    <section class="land" id="landscape" aria-label="Where this fits among GPU tools">
+      <div class="sec-head">
+        <div>
+          <h2>Where this fits</h2>
+          <p class="sec-sub">The card above names two extremes. Here is the fuller map &mdash; the projects that already do parts of this, the ones that do parts of it better, and the small corner we are trying to hold.</p>
+        </div>
+      </div>
+
+      <div class="land-grid">
+        <article class="land-card" style="--accent:var(--dom-bonus);">
+          <p class="land-eyebrow">The big frameworks</p>
+          <h3>PyTorch, JAX, RAPIDS</h3>
+          <p>PyTorch's ATen, RAPIDS' <code>cuDF</code> and <code>rocPRIM</code> are built from C++ templates. A template is how one kernel gets recompiled for every dtype, layout and iterator, so each version is fast &mdash; which is why these libraries really are hundreds of thousands of lines. They are not bloated by accident.</p>
+          <p class="land-fit"><strong>They win on</strong> operator count, multi-GPU training, profilers and a decade of tuned kernels. The cost is living inside one vendor's compiler and vocabulary.</p>
+        </article>
+
+        <article class="land-card" style="--accent:var(--dom-vector);">
+          <p class="land-eyebrow">Kernel languages</p>
+          <h3>Triton, Mojo, Numba</h3>
+          <p>These let you write the kernel, not the framework. <a href="https://triton-lang.org">Triton</a> is the default code generator behind <code>torch.compile</code> and runs on NVIDIA, AMD and Intel. <a href="https://www.modular.com/mojo">Mojo</a>, from Chris Lattner's Modular, reached 1.0 in 2026 with Python-shaped syntax over MLIR. Numba's maintained GPU target is CUDA; <a href="https://github.com/arunoruto/numba-vulkan">numba-vulkan</a> is an early alternative.</p>
+          <p class="land-fit"><strong>They win on</strong> squeezing one hot loop. The trade is a compiler and a DSL between you and the machine.</p>
+        </article>
+
+        <article class="land-card" style="--accent:var(--dom-graph);">
+          <p class="land-eyebrow">Small whole stacks</p>
+          <h3>tinygrad, ggml, ncnn</h3>
+          <p><a href="https://tinygrad.org">tinygrad</a> is the best proof a full ML stack can stay small: about 13,000 lines, its own runtime, eight accelerators including WebGPU. <a href="https://github.com/ggml-org/llama.cpp">ggml</a>, the engine inside llama.cpp, is where the battle-tested Vulkan matmul and quantised kernels live, and Tencent's <a href="https://github.com/Tencent/ncnn">ncnn</a> adds more. This project links both rather than rewriting them.</p>
+          <p class="land-fit"><strong>They win on</strong> performance per line and hardware coverage. They are shaped around one workload family.</p>
+        </article>
+
+        <article class="land-card" style="--accent:var(--dom-geo);">
+          <p class="land-eyebrow">Closest relatives</p>
+          <h3>NumPy arrays on Vulkan</h3>
+          <p><a href="https://github.com/ymd-h/vulkpy">vulkpy</a>, <a href="https://pypi.org/project/computeml/">computeml</a>, <a href="https://github.com/HvwtSvwce/vulpy">VulPy</a> and <a href="https://github.com/sharhar/vkdispatch">vkdispatch</a> share the same instinct: NumPy-shaped arrays over Vulkan, no CUDA. <a href="https://github.com/KomputeProject/kompute">Kompute</a> is the mature C++ Vulkan compute SDK with Python bindings, and <a href="https://pypi.org/project/gpuarray/">gpuarray</a> reaches the GPU through WebGPU instead. We tried several of these and read the docs for the rest. We were not happy with the tools or the documentation we found around this idea, so we built our own &mdash; for ourselves first, and for anyone else who finds it useful.</p>
+          <p class="land-fit"><strong>They win on</strong> being small and focused. We are not the first here &mdash; we are just trying a different shape.</p>
+        </article>
+
+        <article class="land-card land-self" style="--accent:var(--vk-accent);">
+          <p class="land-eyebrow">This project</p>
+          <h3>One array layer, twenty packages, docs that show the work</h3>
+          <p><code>vknumbers</code> is a NumPy-shaped array over Vulkan, with nineteen sibling packages sharing the same <code>VkBuffer</code>: pandas, sparse, graph, autograd, bio, quantum. The notebooks measure each of them against a classical baseline. Kernels are GLSL or Slang compiled to cached SPIR-V; the C core is about 6,300 lines of <code>extern "C"</code>, with no templates and no vendor SDK.</p>
+          <p class="land-fit"><strong>We win on</strong> reading the whole stack end to end, honest comparisons, and running wherever Vulkan runs. <strong>We lose on</strong> raw speed, operator count, multi-GPU and ecosystem maturity.</p>
+        </article>
+      </div>
+
+      <div class="land-diff">
+        <div>
+          <h3>Built to be read</h3>
+          <p>The chapters start at one neuron and end with SPIR-V you can export. Nothing important hides behind a proprietary runtime.</p>
+        </div>
+        <div>
+          <h3>Comparisons, not demos</h3>
+          <p>Every domain pairs a classical method with a neural one on the same data, then names the winner and the axis.</p>
+        </div>
+        <div>
+          <h3>Small core, wide surface</h3>
+          <p>Adding a package means Python and a shader, not a new template tree. That is a trade, not a triumph: legibility bought, tuned speed spent.</p>
+        </div>
+      </div>
+
+      <p class="land-credit"><strong>Standing on:</strong> <a href="https://www.khronos.org/vulkan/">Khronos</a> for Vulkan, SPIR-V, GLSL, Slang, <code>glslang</code> and the validation layers; <a href="https://store.steampowered.com/steamos">Valve</a> for SteamOS, Proton, <a href="https://github.com/doitsujin/dxvk">DXVK</a> and <a href="https://github.com/HansKristian-Work/vkd3d-proton">VKD3D-Proton</a>, and for years of funding for Linux graphics work including Mesa's RADV driver &mdash; the reason a Vulkan driver is a safe assumption on a handheld; <a href="https://numpy.org">Travis Oliphant</a> for NumPy, SciPy, Anaconda, NumFOCUS and PyData, whose array protocol and packaging habits this project borrows wholesale; Georgi Gerganov's ggml and Tencent's ncnn for Vulkan kernels; and AMD's Vulkan Memory Allocator.</p>
+    </section>
+
+    <footer class="footer-note">
+      <div>
+        <strong>Run the notebooks locally:</strong>
+        Clone <a href="https://github.com/billyblackburn/vkcascade">github.com/billyblackburn/vkcascade</a> or run <code>pip install --pre "vkcascade[all]"</code>.
+      </div>
+      <div>
+        <a href="index.html">Home</a> &middot;
+        <a href="guides/getting-started/">Getting Started</a> &middot;
+        <a href="guides/kernels/">Notebooks</a> &middot;
+        <a href="reference.html">API Reference</a> &middot;
+        <a href="glossary.html">Glossary</a> &middot;
+        <a href="about.html">About</a> &middot;
+        <a href="https://github.com/billyblackburn/vkcascade">GitHub</a>
+      </div>
+    </footer>
+  </main>
+
+  <script>
+    (function initCopyButtons() {
+      document.querySelectorAll('.cmd-copy-btn[data-copy]').forEach(function (btn) {
+        var timerId = null;
+        var origLabel = btn.textContent;
+        function markCopied() {
+          btn.textContent = 'Copied';
+          btn.classList.add('copied');
+          if (timerId) clearTimeout(timerId);
+          timerId = setTimeout(function () {
+            btn.textContent = origLabel;
+            btn.classList.remove('copied');
+            timerId = null;
+          }, 1500);
+        }
+        function fallbackCopy(text) {
+          var ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          try { if (document.execCommand('copy')) markCopied(); } catch (e) {}
+          document.body.removeChild(ta);
+        }
+        btn.addEventListener('click', function () {
+          var text = btn.getAttribute('data-copy');
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(markCopied, function () {
+              fallbackCopy(text);
+            });
+          } else {
+            fallbackCopy(text);
+          }
+        });
+      });
+    })();
+  </script>
+</body>
+</html>
