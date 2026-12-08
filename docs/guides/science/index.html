@@ -16,15 +16,17 @@
   </nav>
   <p class="gd-kicker">Science</p>
   <h1>Science, Simulation &amp; Data</h1>
-  <p class="gd-lead">Earth and Sky, Life, Matter &mdash; the same classical-then-deep structure applied to real scientific data, with the data and visualization toolkits alongside.</p>
+  <p class="gd-lead">Earth and Sky, Life, Matter &mdash; classical baselines and neural counterparts on real measurements, with the data and visualization toolkits alongside. Quantum is the exception: it moves from exact statevector simulation to a variational hybrid, not from classical to deep.</p>
   <ul class="gd-list">
     <li class="gd-item"><a href="../../chapters/11_geospatial_classical_ml.html">
       <strong>Geospatial Data</strong>
       <span>Earthquakes: Haversine, Morton order, DBSCAN, and a Fourier seismic network.</span>
+      <span class="gd-when"><strong>Use when:</strong> domain features and DBSCAN for small coordinate sets or interpretable clusters; the Fourier net for dense grids and multi-scale interactions.</span>
     </a></li>
     <li class="gd-item"><a href="../../chapters/07_solar_timeseries_classical_ml.html">
       <strong>Time-Series Data</strong>
       <span>Find the solar cycle with spectral tools, then forecast it.</span>
+      <span class="gd-when"><strong>Use when:</strong> spectral and lag baselines for short, strongly seasonal series; the neural forecaster for long histories and many related series.</span>
     </a></li>
     <li class="gd-item"><a href="../../chapters/19_pointclouds_classical_ml.html">
       <strong>3D Point Clouds</strong>
@@ -41,6 +43,7 @@
     <li class="gd-item"><a href="../../chapters/17_quantum_circuits_and_grover.html">
       <strong>Quantum Computing</strong>
       <span>Statevectors, QFT, Grover's search, and VQE for chemistry.</span>
+      <span class="gd-when"><strong>Use when:</strong> statevectors to learn or verify small circuits; VQE for a chemistry ground state under a shallow ansatz. This is exact &rarr; variational, not classical &rarr; deep.</span>
     </a></li>
   </ul>
   <p class="gd-note">DataFrames, search, graphs, spatial and visualization are documented in the <a href="../../reference.html">API reference</a>.</p>

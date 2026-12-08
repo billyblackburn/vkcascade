@@ -82,6 +82,21 @@ body.gd-page {
   line-height: 1.5;
   color: var(--vk-muted);
 }
+.gd-item .gd-when {
+  display: block;
+  margin-top: 8px;
+  padding-left: 9px;
+  border-left: 2px solid color-mix(in srgb, var(--vk-accent) 45%, var(--vk-border));
+  font-size: 12.8px;
+  line-height: 1.55;
+  color: var(--vk-muted);
+}
+.gd-item .gd-when strong {
+  display: inline;
+  margin: 0;
+  font-size: inherit;
+  color: var(--vk-text-strong);
+}
 .gd-note {
   margin: 28px 0 0;
   padding-top: 14px;

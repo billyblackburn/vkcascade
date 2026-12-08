@@ -840,6 +840,23 @@
       line-height: 1.55;
       color: var(--vk-text);
     }
+    .mod-use {
+      margin: 0 0 14px;
+      padding: 8px 10px;
+      border: 1px solid color-mix(in srgb, var(--accent) 22%, var(--vk-border));
+      border-radius: 8px;
+      background: color-mix(in srgb, var(--accent) 6%, transparent);
+      font-size: 12.8px;
+      line-height: 1.55;
+      color: var(--vk-muted);
+    }
+    .mod-use strong { color: var(--vk-text-strong); }
+    .scoreboard-note {
+      margin: 8px 2px 0;
+      font-size: 12.5px;
+      line-height: 1.55;
+      color: var(--vk-muted);
+    }
 
     /* How-to-read strip */
     .howto-strip {
@@ -1154,7 +1171,7 @@
         <div class="howto-step">
           <span class="howto-num">2</span>
           <strong>Pick one domain</strong>
-          <p>Each domain is a self-contained pair: a classical chapter, then its deep-learning counterpart on the same data.</p>
+          <p>Each domain is a self-contained pair: a classical baseline, then its neural counterpart on the same data &mdash; and the guide says when the baseline still wins.</p>
         </div>
         <div class="howto-step">
           <span class="howto-num">3</span>
@@ -1167,18 +1184,19 @@
         <div class="scoreboard-wrap">
           <table class="scoreboard compact">
             <thead>
-              <tr><th>Project</th><th>Classical &rarr; Deep</th><th>What it shows</th></tr>
+              <tr><th>Project</th><th>Classical &rarr; Neural</th><th>What it shows</th></tr>
             </thead>
             <tbody>
             <tr><td>House prices</td><td>XGBoost &rarr; small neural net</td><td>On 20k rows, the tree still wins.</td></tr>
             <tr><td>Clothing photos</td><td>PCA + edges &rarr; CNN</td><td>The CNN learns which edges matter.</td></tr>
-            <tr><td>News search</td><td>word counts &rarr; embeddings</td><td>Meaning finds synonyms that words miss.</td></tr>
+            <tr><td>News search</td><td>lexical &rarr; semantic</td><td>Meaning finds synonyms that words miss.</td></tr>
             <tr><td>Chat-style text</td><td>n-grams &rarr; tiny transformer</td><td>Word order is what attention buys.</td></tr>
             <tr><td>Earthquakes</td><td>geo features &rarr; Fourier net</td><td>Good features beat a bigger model.</td></tr>
             <tr><td>DNA</td><td><i>k</i>-mer counts &rarr; 1D CNN</td><td>Motifs are local, so convolution fits.</td></tr>
             </tbody>
           </table>
         </div>
+        <p class="scoreboard-note">Deep learning is a subset of machine learning. &ldquo;Classical&rdquo; here means the pre-neural baseline &mdash; and where it still wins, the row says so.</p>
       </div>
       <p class="howto-note">No GPU? The prebuilt Colab wheel runs every notebook on a free T4, and the same code runs on a Steam Deck. Code cells start collapsed &mdash; tap <code>&lt;/&gt; Show Code</code> to expand them.</p>
     </section>
@@ -1338,7 +1356,7 @@
       <summary class="sec-head pillar-head">
         <div class="pillar-title">
           <h2>Machine Learning &amp; Deep Learning</h2>
-          <p class="sec-sub">Five technique domains &mdash; tabular, vision, graphs, retrieval and language &mdash; each as a classical chapter followed by its deep-learning counterpart on the same data.</p>
+          <p class="sec-sub">Five technique domains &mdash; tabular, vision, graphs, retrieval and language &mdash; each pairing a classical baseline with a neural counterpart on the same data, and saying when each one wins.</p>
         </div>
         <a class="pillar-meta" href="guides/ml/">full guide &rarr;</a>
         <span class="pillar-chev" aria-hidden="true">&#9662;</span>
@@ -1368,6 +1386,7 @@
           </summary>
           <div class="mod-body"><p class="mod-desc">20,640 California districts: spatial EDA, GPU KNN, and <code>XGBRegressor</code> vs. a residual <code>HousingResNet</code> trained in VRAM.</p>
           <p class="mod-takeaway">At ~20k rows, engineered features plus XGBoost still win; deep tabular models need more data and tuning to pay off.</p>
+          <p class="mod-use"><strong>Use when:</strong> XGBoost for small-to-medium tables, mixed feature types, missing values, fast iteration or interpretation. Reach for a neural table model when the data is much larger, interactions are dense, or the table shares embeddings with text or images.</p>
           <p class="mod-gpu"><span class="mod-gpu-tag">GPU fit</span> mixed &mdash; a 20k &times; 20k distance matrix is wide, but tree growth is branchy and the rows are few.</p>
           <div class="mod-chapters">
             <a class="ch-link" href="chapters/01_housing_classical_ml.html">
@@ -1444,15 +1463,16 @@
           </summary>
           <div class="mod-body"><p class="mod-desc">2,225 full BBC articles: TF-IDF &amp; RAG chunking vs. 64-D Neural Embeddings, BM25 Hybrid Search, and GPU Voronoi <code>IVFIndex</code>.</p>
           <p class="mod-takeaway">Bag-of-words already scores 97.3% here; embeddings add 0.23 points and, more usefully, break the synonym wall.</p>
+          <p class="mod-use"><strong>Use when:</strong> BM25/TF-IDF for exact names, codes, rare terms, low latency and zero training data. Embeddings for paraphrase, synonyms and multilingual queries. Hybrid when both matter &mdash; usually the default.</p>
           <p class="mod-gpu"><span class="mod-gpu-tag">GPU fit</span> mixed &mdash; TF-IDF is sparse and small; embedding matmuls and vector search are dense and wide.</p>
           <div class="mod-chapters">
             <a class="ch-link" href="chapters/05_vector_search_classical_ml.html">
-              <span class="ch-tag">Classical NLP</span>
+              <span class="ch-tag">Lexical Retrieval</span>
               <span class="ch-title">TF-IDF, RAG Chunking &amp; UMAP</span>
               <span class="ch-score">97.30% Acc &middot; Synonym Wall</span>
             </a>
             <a class="ch-link" href="chapters/06_vector_embeddings_neural_net.html">
-              <span class="ch-tag">Deep NLP &amp; ANN</span>
+              <span class="ch-tag">Semantic &amp; ANN</span>
               <span class="ch-title">64-D Embeddings &amp; HybridIndex</span>
               <span class="ch-score">97.53% &middot; 100% Recall</span>
             </a>
@@ -1560,7 +1580,7 @@
       <summary class="sec-head pillar-head">
         <div class="pillar-title">
           <h2>Data, Science, Simulation &amp; Media</h2>
-          <p class="sec-sub">Earth &amp; Sky, Life, Matter: geoscience, solar and 3D surveys, genomics and quantum &mdash; the same classical-then-deep structure, applied to real scientific data.</p>
+          <p class="sec-sub">Earth &amp; Sky, Life, Matter: geoscience, solar and 3D surveys, genomics and quantum &mdash; classical baselines and neural counterparts on real data, with quantum as the exact-to-variational exception.</p>
         </div>
         <a class="pillar-meta" href="guides/science/">full guide &rarr;</a>
         <span class="pillar-chev" aria-hidden="true">&#9662;</span>
@@ -1609,6 +1629,7 @@
           </summary>
           <div class="mod-body"><p class="mod-desc">1,763 live global earthquakes: Haversine, Morton Z-order indexing, GPU <code>DBSCAN</code> fault-line clustering vs. Spherical Fourier <code>GeoSeismicNet</code>.</p>
           <p class="mod-takeaway">Domain features do the heavy lifting &mdash; Haversine, Morton order and DBSCAN find the belts; Fourier position features add ~1.1 points.</p>
+          <p class="mod-use"><strong>Use when:</strong> Haversine/DBSCAN/GBDT when coordinates and a few domain features carry the signal, the dataset is small, or cluster boundaries matter. The Fourier net when you need a continuous spatial basis, dense gridded inputs, or multi-scale interactions.</p>
           <p class="mod-gpu"><span class="mod-gpu-tag">GPU fit</span> mixed &mdash; 1.7k earthquakes are tiny; batching every pair is where the GPU helps.</p>
           <div class="mod-chapters">
             <a class="ch-link" href="chapters/11_geospatial_classical_ml.html">
@@ -1646,6 +1667,7 @@
           </summary>
           <div class="mod-body"><p class="mod-desc">3,334 monthly observations (1749&ndash;2026): GPU spectral discovery (<code>periodogram</code>, <code>phase_fold</code>) vs. <code>SolarForecasterNet</code>.</p>
           <p class="mod-takeaway">The 11.1-year solar cycle is visible without ML; the network shaves 0.83 RMSE by combining the cycle with recent context.</p>
+          <p class="mod-use"><strong>Use when:</strong> the spectral/lag baseline for short histories, strong seasonality, or a fast, explainable forecast. The neural forecaster for long histories, many related series, or nonlinear multivariate drivers.</p>
           <p class="mod-gpu"><span class="mod-gpu-tag">GPU fit</span> mixed &mdash; FFTs scale, but 3.3k monthly points are small.</p>
           <div class="mod-chapters">
             <a class="ch-link" href="chapters/07_solar_timeseries_classical_ml.html">
@@ -1758,6 +1780,7 @@
           </summary>
           <div class="mod-body"><p class="mod-desc"><code>cuQuantum</code>-style pure-Vulkan statevectors in <code>vkquantum</code>: 1,048,576 simultaneous states in VRAM, QFT, Grover&rsquo;s Search, and H&#8322; VQE.</p>
           <p class="mod-takeaway">Simulate first, then optimize: statevectors show the algorithm, VQE reaches chemical accuracy with a shallow ansatz.</p>
+          <p class="mod-use"><strong>Use when:</strong> statevector simulation to learn or verify a circuit at small qubit counts. VQE for a chemistry ground state under a shallow ansatz &mdash; a hybrid quantum-classical loop, not a deep-learning comparison.</p>
           <p class="mod-gpu"><span class="mod-gpu-tag">GPU fit</span> strong &mdash; statevectors are large dense complex vectors, one parallel transform per gate.</p>
           <div class="mod-chapters">
             <a class="ch-link" href="chapters/17_quantum_circuits_and_grover.html">
