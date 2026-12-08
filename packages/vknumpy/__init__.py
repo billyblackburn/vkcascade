@@ -27,6 +27,7 @@ from .ndarray import ndarray
 from . import linalg
 from . import cub
 from . import random
+from .interop import HostBuffer, host_import_alignment
 from .device import (
     current_device,
     device_count,

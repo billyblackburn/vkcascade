@@ -9,7 +9,13 @@
 #include "ggml-vulkan.h"
 
 #include <atomic>
+#include <cstdint>
 #include <cstdio>
+#if defined(_WIN32)
+#include <malloc.h>
+#else
+#include <cstdlib>
+#endif
 #include <cstring>
 #include <exception>
 #include <mutex>
@@ -18,10 +24,14 @@
 #include <vector>
 
 extern "C" void ggml_backend_vk_release_device(size_t dev_idx);
+ggml_backend_t vkn_internal_get_backend();
 
 struct VknBuffer {
     ggml_backend_buffer_t buf;
     size_t size;
+    /* Host pointer when the allocation is CPU-addressable (UMA / ReBAR / imported),
+     * NULL when the memory lives only on the device. */
+    void* host = nullptr;
 };
 
 struct VknGraph {
@@ -345,9 +355,10 @@ VknBuffer* vkn_buf_alloc(size_t nbytes) {
     // ggml-vulkan requires non-zero allocation size; align minimum to 64 bytes
     size_t alloc_size = nbytes > 0 ? nbytes : 64;
     ggml_backend_buffer_t buf = nullptr;
+    void* host_ptr = nullptr;
     std::string vma_err;
     if (vkn_vma_is_active()) {
-        buf = vkn_vma_alloc_buffer(alloc_size, vma_err);
+        buf = vkn_vma_alloc_buffer(alloc_size, vma_err, &host_ptr);
     } else {
         buf = ggml_backend_buft_alloc_buffer(g_buft, alloc_size);
     }
@@ -355,7 +366,83 @@ VknBuffer* vkn_buf_alloc(size_t nbytes) {
         set_error(vma_err.empty() ? "ggml_backend_buft_alloc_buffer failed" : vma_err);
         return nullptr;
     }
-    auto* handle = new VknBuffer{buf, nbytes};
+    auto* handle = new VknBuffer{buf, nbytes, host_ptr};
+    g_live_buffers.insert(handle);
+    return handle;
+}
+
+/* Host-visible allocations (UMA iGPUs, ReBAR, imported host memory) can be read and
+ * written by the CPU without a copy. Everything else returns NULL. */
+void* vkn_buf_host_ptr(const VknBuffer* buf, size_t offset) {
+    if (!buf || !buf->host || offset > buf->size) return nullptr;
+    return static_cast<char*>(buf->host) + offset;
+}
+
+int vkn_buf_is_host_visible(const VknBuffer* buf) {
+    return (buf && buf->host) ? 1 : 0;
+}
+
+/* Minimum alignment the driver accepts for VK_EXT_external_memory_host imports.
+ * Probed once by asking ggml to import page-aligned scratch memory; 0 means the
+ * device cannot import host memory at all. */
+size_t vkn_buf_host_import_alignment(void) {
+    static std::atomic<size_t> cached{SIZE_MAX};
+    static std::atomic<int> cached_device{-1};
+    size_t known = cached.load(std::memory_order_acquire);
+    if (known != SIZE_MAX && cached_device.load(std::memory_order_acquire) == g_selected_device) {
+        return known;
+    }
+
+    size_t result = 0;
+    ggml_backend_t backend = vkn_internal_get_backend();
+    if (backend && ggml_backend_is_vk(backend)) {
+        ggml_backend_dev_t dev = ggml_backend_get_device(backend);
+        const size_t probe_bytes = 64 * 1024;
+        void* probe = nullptr;
+#if defined(_WIN32)
+        probe = _aligned_malloc(probe_bytes, probe_bytes);
+#else
+        if (posix_memalign(&probe, probe_bytes, probe_bytes) != 0) probe = nullptr;
+#endif
+        if (probe) {
+            /* Smallest accepted alignment wins: the driver rejects anything below
+             * minImportedHostPointerAlignment, and ggml rejects non-multiples. */
+            for (size_t candidate : {size_t(64), size_t(256), size_t(1024), size_t(4096), size_t(65536)}) {
+                ggml_backend_buffer_t b = ggml_backend_dev_buffer_from_host_ptr(dev, probe, candidate, candidate);
+                if (b) {
+                    ggml_backend_buffer_free(b);
+                    result = candidate;
+                    break;
+                }
+            }
+#if defined(_WIN32)
+            _aligned_free(probe);
+#else
+            free(probe);
+#endif
+        }
+    }
+    /* Only remember a positive answer: a probe made before the backend exists
+     * should be retried rather than cached as "unsupported". */
+    if (result != 0) {
+        cached.store(result, std::memory_order_release);
+        cached_device.store(g_selected_device, std::memory_order_release);
+    }
+    return result;
+}
+
+/* Wrap caller-owned host memory as a GPU buffer (no copy). The caller keeps
+ * ownership of the memory and must keep it alive for the buffer's lifetime. */
+VknBuffer* vkn_buf_from_host(void* ptr, size_t nbytes) {
+    if (!ptr || nbytes == 0) return nullptr;
+    ggml_backend_t backend = vkn_internal_get_backend();
+    if (!backend || !ggml_backend_is_vk(backend)) return nullptr;
+    ggml_backend_dev_t dev = ggml_backend_get_device(backend);
+    ggml_backend_buffer_t buf = ggml_backend_dev_buffer_from_host_ptr(dev, ptr, nbytes, nbytes);
+    if (!buf) return nullptr;
+
+    std::lock_guard<std::mutex> lock(g_mutex);
+    auto* handle = new VknBuffer{buf, nbytes, ptr};
     g_live_buffers.insert(handle);
     return handle;
 }

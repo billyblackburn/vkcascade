@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import builtins
+import ctypes
 import math
 from typing import Any, Optional, Sequence, Tuple, Union
 import numpy as _np
@@ -2463,17 +2464,41 @@ def factorize(values: Any, sort_uniques: bool = False) -> Tuple[ndarray, _np.nda
     return ndarray._from_numpy(codes), _np.asarray(uniques_list)
 
 
-def from_arrow(arrow_array: Any) -> Any:
-    """Convert a pyarrow Array/ChunkedArray to a GPU vknumpy.ndarray (or (codes, dict) for strings)."""
+def _require_pyarrow(what: str):
     try:
         import pyarrow as pa
     except ImportError as exc:
-        raise ImportError("pyarrow is required for from_arrow(); install it via `pixi add pyarrow` or `pip install pyarrow`") from exc
+        raise ImportError(
+            f"pyarrow is required for {what}; install it via `pixi add pyarrow` or `pip install pyarrow`"
+        ) from exc
+    return pa
+
+
+def from_arrow(arrow_array: Any, zero_copy: bool = False) -> Any:
+    """Convert a pyarrow Array/ChunkedArray to a GPU ``vknumpy.ndarray``.
+
+    Strings are factorised into ``(codes, categories)``. Numeric columns are copied
+    to the GPU and downcast (float64 → float32, int64 → int32) by default.
+
+    With ``zero_copy=True`` the Arrow buffer is imported in place instead:
+    no copy, no downcast, and GPU writes land directly in the Arrow memory. The
+    pointer and byte size must both be multiples of
+    :func:`vknumpy.host_import_alignment`, which Arrow's default allocator does not
+    guarantee — use :class:`vknumpy.HostBuffer` to allocate a compatible buffer, or
+    the call raises ``ValueError`` explaining the requirement.
+    """
+    pa = _require_pyarrow("from_arrow()")
 
     if isinstance(arrow_array, pa.ChunkedArray):
         arrow_array = arrow_array.combine_chunks()
     if pa.types.is_string(arrow_array.type) or pa.types.is_large_string(arrow_array.type):
+        if zero_copy:
+            raise TypeError("zero-copy import supports numeric and boolean arrays, not strings")
         return factorize(arrow_array.to_numpy(zero_copy_only=False))
+
+    if zero_copy:
+        return _from_arrow_zero_copy(arrow_array)
+
     np_arr = arrow_array.to_numpy(zero_copy_only=False)
     if np_arr.dtype == _np.float64:
         np_arr = np_arr.astype(_np.float32)
@@ -2482,13 +2507,66 @@ def from_arrow(arrow_array: Any) -> Any:
     return ndarray._from_numpy(np_arr)
 
 
-def to_arrow(a: ndarray) -> Any:
-    """Convert a GPU vknumpy.ndarray to a pyarrow.Array."""
-    try:
-        import pyarrow as pa
-    except ImportError as exc:
-        raise ImportError("pyarrow is required for to_arrow(); install it via `pixi add pyarrow` or `pip install pyarrow`") from exc
-    return pa.array(a.to_numpy())
+def _from_arrow_zero_copy(arrow_array: Any) -> ndarray:
+    from ._backend import DeviceBuffer, host_import_alignment, lib
+
+    if arrow_array.null_count:
+        raise ValueError("zero-copy import does not support arrays with nulls")
+    align = host_import_alignment()
+    if align <= 0:
+        raise RuntimeError(
+            "this device does not support VK_EXT_external_memory_host, so Arrow buffers cannot be imported in place"
+        )
+    dtype = _np.dtype(arrow_array.type.to_pandas_dtype())
+    buffers = arrow_array.buffers()
+    if len(buffers) < 2 or buffers[1] is None:
+        raise ValueError("Arrow array has no data buffer to import")
+    data = buffers[1]
+    offset_bytes = int(arrow_array.offset) * dtype.itemsize
+    addr = int(data.address)
+    import_size = int(data.size)
+
+    if addr % align != 0 or import_size % align != 0:
+        raise ValueError(
+            "Arrow buffer is not aligned for zero-copy import: "
+            f"address {addr} / size {import_size} must both be multiples of {align}. "
+            "Allocate with vknumpy.HostBuffer(...) and build the Arrow array over it, "
+            "or call from_arrow(...) without zero_copy=True to copy."
+        )
+
+    buf_ptr = lib().vkn_buf_from_host(ctypes.c_void_p(addr), ctypes.c_size_t(import_size))
+    if not buf_ptr:
+        raise RuntimeError(
+            "Vulkan rejected the host-memory import; the driver may cap the size or "
+            "require different alignment"
+        )
+    dbuf = DeviceBuffer._from_host(buf_ptr, import_size, keepalive=arrow_array)
+    # Sliced arrays start mid-buffer; the imported VkBuffer covers the whole buffer.
+    return ndarray(dbuf, (len(arrow_array),), dtype, offset=offset_bytes)
+
+
+def to_arrow(a: ndarray, zero_copy: bool = False) -> Any:
+    """Convert a GPU ``vknumpy.ndarray`` to a ``pyarrow.Array``.
+
+    With ``zero_copy=True`` the Arrow array aliases the Vulkan allocation, which
+    requires host-visible memory (UMA, ReBAR, or an imported buffer). The result
+    stays valid while ``a`` is alive, and sees later GPU writes after a flush.
+    """
+    pa = _require_pyarrow("to_arrow()")
+
+    if not zero_copy:
+        return pa.array(a.to_numpy())
+
+    if a.ndim != 1:
+        raise ValueError(
+            f"zero-copy Arrow export needs a 1-D array, got shape {a.shape}; "
+            "reshape it or use to_arrow(a) to copy into a nested Arrow array"
+        )
+
+    view = a.numpy_view()
+    flat = view.reshape(-1)
+    arrow_type = pa.from_numpy_dtype(a.dtype)
+    return pa.Array.from_buffers(arrow_type, flat.size, [None, pa.py_buffer(flat)])
 
 
 def cumsum(a: Any, axis: Optional[int] = None) -> ndarray:

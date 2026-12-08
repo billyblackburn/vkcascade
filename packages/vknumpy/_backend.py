@@ -8,7 +8,7 @@ import os
 import sys
 import threading
 from pathlib import Path
-from typing import Optional
+from typing import Any, Optional
 import numpy as _np
 
 # Dtypes matching cpp/vknumpy_ggml.h
@@ -616,6 +616,18 @@ class _LibHandle:
         lib.vkn_buf_size.argtypes = [c_void_p]
         lib.vkn_buf_size.restype = c_size_t
 
+        lib.vkn_buf_host_ptr.argtypes = [c_void_p, c_size_t]
+        lib.vkn_buf_host_ptr.restype = c_void_p
+
+        lib.vkn_buf_is_host_visible.argtypes = [c_void_p]
+        lib.vkn_buf_is_host_visible.restype = c_int
+
+        lib.vkn_buf_host_import_alignment.argtypes = []
+        lib.vkn_buf_host_import_alignment.restype = c_size_t
+
+        lib.vkn_buf_from_host.argtypes = [c_void_p, c_size_t]
+        lib.vkn_buf_from_host.restype = c_void_p
+
         lib.vkn_buf_upload.argtypes = [c_void_p, c_size_t, c_void_p, c_size_t]
         lib.vkn_buf_upload.restype = c_int
 
@@ -1201,7 +1213,7 @@ _mem_tracker = _MemTracker()
 class DeviceBuffer:
     """Owns a ggml-vulkan device allocation and frees it on GC."""
 
-    __slots__ = ("ptr", "nbytes", "_lib")
+    __slots__ = ("ptr", "nbytes", "_lib", "_keepalive", "_tracked")
 
     def __init__(self, nbytes: int) -> None:
         self._lib = lib()
@@ -1210,7 +1222,35 @@ class DeviceBuffer:
         if not self.ptr:
             err = self._lib.vkn_last_error().decode("utf-8", errors="replace")
             raise MemoryError(f"Failed to allocate {nbytes} bytes on Vulkan device: {err}")
+        self._keepalive = None
+        self._tracked = True
         _mem_tracker.on_alloc(self.nbytes)
+
+    @classmethod
+    def _from_host(cls, ptr: int, nbytes: int, keepalive: Any = None) -> "DeviceBuffer":
+        """Wrap caller-owned host memory as a device buffer (no copy).
+
+        The buffer itself is owned by this object; the host memory is not. Keep the
+        allocation alive through ``keepalive`` for as long as the buffer is used.
+        """
+        obj = cls.__new__(cls)
+        obj._lib = lib()
+        obj.ptr = ptr
+        obj.nbytes = int(nbytes)
+        obj._keepalive = keepalive
+        obj._tracked = False
+        return obj
+
+    @property
+    def is_host_visible(self) -> bool:
+        """True when the allocation can be addressed by the CPU without a copy."""
+        return bool(self.ptr) and bool(self._lib.vkn_buf_is_host_visible(self.ptr))
+
+    def host_ptr(self, offset: int = 0) -> int:
+        """Raw host address of this allocation, or 0 when it is not host-visible."""
+        if not self.ptr:
+            return 0
+        return int(self._lib.vkn_buf_host_ptr(self.ptr, int(offset)) or 0)
 
     def upload(self, arr: _np.ndarray, offset: int = 0) -> None:
         c_arr = _np.ascontiguousarray(arr)
@@ -1294,10 +1334,21 @@ class DeviceBuffer:
                 self._lib.vkn_buf_free(ptr)
             except Exception:
                 pass
-            try:
-                _mem_tracker.on_free(nbytes)
-            except Exception:
-                pass
+            if getattr(self, "_tracked", True):
+                try:
+                    _mem_tracker.on_free(nbytes)
+                except Exception:
+                    pass
+
+
+def host_import_alignment() -> int:
+    """Alignment the driver requires to import host memory as a Vulkan buffer.
+
+    Returns 0 when ``VK_EXT_external_memory_host`` is unavailable. Pointers *and*
+    byte sizes passed to :func:`from_arrow(zero_copy=True)` must be multiples of
+    this value.
+    """
+    return int(lib().vkn_buf_host_import_alignment())
 
 
 def i64_array(values) -> ctypes.Array:
