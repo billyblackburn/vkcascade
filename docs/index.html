@@ -322,6 +322,126 @@
     .prose-link:hover {
       text-decoration: underline;
     }
+    .prose-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 2px 20px;
+      margin-top: auto;
+      padding-top: 14px;
+    }
+    .prose-links .prose-link {
+      margin-top: 0;
+      padding-top: 0;
+    }
+
+    /* Landscape: where this fits among GPU tools */
+    .land {
+      margin-top: 40px;
+    }
+    .land-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(248px, 1fr));
+      gap: 16px;
+    }
+    .land-card {
+      --accent: var(--vk-accent);
+      display: flex;
+      flex-direction: column;
+      padding: 20px 22px;
+      border-radius: 16px;
+      border: 1px solid color-mix(in srgb, var(--accent) 24%, var(--vk-border));
+      background-color: var(--vk-surface);
+      background-image: linear-gradient(165deg, color-mix(in srgb, var(--accent) 9%, transparent) 0%, transparent 58%);
+    }
+    .land-eyebrow {
+      margin: 0 0 6px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+    .land-card h3 {
+      margin: 0 0 8px;
+      font-size: 17px;
+      line-height: 1.3;
+      color: var(--vk-text-strong);
+    }
+    .land-card p {
+      margin: 0 0 10px;
+      font-size: 13.8px;
+      line-height: 1.62;
+      color: var(--vk-muted);
+    }
+    .land-card code {
+      background: var(--vk-inline-code-bg);
+      color: var(--vk-inline-code-fg);
+      padding: 1px 5px;
+      border-radius: 4px;
+      font-size: 0.88em;
+    }
+    .land-card a {
+      color: var(--vk-text-strong);
+      text-decoration: underline;
+      text-decoration-color: color-mix(in srgb, currentColor 30%, transparent);
+      text-underline-offset: 2px;
+    }
+    .land-card a:hover { color: var(--accent); }
+    .land-card .land-fit {
+      margin: auto 0 0;
+      padding-top: 10px;
+      border-top: 1px dashed var(--vk-border);
+      font-size: 12.6px;
+      line-height: 1.55;
+      color: var(--vk-text);
+    }
+    .land-card .land-fit strong { color: var(--vk-text-strong); }
+    .land-card.land-self {
+      border-color: color-mix(in srgb, var(--vk-accent) 50%, var(--vk-border));
+      background-image: linear-gradient(165deg, color-mix(in srgb, var(--vk-accent) 14%, transparent) 0%, transparent 60%);
+    }
+    .land-card.land-self .land-eyebrow { color: var(--vk-accent); }
+    @media (min-width: 700px) {
+      .land-card.land-self { grid-column: span 2; }
+    }
+    @media (min-width: 1100px) {
+      .land-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+    .land-diff {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+      margin-top: 16px;
+      padding-top: 16px;
+      border-top: 1px dashed var(--vk-border);
+    }
+    .land-diff h3 {
+      margin: 0 0 5px;
+      font-size: 11.5px;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      color: var(--vk-text-strong);
+    }
+    .land-diff p {
+      margin: 0;
+      font-size: 13px;
+      line-height: 1.58;
+      color: var(--vk-muted);
+    }
+    .land-credit {
+      margin: 16px 0 0;
+      font-size: 12.8px;
+      line-height: 1.65;
+      color: var(--vk-muted);
+    }
+    .land-credit strong { color: var(--vk-text-strong); }
+    .land-credit a {
+      color: var(--vk-text);
+      text-decoration: underline;
+      text-decoration-color: color-mix(in srgb, currentColor 30%, transparent);
+      text-underline-offset: 2px;
+    }
+    .land-credit a:hover { color: var(--vk-accent); }
 
     /* Explore the Docs Section */
     .docs-section {
@@ -473,10 +593,13 @@
       .prose-grid { grid-template-columns: 1fr; }
       .docs-grid { grid-template-columns: 1fr; }
       .doc-card-wide { grid-column: span 1; }
+      .land-diff { grid-template-columns: 1fr; gap: 12px; }
+    }
+    @media (max-width: 879px) {
+      .header-nav { display: none; }
     }
     @media (max-width: 720px) {
       .header-inner { padding: 11px 16px; gap: 12px; }
-      .header-nav { display: none; }
       .page-wrap { padding: 18px 16px 56px; }
       .hero { padding: 24px 20px; }
       .prose-card { padding: 20px 18px; }
@@ -581,7 +704,13 @@
         <p>
           <code>vkCascade</code> sits in the middle. It pairs a small, plain-C Vulkan runtime with a growing set of Python packages and GLSL/Slang shaders that all share the same zero-copy GPU buffers. Every layer is meant to be readable&mdash;you can use the high-level APIs directly, or open the code and follow a computation all the way down to the compiled SPIR-V.
         </p>
-        <a class="prose-link" href="guides/getting-started/#architecture">Inspect the Zero-Template Architecture &rarr;</a>
+        <p>
+          Vulkan is what makes the cross-vendor part possible: AMD, Intel and NVIDIA each ship a driver for one open specification, and MoltenVK brings it to Apple Silicon. Code written against it runs on all of them, so what you learn is the GPU itself rather than one vendor's toolkit.
+        </p>
+        <div class="prose-links">
+          <a class="prose-link" href="guides/getting-started/#architecture">Inspect the Zero-Template Architecture &rarr;</a>
+          <a class="prose-link" href="#landscape">Where this fits among GPU tools &rarr;</a>
+        </div>
       </article>
 
       <article class="prose-card wip-card" id="work-in-progress">
@@ -597,7 +726,71 @@
       </article>
     </section>
 
-    <!-- 4. Explore the Docs -->
+    <!-- 4. Where this fits among GPU tools -->
+    <section class="land" id="landscape" aria-label="Where this fits among GPU tools">
+      <div class="sec-head">
+        <div>
+          <h2>Where this fits</h2>
+          <p class="sec-sub">The card above names two extremes. Here is the fuller map &mdash; the projects that already do parts of this, the ones that do parts of it better, and the small corner we are trying to hold.</p>
+        </div>
+      </div>
+
+      <div class="land-grid">
+        <article class="land-card" style="--accent:var(--dom-bonus);">
+          <p class="land-eyebrow">The big frameworks</p>
+          <h3>PyTorch, JAX, RAPIDS</h3>
+          <p>PyTorch's ATen, RAPIDS' <code>cuDF</code> and <code>rocPRIM</code> are built from C++ templates. A template is how one kernel gets recompiled for every dtype, layout and iterator, so each version is fast &mdash; which is why these libraries really are hundreds of thousands of lines. They are not bloated by accident.</p>
+          <p class="land-fit"><strong>They win on</strong> operator count, multi-GPU training, profilers and a decade of tuned kernels. The cost is living inside one vendor's compiler and vocabulary.</p>
+        </article>
+
+        <article class="land-card" style="--accent:var(--dom-vector);">
+          <p class="land-eyebrow">Kernel languages</p>
+          <h3>Triton, Mojo, Numba</h3>
+          <p>These let you write the kernel, not the framework. <a href="https://triton-lang.org">Triton</a> is the default code generator behind <code>torch.compile</code> and runs on NVIDIA, AMD and Intel. <a href="https://www.modular.com/mojo">Mojo</a>, from Chris Lattner's Modular, reached 1.0 in 2026 with Python-shaped syntax over MLIR. Numba's maintained GPU target is CUDA; <a href="https://github.com/arunoruto/numba-vulkan">numba-vulkan</a> is an early alternative.</p>
+          <p class="land-fit"><strong>They win on</strong> squeezing one hot loop. The trade is a compiler and a DSL between you and the machine.</p>
+        </article>
+
+        <article class="land-card" style="--accent:var(--dom-graph);">
+          <p class="land-eyebrow">Small whole stacks</p>
+          <h3>tinygrad, ggml, ncnn</h3>
+          <p><a href="https://tinygrad.org">tinygrad</a> is the best proof a full ML stack can stay small: about 13,000 lines, its own runtime, eight accelerators including WebGPU. <a href="https://github.com/ggml-org/llama.cpp">ggml</a>, the engine inside llama.cpp, is where the battle-tested Vulkan matmul and quantised kernels live, and Tencent's <a href="https://github.com/Tencent/ncnn">ncnn</a> adds more. This project links both rather than rewriting them.</p>
+          <p class="land-fit"><strong>They win on</strong> performance per line and hardware coverage. They are shaped around one workload family.</p>
+        </article>
+
+        <article class="land-card" style="--accent:var(--dom-geo);">
+          <p class="land-eyebrow">Closest relatives</p>
+          <h3>NumPy arrays on Vulkan</h3>
+          <p><a href="https://github.com/ymd-h/vulkpy">vulkpy</a>, <a href="https://pypi.org/project/computeml/">computeml</a>, <a href="https://github.com/HvwtSvwce/vulpy">VulPy</a> and <a href="https://github.com/sharhar/vkdispatch">vkdispatch</a> share the same instinct: NumPy-shaped arrays over Vulkan, no CUDA. <a href="https://github.com/KomputeProject/kompute">Kompute</a> is the mature C++ Vulkan compute SDK with Python bindings, and <a href="https://pypi.org/project/gpuarray/">gpuarray</a> reaches the GPU through WebGPU instead. Most are a few thousand lines, narrow in dtypes and operators, and none is trying to be a course.</p>
+          <p class="land-fit"><strong>They win on</strong> being small and focused. This is the corner of the map we share &mdash; we are not the first here.</p>
+        </article>
+
+        <article class="land-card land-self" style="--accent:var(--vk-accent);">
+          <p class="land-eyebrow">This project</p>
+          <h3>One array layer, twenty packages, docs that show the work</h3>
+          <p><code>vknumpy</code> is a NumPy-shaped array over Vulkan, with nineteen sibling packages sharing the same <code>VkBuffer</code>: pandas, sparse, graph, autograd, bio, quantum. The notebooks measure each of them against a classical baseline. Kernels are GLSL or Slang compiled to cached SPIR-V; the C core is about 6,300 lines of <code>extern "C"</code>, with no templates and no vendor SDK.</p>
+          <p class="land-fit"><strong>We win on</strong> reading the whole stack end to end, honest comparisons, and running wherever Vulkan runs. <strong>We lose on</strong> raw speed, operator count, multi-GPU and ecosystem maturity.</p>
+        </article>
+      </div>
+
+      <div class="land-diff">
+        <div>
+          <h3>Built to be read</h3>
+          <p>The chapters start at one neuron and end with SPIR-V you can export. Nothing important hides behind a proprietary runtime.</p>
+        </div>
+        <div>
+          <h3>Comparisons, not demos</h3>
+          <p>Every domain pairs a classical method with a neural one on the same data, then names the winner and the axis.</p>
+        </div>
+        <div>
+          <h3>Small core, wide surface</h3>
+          <p>Adding a package means Python and a shader, not a new template tree. That is a trade, not a triumph: legibility bought, tuned speed spent.</p>
+        </div>
+      </div>
+
+      <p class="land-credit"><strong>Standing on:</strong> <a href="https://www.khronos.org/vulkan/">Khronos</a> for Vulkan, SPIR-V, GLSL, Slang, <code>glslang</code> and the validation layers; <a href="https://store.steampowered.com/steamos">Valve</a> for SteamOS, Proton, <a href="https://github.com/doitsujin/dxvk">DXVK</a> and <a href="https://github.com/HansKristian-Work/vkd3d-proton">VKD3D-Proton</a>, and for years of funding for Linux graphics work including Mesa's RADV driver &mdash; the reason a Vulkan driver is a safe assumption on a handheld; <a href="https://numpy.org">Travis Oliphant</a> for NumPy, SciPy, Anaconda, NumFOCUS and PyData, whose array protocol and packaging habits this project borrows wholesale; Georgi Gerganov's ggml and Tencent's ncnn for Vulkan kernels; and AMD's Vulkan Memory Allocator.</p>
+    </section>
+
+    <!-- 5. Explore the Docs -->
     <section class="docs-section" id="docs">
       <div class="sec-head">
         <div>
