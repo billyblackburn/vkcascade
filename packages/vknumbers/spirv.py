@@ -1,12 +1,12 @@
 """vknumbers.spirv: SPIR-V interop — inspect, validate, load and dispatch SPIR-V from any toolchain.
 
-Everything in vkCascade ultimately runs through ``vkn_dispatch_spv``: a SPIR-V compute
+Everything in vkops ultimately runs through ``vkn_dispatch_spv``: a SPIR-V compute
 module plus a flat list of GPU buffers and an optional push-constant blob. Until now that
 path was internal to :mod:`vknumbers.kernel` and :mod:`vknumbers.slang`. This module makes it
 public in both directions:
 
 * **Bring your own SPIR-V** — compile with ``glslangValidator``, ``slangc``, DXC, ``spirv-opt``
-  or anything else, then ``load_spirv()`` and dispatch it on vkCascade's zero-copy buffers.
+  or anything else, then ``load_spirv()`` and dispatch it on vkops's zero-copy buffers.
 * **Take SPIR-V out** — ``@vnp.kernel`` objects expose ``to_spirv()``, and ``compile_glsl()``
   returns raw bytes, so kernels can be embedded in a C++/Rust Vulkan application.
 * **See what is inside** — ``describe_spirv()`` parses the module and reports entry points,
@@ -883,7 +883,7 @@ def load_spirv(
 
 
 class SpirvKernel:
-    """A loaded SPIR-V compute module bound to vkCascade's zero-copy dispatch path.
+    """A loaded SPIR-V compute module bound to vkops's zero-copy dispatch path.
 
     Modules from other tools keep their own entry-point names, sets and binding numbers: the
     native dispatcher takes the entry point and storage-buffer binding numbers as parameters.

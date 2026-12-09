@@ -1,4 +1,4 @@
-# `vkcascade` Interactive Notebooks
+# `vkops` Interactive Notebooks
 
 Every folder below mirrors the **[Online Notebooks](https://billyblackburn.github.io/vkops/)** chapter-for-chapter — 100% pure Vulkan GPU, zero NumPy, zero CUDA/ROCm.
 

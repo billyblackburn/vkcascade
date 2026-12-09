@@ -3,14 +3,14 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="vkCascade — Open-source GPU computing in Python via Khronos Vulkan, SPIR-V, GLSL &amp; Slang. Interactive notebooks, custom Python GPU kernels, ML/DL baselines, and scientific computing.">
-  <meta property="og:title" content="vkCascade — Open-Source GPU Computing in Python via Khronos Vulkan, SPIR-V, GLSL &amp; Slang">
+  <meta name="description" content="vkops — Open-source GPU computing in Python via Khronos Vulkan, SPIR-V, GLSL &amp; Slang. Interactive notebooks, custom Python GPU kernels, ML/DL baselines, and scientific computing.">
+  <meta property="og:title" content="vkops — Open-Source GPU Computing in Python via Khronos Vulkan, SPIR-V, GLSL &amp; Slang">
   <meta property="og:description" content="Cross-vendor Khronos Vulkan GPU computing in Python with zero-copy buffers, @vnp.kernel GLSL/Slang compilation to SPIR-V, and hands-on documentation.">
-  <meta property="og:image" content="https://billyblackburn.github.io/vkops/assets/vkcascade-logo.png">
+  <meta property="og:image" content="https://billyblackburn.github.io/vkops/assets/vkops-logo.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..600&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
-  <title>About — vkCascade</title>
+  <title>About — vkops</title>
   <link rel="icon" type="image/png" href="assets/favicon.png">
   <link rel="stylesheet" href="docs.css">
   <script src="docs.js"></script>
@@ -258,7 +258,7 @@
       display: block;
     }
 
-    /* Prose Cards: Why vkCascade & Learning in Public */
+    /* Prose Cards: Why vkops & Learning in Public */
     .prose-grid {
       display: grid;
       grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
@@ -687,7 +687,7 @@
   <header class="site-header">
     <div class="header-inner">
       <a class="brand" href="index.html">
-        <img src="assets/vkcascade-logo.png" alt="vkCascade" height="52" style="height:52px;width:auto;max-width:120px;display:block;">
+        <img src="assets/vkops-logo.png" alt="vkops" height="52" style="height:52px;width:auto;max-width:120px;display:block;">
       </a>
 
       <nav class="header-nav" aria-label="Main sections">
@@ -752,16 +752,16 @@
       <p class="core-note"><strong>How to read the packages:</strong> they are reference implementations built on this core &mdash; worked examples of what a cross-vendor GPU stack can carry, not claims of replacing a production ecosystem.</p>
     </section>
 
-    <!-- 3. Why vkCascade & 4. Work in Progress / Learning in Public -->
+    <!-- 3. Why vkops & 4. Work in Progress / Learning in Public -->
     <section class="prose-grid" aria-label="Project overview and status">
-      <article class="prose-card" id="why-vkcascade">
+      <article class="prose-card" id="why-vkops">
         <p class="prose-eyebrow">Design Philosophy</p>
-        <h2>Why vkCascade?</h2>
+        <h2>Why vkops?</h2>
         <p>
           GPU computing in Python usually pushes you to one of two extremes. On one side are production ecosystems like PyTorch and NVIDIA RAPIDS: fast and battle-tested, but tied to vendor toolchains and hidden behind millions of lines of C++ templates. On the other side are low-level shader wrappers and small teaching repos: great for writing an isolated kernel, but missing the arrays, DataFrames, graphs, and scientific tools you need to build real workflows.
         </p>
         <p>
-          <code>vkCascade</code> sits in the middle. It pairs a small, plain-C Vulkan runtime with twenty reference implementations in Python and GLSL/Slang shaders that all share the same zero-copy GPU buffers. Every layer is meant to be readable&mdash;you can use the high-level APIs directly, or open the code and follow a computation all the way down to the compiled SPIR-V.
+          <code>vkops</code> sits in the middle. It pairs a small, plain-C Vulkan runtime with twenty reference implementations in Python and GLSL/Slang shaders that all share the same zero-copy GPU buffers. Every layer is meant to be readable&mdash;you can use the high-level APIs directly, or open the code and follow a computation all the way down to the compiled SPIR-V.
         </p>
         <p>
           Vulkan is what makes the cross-vendor part possible: AMD, Intel and NVIDIA each ship a driver for one open specification, and MoltenVK brings it to Apple Silicon. Code written against it runs on all of them, so what you learn is the GPU itself rather than one vendor's toolkit.
@@ -776,10 +776,10 @@
         <p class="prose-eyebrow">Project Status</p>
         <h2>An Honest Note: Work in Progress &amp; Learning in Public</h2>
         <p>
-          <code>vkCascade</code> is actively under construction&mdash;APIs are still shifting, packages are still being added and refined, and we are nowhere near finished.
+          <code>vkops</code> is actively under construction&mdash;APIs are still shifting, packages are still being added and refined, and we are nowhere near finished.
         </p>
         <p>
-          Just as importantly: I am not an expert in every algorithm, architecture, or scientific field covered in these docs. Nobody is a master of Vulkan internals, deep learning, astrophysics, genomics, and quantum simulation all at once. I'm building <code>vkCascade</code> to teach myself how these systems actually work from the ground up, writing the code and the documentation as I learn. If you spot a mistake, a naive implementation, or a better way to explain a domain you know well, issues and pull requests are genuinely welcome.
+          Just as importantly: I am not an expert in every algorithm, architecture, or scientific field covered in these docs. Nobody is a master of Vulkan internals, deep learning, astrophysics, genomics, and quantum simulation all at once. I'm building <code>vkops</code> to teach myself how these systems actually work from the ground up, writing the code and the documentation as I learn. If you spot a mistake, a naive implementation, or a better way to explain a domain you know well, issues and pull requests are genuinely welcome.
         </p>
         <a class="prose-link" href="https://github.com/billyblackburn/vkops/issues">Open an issue or PR on GitHub &rarr;</a>
       </article>
@@ -852,7 +852,7 @@
     <footer class="footer-note">
       <div>
         <strong>Run the notebooks locally:</strong>
-        Clone <a href="https://github.com/billyblackburn/vkops">github.com/billyblackburn/vkops</a> or run <code>pip install --pre "vkcascade[all]"</code>.
+        Clone <a href="https://github.com/billyblackburn/vkops">github.com/billyblackburn/vkops</a> or run <code>pip install --pre "vkops[all]"</code>.
       </div>
       <div>
         <a href="index.html">Home</a> &middot;

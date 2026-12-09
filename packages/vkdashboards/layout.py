@@ -12,7 +12,7 @@ from .widgets import _WidgetBase, dataframe_to_html
 
 
 def _obj_to_html(obj: Any) -> str:
-    """Convert any vkcascade object (vkcharts, vkshader, PIL.Image, vkdataframes.DataFrame, str) to HTML."""
+    """Convert any vkops object (vkcharts, vkshader, PIL.Image, vkdataframes.DataFrame, str) to HTML."""
     if obj is None:
         return ""
     if isinstance(obj, str):
@@ -89,7 +89,7 @@ class Markdown(_LayoutBase):
 
 
 class Pane(_LayoutBase):
-    """Reactive display pane that can be updated in-place with any vkcascade object."""
+    """Reactive display pane that can be updated in-place with any vkops object."""
 
     def __init__(self, obj: Any = None) -> None:
         self._html = _w.HTML(value=_obj_to_html(obj))

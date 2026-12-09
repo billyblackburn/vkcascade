@@ -61,7 +61,7 @@ def test_vkdataframes_zero_code_change_accel():
         vpd_accel.uninstall()
 
     assert not vpd_accel.is_installed()
-    assert "pandas" not in sys.modules or not getattr(sys.modules["pandas"], "__vkcascade_accel__", False)
+    assert "pandas" not in sys.modules or not getattr(sys.modules["pandas"], "__vkops_accel__", False)
 
 
 def test_vkmodels_zero_code_change_accel():
@@ -92,4 +92,4 @@ def test_vkmodels_zero_code_change_accel():
         vkl_accel.uninstall()
 
     assert not vkl_accel.is_installed()
-    assert "sklearn" not in sys.modules or not getattr(sys.modules["sklearn"], "__vkcascade_accel__", False)
+    assert "sklearn" not in sys.modules or not getattr(sys.modules["sklearn"], "__vkops_accel__", False)

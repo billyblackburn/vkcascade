@@ -1,4 +1,4 @@
-"""Generate docs/reference.html: Live, searchable Vulkan Vivid API Reference for all 20 vkCascade packages."""
+"""Generate docs/reference.html: Live, searchable Vulkan Vivid API Reference for all 20 vkops packages."""
 from __future__ import annotations
 
 import html as html_lib
@@ -553,7 +553,7 @@ def build_reference() -> Tuple[int, int]:
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..600&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
-  <title>vkCascade API Reference ({len(PACKAGES)} Vulkan GPU Packages)</title>
+  <title>vkops API Reference ({len(PACKAGES)} Vulkan GPU Packages)</title>
   <link rel="icon" type="image/png" href="assets/favicon.png" />
   <link rel="stylesheet" href="docs.css" />
   <script src="docs.js"></script>
@@ -657,10 +657,10 @@ def build_reference() -> Tuple[int, int]:
   <nav class="top-nav">
     <div class="nav-inner">
       <div class="nav-group">
-        <a href="index.html" class="vk-nav-brand" style="background:none !important;border:none !important;padding:0 4px 0 0 !important;display:inline-flex !important;align-items:center !important;" title="vkCascade Home"><img src="assets/vkcascade-logo.png" alt="vkCascade" height="38" style="height:38px !important;width:auto !important;max-width:96px !important;display:block !important;"></a>
+        <a href="index.html" class="vk-nav-brand" style="background:none !important;border:none !important;padding:0 4px 0 0 !important;display:inline-flex !important;align-items:center !important;" title="vkops Home"><img src="assets/vkops-logo.png" alt="vkops" height="38" style="height:38px !important;width:auto !important;max-width:96px !important;display:block !important;"></a>
         <a href="index.html">&larr; Home</a>
       </div>
-      <span class="nav-title">vkCascade API Reference &middot; {len(PACKAGES)} Packages</span>
+      <span class="nav-title">vkops API Reference &middot; {len(PACKAGES)} Packages</span>
       <div class="nav-group">
         <a class="gloss" href="glossary.html">Acronym Glossary &rarr;</a>
       </div>
@@ -669,7 +669,7 @@ def build_reference() -> Tuple[int, int]:
 
   <main class="wrap">
     <section class="ref-hero">
-      <h1><code>vkCascade</code> Toolset API Reference</h1>
+      <h1><code>vkops</code> Toolset API Reference</h1>
       <p class="sub">
         Auto-generated directly from live source across all <strong>{len(PACKAGES)} pure-Vulkan GPU packages</strong>
         ({total_entries} top-level classes &amp; functions + {total_methods} class methods).

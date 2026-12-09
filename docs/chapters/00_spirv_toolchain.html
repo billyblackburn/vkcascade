@@ -3,7 +3,7 @@
 <html lang="en" data-theme="vivid" data-domain="geo">
 <head><meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
-<title>Systems &middot; SPIR-V Anatomy &amp; the Khronos Toolchain &mdash; vkCascade</title><script src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.1.10/require.min.js"></script>
+<title>Systems &middot; SPIR-V Anatomy &amp; the Khronos Toolchain &mdash; vkops</title><script src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.1.10/require.min.js"></script>
 <style type="text/css">
     pre { line-height: 125%; }
 td.linenos .normal { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
@@ -8146,7 +8146,7 @@ a.anchor-link {
 <!-- vkdocs-shared-end -->
 </head>
 <body class="jp-Notebook" data-jp-theme-light="true" data-jp-theme-name="JupyterLab Light">
-<div class="vkdocs-nav"><span style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;"><a href="../index.html" class="vk-nav-brand" style="background:none !important;border:none !important;padding:0 4px 0 0 !important;display:inline-flex !important;align-items:center !important;" title="vkCascade Home"><img src="../assets/vkcascade-logo.png" alt="vkCascade" height="38" style="height:38px !important;width:auto !important;max-width:96px !important;display:block !important;"></a><a href="../index.html">&larr; Home</a><a class="gloss-btn" href="../glossary.html">Glossary</a><a class="gloss-btn" href="../reference.html">API Docs</a><button type="button" class="code-all-btn" id="vk-toggle-all-code">Show All Code</button><button type="button" class="font-btn" id="vk-font-dec" title="Decrease font size">A&minus;</button><button type="button" class="font-btn" id="vk-font-inc" title="Increase font size">A+</button></span><span class="title">Systems &middot; SPIR-V Anatomy &amp; the Khronos Toolchain</span><span style="display:flex;gap:6px;"><a href="00_vulkan_gpu_puzzles.html">&larr; Prev</a><a href="00_kernel_lifecycle.html">Next &rarr;</a></span></div><div class="vk-reader-banner"><strong>Reader Mode:</strong> Modern coding assistants can write and run this code for you &mdash; so Python cells start collapsed to keep each page easy to read. Tap any <code>&lt;/&gt; Show Code</code> bar (or <strong>Show All Code</strong> above) whenever you want to peek under the hood and see how it works.</div>
+<div class="vkdocs-nav"><span style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;"><a href="../index.html" class="vk-nav-brand" style="background:none !important;border:none !important;padding:0 4px 0 0 !important;display:inline-flex !important;align-items:center !important;" title="vkops Home"><img src="../assets/vkops-logo.png" alt="vkops" height="38" style="height:38px !important;width:auto !important;max-width:96px !important;display:block !important;"></a><a href="../index.html">&larr; Home</a><a class="gloss-btn" href="../glossary.html">Glossary</a><a class="gloss-btn" href="../reference.html">API Docs</a><button type="button" class="code-all-btn" id="vk-toggle-all-code">Show All Code</button><button type="button" class="font-btn" id="vk-font-dec" title="Decrease font size">A&minus;</button><button type="button" class="font-btn" id="vk-font-inc" title="Increase font size">A+</button></span><span class="title">Systems &middot; SPIR-V Anatomy &amp; the Khronos Toolchain</span><span style="display:flex;gap:6px;"><a href="00_vulkan_gpu_puzzles.html">&larr; Prev</a><a href="00_kernel_lifecycle.html">Next &rarr;</a></span></div><div class="vk-reader-banner"><strong>Reader Mode:</strong> Modern coding assistants can write and run this code for you &mdash; so Python cells start collapsed to keep each page easy to read. Tap any <code>&lt;/&gt; Show Code</code> bar (or <strong>Show All Code</strong> above) whenever you want to peek under the hood and see how it works.</div>
 
 <main>
 <div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=spirv-00">
@@ -8164,7 +8164,7 @@ a.anchor-link {
 <li>run <a class="vk-term" href="../glossary.html#term-spir-v" title="Standard Portable Intermediate Representation: The compact binary bytecode that Vulkan GPUs execute. Our fused kernels compile GLSL shaders into SPIR-V once and run natively in VRAM." data-term="SPIR-V" data-full="Standard Portable Intermediate Representation" data-desc="The compact binary bytecode that Vulkan GPUs execute. Our fused kernels compile GLSL shaders into SPIR-V once and run natively in VRAM.">SPIR-V</a> produced by <strong>another toolchain</strong> — HLSL through <code>glslangValidator</code>, with its own entry-point name, binding numbers and specialization constants;</li>
 <li>take a <code>@vnp.kernel</code> <strong>out</strong> as a <code>.spv</code> file for a C++ or Rust application.</li>
 </ol>
-<p>None of this is specific to vkCascade's own compiler: the same <a class="vk-term" href="../glossary.html#term-spir-v" title="Standard Portable Intermediate Representation: The compact binary bytecode that Vulkan GPUs execute. Our fused kernels compile GLSL shaders into SPIR-V once and run natively in VRAM." data-term="SPIR-V" data-full="Standard Portable Intermediate Representation" data-desc="The compact binary bytecode that Vulkan GPUs execute. Our fused kernels compile GLSL shaders into SPIR-V once and run natively in VRAM.">SPIR-V</a> can be loaded by any Vulkan application, and vkCascade can run <a class="vk-term" href="../glossary.html#term-spir-v" title="Standard Portable Intermediate Representation: The compact binary bytecode that Vulkan GPUs execute. Our fused kernels compile GLSL shaders into SPIR-V once and run natively in VRAM." data-term="SPIR-V" data-full="Standard Portable Intermediate Representation" data-desc="The compact binary bytecode that Vulkan GPUs execute. Our fused kernels compile GLSL shaders into SPIR-V once and run natively in VRAM.">SPIR-V</a> it did not produce.</p>
+<p>None of this is specific to vkops's own compiler: the same <a class="vk-term" href="../glossary.html#term-spir-v" title="Standard Portable Intermediate Representation: The compact binary bytecode that Vulkan GPUs execute. Our fused kernels compile GLSL shaders into SPIR-V once and run natively in VRAM." data-term="SPIR-V" data-full="Standard Portable Intermediate Representation" data-desc="The compact binary bytecode that Vulkan GPUs execute. Our fused kernels compile GLSL shaders into SPIR-V once and run natively in VRAM.">SPIR-V</a> can be loaded by any Vulkan application, and vkops can run <a class="vk-term" href="../glossary.html#term-spir-v" title="Standard Portable Intermediate Representation: The compact binary bytecode that Vulkan GPUs execute. Our fused kernels compile GLSL shaders into SPIR-V once and run natively in VRAM." data-term="SPIR-V" data-full="Standard Portable Intermediate Representation" data-desc="The compact binary bytecode that Vulkan GPUs execute. Our fused kernels compile GLSL shaders into SPIR-V once and run natively in VRAM.">SPIR-V</a> it did not produce.</p>
 </div>
 </div>
 </div>
@@ -8605,7 +8605,7 @@ results    : identical to the unoptimized module
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h2 id="5-%C2%B7-SPIR-V-from-another-toolchain">5 · SPIR-V from another toolchain<a class="anchor-link" href="#5-%C2%B7-SPIR-V-from-another-toolchain">¶</a></h2><p>vkCascade's native dispatcher builds its own descriptor set layout and names its pipeline entry point <code>main</code>, so it expects: one compute entry point called <code>main</code>, descriptor set 0, and storage buffers at bindings <code>0..N-1</code>.</p>
+<h2 id="5-%C2%B7-SPIR-V-from-another-toolchain">5 · SPIR-V from another toolchain<a class="anchor-link" href="#5-%C2%B7-SPIR-V-from-another-toolchain">¶</a></h2><p>vkops's native dispatcher builds its own descriptor set layout and names its pipeline entry point <code>main</code>, so it expects: one compute entry point called <code>main</code>, descriptor set 0, and storage buffers at bindings <code>0..N-1</code>.</p>
 <p>Modules from other tools rarely look like that. So <code>load_spirv</code> <strong>normalizes</strong> the module before dispatching it:</p>
 <ol>
 <li>the selected compute entry point is renamed to <code>main</code> (<code>entry_point=</code> chooses between several);</li>
@@ -9057,7 +9057,7 @@ push const : 8 bytes
 </table>
 <p>Where to go next:</p>
 <ul>
-<li><strong><a href="00_vulkan_gpu_puzzles.html">Vulkan GPU Puzzles</a></strong> — write kernels in Python with <code>@vnp.kernel</code> and let vkCascade generate the <a class="vk-term" href="../glossary.html#term-spir-v" title="Standard Portable Intermediate Representation: The compact binary bytecode that Vulkan GPUs execute. Our fused kernels compile GLSL shaders into SPIR-V once and run natively in VRAM." data-term="SPIR-V" data-full="Standard Portable Intermediate Representation" data-desc="The compact binary bytecode that Vulkan GPUs execute. Our fused kernels compile GLSL shaders into SPIR-V once and run natively in VRAM.">SPIR-V</a> for you.</li>
+<li><strong><a href="00_vulkan_gpu_puzzles.html">Vulkan GPU Puzzles</a></strong> — write kernels in Python with <code>@vnp.kernel</code> and let vkops generate the <a class="vk-term" href="../glossary.html#term-spir-v" title="Standard Portable Intermediate Representation: The compact binary bytecode that Vulkan GPUs execute. Our fused kernels compile GLSL shaders into SPIR-V once and run natively in VRAM." data-term="SPIR-V" data-full="Standard Portable Intermediate Representation" data-desc="The compact binary bytecode that Vulkan GPUs execute. Our fused kernels compile GLSL shaders into SPIR-V once and run natively in VRAM.">SPIR-V</a> for you.</li>
 <li><strong><code>ROADMAP.md</code></strong> — <code>VkImage</code> and hardware samplers, ray query, cooperative matrices, and the rest of the Vulkan 1.4 surface still to come.</li>
 </ul>
 </div>
@@ -9066,7 +9066,7 @@ push const : 8 bytes
 </div>
 </main>
 
-<div class="vkdocs-footer"><a href="00_vulkan_gpu_puzzles.html">&larr; Prev</a><a href="../glossary.html">Acronym Glossary</a><a href="../reference.html">vkCascade API Docs</a><a href="00_kernel_lifecycle.html">Next &rarr;</a></div>
+<div class="vkdocs-footer"><a href="00_vulkan_gpu_puzzles.html">&larr; Prev</a><a href="../glossary.html">Acronym Glossary</a><a href="../reference.html">vkops API Docs</a><a href="00_kernel_lifecycle.html">Next &rarr;</a></div>
 <div id="vk-tip-box" role="dialog" aria-live="polite">
   <div class="vk-tip-head">
     <span class="vk-tip-term" id="vk-t-abbr"></span>

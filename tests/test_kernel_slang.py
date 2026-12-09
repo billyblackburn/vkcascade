@@ -250,7 +250,7 @@ np.testing.assert_allclose(omn.to_numpy()[0], -4.0, atol=1e-6)
 np.testing.assert_allclose(omx.to_numpy()[0], 12.0, atol=1e-6)
 print("OK")
 """,
-        {"VKCASCADE_DISABLE_ATOMIC_FLOAT": "1"},
+        {"VKOPS_DISABLE_ATOMIC_FLOAT": "1"},
     )
     assert proc.returncode == 0, f"stderr:\n{proc.stderr}\nstdout:\n{proc.stdout}"
 

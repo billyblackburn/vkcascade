@@ -1,4 +1,4 @@
-# `vkCascade` & Khronos Vulkan GPU Toolkit Roadmap
+# `vkops` & Khronos Vulkan GPU Toolkit Roadmap
 
 This roadmap tracks what is complete and where to build next across both the **interactive follow-along notebooks** ([billyblackburn.github.io/vkops](https://billyblackburn.github.io/vkops/)) and the bundled **Khronos Vulkan GPU computing toolkit** (**20 Python packages · SPIR-V via GLSL & Slang**).
 

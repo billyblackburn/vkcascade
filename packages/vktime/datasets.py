@@ -26,7 +26,7 @@ def load_sunspots(data_dir: str | Path | None = None):
     csv_path = cache_dir / "sunspots_monthly.csv"
     if not csv_path.exists() or csv_path.stat().st_size < 5000:
         req = urllib.request.Request(
-            _SUNSPOTS_URL, headers={"User-Agent": "vkcascade-book/1.0"}
+            _SUNSPOTS_URL, headers={"User-Agent": "vkops-book/1.0"}
         )
         with urllib.request.urlopen(req, timeout=15) as r:
             csv_path.write_bytes(r.read())

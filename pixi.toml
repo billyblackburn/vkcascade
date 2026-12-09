@@ -1,5 +1,5 @@
 [workspace]
-name = "vkcascade"
+name = "vkops"
 version = "0.1.0"
 description = "Open-source GPU computing toolkit and hands-on docs in Python via Khronos Vulkan, SPIR-V, GLSL & Slang — zero-copy GPU buffers & Pythonic kernels on the hardware you already own (WIP)."
 channels = ["conda-forge"]
@@ -40,7 +40,7 @@ update-deps = "bash -c 'bash scripts/sync_llama_cpp.sh && rm -rf build && pixi r
 build = "bash -c 'VK_ARGS=\"\"; [ -d third_party/vulkan-include ] && VK_ARGS=\"$VK_ARGS -DVulkan_INCLUDE_DIR=$PWD/third_party/vulkan-include\"; [ -f /usr/lib/x86_64-linux-gnu/libvulkan.so ] && VK_ARGS=\"$VK_ARGS -DVulkan_LIBRARY=/usr/lib/x86_64-linux-gnu/libvulkan.so\"; [ -f build/build.ninja ] || cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release $VK_ARGS; cmake --build build --parallel'"
 test = "PYTHONPATH=packages pytest -v -rs tests"
 test-vvl = "bash -c 'if [ $# -eq 0 ]; then set -- tests; fi; VK_INSTANCE_LAYERS=VK_LAYER_KHRONOS_validation VK_ADD_LAYER_PATH=\"$CONDA_PREFIX/share/vulkan/explicit_layer.d${VK_ADD_LAYER_PATH:+:$VK_ADD_LAYER_PATH}\" PYTHONPATH=packages pytest -v -rs \"$@\"' --"
-test-lavapipe = "bash -c 'LVP_ICD=$(ls \"$CONDA_PREFIX/share/vulkan/icd.d\"/lvp_icd*.json /usr/share/vulkan/icd.d/lvp_icd*.json 2>/dev/null | head -n 1); if [ -z \"$LVP_ICD\" ]; then echo \"ERROR: Lavapipe ICD (lvp_icd*.json) not found\" >&2; exit 1; fi; if [ $# -eq 0 ]; then set -- tests; fi; VK_DRIVER_FILES=\"$LVP_ICD\" VK_ICD_FILENAMES=\"$LVP_ICD\" VK_INSTANCE_LAYERS=VK_LAYER_KHRONOS_validation VK_ADD_LAYER_PATH=\"$CONDA_PREFIX/share/vulkan/explicit_layer.d${VK_ADD_LAYER_PATH:+:$VK_ADD_LAYER_PATH}\" VKCASCADE_ALLOW_CPU_VULKAN=1 VKCASCADE_REQUIRE_GPU=1 VK_REQUIRE_LAVAPIPE=1 PYTHONPATH=packages pytest -v -rs \"$@\"' --"
+test-lavapipe = "bash -c 'LVP_ICD=$(ls \"$CONDA_PREFIX/share/vulkan/icd.d\"/lvp_icd*.json /usr/share/vulkan/icd.d/lvp_icd*.json 2>/dev/null | head -n 1); if [ -z \"$LVP_ICD\" ]; then echo \"ERROR: Lavapipe ICD (lvp_icd*.json) not found\" >&2; exit 1; fi; if [ $# -eq 0 ]; then set -- tests; fi; VK_DRIVER_FILES=\"$LVP_ICD\" VK_ICD_FILENAMES=\"$LVP_ICD\" VK_INSTANCE_LAYERS=VK_LAYER_KHRONOS_validation VK_ADD_LAYER_PATH=\"$CONDA_PREFIX/share/vulkan/explicit_layer.d${VK_ADD_LAYER_PATH:+:$VK_ADD_LAYER_PATH}\" VKOPS_ALLOW_CPU_VULKAN=1 VKOPS_REQUIRE_GPU=1 VK_REQUIRE_LAVAPIPE=1 PYTHONPATH=packages pytest -v -rs \"$@\"' --"
 test-notebooks = "PYTHONPATH=packages python scripts/test_notebooks.py"
 wheel = "bash -c 'rm -rf dist wheelhouse && python -m build --wheel --no-isolation -C build-dir=build && LD_LIBRARY_PATH=\"$PWD/.pixi/envs/default/lib:${LD_LIBRARY_PATH:-}\" auditwheel repair --exclude libvulkan.so.1 -w wheelhouse dist/*.whl'"
 bench = "PYTHONPATH=packages python benchmarks/bench_gemm.py"

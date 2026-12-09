@@ -97,7 +97,7 @@ def test_subgroup_rotate_cub_scan_and_disable_fallback():
         np.testing.assert_allclose(cub.inclusive_scan(gf, "min").to_numpy(), np.minimum.accumulate(xf), atol=1e-5)
         np.testing.assert_allclose(cub.inclusive_scan(gf, "max").to_numpy(), np.maximum.accumulate(xf), atol=1e-5)
 
-    # Subprocess fallback when VKCASCADE_DISABLE_SUBGROUP_ROTATE=1
+    # Subprocess fallback when VKOPS_DISABLE_SUBGROUP_ROTATE=1
     code = """
 import numpy as np, vknumbers as vnp
 from vknumbers import cub
@@ -111,7 +111,7 @@ np.testing.assert_array_equal(cub.inclusive_scan(gi, "add").to_numpy(), np.cumsu
 np.testing.assert_array_equal(cub.exclusive_scan(gi, "add").to_numpy()[1:], np.cumsum(xi)[:-1].astype(np.int32))
 print("CUB_DISABLE_SGR_OK")
 """
-    proc = _run_subprocess(code, {"VKCASCADE_DISABLE_SUBGROUP_ROTATE": "1"})
+    proc = _run_subprocess(code, {"VKOPS_DISABLE_SUBGROUP_ROTATE": "1"})
     assert proc.returncode == 0, f"STDERR:\n{proc.stderr}\nSTDOUT:\n{proc.stdout}"
     assert "CUB_DISABLE_SGR_OK" in proc.stdout
 
@@ -157,7 +157,7 @@ def test_subgroup_rotate_clustered_vktime_fft_and_periodogram():
     with pytest.raises(ValueError, match="power-of-2"):
         vktime.fft(np.ones(100, dtype=np.float32))
 
-    # Subprocess fallback when VKCASCADE_DISABLE_SUBGROUP_ROTATE=1
+    # Subprocess fallback when VKOPS_DISABLE_SUBGROUP_ROTATE=1
     code = """
 import numpy as np, vktime
 from vknumbers._backend import spv_runtime_info
@@ -175,7 +175,7 @@ np.testing.assert_allclose(ir.to_numpy(), xr, atol=1e-4, rtol=1e-4)
 np.testing.assert_allclose(ii.to_numpy(), 0.0, atol=1e-4)
 print("FFT_DISABLE_SGR_OK")
 """
-    proc = _run_subprocess(code, {"VKCASCADE_DISABLE_SUBGROUP_ROTATE": "1"})
+    proc = _run_subprocess(code, {"VKOPS_DISABLE_SUBGROUP_ROTATE": "1"})
     assert proc.returncode == 0, f"STDERR:\n{proc.stderr}\nSTDOUT:\n{proc.stdout}"
     assert "FFT_DISABLE_SGR_OK" in proc.stdout
 
@@ -279,7 +279,7 @@ void fcSlang(uint3 tid : SV_DispatchThreadID) {
     np.testing.assert_allclose(os_buf.to_numpy(), (x_np + 1.5) * 2.0, atol=1e-5)
     np.testing.assert_allclose(of_buf.to_numpy(), (x_np + 1.5) * 2.0, atol=1e-5)
 
-    # 5. Subprocess fallback with VKCASCADE_DISABLE_FLOAT_CONTROLS2=1 + VKCASCADE_DISABLE_EXPECT_ASSUME=1
+    # 5. Subprocess fallback with VKOPS_DISABLE_FLOAT_CONTROLS2=1 + VKOPS_DISABLE_EXPECT_ASSUME=1
     code = """
 import numpy as np, vknumbers as vnp
 from vknumbers import assume, expect, global_id_x
@@ -314,7 +314,7 @@ print("FC2_EA_DISABLE_OK")
 """
     proc = _run_subprocess(
         code,
-        {"VKCASCADE_DISABLE_FLOAT_CONTROLS2": "1", "VKCASCADE_DISABLE_EXPECT_ASSUME": "1"},
+        {"VKOPS_DISABLE_FLOAT_CONTROLS2": "1", "VKOPS_DISABLE_EXPECT_ASSUME": "1"},
         script_path=tmp_path / "fc2_ea_disable.py",
     )
     assert proc.returncode == 0, f"STDERR:\n{proc.stderr}\nSTDOUT:\n{proc.stdout}"
@@ -350,7 +350,7 @@ with vnp.fuse():
 np.testing.assert_allclose(b.to_numpy(), np.full((128,), 5.0, dtype=np.float32), atol=1e-5)
 print("PRIO_OK", {req!r}, prio)
 """
-        proc = _run_subprocess(code, {"VKCASCADE_QUEUE_PRIORITY": req})
+        proc = _run_subprocess(code, {"VKOPS_QUEUE_PRIORITY": req})
         assert proc.returncode == 0, f"STDERR:\n{proc.stderr}\nSTDOUT:\n{proc.stdout}"
         assert f"PRIO_OK {req}" in proc.stdout
 
@@ -431,7 +431,7 @@ void robMain(uint3 tid : SV_DispatchThreadID) {
     with pytest.raises(ValueError, match="Unsupported robustness"):
         dispatch_spv_gpu(spv, [x, out_b], struct.pack("<I", n), (2, 1, 1), robustness="bogus")
 
-    # Subprocess with VKCASCADE_PIPELINE_ROBUSTNESS=bounds + VKCASCADE_DISABLE_PIPELINE_ROBUSTNESS=1
+    # Subprocess with VKOPS_PIPELINE_ROBUSTNESS=bounds + VKOPS_DISABLE_PIPELINE_ROBUSTNESS=1
     proc_env = _run_subprocess(
         """
 import numpy as np, vknumbers as vnp
@@ -445,7 +445,7 @@ if info["pipeline_robustness_active"]:
     assert info["robust_bounds_pipelines_created"] >= 1
 print("PR_ENV_OK")
 """,
-        {"VKCASCADE_PIPELINE_ROBUSTNESS": "bounds"},
+        {"VKOPS_PIPELINE_ROBUSTNESS": "bounds"},
     )
     assert proc_env.returncode == 0, f"STDERR:\n{proc_env.stderr}\nSTDOUT:\n{proc_env.stdout}"
     assert "PR_ENV_OK" in proc_env.stdout
@@ -462,7 +462,7 @@ np.testing.assert_allclose(z.to_numpy(), np.full((64,), 5.0, dtype=np.float32), 
 assert spv_runtime_info()["robust_bounds_pipelines_created"] == 0
 print("PR_DIS_OK")
 """,
-        {"VKCASCADE_DISABLE_PIPELINE_ROBUSTNESS": "1"},
+        {"VKOPS_DISABLE_PIPELINE_ROBUSTNESS": "1"},
     )
     assert proc_dis.returncode == 0, f"STDERR:\n{proc_dis.stderr}\nSTDOUT:\n{proc_dis.stdout}"
     assert "PR_DIS_OK" in proc_dis.stdout
@@ -512,7 +512,7 @@ def test_vkshader_host_image_copy_pipeline_and_fallback():
     )
     np.testing.assert_array_equal(bloom_hic, bloom_ref)
 
-    # Subprocess with VKCASCADE_DISABLE_HOST_IMAGE_COPY=1
+    # Subprocess with VKOPS_DISABLE_HOST_IMAGE_COPY=1
     proc = _run_subprocess(
         """
 import numpy as np, vknumbers as vnp, vkshader as vks
@@ -531,7 +531,7 @@ assert bloomed.rgba.shape == (32, 32, 4)
 assert spv_runtime_info()["host_image_copy_ops"] == 0
 print("VKSHADER_HIC_DISABLE_OK")
 """,
-        {"VKCASCADE_DISABLE_HOST_IMAGE_COPY": "1"},
+        {"VKOPS_DISABLE_HOST_IMAGE_COPY": "1"},
     )
     assert proc.returncode == 0, f"STDERR:\n{proc.stderr}\nSTDOUT:\n{proc.stdout}"
     assert "VKSHADER_HIC_DISABLE_OK" in proc.stdout

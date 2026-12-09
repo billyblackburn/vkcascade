@@ -1216,13 +1216,13 @@ def _reset_resolved_target_env() -> None:
 def resolve_spirv_target_env() -> str:
     """Return the active SPIR-V compiler target env (``vulkan1.4`` .. ``vulkan1.1``)."""
     override = (
-        os.environ.get("VKCASCADE_SPIRV_TARGET_ENV")
+        os.environ.get("VKOPS_SPIRV_TARGET_ENV")
         or ""
     ).strip().lower()
     if override:
         if override not in _SPIRV_TARGET_SPECS:
             raise ValueError(
-                f"Unsupported VKCASCADE_SPIRV_TARGET_ENV={override!r}; "
+                f"Unsupported VKOPS_SPIRV_TARGET_ENV={override!r}; "
                 f"expected one of {tuple(_SPIRV_TARGET_SPECS)}"
             )
         return override
@@ -1522,7 +1522,7 @@ def shader_compiler_info() -> Dict[str, str]:
     env = resolve_spirv_target_env()
     _, _, spv_str = _SPIRV_TARGET_SPECS[env]
     mode = (
-        os.environ.get("VKCASCADE_SHADER_COMPILER")
+        os.environ.get("VKOPS_SHADER_COMPILER")
         or "auto"
     ).strip().lower()
     if mode != "glslang" and _SHADERC.available():
@@ -1574,7 +1574,7 @@ def _compile_glsl_to_spirv(
                 pass
 
     mode = (
-        os.environ.get("VKCASCADE_SHADER_COMPILER")
+        os.environ.get("VKOPS_SHADER_COMPILER")
         or "auto"
     ).strip().lower()
     if mode == "auto":
@@ -1585,13 +1585,13 @@ def _compile_glsl_to_spirv(
         data = _compile_with_shaderc(glsl_src, env)
         if data is None:
             raise RuntimeError(
-                f"VKCASCADE_SHADER_COMPILER=shaderc requested, but libshaderc could not compile for {env}"
+                f"VKOPS_SHADER_COMPILER=shaderc requested, but libshaderc could not compile for {env}"
             )
     elif mode == "glslang":
         data = _compile_with_glslang(glsl_src, env)
     else:
         raise ValueError(
-            f"Unsupported VKCASCADE_SHADER_COMPILER={mode!r}; expected 'auto', 'shaderc', or 'glslang'"
+            f"Unsupported VKOPS_SHADER_COMPILER={mode!r}; expected 'auto', 'shaderc', or 'glslang'"
         )
 
     if len(data) < 20 or data[:4] not in (b"\x03\x02\x23\x07", b"\x07\x23\x02\x03"):
@@ -1908,7 +1908,7 @@ class VulkanKernel:
     def to_spirv(self, which: str = "forward") -> bytes:
         """Return this kernel's compiled SPIR-V module as bytes (recompiling if stale).
 
-        Lets a kernel written in Python leave vkCascade: embed the module in a C++/Rust
+        Lets a kernel written in Python leave vkops: embed the module in a C++/Rust
         Vulkan application, or inspect it with ``vnp.describe_spirv`` / ``spirv-dis``.
         ``which="backward"`` returns the reverse-mode module of an ``autodiff=True`` kernel.
         """

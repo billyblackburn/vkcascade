@@ -473,7 +473,7 @@ def _find_library() -> Path:
         if path.exists():
             return path
     raise RuntimeError(
-        "Could not find the vkCascade native library (libvkcore). "
+        "Could not find the vkops native library (libvkcore). "
         "Build it first with `cmake -B build -G Ninja && cmake --build build`."
     )
 
@@ -502,7 +502,7 @@ def _ensure_headless_nvidia_icd() -> None:
         etc_icd.parent.mkdir(parents=True, exist_ok=True)
         etc_icd.write_text(manifest, encoding="utf-8")
     except OSError:
-        tmp_icd = Path(tempfile.gettempdir()) / "vkcascade_nvidia_icd.json"
+        tmp_icd = Path(tempfile.gettempdir()) / "vkops_nvidia_icd.json"
         tmp_icd.write_text(manifest, encoding="utf-8")
         os.environ["VK_ICD_FILENAMES"] = str(tmp_icd)
         os.environ["VK_DRIVER_FILES"] = str(tmp_icd)

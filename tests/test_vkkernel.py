@@ -80,17 +80,17 @@ def test_spirv_target_env_and_override(monkeypatch):
     )
     assert resolve_spirv_target_env() == expected
 
-    monkeypatch.setenv("VKCASCADE_SPIRV_TARGET_ENV", "vulkan1.2")
+    monkeypatch.setenv("VKOPS_SPIRV_TARGET_ENV", "vulkan1.2")
     assert resolve_spirv_target_env() == "vulkan1.2"
 
-    monkeypatch.setenv("VKCASCADE_SPIRV_TARGET_ENV", "vulkan9.9")
-    with pytest.raises(ValueError, match="Unsupported VKCASCADE_SPIRV_TARGET_ENV"):
+    monkeypatch.setenv("VKOPS_SPIRV_TARGET_ENV", "vulkan9.9")
+    with pytest.raises(ValueError, match="Unsupported VKOPS_SPIRV_TARGET_ENV"):
         resolve_spirv_target_env()
 
-    monkeypatch.delenv("VKCASCADE_SPIRV_TARGET_ENV", raising=False)
-    monkeypatch.setenv("VKCASCADE_SPIRV_TARGET_ENV", "vulkan1.2")
+    monkeypatch.delenv("VKOPS_SPIRV_TARGET_ENV", raising=False)
+    monkeypatch.setenv("VKOPS_SPIRV_TARGET_ENV", "vulkan1.2")
     assert resolve_spirv_target_env() == "vulkan1.2"
-    monkeypatch.delenv("VKCASCADE_SPIRV_TARGET_ENV", raising=False)
+    monkeypatch.delenv("VKOPS_SPIRV_TARGET_ENV", raising=False)
 
 
 def test_shaderc_and_glslang_targets(monkeypatch):
@@ -123,7 +123,7 @@ void main() { uint i = gl_GlobalInvocationID.x; o[i] = float(i); }
 
     bad_glsl = "#version 450\nvoid main() { THIS_IS_NOT_VALID }\n"
     for backend in ("shaderc", "glslang"):
-        monkeypatch.setenv("VKCASCADE_SHADER_COMPILER", backend)
+        monkeypatch.setenv("VKOPS_SHADER_COMPILER", backend)
         with pytest.raises(RuntimeError, match="compilation failed"):
             _compile_glsl_to_spirv(bad_glsl, target_env="vulkan1.3", use_cache=False)
 
@@ -188,7 +188,7 @@ print("FALLBACK_1_3_OK")
     env = os.environ.copy()
     existing_pp = env.get("PYTHONPATH", "")
     env["PYTHONPATH"] = f"{pkgs_dir}{os.pathsep}{existing_pp}" if existing_pp else str(pkgs_dir)
-    env["VKCASCADE_MAX_API_VERSION"] = "1.3"
+    env["VKOPS_MAX_API_VERSION"] = "1.3"
     proc = subprocess.run(
         [sys.executable, str(script)],
         cwd=str(repo_root),

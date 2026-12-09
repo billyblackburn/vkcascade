@@ -31,7 +31,7 @@ def _args(n: int = 65536):
 
 
 def test_autotune_returns_a_correct_variant(tmp_path, monkeypatch):
-    monkeypatch.setenv("VKCASCADE_AUTOTUNE_CACHE", str(tmp_path / "cache.json"))
+    monkeypatch.setenv("VKOPS_AUTOTUNE_CACHE", str(tmp_path / "cache.json"))
     out, a, b = _args()
     n = 65536
 
@@ -52,7 +52,7 @@ def test_autotune_returns_a_correct_variant(tmp_path, monkeypatch):
 
 def test_autotune_cache_round_trip(tmp_path, monkeypatch):
     cache = tmp_path / "cache.json"
-    monkeypatch.setenv("VKCASCADE_AUTOTUNE_CACHE", str(cache))
+    monkeypatch.setenv("VKOPS_AUTOTUNE_CACHE", str(cache))
     out, a, b = _args()
     n = 65536
 
@@ -72,7 +72,7 @@ def test_autotune_cache_round_trip(tmp_path, monkeypatch):
 
 
 def test_autotune_rejects_non_1d_kernels(tmp_path, monkeypatch):
-    monkeypatch.setenv("VKCASCADE_AUTOTUNE_CACHE", str(tmp_path / "cache.json"))
+    monkeypatch.setenv("VKOPS_AUTOTUNE_CACHE", str(tmp_path / "cache.json"))
     out, a, _b = _args(4096)
     with pytest.raises(ValueError, match="one-dimensional"):
         vnp.autotune(_two_dimensional, out, a, 4096, elements=4096, reps=1)

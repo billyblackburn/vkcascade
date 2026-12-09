@@ -113,7 +113,7 @@ def test_push_descriptors_break_256_batch_cap_and_runtime_info():
     rt_before = spv_runtime_info()
     dev_info = vnp.device_info()
 
-    if dev_info.get("push_descriptor") and os.environ.get("VKCASCADE_DISABLE_PUSH_DESCRIPTORS") != "1":
+    if dev_info.get("push_descriptor") and os.environ.get("VKOPS_DISABLE_PUSH_DESCRIPTORS") != "1":
         assert rt_before["push_descriptor_active"] is True
         assert rt_before["max_push_descriptors"] >= 32
 
@@ -182,7 +182,7 @@ rt = spv_runtime_info()
 info = vnp.device_info()
 assert rt["pipeline_cache_active"] is True
 m5_en = bool(info["capabilities"]["vulkan_1_4"]["maintenance5_enabled"])
-if m5_en and os.environ.get("VKCASCADE_DISABLE_INLINE_SHADER_MODULES") != "1":
+if m5_en and os.environ.get("VKOPS_DISABLE_INLINE_SHADER_MODULES") != "1":
     assert rt["inline_shader_module_active"] is True
     assert rt["inline_pipelines_created"] > 0
 print(json.dumps(rt))
@@ -250,8 +250,8 @@ print("LEGACY_FALLBACK_OK")
     env = os.environ.copy()
     existing_pp = env.get("PYTHONPATH", "")
     env["PYTHONPATH"] = f"{pkgs_dir}{os.pathsep}{existing_pp}" if existing_pp else str(pkgs_dir)
-    env["VKCASCADE_DISABLE_PUSH_DESCRIPTORS"] = "1"
-    env["VKCASCADE_DISABLE_INLINE_SHADER_MODULES"] = "1"
+    env["VKOPS_DISABLE_PUSH_DESCRIPTORS"] = "1"
+    env["VKOPS_DISABLE_INLINE_SHADER_MODULES"] = "1"
     env["VKNUMPY_PIPELINE_CACHE_DIR"] = str(tmp_path)
 
     proc = subprocess.run([sys.executable, str(script)], cwd=str(repo_root), env=env, capture_output=True, text=True, check=False)

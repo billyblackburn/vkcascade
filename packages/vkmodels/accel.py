@@ -130,7 +130,7 @@ def _build_submodule(mod_name: str, gpu_mod: types.ModuleType, real_mod: types.M
     proxy = types.ModuleType(mod_name)
     proxy.__file__ = __file__
     proxy.__package__ = "sklearn"
-    proxy.__vkcascade_accel__ = True
+    proxy.__vkops_accel__ = True
 
     export_names = getattr(gpu_mod, "__all__", [n for n in dir(gpu_mod) if not n.startswith("_")])
     for name in export_names:
@@ -192,7 +192,7 @@ def install() -> None:
     # Probe real sklearn if installed (without failing if absent)
     real_root: types.ModuleType | None = None
     _orig_modules["sklearn"] = sys.modules.get("sklearn")
-    if _orig_modules["sklearn"] is not None and not getattr(_orig_modules["sklearn"], "__vkcascade_accel__", False):
+    if _orig_modules["sklearn"] is not None and not getattr(_orig_modules["sklearn"], "__vkops_accel__", False):
         real_root = _orig_modules["sklearn"]
     else:
         try:
@@ -204,7 +204,7 @@ def install() -> None:
     root_proxy.__file__ = __file__
     root_proxy.__package__ = "sklearn"
     root_proxy.__path__ = []
-    root_proxy.__vkcascade_accel__ = True
+    root_proxy.__vkops_accel__ = True
     root_proxy.__version__ = getattr(real_root, "__version__", "0.1.0+vkmodels")
     _proxy_modules["sklearn"] = root_proxy
 

@@ -129,7 +129,7 @@ def main() -> None:
 
     line = "=" * 66
     print(f"\n{line}")
-    print("  vkcascade · Vulkan GPU Hardware & Performance Specs")
+    print("  vkops · Vulkan GPU Hardware & Performance Specs")
     print(line)
     print(f"  Device Name         : {dev.get('name', 'Unknown')}")
     if "vendor" in dev:

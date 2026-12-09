@@ -57,7 +57,7 @@ class AutotuneResult:
 
 
 def _cache_path() -> Path:
-    override = os.environ.get("VKCASCADE_AUTOTUNE_CACHE")
+    override = os.environ.get("VKOPS_AUTOTUNE_CACHE")
     if override:
         return Path(override)
     return Path.home() / ".cache" / "vknumbers" / "autotune.json"

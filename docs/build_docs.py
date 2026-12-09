@@ -109,7 +109,7 @@ GLOSSARY = [
     ("APU", "Accelerated Processing Unit", "Hardware & Vulkan",
      "A single chip combining a CPU and GPU that share unified memory — like the AMD chip inside the Steam Deck."),
     ("CUDA", "Compute Unified Device Architecture", "Hardware & Vulkan",
-     "NVIDIA's proprietary GPU programming platform. Most ML and deep learning libraries require it — vkCascade uses open Vulkan instead so you don't need an NVIDIA card!"),
+     "NVIDIA's proprietary GPU programming platform. Most ML and deep learning libraries require it — vkops uses open Vulkan instead so you don't need an NVIDIA card!"),
     ("ROCm", "Radeon Open Compute", "Hardware & Vulkan",
      "AMD's GPU compute platform, which only supports select desktop/datacenter Radeon cards — unlike Vulkan, which works on almost any GPU."),
     ("SPIR-V", "Standard Portable Intermediate Representation", "Hardware & Vulkan",
@@ -119,9 +119,9 @@ GLOSSARY = [
     ("Kernel Fusion", "Automatic GPU Kernel Fusion (with vnp.fuse():)", "Hardware & Vulkan",
      "Combining a chain of elementwise math ops (and even reductions like mean/sum) into a single Vulkan SPIR-V shader so intermediate arrays stay in fast GPU registers instead of round-tripping through VRAM."),
     ("cuSOLVER", "GPU Dense Linear Algebra Solvers (vknumbers.linalg)", "Hardware & Vulkan",
-     "NVIDIA's dense matrix factorization library (Cholesky, QR, LU, eigensolvers, SVD). In vkCascade, vknumbers.linalg implements the same blocked Level-3 BLAS + SPIR-V panel algorithms in pure Vulkan VRAM."),
+     "NVIDIA's dense matrix factorization library (Cholesky, QR, LU, eigensolvers, SVD). In vkops, vknumbers.linalg implements the same blocked Level-3 BLAS + SPIR-V panel algorithms in pure Vulkan VRAM."),
     ("CUB / Thrust", "GPU Parallel Primitives (vknumbers.cub)", "Hardware & Vulkan",
-     "NVIDIA's foundational GPU building blocks: prefix scan, LSD radix sort, stream compaction, run-length encoding, and reduce-by-key. In vkCascade, vknumbers.cub implements them in portable GLSL 450 SPIR-V."),
+     "NVIDIA's foundational GPU building blocks: prefix scan, LSD radix sort, stream compaction, run-length encoding, and reduce-by-key. In vkops, vknumbers.cub implements them in portable GLSL 450 SPIR-V."),
     ("CSR", "Compressed Sparse Row Matrix (vksparse.csr_matrix)", "Data & ML",
      "A zero-copy sparse matrix format storing only three 1D GPU arrays — val (non-zeros), col (column indices), and rowptr (row boundaries) — shared seamlessly across vkdataframes edge tables, vksparse, vkgraph, and vktensors (shrinking Cora's adjacency matrix 251x from 28 MB to 114 KB)."),
     ("SpMV", "Sparse Matrix-Vector Multiplication (vksparse.spmv)", "Hardware & Vulkan",
@@ -928,7 +928,7 @@ def _apply_shared_chapter_theme(html_text: str, fname: str, title: str | None = 
     if title:
         html_text = re.sub(
             r'<title>.*?</title>',
-            f'<title>{title} &mdash; vkCascade</title>',
+            f'<title>{title} &mdash; vkops</title>',
             html_text,
             count=1,
             flags=re.S,
@@ -955,7 +955,7 @@ for idx, (_, fname, title) in enumerate(CHAPTERS):
     nav_html = (
         f'<div class="vkdocs-nav">'
         f'<span style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">'
-        f'<a href="../index.html" class="vk-nav-brand" style="background:none !important;border:none !important;padding:0 4px 0 0 !important;display:inline-flex !important;align-items:center !important;" title="vkCascade Home"><img src="../assets/vkcascade-logo.png" alt="vkCascade" height="38" style="height:38px !important;width:auto !important;max-width:96px !important;display:block !important;"></a>'
+        f'<a href="../index.html" class="vk-nav-brand" style="background:none !important;border:none !important;padding:0 4px 0 0 !important;display:inline-flex !important;align-items:center !important;" title="vkops Home"><img src="../assets/vkops-logo.png" alt="vkops" height="38" style="height:38px !important;width:auto !important;max-width:96px !important;display:block !important;"></a>'
         f'<a href="../index.html">&larr; Home</a>'
         f'<a class="gloss-btn" href="../glossary.html">Glossary</a>'
         f'<a class="gloss-btn" href="../reference.html">API Docs</a>'
@@ -978,7 +978,7 @@ for idx, (_, fname, title) in enumerate(CHAPTERS):
         f'<div class="vkdocs-footer">'
         f'{prev_footer}'
         f'<a href="../glossary.html">Acronym Glossary</a>'
-        f'<a href="../reference.html">vkCascade API Docs</a>'
+        f'<a href="../reference.html">vkops API Docs</a>'
         f'{next_footer}'
         f'</div>'
     )
@@ -1027,7 +1027,7 @@ glossary_html = f"""<!DOCTYPE html>
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Acronym Glossary &amp; Index &mdash; Hands-On GPU Computing in Python with Khronos Vulkan (vkCascade)</title>
+  <title>Acronym Glossary &amp; Index &mdash; Hands-On GPU Computing in Python with Khronos Vulkan (vkops)</title>
   <style>
     :root {{
       --bg: #0d0f12; --card: #14171c; --border: #262b33;
@@ -1098,7 +1098,7 @@ glossary_html = f"""<!DOCTYPE html>
   </div>
   <div class="wrap">
     <h1>Plain-English Acronym Glossary</h1>
-    <p class="sub">Every acronym on this site is clickable (dotted cyan underline) and links straight here. Looking for Python functions &amp; signatures across all 20 packages? Jump to the <a href="reference.html" style="color:var(--mint);font-weight:700;text-decoration:none;border-bottom:1px dotted var(--mint);">vkCascade API Reference &rarr;</a></p>
+    <p class="sub">Every acronym on this site is clickable (dotted cyan underline) and links straight here. Looking for Python functions &amp; signatures across all 20 packages? Jump to the <a href="reference.html" style="color:var(--mint);font-weight:700;text-decoration:none;border-bottom:1px dotted var(--mint);">vkops API Reference &rarr;</a></p>
     <input class="search" id="q" type="search" placeholder="Filter acronyms (e.g. MLP, RMSE, SPIR-V, GELU, PCA)..." autofocus>
     <div class="grid" id="list">
 {chr(10).join(cards_html)}
@@ -1127,7 +1127,7 @@ index_html = f"""<!DOCTYPE html>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-  <title>vkCascade — Hands-On GPU Computing in Python with Khronos Vulkan, SPIR-V, GLSL &amp; Slang</title>
+  <title>vkops — Hands-On GPU Computing in Python with Khronos Vulkan, SPIR-V, GLSL &amp; Slang</title>
   <style>
     :root {{
       --bg: #0d0f12; --card: #14171c; --border: #262b33;
@@ -1310,11 +1310,11 @@ index_html = f"""<!DOCTYPE html>
     <div class="top-bar">
       <span class="badge">Interactive Follow-Along Notebooks &middot; Khronos Vulkan, SPIR-V, GLSL &amp; Slang</span>
       <a class="gloss-pill" href="glossary.html">&#128214; Acronym Glossary ({len(GLOSSARY)} Terms)</a>
-      <a class="gloss-pill" href="reference.html" style="color:var(--mint);border-color:rgba(114,241,184,0.55);background:rgba(114,241,184,0.10);">&#128218; vkCascade API Reference (20 Packages)</a>
+      <a class="gloss-pill" href="reference.html" style="color:var(--mint);border-color:rgba(114,241,184,0.55);background:rgba(114,241,184,0.10);">&#128218; vkops API Reference (20 Packages)</a>
     </div>
     <h1>Hands-On GPU Computing in Python &mdash; Khronos Vulkan, SPIR-V, GLSL &amp; Slang</h1>
     <p class="sub">
-      Learn how machine learning and neural networks actually work on the Vulkan GPU you already own (Steam Deck, AMD APU, Intel iGPU/Arc, older Radeon/NVIDIA, or Apple MoltenVK) &mdash; powered by the bundled <code>vkCascade</code> toolkit.
+      Learn how machine learning and neural networks actually work on the Vulkan GPU you already own (Steam Deck, AMD APU, Intel iGPU/Arc, older Radeon/NVIDIA, or Apple MoltenVK) &mdash; powered by the bundled <code>vkops</code> toolkit.
       <strong>Modern coding assistants can handle writing the code for you</strong>, so code cells start collapsed inside every chapter for distraction-free reading &mdash; tap any <code>&lt;/&gt; Show Code</code> bar anytime to see exactly how it works under the hood.
       <em>Tip: Tap any <span style="border-bottom:1px dotted #8ab4f8;color:#e6ebf2;">dotted acronym</span> for its plain-English definition!</em>
     </p>
@@ -1694,20 +1694,20 @@ index_html = f"""<!DOCTYPE html>
               <span class="dt-chev">&#9662;</span>
             </div>
           </div>
-          <p class="dt-sum-sub">Why <code>vkCascade</code> stays lightweight and fast to compile using a flat <code>extern &quot;C&quot;</code> Vulkan core + cached SPIR-V shaders instead of massive C++ template metaprogramming.</p>
+          <p class="dt-sum-sub">Why <code>vkops</code> stays lightweight and fast to compile using a flat <code>extern &quot;C&quot;</code> Vulkan core + cached SPIR-V shaders instead of massive C++ template metaprogramming.</p>
         </summary>
         <div class="dt-track-inner">
           <div class="note" style="margin:0;">
-            <strong>Why doesn&rsquo;t <code>vkCascade</code> balloon into hundreds of thousands of lines of C++ like PyTorch (ATen), NVIDIA RAPIDS (<code>cuDF</code>), or AMD <code>rocPRIM</code>?</strong>
+            <strong>Why doesn&rsquo;t <code>vkops</code> balloon into hundreds of thousands of lines of C++ like PyTorch (ATen), NVIDIA RAPIDS (<code>cuDF</code>), or AMD <code>rocPRIM</code>?</strong>
             <p style="margin:8px 0 0;color:var(--muted);">
               Traditional GPU stacks rely heavily on <strong>C++ template metaprogramming</strong>: every data type, iterator, functor, and memory layout generates a fresh tree of compiled C++ templates across each layer &mdash; inflating compile times, binary sizes, and C++ ABI complexity.
             </p>
             <p style="margin:8px 0 0;color:var(--muted);">
-              <code>vkCascade</code> takes the opposite path with a <strong>zero-template C core</strong> (~6,300 lines across <code>libvkcore</code>, <code>libvkshader</code>, and <code>libvkspatial</code>). One thin <code>extern &quot;C&quot;</code> runtime handles Vulkan device setup, AMD VMA <code>VkBuffer</code> suballocation, and SPIR-V compute dispatch (<code>vkn_dispatch_spv</code>). Every higher layer &mdash; <code>vkdataframes</code>, <code>vksparse</code>, <code>vkgraph</code>, <code>vktensors</code>, <code>vkmath</code>, <code>vkbio</code>, and <code>vkquantum</code> &mdash; lives in Python and tiny GLSL/SPIR-V compute shaders sharing the exact same GPU <code>VkBuffer</code> handles <strong>zero-copy</strong>.
+              <code>vkops</code> takes the opposite path with a <strong>zero-template C core</strong> (~6,300 lines across <code>libvkcore</code>, <code>libvkshader</code>, and <code>libvkspatial</code>). One thin <code>extern &quot;C&quot;</code> runtime handles Vulkan device setup, AMD VMA <code>VkBuffer</code> suballocation, and SPIR-V compute dispatch (<code>vkn_dispatch_spv</code>). Every higher layer &mdash; <code>vkdataframes</code>, <code>vksparse</code>, <code>vkgraph</code>, <code>vktensors</code>, <code>vkmath</code>, <code>vkbio</code>, and <code>vkquantum</code> &mdash; lives in Python and tiny GLSL/SPIR-V compute shaders sharing the exact same GPU <code>VkBuffer</code> handles <strong>zero-copy</strong>.
             </p>
             <ul class="num-list">
-              <li><strong style="color:#f7768e;">Native Footprint &amp; Builds:</strong> Traditional stacks (PyTorch, <code>cuDF</code>, <code>rocPRIM</code>) instantiate large C++/CUDA/HIP template hierarchies at compile time; <code>vkCascade</code> uses a flat <code>extern &quot;C&quot;</code> Vulkan runtime (~6.3k lines) for fast native rebuilds.</li>
-              <li><strong style="color:#a8db8f;">Adding New Capabilities:</strong> Traditional stacks require new C++ wrappers, custom allocators, or recompiled extensions; <code>vkCascade</code> adds whole layers in pure Python + cached <code>.comp</code> SPIR-V shaders (<code>vksparse</code> &amp; <code>vkgraph</code> required 0 C++ changes).</li>
+              <li><strong style="color:#f7768e;">Native Footprint &amp; Builds:</strong> Traditional stacks (PyTorch, <code>cuDF</code>, <code>rocPRIM</code>) instantiate large C++/CUDA/HIP template hierarchies at compile time; <code>vkops</code> uses a flat <code>extern &quot;C&quot;</code> Vulkan runtime (~6.3k lines) for fast native rebuilds.</li>
+              <li><strong style="color:#a8db8f;">Adding New Capabilities:</strong> Traditional stacks require new C++ wrappers, custom allocators, or recompiled extensions; <code>vkops</code> adds whole layers in pure Python + cached <code>.comp</code> SPIR-V shaders (<code>vksparse</code> &amp; <code>vkgraph</code> required 0 C++ changes).</li>
               <li><strong style="color:#7dcfff;">Cross-Layer Buffer Sharing:</strong> Traditional stacks bridge separate C++ array/table objects across extension boundaries; all 20 packages wrap the exact same <code>vknumbers</code> <code>VkBuffer</code> handles zero-copy in VRAM.</li>
             </ul>
           </div>
@@ -1739,14 +1739,14 @@ index_html = f"""<!DOCTYPE html>
       </a>
     </div>
 
-    <h2>Reference &middot; Glossary &amp; <code>vkcascade</code> Toolset Documentation</h2>
+    <h2>Reference &middot; Glossary &amp; <code>vkops</code> Toolset Documentation</h2>
     <div class="grid">
       <a class="card dt-vector" href="reference.html">
         <div class="card-head">
           <span class="ch">API Reference &middot; 20 Vulkan GPU Packages</span>
           <span class="pill">Searchable Functions, Classes &amp; Signatures</span>
         </div>
-        <h3><code>vkcascade</code> Toolset Documentation (Complete Function Guide)</h3>
+        <h3><code>vkops</code> Toolset Documentation (Complete Function Guide)</h3>
         <p>Browse and search every exported class, method, and function across <code>vknumbers</code>, <code>vkdataframes</code>, <code>vksparse</code>, <code>vkmath</code>, <code>vkmodels</code>, <code>vktensors</code>, <code>vkvectors</code>, <code>vktime</code>, <code>vkgraph</code>, <code>vkembed</code>, <code>vkspatial</code>, <code>vkastro</code>, <code>vkbio</code>, <code>vkquantum</code>, and the visualization stack &mdash; with signatures, plain-English explanations, and quick-start examples.</p>
       </a>
 
@@ -1780,7 +1780,7 @@ if not index_path.exists():
 else:
     print("Kept existing docs/index.html (hand-maintained)")
 
-# Also regenerate the searchable 20-package vkcascade API reference
+# Also regenerate the searchable 20-package vkops API reference
 import sys
 sys.path.insert(0, str(Path.cwd()))
 sys.path.insert(0, str(Path.cwd() / "packages"))

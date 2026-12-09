@@ -34,6 +34,6 @@ if (isMain) {
   const host = '0.0.0.0';
   const app = createApp();
   app.listen(port, host, () => {
-    console.log(`vkcascade interactive book listening on http://${host}:${port}`);
+    console.log(`vkops interactive book listening on http://${host}:${port}`);
   });
 }

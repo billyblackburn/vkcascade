@@ -7,21 +7,21 @@
 
 ## 1. Motivation & Decision (Why Path B)
 
-Today, [`vkcascade`](README.md) does **not** create its own Vulkan instance or logical device. Instead, [`cpp/vknumbers_ggml.cpp`](cpp/vknumbers_ggml.cpp) calls `ggml_backend_vk_init(0)` inside `llama.cpp`'s `ggml-vulkan` backend, and every other Vulkan subsystem in `vkcascade` borrows those handles back via `extern "C"` hooks injected by [`scripts/patch_ggml_vulkan.py`](scripts/patch_ggml_vulkan.py).
+Today, [`vkops`](README.md) does **not** create its own Vulkan instance or logical device. Instead, [`cpp/vknumbers_ggml.cpp`](cpp/vknumbers_ggml.cpp) calls `ggml_backend_vk_init(0)` inside `llama.cpp`'s `ggml-vulkan` backend, and every other Vulkan subsystem in `vkops` borrows those handles back via `extern "C"` hooks injected by [`scripts/patch_ggml_vulkan.py`](scripts/patch_ggml_vulkan.py).
 
 That inverted ownership blocks the [`VULKAN_TODO.md`](VULKAN_TODO.md) roadmap:
 
-1. **Vulkan 1.4.x Core & Compute Extensions Cannot Be Enabled:** Under Vulkan, device API version (`VkApplicationInfo::apiVersion`), instance extensions/layers, `VkDeviceCreateInfo::ppEnabledExtensionNames`, and `VkPhysicalDeviceFeatures2` chains are locked when `vkCreateInstance` / `vkCreateDevice` execute. Because `ggml-vulkan` creates the device for LLM inference rather than general scientific/ML compute, `vkcascade` cannot enable `VkPhysicalDeviceVulkan14Features`, `VK_KHR_push_descriptor`, `VK_KHR_maintenance5`/`6`, `VK_KHR_shader_subgroup_rotate`, `VK_KHR_shader_float_controls2`, `VK_EXT_shader_atomic_float`/`2`, `VK_EXT_cooperative_vector`, `VK_EXT_host_image_copy`, `VK_KHR_external_memory`, or upcoming 2026 extensions (`VK_EXT_descriptor_heap`, `VK_EXT_shader_object`, `VK_EXT_device_generated_commands`) without patching `llama.cpp`'s device creation code for every single extension.
+1. **Vulkan 1.4.x Core & Compute Extensions Cannot Be Enabled:** Under Vulkan, device API version (`VkApplicationInfo::apiVersion`), instance extensions/layers, `VkDeviceCreateInfo::ppEnabledExtensionNames`, and `VkPhysicalDeviceFeatures2` chains are locked when `vkCreateInstance` / `vkCreateDevice` execute. Because `ggml-vulkan` creates the device for LLM inference rather than general scientific/ML compute, `vkops` cannot enable `VkPhysicalDeviceVulkan14Features`, `VK_KHR_push_descriptor`, `VK_KHR_maintenance5`/`6`, `VK_KHR_shader_subgroup_rotate`, `VK_KHR_shader_float_controls2`, `VK_EXT_shader_atomic_float`/`2`, `VK_EXT_cooperative_vector`, `VK_EXT_host_image_copy`, `VK_KHR_external_memory`, or upcoming 2026 extensions (`VK_EXT_descriptor_heap`, `VK_EXT_shader_object`, `VK_EXT_device_generated_commands`) without patching `llama.cpp`'s device creation code for every single extension.
 2. **Hardcoded Single-GPU (`0`) Initialization:** [`cpp/vknumbers_ggml.cpp`](cpp/vknumbers_ggml.cpp) hardcodes `ggml_backend_vk_init(0)` and passes device index `0` to `ggml_backend_vk_get_device_description(0, ...)` and `ggml_backend_vk_get_device_memory(0, ...)`. This blocks [`ROADMAP.md`](ROADMAP.md) items `vknumbers.list_devices()` and `vknumbers.set_device(idx)`.
 3. **Broken Lifecycle & Teardown Boundaries:** `ggml-vulkan` caches `vk_instance` and `vk_instance.devices[idx]` in process-wide globals that do not release the logical device on `ggml_backend_vk_free()`, while [`cpp/vknumbers_vk_direct.cpp`](cpp/vknumbers_vk_direct.cpp), [`cpp/vkshader.cpp`](cpp/vkshader.cpp), and [`cpp/vkspatial.cpp`](cpp/vkspatial.cpp) never tear down their Vulkan objects cleanly during `vkn_shutdown()`.
-4. **High Upstream Merge Friction:** Path A (continually extending [`scripts/patch_ggml_vulkan.py`](scripts/patch_ggml_vulkan.py) to mutate `ggml_vk_instance_init()` and `ggml_vk_get_device()`) couples `vkcascade`'s Vulkan 1.4 evolution directly into `ggml-vulkan.cpp`'s 18,900+ lines of fast-moving `llama.cpp` internals.
+4. **High Upstream Merge Friction:** Path A (continually extending [`scripts/patch_ggml_vulkan.py`](scripts/patch_ggml_vulkan.py) to mutate `ggml_vk_instance_init()` and `ggml_vk_get_device()`) couples `vkops`'s Vulkan 1.4 evolution directly into `ggml-vulkan.cpp`'s 18,900+ lines of fast-moving `llama.cpp` internals.
 
 ### Goals & Non-Goals
 
 | Goals | Non-Goals |
 |---|---|
 | Give `vknumbers` (`VknContext` in `cpp/vknumbers_context.{h,cpp}`) sole ownership of `VkInstance`, `VkPhysicalDevice` enumeration, `VkDevice`, `VkQueue`, and teardown | Rewriting `ggml-vulkan` GEMM/BLAS/graph execution kernels — `ggml-vulkan` stays intact for `vkn_matmul`, `VknGraph`, etc. |
-| Preserve `vkcascade`'s **zero-template `extern "C"` core** and zero-copy `VkBuffer` sharing across all 20 packages | Supporting CPU fallback (no-GPU systems still fail cleanly with `RuntimeError`) |
+| Preserve `vkops`'s **zero-template `extern "C"` core** and zero-copy `VkBuffer` sharing across all 20 packages | Supporting CPU fallback (no-GPU systems still fail cleanly with `RuntimeError`) |
 | Maintain **Vulkan 1.2 / 1.3 runtime fallback** (MoltenVK, older iGPUs, older drivers) alongside capability-gated **Vulkan 1.4.x** activation | Multi-device tensor sharding / P2P graphs across multiple GPUs in the same operation (this design delivers single-active-device selection via `set_device(idx)`) |
 | Shrink the `ggml-vulkan` patch surface to a small, stable handle-injection contract that could even be upstreamed to `ggml-org/llama.cpp` | Eliminating `ggml_vk_context` or changing the Python public tensor API |
 
@@ -106,7 +106,7 @@ flowchart TD
 
 ## 4. `cpp/vknumbers_context.{h,cpp}` Design
 
-All interfaces follow `vkcascade`'s zero-template C core philosophy: plain structs and functions in `cpp/vknumbers_context.h` (internal to `libvknumbers`), without C++ templates across module boundaries.
+All interfaces follow `vkops`'s zero-template C core philosophy: plain structs and functions in `cpp/vknumbers_context.h` (internal to `libvknumbers`), without C++ templates across module boundaries.
 
 ### 4.1 `VknInstanceState`
 
@@ -151,10 +151,10 @@ struct VknInstanceState {
 1. **API Version Negotiation:** Resolve `vkEnumerateInstanceVersion` via `vkGetInstanceProcAddr(nullptr, "vkEnumerateInstanceVersion")`. Require `>= VK_API_VERSION_1_2` (matching `ggml-vulkan`). Request the **highest loader-supported version** (e.g., `VK_API_VERSION_1_4` when available, or `1.3`/`1.2` on older drivers/MoltenVK) in `VkApplicationInfo::apiVersion`.
 2. **Instance Extensions & Layers:**
    - Enable `VK_KHR_portability_enumeration` + `VK_INSTANCE_CREATE_ENUMERATE_PORTABILITY_BIT_KHR` on Apple/MoltenVK when advertised.
-   - Enable `VK_EXT_debug_utils` when `GGML_VK_DEBUG_MARKERS` or `VKCASCADE_DEBUG_MARKERS` is set and supported.
+   - Enable `VK_EXT_debug_utils` when `GGML_VK_DEBUG_MARKERS` or `VKOPS_DEBUG_MARKERS` is set and supported.
    - Preserve `VK_EXT_layer_settings` best-practices opt-in when `VK_LAYER_KHRONOS_validation` is active.
 3. **Physical Device Enumeration & Deduplication (Replicating & Fixing `ggml_vk_instance_init`):**
-   - Support `VKCASCADE_VISIBLE_DEVICES` (falling back to `GGML_VK_VISIBLE_DEVICES` for compatibility) to select explicit raw indices — including allowing Mesa Lavapipe (`VK_PHYSICAL_DEVICE_TYPE_CPU`) in CI when `GGML_VK_VISIBLE_DEVICES=0` / `VKCASCADE_ALLOW_CPU_VULKAN=1` is set.
+   - Support `VKOPS_VISIBLE_DEVICES` (falling back to `GGML_VK_VISIBLE_DEVICES` for compatibility) to select explicit raw indices — including allowing Mesa Lavapipe (`VK_PHYSICAL_DEVICE_TYPE_CPU`) in CI when `GGML_VK_VISIBLE_DEVICES=0` / `VKOPS_ALLOW_CPU_VULKAN=1` is set.
    - When no `*_VISIBLE_DEVICES` override is given: enumerate `DiscreteGpu` and `IntegratedGpu` devices where `vk11_features.storageBuffer16BitAccess == VK_TRUE`, deduplicate identical physical GPUs exposed through multiple ICDs (e.g., RADV vs. AMDVLK/AMDPRO) by `deviceUUID` / `deviceLUID` using driver-priority ranking (RADV > AMDVLK > AMDPRO; ANV > Intel proprietary; NVIDIA > NVK; Qualcomm > Turnip; skip UUID dedup when both drivers are MoltenVK), and fall back to the first non-CPU device if none matched.
    - Keep `devices` in an exact, deterministic order so `VknContext` indices `0..N-1` match `vk_instance.device_indices` 1:1.
 
@@ -209,7 +209,7 @@ struct VknEnabledExtensions {
     bool khr_external_semaphore_fd        = false;
     bool ext_device_fault                 = false;
 
-    // Tier 3: vkcascade Compute/ML & Future 2026+ Extensions (Phase 3–4)
+    // Tier 3: vkops Compute/ML & Future 2026+ Extensions (Phase 3–4)
     bool ext_shader_atomic_float          = false;
     bool ext_shader_atomic_float2         = false;
     bool ext_cooperative_vector           = false;
@@ -223,7 +223,7 @@ struct VknEnabledExtensions {
 };
 ```
 
-Key negotiation rules matching `ggml-vulkan` and `vkcascade` runtime flags:
+Key negotiation rules matching `ggml-vulkan` and `vkops` runtime flags:
 - Respect `GGML_VK_DISABLE_F16`, `GGML_VK_DISABLE_COOPMAT`, `GGML_VK_DISABLE_COOPMAT2`, `GGML_VK_DISABLE_OCP_FP4`, and `VKNUMPY_FAST_FP16` (note: [`packages/vknumbers/_backend.py`](packages/vknumbers/_backend.py#L281-L284) sets `GGML_VK_DISABLE_F16/COOPMAT/COOPMAT2=1` before calling `vkn_init()` when `VKNUMPY_FAST_FP16 != 1`, though `VknContext` can still enable `VK_KHR_cooperative_matrix` / `fp16` on the `VkDevice` if desired or honor the env toggles consistently).
 - Enable `bufferDeviceAddress` (`VkPhysicalDeviceVulkan12Features::bufferDeviceAddress`) whenever supported (needed for VMA `VMA_ALLOCATOR_CREATE_BUFFER_DEVICE_ADDRESS_BIT` and Phase 2 BDA shaders).
 - Gate `VK_KHR_cooperative_matrix` with `ggml-vulkan`'s vendor/driver safety check (matching [`cpp/vknumbers_caps.cpp`](cpp/vknumbers_caps.cpp#L310-L318) and `ggml_vk_khr_cooperative_matrix_support`: skip emulated AMD proprietary drivers prior to RDNA3, skip older non-Xe2/non-iGPU Intel Arc drivers that regress).

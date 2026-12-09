@@ -1,6 +1,6 @@
-"""Shared pytest configuration for the vkcascade test suite.
+"""Shared pytest configuration for the vkops test suite.
 
-vkcascade is a pure-Vulkan toolkit with no CPU fallback: on a machine without a
+vkops is a pure-Vulkan toolkit with no CPU fallback: on a machine without a
 Vulkan 1.3+ GPU, initialising vknumbers raises
 
     RuntimeError: No Vulkan GPU available on this machine ...
@@ -10,7 +10,7 @@ runner (or a laptop without a supported GPU) into ~140 test failures.  When no
 Vulkan GPU is present the whole suite is skipped with a clear reason, so build
 and wheel jobs can still succeed.
 
-Set ``VKCASCADE_REQUIRE_GPU=1`` to turn
+Set ``VKOPS_REQUIRE_GPU=1`` to turn
 those skips into a hard failure, guaranteeing the suite actually exercised the GPU.
 
 In CI with Mesa Lavapipe, this module also verifies that ``llvmpipe`` is active
@@ -28,7 +28,7 @@ import subprocess
 import pytest
 
 _SKIP_REASON = (
-    "No Vulkan 1.3+ GPU detected (vkcascade has no CPU fallback); "
+    "No Vulkan 1.3+ GPU detected (vkops has no CPU fallback); "
     "GPU tests require real Vulkan hardware"
 )
 
@@ -59,10 +59,10 @@ def pytest_collection_modifyitems(config, items):
     if _vulkan_gpu_available():
         return
 
-    if os.environ.get("VKCASCADE_REQUIRE_GPU") == "1":
+    if os.environ.get("VKOPS_REQUIRE_GPU") == "1":
         pytest.exit(
-            "VKCASCADE_REQUIRE_GPU=1 but no Vulkan 1.3+ GPU was detected. "
-            "vkcascade has no CPU fallback.",
+            "VKOPS_REQUIRE_GPU=1 but no Vulkan 1.3+ GPU was detected. "
+            "vkops has no CPU fallback.",
             returncode=1,
         )
 

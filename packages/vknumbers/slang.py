@@ -92,14 +92,14 @@ def find_slangc() -> str:
     """Locate the ``slangc`` executable or raise RuntimeError with install guidance."""
     compiler = _find_tool_binary(
         "slangc",
-        env_override=("VKCASCADE_SLANGC",),
+        env_override=("VKOPS_SLANGC",),
         extra_win_name="slangc.exe",
     )
     if compiler is None:
         raise RuntimeError(
             "slangc executable not found — install `shader-slang` (e.g. via `pixi install`, "
             "`conda install -c conda-forge shader-slang`, or the Khronos Vulkan SDK) "
-            "or set VKCASCADE_SLANGC=/path/to/slangc."
+            "or set VKOPS_SLANGC=/path/to/slangc."
         )
     return compiler
 

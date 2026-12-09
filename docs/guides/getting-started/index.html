@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Getting Started &amp; Foundations — vkCascade</title>
+  <title>Getting Started &amp; Foundations — vkops</title>
   <link rel="icon" type="image/png" href="../../assets/favicon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -16,7 +16,7 @@
   <header class="site-header">
     <div class="header-inner">
       <a class="brand" href="../../index.html">
-        <img src="../../assets/vkcascade-logo.png" alt="vkCascade" height="44" style="height:44px;width:auto;max-width:104px;display:block;">
+        <img src="../../assets/vkops-logo.png" alt="vkops" height="44" style="height:44px;width:auto;max-width:104px;display:block;">
       </a>
 
       <nav class="header-nav" aria-label="Documentation sections">
@@ -81,17 +81,17 @@
         <div class="install-card">
           <span class="install-tag">Fastest</span>
           <h3>pip &middot; uv</h3>
-          <pre><code>pip install --pre "vkcascade[all]"
+          <pre><code>pip install --pre "vkops[all]"
 # or with uv:
-uv pip install --pre "vkcascade[all]"</code></pre>
+uv pip install --pre "vkops[all]"</code></pre>
           <p>Prebuilt manylinux and Windows wheels for Python 3.10&ndash;3.13. On Linux, install <code>libvulkan1</code> and <code>glslang-tools</code> first.</p>
         </div>
         <div class="install-card">
           <span class="install-tag">Environment</span>
           <h3>micromamba &middot; conda</h3>
           <pre><code>micromamba env create -f environment.yml
-micromamba activate vkcascade
-pip install --pre "vkcascade[all]"</code></pre>
+micromamba activate vkops
+pip install --pre "vkops[all]"</code></pre>
           <p>conda-forge supplies Python, NumPy, the Vulkan loader and shader tools; pip supplies the wheel. <code>conda env create</code> works the same way.</p>
         </div>
         <div class="install-card">
@@ -105,7 +105,7 @@ pixi run lab</code></pre>
         <div class="install-card">
           <span class="install-tag">No GPU</span>
           <h3>Google Colab</h3>
-          <pre><code>!pip install --pre "vkcascade[all]"</code></pre>
+          <pre><code>!pip install --pre "vkops[all]"</code></pre>
           <p>Runs on a free T4 with the same notebook code. Prebuilt wheels also ship on <a href="https://github.com/billyblackburn/vkops/releases">GitHub Releases</a>.</p>
         </div>
       </div>
@@ -120,7 +120,7 @@ pixi run lab</code></pre>
         <span class="arch-strip-meta">extern &quot;C&quot; (~6.3k LOC) &middot; Vulkan 1.3 + AMD VMA &middot; Cached SPIR-V</span>
       </div>
       <p class="arch-strip-lead">
-        Instead of C++ template metaprogramming hierarchies (ATen, <code>cuDF</code>, <code>rocPRIM</code>), <code>vkCascade</code> uses a flat C runtime for device memory and compute dispatch, with every higher-level library implemented in Python and compiled GLSL/Slang shaders.
+        Instead of C++ template metaprogramming hierarchies (ATen, <code>cuDF</code>, <code>rocPRIM</code>), <code>vkops</code> uses a flat C runtime for device memory and compute dispatch, with every higher-level library implemented in Python and compiled GLSL/Slang shaders.
       </p>
       <div class="arch-cols">
         <div class="arch-col" style="--col-accent:var(--dom-geo);">

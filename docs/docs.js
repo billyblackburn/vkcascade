@@ -1,5 +1,5 @@
 /* ==========================================================================
-   vkcascade Documentation — Shared Runtime Enhancements (docs/docs.js)
+   vkops Documentation — Shared Runtime Enhancements (docs/docs.js)
    - Vulkan Vivid theme
    - Reading scroll progress bar (compositor-only scaleX)
    - One-click Copy buttons on code blocks & API examples

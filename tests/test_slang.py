@@ -555,6 +555,6 @@ vnp.flush()
 np.testing.assert_allclose(y.to_numpy(), x_np * 2.5 + 1.0, atol=1e-5)
 print("SLANG_VK13_OK")
 """
-    proc = _run_subprocess(code, {"VKCASCADE_MAX_API_VERSION": "1.3"})
+    proc = _run_subprocess(code, {"VKOPS_MAX_API_VERSION": "1.3"})
     assert proc.returncode == 0, f"STDERR:\n{proc.stderr}\nSTDOUT:\n{proc.stdout}"
     assert "SLANG_VK13_OK" in proc.stdout

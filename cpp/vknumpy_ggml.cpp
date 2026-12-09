@@ -49,7 +49,7 @@ std::unordered_set<VknGraph*> g_live_graphs;
 
 const char* const k_no_gpu_error =
     "No Vulkan GPU available on this machine. "
-    "vkcascade is built for Vulkan 1.3+ GPUs (AMD, Intel, NVIDIA, Apple MoltenVK) "
+    "vkops is built for Vulkan 1.3+ GPUs (AMD, Intel, NVIDIA, Apple MoltenVK) "
     "and is not meant to run on CPU.";
 
 void set_error(const std::string& msg) {

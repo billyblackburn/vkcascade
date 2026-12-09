@@ -230,7 +230,7 @@ def test_fuse_dynamic_256_byte_push_constants_and_cache_hit(monkeypatch):
         np.testing.assert_allclose(acc2.to_numpy(), x_np + sum(scalars2), rtol=1e-5, atol=1e-5)
 
     # Verify 128B cap override still executes accurately via inline scalar overflow fallback
-    monkeypatch.setenv("VKCASCADE_MAX_PUSH_CONSTANT_BYTES", "128")
+    monkeypatch.setenv("VKOPS_MAX_PUSH_CONSTANT_BYTES", "128")
     assert max_push_constant_slots() == 32
     with vnp.fuse() as f3:
         acc3 = x

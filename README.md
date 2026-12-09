@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="docs/assets/vkcascade-logo.png" alt="vkCascade" width="380" />
+  <img src="docs/assets/vkops-logo.png" alt="vkops" width="380" />
 </p>
 
-# vkCascade
+# vkops
 
 **Open-source GPU computing in Python via Khronos Vulkan, SPIR-V, GLSL & Slang.**  
 Hands-on GPU computing on the hardware you already own—from a Steam Deck or laptop iGPU to desktop AMD, Intel, NVIDIA, and Apple Silicon (via MoltenVK).
@@ -11,25 +11,27 @@ Hands-on GPU computing on the hardware you already own—from a Steam Deck or la
 &nbsp;
 **[Read the Docs →](https://billyblackburn.github.io/vkops/)**
 
-> **Work in Progress:** `vkCascade` is actively under construction. APIs are still shifting, packages are still being added and refined, and nothing should be treated as frozen yet.
+> **Work in Progress:** `vkops` is actively under construction. APIs are still shifting, packages are still being added and refined, and nothing should be treated as frozen yet.
+
+> **Renamed:** the project and its PyPI distribution are now `vkops` (previously `vkCascade` / `vkcascade`). The Python package names (`vknumbers`, `vkdataframes`, ...) are unchanged.
 
 ---
 
 ## Install
 
 ```bash
-pip install --pre "vkcascade[all]"
+pip install --pre "vkops[all]"
 ```
 
 [Other install options (`uv`, `conda`/`micromamba`, `pixi`, Linux Vulkan deps, Google Colab) →](https://billyblackburn.github.io/vkops/guides/getting-started/#install)
 
 ---
 
-## Why vkCascade?
+## Why vkops?
 
 GPU computing in Python usually pushes you to one of two extremes. On one side are production ecosystems like PyTorch and NVIDIA RAPIDS: fast and battle-tested, but tied to vendor toolchains and hidden behind millions of lines of C++ templates. On the other side are low-level shader wrappers and small teaching repos: great for writing an isolated kernel, but missing the arrays, DataFrames, graphs, and scientific tools you need to build real workflows.
 
-`vkCascade` sits in the middle. It pairs a small, plain-C Vulkan runtime with a growing set of Python packages and GLSL/Slang shaders that all share the same zero-copy GPU buffers. Every layer is meant to be readable—you can use the high-level APIs directly, or open the code and follow a computation all the way down to the compiled SPIR-V.
+`vkops` sits in the middle. It pairs a small, plain-C Vulkan runtime with a growing set of Python packages and GLSL/Slang shaders that all share the same zero-copy GPU buffers. Every layer is meant to be readable—you can use the high-level APIs directly, or open the code and follow a computation all the way down to the compiled SPIR-V.
 
 → [Read the Zero-Template Architecture overview in the docs](https://billyblackburn.github.io/vkops/guides/getting-started/#architecture)
 
@@ -37,9 +39,9 @@ GPU computing in Python usually pushes you to one of two extremes. On one side a
 
 ## An Honest Note: Work in Progress & Learning in Public
 
-`vkCascade` is actively under construction—APIs are still shifting, packages are still being added and refined, and we are nowhere near finished.
+`vkops` is actively under construction—APIs are still shifting, packages are still being added and refined, and we are nowhere near finished.
 
-Just as importantly: I am not an expert in every algorithm, architecture, or scientific field covered in these docs. Nobody is a master of Vulkan internals, deep learning, astrophysics, genomics, and quantum simulation all at once. I'm building `vkCascade` to teach myself how these systems actually work from the ground up, writing the code and the documentation as I learn. If you spot a mistake, a naive implementation, or a better way to explain a domain you know well, [issues](https://github.com/billyblackburn/vkops/issues) and [pull requests](https://github.com/billyblackburn/vkops/pulls) are genuinely welcome.
+Just as importantly: I am not an expert in every algorithm, architecture, or scientific field covered in these docs. Nobody is a master of Vulkan internals, deep learning, astrophysics, genomics, and quantum simulation all at once. I'm building `vkops` to teach myself how these systems actually work from the ground up, writing the code and the documentation as I learn. If you spot a mistake, a naive implementation, or a better way to explain a domain you know well, [issues](https://github.com/billyblackburn/vkops/issues) and [pull requests](https://github.com/billyblackburn/vkops/pulls) are genuinely welcome.
 
 ---
 
