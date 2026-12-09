@@ -250,5 +250,64 @@ pixi run lab</code></pre>
       </div>
     </footer>
   </main>
+<script>
+  // Copy buttons for every install command.
+  (function initInstallCopy() {
+    function fallbackCopy(text) {
+      return new Promise(function (resolve, reject) {
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.top = '-9999px';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy') ? resolve() : reject(new Error('copy failed'));
+        } catch (err) {
+          reject(err);
+        }
+        document.body.removeChild(ta);
+      });
+    }
+
+    function copyText(text) {
+      if (navigator.clipboard && window.isSecureContext) {
+        return navigator.clipboard.writeText(text).catch(function () { return fallbackCopy(text); });
+      }
+      return fallbackCopy(text);
+    }
+
+    document.querySelectorAll('.install-card').forEach(function (card) {
+      var pre = card.querySelector('pre');
+      var code = pre && pre.querySelector('code');
+      if (!pre || !code) return;
+
+      var wrap = document.createElement('div');
+      wrap.className = 'install-cmd';
+      pre.parentNode.insertBefore(wrap, pre);
+      wrap.appendChild(pre);
+
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'copy-cmd';
+      btn.textContent = 'Copy';
+      btn.setAttribute('aria-label', 'Copy install command');
+      btn.addEventListener('click', function () {
+        copyText(code.textContent.replace(/\s+$/, '')).then(function () {
+          btn.textContent = 'Copied';
+          btn.classList.add('copied');
+          setTimeout(function () {
+            btn.textContent = 'Copy';
+            btn.classList.remove('copied');
+          }, 1400);
+        }).catch(function () {
+          btn.textContent = 'Ctrl+C';
+        });
+      });
+      wrap.appendChild(btn);
+    });
+  })();
+</script>
 </body>
 </html>
