@@ -289,8 +289,6 @@ else:
             "VK_INSTANCE_LAYERS": "VK_LAYER_KHRONOS_validation",
             "VKCASCADE_ALLOW_CPU_VULKAN": None,
             "VKCASCADE_VISIBLE_DEVICES": None,
-            "VKDATA_ALLOW_CPU_VULKAN": None,
-            "VKDATA_VISIBLE_DEVICES": None,
             "GGML_VK_VISIBLE_DEVICES": None,
         },
     )

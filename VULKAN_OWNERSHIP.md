@@ -151,10 +151,10 @@ struct VknInstanceState {
 1. **API Version Negotiation:** Resolve `vkEnumerateInstanceVersion` via `vkGetInstanceProcAddr(nullptr, "vkEnumerateInstanceVersion")`. Require `>= VK_API_VERSION_1_2` (matching `ggml-vulkan`). Request the **highest loader-supported version** (e.g., `VK_API_VERSION_1_4` when available, or `1.3`/`1.2` on older drivers/MoltenVK) in `VkApplicationInfo::apiVersion`.
 2. **Instance Extensions & Layers:**
    - Enable `VK_KHR_portability_enumeration` + `VK_INSTANCE_CREATE_ENUMERATE_PORTABILITY_BIT_KHR` on Apple/MoltenVK when advertised.
-   - Enable `VK_EXT_debug_utils` when `GGML_VK_DEBUG_MARKERS`, `VKCASCADE_DEBUG_MARKERS`, or legacy `VKDATA_DEBUG_MARKERS` is set and supported.
+   - Enable `VK_EXT_debug_utils` when `GGML_VK_DEBUG_MARKERS` or `VKCASCADE_DEBUG_MARKERS` is set and supported.
    - Preserve `VK_EXT_layer_settings` best-practices opt-in when `VK_LAYER_KHRONOS_validation` is active.
 3. **Physical Device Enumeration & Deduplication (Replicating & Fixing `ggml_vk_instance_init`):**
-   - Support `VKCASCADE_VISIBLE_DEVICES` (falling back to legacy `VKDATA_VISIBLE_DEVICES` and `GGML_VK_VISIBLE_DEVICES` for compatibility) to select explicit raw indices — including allowing Mesa Lavapipe (`VK_PHYSICAL_DEVICE_TYPE_CPU`) in CI when `GGML_VK_VISIBLE_DEVICES=0` / `VKCASCADE_ALLOW_CPU_VULKAN=1` (legacy `VKDATA_*` env var names remain supported as transparent fallback aliases) is set.
+   - Support `VKCASCADE_VISIBLE_DEVICES` (falling back to `GGML_VK_VISIBLE_DEVICES` for compatibility) to select explicit raw indices — including allowing Mesa Lavapipe (`VK_PHYSICAL_DEVICE_TYPE_CPU`) in CI when `GGML_VK_VISIBLE_DEVICES=0` / `VKCASCADE_ALLOW_CPU_VULKAN=1` is set.
    - When no `*_VISIBLE_DEVICES` override is given: enumerate `DiscreteGpu` and `IntegratedGpu` devices where `vk11_features.storageBuffer16BitAccess == VK_TRUE`, deduplicate identical physical GPUs exposed through multiple ICDs (e.g., RADV vs. AMDVLK/AMDPRO) by `deviceUUID` / `deviceLUID` using driver-priority ranking (RADV > AMDVLK > AMDPRO; ANV > Intel proprietary; NVIDIA > NVK; Qualcomm > Turnip; skip UUID dedup when both drivers are MoltenVK), and fall back to the first non-CPU device if none matched.
    - Keep `devices` in an exact, deterministic order so `VknContext` indices `0..N-1` match `vk_instance.device_indices` 1:1.
 

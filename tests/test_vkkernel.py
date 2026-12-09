@@ -88,9 +88,9 @@ def test_spirv_target_env_and_override(monkeypatch):
         resolve_spirv_target_env()
 
     monkeypatch.delenv("VKCASCADE_SPIRV_TARGET_ENV", raising=False)
-    monkeypatch.setenv("VKDATA_SPIRV_TARGET_ENV", "vulkan1.2")
+    monkeypatch.setenv("VKCASCADE_SPIRV_TARGET_ENV", "vulkan1.2")
     assert resolve_spirv_target_env() == "vulkan1.2"
-    monkeypatch.delenv("VKDATA_SPIRV_TARGET_ENV", raising=False)
+    monkeypatch.delenv("VKCASCADE_SPIRV_TARGET_ENV", raising=False)
 
 
 def test_shaderc_and_glslang_targets(monkeypatch):

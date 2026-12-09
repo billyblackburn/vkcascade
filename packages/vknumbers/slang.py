@@ -92,7 +92,7 @@ def find_slangc() -> str:
     """Locate the ``slangc`` executable or raise RuntimeError with install guidance."""
     compiler = _find_tool_binary(
         "slangc",
-        env_override=("VKCASCADE_SLANGC", "VKDATA_SLANGC"),
+        env_override=("VKCASCADE_SLANGC",),
         extra_win_name="slangc.exe",
     )
     if compiler is None:

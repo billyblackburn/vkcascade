@@ -202,16 +202,13 @@ struct DirectState {
 std::mutex g_direct_mutex;
 DirectState g_state;
 
-const char* vkn_getenv(const char* primary, const char* legacy = nullptr) {
+const char* vkn_getenv(const char* primary) {
     if (const char* v = std::getenv(primary); v && v[0]) return v;
-    if (legacy) {
-        if (const char* v = std::getenv(legacy); v && v[0]) return v;
-    }
     return nullptr;
 }
 
-bool env_truthy(const char* name, const char* legacy = nullptr) {
-    const char* v = vkn_getenv(name, legacy);
+bool env_truthy(const char* name) {
+    const char* v = vkn_getenv(name);
     if (!v || !v[0]) return false;
     return std::strcmp(v, "1") == 0 ||
            std::strcmp(v, "true") == 0 ||
@@ -582,7 +579,7 @@ bool ensure_direct_locked(ggml_backend_t backend) {
     g_state.use_push_desc = (en && en->khr_push_descriptor && disp &&
                              disp->cmdPushDescriptorSet != nullptr &&
                              max_push_desc > 0 &&
-                             !env_truthy("VKCASCADE_DISABLE_PUSH_DESCRIPTORS", "VKDATA_DISABLE_PUSH_DESCRIPTORS"));
+                             !env_truthy("VKCASCADE_DISABLE_PUSH_DESCRIPTORS"));
 #else
     g_state.use_push_desc = false;
 #endif
@@ -596,7 +593,7 @@ bool ensure_direct_locked(ggml_backend_t backend) {
 
 #if defined(VK_VERSION_1_4) || defined(VK_KHR_maintenance5)
     g_state.use_inline_shader_module = (en && en->khr_maintenance5 &&
-                                        !env_truthy("VKCASCADE_DISABLE_INLINE_SHADER_MODULES", "VKDATA_DISABLE_INLINE_SHADER_MODULES"));
+                                        !env_truthy("VKCASCADE_DISABLE_INLINE_SHADER_MODULES"));
 #else
     g_state.use_inline_shader_module = false;
 #endif
@@ -604,47 +601,47 @@ bool ensure_direct_locked(ggml_backend_t backend) {
     g_state.use_sync2 = (en && en->khr_synchronization2 && disp &&
                          disp->cmdPipelineBarrier2 != nullptr &&
                          disp->queueSubmit2 != nullptr &&
-                         !env_truthy("VKCASCADE_DISABLE_SYNC2", "VKDATA_DISABLE_SYNC2"));
+                         !env_truthy("VKCASCADE_DISABLE_SYNC2"));
     g_state.use_timeline_sem = (en && en->khr_timeline_semaphore && disp &&
                                 disp->waitSemaphores != nullptr &&
                                 disp->getSemaphoreCounterValue != nullptr &&
-                                !env_truthy("VKCASCADE_DISABLE_TIMELINE_SEMAPHORE", "VKDATA_DISABLE_TIMELINE_SEMAPHORE"));
+                                !env_truthy("VKCASCADE_DISABLE_TIMELINE_SEMAPHORE"));
 #if defined(VKN_STYPE_REQ_SG_SIZE)
     g_state.use_subgroup_size_control = (en && en->ext_subgroup_size_control &&
                                          min_sg > 0 && max_sg >= min_sg &&
                                          (sg_stages & VK_SHADER_STAGE_COMPUTE_BIT) != 0 &&
-                                         !env_truthy("VKCASCADE_DISABLE_SUBGROUP_SIZE_CONTROL", "VKDATA_DISABLE_SUBGROUP_SIZE_CONTROL"));
+                                         !env_truthy("VKCASCADE_DISABLE_SUBGROUP_SIZE_CONTROL"));
     g_state.use_compute_full_subgroups = (g_state.use_subgroup_size_control && en && en->compute_full_subgroups);
 #else
     g_state.use_subgroup_size_control = false;
     g_state.use_compute_full_subgroups = false;
 #endif
 
-    const bool disable_sgr = env_truthy("VKCASCADE_DISABLE_SUBGROUP_ROTATE", "VKDATA_DISABLE_SUBGROUP_ROTATE");
+    const bool disable_sgr = env_truthy("VKCASCADE_DISABLE_SUBGROUP_ROTATE");
     g_state.use_subgroup_rotate = (en && en->khr_shader_subgroup_rotate && !disable_sgr);
     g_state.use_subgroup_rotate_clustered =
         (g_state.use_subgroup_rotate && en && en->khr_shader_subgroup_rotate_clustered);
     g_state.use_float_controls2 =
-        (en && en->khr_shader_float_controls2 && !env_truthy("VKCASCADE_DISABLE_FLOAT_CONTROLS2", "VKDATA_DISABLE_FLOAT_CONTROLS2"));
+        (en && en->khr_shader_float_controls2 && !env_truthy("VKCASCADE_DISABLE_FLOAT_CONTROLS2"));
     g_state.use_expect_assume =
-        (en && en->khr_shader_expect_assume && !env_truthy("VKCASCADE_DISABLE_EXPECT_ASSUME", "VKDATA_DISABLE_EXPECT_ASSUME"));
+        (en && en->khr_shader_expect_assume && !env_truthy("VKCASCADE_DISABLE_EXPECT_ASSUME"));
 #if defined(VKN_STYPE_PIPELINE_ROBUSTNESS)
     g_state.use_pipeline_robustness =
-        (en && en->ext_pipeline_robustness && !env_truthy("VKCASCADE_DISABLE_PIPELINE_ROBUSTNESS", "VKDATA_DISABLE_PIPELINE_ROBUSTNESS"));
+        (en && en->ext_pipeline_robustness && !env_truthy("VKCASCADE_DISABLE_PIPELINE_ROBUSTNESS"));
 #else
     g_state.use_pipeline_robustness = false;
 #endif
     g_state.has_robust_buffer_access = (en && en->robust_buffer_access);
     g_state.use_global_priority = (en && en->khr_global_priority);
     g_state.default_robustness_mode =
-        g_state.use_pipeline_robustness ? parse_robustness_mode(vkn_getenv("VKCASCADE_PIPELINE_ROBUSTNESS", "VKDATA_PIPELINE_ROBUSTNESS"))
+        g_state.use_pipeline_robustness ? parse_robustness_mode(vkn_getenv("VKCASCADE_PIPELINE_ROBUSTNESS"))
                                         : VKN_ROBUSTNESS_DEFAULT;
 
-    const bool disable_af = env_truthy("VKCASCADE_DISABLE_ATOMIC_FLOAT", "VKDATA_DISABLE_ATOMIC_FLOAT");
-    const bool disable_cd = env_truthy("VKCASCADE_DISABLE_COMPUTE_DERIVATIVES", "VKDATA_DISABLE_COMPUTE_DERIVATIVES");
-    const bool disable_mr = env_truthy("VKCASCADE_DISABLE_MAXIMAL_RECONVERGENCE", "VKDATA_DISABLE_MAXIMAL_RECONVERGENCE");
-    const bool disable_qc = disable_mr || env_truthy("VKCASCADE_DISABLE_QUAD_CONTROL", "VKDATA_DISABLE_QUAD_CONTROL");
-    const bool disable_ck = env_truthy("VKCASCADE_DISABLE_SHADER_CLOCK", "VKDATA_DISABLE_SHADER_CLOCK") ||
+    const bool disable_af = env_truthy("VKCASCADE_DISABLE_ATOMIC_FLOAT");
+    const bool disable_cd = env_truthy("VKCASCADE_DISABLE_COMPUTE_DERIVATIVES");
+    const bool disable_mr = env_truthy("VKCASCADE_DISABLE_MAXIMAL_RECONVERGENCE");
+    const bool disable_qc = disable_mr || env_truthy("VKCASCADE_DISABLE_QUAD_CONTROL");
+    const bool disable_ck = env_truthy("VKCASCADE_DISABLE_SHADER_CLOCK") ||
                             (std::getenv("GGML_VK_DISABLE_SHADER_CLOCK") != nullptr);
 
     g_state.use_fp64                  = (en && en->shader_float64);

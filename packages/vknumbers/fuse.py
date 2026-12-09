@@ -57,7 +57,6 @@ def max_push_constant_slots() -> int:
     """Return the active 4-byte push-constant slot budget for fused shaders."""
     override = (
         os.environ.get("VKCASCADE_MAX_PUSH_CONSTANT_BYTES")
-        or os.environ.get("VKDATA_MAX_PUSH_CONSTANT_BYTES")
         or ""
     ).strip()
     if override:

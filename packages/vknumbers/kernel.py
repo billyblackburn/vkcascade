@@ -1217,7 +1217,6 @@ def resolve_spirv_target_env() -> str:
     """Return the active SPIR-V compiler target env (``vulkan1.4`` .. ``vulkan1.1``)."""
     override = (
         os.environ.get("VKCASCADE_SPIRV_TARGET_ENV")
-        or os.environ.get("VKDATA_SPIRV_TARGET_ENV")
         or ""
     ).strip().lower()
     if override:
@@ -1524,7 +1523,6 @@ def shader_compiler_info() -> Dict[str, str]:
     _, _, spv_str = _SPIRV_TARGET_SPECS[env]
     mode = (
         os.environ.get("VKCASCADE_SHADER_COMPILER")
-        or os.environ.get("VKDATA_SHADER_COMPILER")
         or "auto"
     ).strip().lower()
     if mode != "glslang" and _SHADERC.available():
@@ -1577,7 +1575,6 @@ def _compile_glsl_to_spirv(
 
     mode = (
         os.environ.get("VKCASCADE_SHADER_COMPILER")
-        or os.environ.get("VKDATA_SHADER_COMPILER")
         or "auto"
     ).strip().lower()
     if mode == "auto":

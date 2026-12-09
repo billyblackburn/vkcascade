@@ -186,16 +186,13 @@ VknDeviceContext g_dev;
 std::mutex g_hooks_mutex;
 std::vector<void(*)(void)> g_shutdown_hooks;
 
-const char* vkn_getenv(const char* primary, const char* legacy = nullptr) {
+const char* vkn_getenv(const char* primary) {
     if (const char* v = std::getenv(primary); v && v[0]) return v;
-    if (legacy) {
-        if (const char* v = std::getenv(legacy); v && v[0]) return v;
-    }
     return nullptr;
 }
 
-bool env_truthy(const char* name, const char* legacy = nullptr) {
-    const char* v = vkn_getenv(name, legacy);
+bool env_truthy(const char* name) {
+    const char* v = vkn_getenv(name);
     if (!v || !v[0]) return false;
     return std::strcmp(v, "1") == 0 ||
            std::strcmp(v, "true") == 0 ||
@@ -491,7 +488,7 @@ int vkn_ctx_ensure_instance(std::string& err_out) {
         err_out = std::string(k_no_gpu_error) + " (Vulkan 1.2+ instance required)";
         return -1;
     }
-    if (const char* cap_env = vkn_getenv("VKCASCADE_MAX_API_VERSION", "VKDATA_MAX_API_VERSION"); cap_env && cap_env[0]) {
+    if (const char* cap_env = vkn_getenv("VKCASCADE_MAX_API_VERSION"); cap_env && cap_env[0]) {
         uint32_t cap_ver = parse_max_api_version(cap_env);
         if (cap_ver >= VK_API_VERSION_1_2 && cap_ver < inst_api) {
             inst_api = cap_ver;
@@ -516,7 +513,7 @@ int vkn_ctx_ensure_instance(std::string& err_out) {
     }
 #endif
     bool want_debug_utils = (std::getenv("GGML_VK_DEBUG_MARKERS") != nullptr) ||
-                            (vkn_getenv("VKCASCADE_DEBUG_MARKERS", "VKDATA_DEBUG_MARKERS") != nullptr);
+                            (vkn_getenv("VKCASCADE_DEBUG_MARKERS") != nullptr);
     bool debug_utils = false;
     if (want_debug_utils && has_ext_in_list(inst_exts, VK_EXT_DEBUG_UTILS_EXTENSION_NAME)) {
         enabled_inst_exts.push_back(VK_EXT_DEBUG_UTILS_EXTENSION_NAME);
@@ -570,7 +567,7 @@ int vkn_ctx_ensure_instance(std::string& err_out) {
     }
 
     std::vector<VknPhysicalDeviceEntry> selected;
-    const char* visible_env = vkn_getenv("VKCASCADE_VISIBLE_DEVICES", "VKDATA_VISIBLE_DEVICES");
+    const char* visible_env = vkn_getenv("VKCASCADE_VISIBLE_DEVICES");
     if (!visible_env || !visible_env[0]) {
         visible_env = std::getenv("GGML_VK_VISIBLE_DEVICES");
     }
@@ -583,7 +580,7 @@ int vkn_ctx_ensure_instance(std::string& err_out) {
         while (ss >> idx) {
             if (idx >= all_entries.size()) {
                 vkDestroyInstance(inst, nullptr);
-                err_out = "Invalid device index " + std::to_string(idx) + " in VKCASCADE_VISIBLE_DEVICES / VKDATA_VISIBLE_DEVICES / GGML_VK_VISIBLE_DEVICES";
+                err_out = "Invalid device index " + std::to_string(idx) + " in VKCASCADE_VISIBLE_DEVICES / GGML_VK_VISIBLE_DEVICES";
                 return -1;
             }
             if (all_entries[idx].has_16bit_storage) {
@@ -627,7 +624,7 @@ int vkn_ctx_ensure_instance(std::string& err_out) {
             }
         }
 
-        if (selected.empty() && env_truthy("VKCASCADE_ALLOW_CPU_VULKAN", "VKDATA_ALLOW_CPU_VULKAN")) {
+        if (selected.empty() && env_truthy("VKCASCADE_ALLOW_CPU_VULKAN")) {
             for (const auto& cand : all_entries) {
                 if (cand.has_16bit_storage) {
                     selected.push_back(cand);
@@ -1118,7 +1115,7 @@ int vkn_ctx_init_device(uint32_t dev_idx, ggml_backend_t* out_ggml_backend, std:
     const bool disable_bf16        = (std::getenv("GGML_VK_DISABLE_BFLOAT16") != nullptr);
     const bool disable_idp         = (std::getenv("GGML_VK_DISABLE_INTEGER_DOT_PRODUCT") != nullptr);
     const bool disable_clock       = (std::getenv("GGML_VK_DISABLE_SHADER_CLOCK") != nullptr) ||
-                                     env_truthy("VKCASCADE_DISABLE_SHADER_CLOCK", "VKDATA_DISABLE_SHADER_CLOCK");
+                                     env_truthy("VKCASCADE_DISABLE_SHADER_CLOCK");
     const bool disable_dot2        = (std::getenv("GGML_VK_DISABLE_DOT2") != nullptr);
     const bool enable_mem_prio     = (std::getenv("GGML_VK_ENABLE_MEMORY_PRIORITY") != nullptr);
     const bool disable_f16         = (std::getenv("GGML_VK_DISABLE_F16") != nullptr);
@@ -1141,14 +1138,14 @@ int vkn_ctx_init_device(uint32_t dev_idx, ggml_backend_t* out_ggml_backend, std:
     const bool adv_ext_mem_host    = adv("VK_EXT_external_memory_host");
     const bool adv_ext_sem_fd      = adv("VK_KHR_external_semaphore_fd");
     const bool adv_int_sync        = adv(VK_KHR_INTERNALLY_SYNCHRONIZED_QUEUES_EXTENSION_NAME);
-    const bool disable_atomic_flt  = env_truthy("VKCASCADE_DISABLE_ATOMIC_FLOAT", "VKDATA_DISABLE_ATOMIC_FLOAT");
+    const bool disable_atomic_flt  = env_truthy("VKCASCADE_DISABLE_ATOMIC_FLOAT");
     const bool adv_atomic_float    = !disable_atomic_flt && adv("VK_EXT_shader_atomic_float");
     const bool adv_atomic_float2   = !disable_atomic_flt && adv_atomic_float && adv("VK_EXT_shader_atomic_float2");
-    const bool adv_max_reconv      = !env_truthy("VKCASCADE_DISABLE_MAXIMAL_RECONVERGENCE", "VKDATA_DISABLE_MAXIMAL_RECONVERGENCE") &&
+    const bool adv_max_reconv      = !env_truthy("VKCASCADE_DISABLE_MAXIMAL_RECONVERGENCE") &&
                                      adv("VK_KHR_shader_maximal_reconvergence");
-    const bool adv_quad_control    = !env_truthy("VKCASCADE_DISABLE_QUAD_CONTROL", "VKDATA_DISABLE_QUAD_CONTROL") &&
+    const bool adv_quad_control    = !env_truthy("VKCASCADE_DISABLE_QUAD_CONTROL") &&
                                      adv_max_reconv && adv("VK_KHR_shader_quad_control");
-    const bool adv_compute_derivs  = !env_truthy("VKCASCADE_DISABLE_COMPUTE_DERIVATIVES", "VKDATA_DISABLE_COMPUTE_DERIVATIVES") &&
+    const bool adv_compute_derivs  = !env_truthy("VKCASCADE_DISABLE_COMPUTE_DERIVATIVES") &&
                                      adv("VK_KHR_compute_shader_derivatives");
 
     VkBaseOutStructure* ft = reinterpret_cast<VkBaseOutStructure*>(&feats2);
@@ -1400,7 +1397,7 @@ int vkn_ctx_init_device(uint32_t dev_idx, ggml_backend_t* out_ggml_backend, std:
         int_sync_enabled ? VK_DEVICE_QUEUE_CREATE_INTERNALLY_SYNCHRONIZED_BIT_KHR : 0;
 
     bool has_gp = use_vk14 || has_ext_str(dev_exts, "VK_KHR_global_priority");
-    if (env_truthy("VKCASCADE_DISABLE_GLOBAL_PRIORITY", "VKDATA_DISABLE_GLOBAL_PRIORITY")) {
+    if (env_truthy("VKCASCADE_DISABLE_GLOBAL_PRIORITY")) {
         has_gp = false;
     }
     bool has_gpq = false;
@@ -1453,7 +1450,7 @@ int vkn_ctx_init_device(uint32_t dev_idx, ggml_backend_t* out_ggml_backend, std:
     }
 #endif
 
-    const int32_t req_prio = parse_queue_global_priority(vkn_getenv("VKCASCADE_QUEUE_PRIORITY", "VKDATA_QUEUE_PRIORITY"));
+    const int32_t req_prio = parse_queue_global_priority(vkn_getenv("VKCASCADE_QUEUE_PRIORITY"));
     int32_t applied_prio = 256;
     bool gp_applied = false;
 #if defined(VK_VERSION_1_4) || defined(VK_KHR_global_priority)
