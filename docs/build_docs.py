@@ -11,6 +11,7 @@ CHAPTERS = [
     ("examples/00_systems/kernel_lifecycle.ipynb",                      "00_kernel_lifecycle.html",           "Systems &middot; What Happens When You Call a Kernel"),
     ("examples/00_systems/pipeline_stats.ipynb",                     "00_pipeline_stats.html",             "Systems &middot; Reading a Kernel's Pipeline"),
     ("examples/00_systems/autotuning.ipynb",                        "00_autotuning.html",                 "Systems &middot; Autotuning a Kernel"),
+    ("examples/00_systems/gpu_fit.ipynb",                           "00_gpu_fit.html",                    "Systems &middot; When the GPU Wins (and When It Doesn't)"),
     ("examples/00_systems/differentiable_kernels.ipynb",               "00_differentiable_kernels.html",     "Systems &middot; Differentiable Kernels on Vulkan"),
     ("examples/00_systems/zero_copy_pipeline.ipynb",                    "00_zero_copy_pipeline.html",         "Systems &middot; One Buffer, Four Libraries"),
     ("examples/00_foundations/00a_the_perceptron.ipynb",                 "00_the_perceptron.html",            "Foundations &middot; The Perceptron"),
