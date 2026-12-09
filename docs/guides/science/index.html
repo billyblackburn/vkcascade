@@ -59,7 +59,7 @@
             <span class="mod-chev" aria-hidden="true">&#9662;</span>
           </summary>
           <div class="mod-body">
-            <p class="mod-desc">Swap binary <code>0/1</code> gates for percentage qubits: 50/50 Hadamard superpositions, dialing exact probabilities with <code>RY(&theta;)</code>, interference, and <code>CNOT</code> entanglement.</p>
+            <p class="mod-desc">Qubits: Hadamard superpositions, <code>RY(&theta;)</code> probabilities, interference and <code>CNOT</code>.</p>
             <a class="card-link-cue" href="../../chapters/00c_qubits_and_quantum_gates.html">Read Qubits &amp; Gates &rarr;</a>
           </div>
         </details>
@@ -87,11 +87,8 @@
             <span class="mod-chev" aria-hidden="true">&#9662;</span>
           </summary>
           <div class="mod-body">
-            <p class="mod-desc">1,763 live global earthquakes: Haversine, Morton Z-order indexing, GPU <code>DBSCAN</code> fault-line clustering vs. Spherical Fourier <code>GeoSeismicNet</code>.</p>
-            <div class="mod-verdict"><span><b>Accuracy</b> Fourier net &middot; 84.42% vs 83.29%</span><span><b>Speed</b> Classical &middot; 1.5 s vs 18.5 s</span></div>
-            <p class="mod-takeaway">Domain features do the heavy lifting; the neural model buys ~1 point for roughly 12&times; the training time.</p>
-            <p class="mod-use"><strong>Use when:</strong> Haversine/DBSCAN/GBDT when coordinates and a few domain features carry the signal, the dataset is small, or cluster boundaries matter. The Fourier net when you need a continuous spatial basis, dense gridded inputs, or multi-scale interactions.</p>
-            <p class="mod-gpu"><span class="mod-gpu-tag">GPU fit</span> mixed &mdash; 1.7k earthquakes are tiny; batching every pair is where the GPU helps.</p>
+            <p class="mod-desc">1,763 earthquakes: Haversine, Morton indexing, DBSCAN vs a geo-MLP.</p>
+            <div class="mod-verdict"><span><b>Accuracy</b> Fourier net &middot; 84.42% vs 83.29%</span><span><b>Speed</b> Classical &middot; 1.5 s vs 18.5 s</span><span><b>CPU</b> fine at 1.7k points; batching is what pays</span></div>
             <div class="mod-chapters">
               <a class="ch-link" href="../../chapters/11_geospatial_classical_ml.html">
                 <span class="ch-tag">Classical Geo-ML</span>
@@ -127,11 +124,8 @@
             <span class="mod-chev" aria-hidden="true">&#9662;</span>
           </summary>
           <div class="mod-body">
-            <p class="mod-desc">3,334 monthly observations (1749&ndash;2026): GPU spectral discovery (<code>periodogram</code>, <code>phase_fold</code>) vs. <code>SolarForecasterNet</code>.</p>
-            <div class="mod-verdict"><span><b>Accuracy</b> Neural &middot; 34.56 vs 35.39 RMSE</span><span><b>Speed</b> Classical &middot; one Ridge solve vs training</span></div>
-            <p class="mod-takeaway">The network wins by about 2% error; the spectral baseline stays the sensible, explainable first forecast.</p>
-            <p class="mod-use"><strong>Use when:</strong> the spectral/lag baseline for short histories, strong seasonality, or a fast, explainable forecast. The neural forecaster for long histories, many related series, or nonlinear multivariate drivers.</p>
-            <p class="mod-gpu"><span class="mod-gpu-tag">GPU fit</span> mixed &mdash; FFTs scale, but 3.3k monthly points are small.</p>
+            <p class="mod-desc">3,334 monthly sunspots: spectral analysis vs a neural forecaster.</p>
+            <div class="mod-verdict"><span><b>Accuracy</b> Neural &middot; 34.56 vs 35.39 RMSE</span><span><b>Speed</b> Classical &middot; one Ridge solve vs training</span><span><b>CPU</b> fine at 3.3k points</span></div>
             <div class="mod-chapters">
               <a class="ch-link" href="../../chapters/07_solar_timeseries_classical_ml.html">
                 <span class="ch-tag">Classical ML</span>
@@ -167,10 +161,8 @@
             <span class="mod-chev" aria-hidden="true">&#9662;</span>
           </summary>
           <div class="mod-body">
-            <p class="mod-desc">Unordered 3D coordinate sets in <code>vkastro</code> &amp; <code>vkshader</code>: 3D k-NN covariance eigen-shapes &amp; DBSCAN vs. permutation-invariant <code>PointNet</code>.</p>
+            <p class="mod-desc">12k LIDAR stars: covariance descriptors vs PointNet.</p>
             <div class="mod-verdict"><span><b>Accuracy</b> PointNet &middot; 98.44% vs 94.22%</span><span><b>Setup</b> Classical &middot; no training loop; PointNet 7 s</span></div>
-            <p class="mod-takeaway">PointNet wins accuracy without hand-built descriptors; the classical pipeline wins setup time and interpretability.</p>
-            <p class="mod-gpu"><span class="mod-gpu-tag">GPU fit</span> strong &mdash; 12k stars &times; <i>k</i> neighbors is hundreds of millions of distance checks.</p>
             <div class="mod-chapters">
               <a class="ch-link" href="../../chapters/19_pointclouds_classical_ml.html">
                 <span class="ch-tag">Classical 3D ML</span>
@@ -206,10 +198,8 @@
             <span class="mod-chev" aria-hidden="true">&#9662;</span>
           </summary>
           <div class="mod-body">
-            <p class="mod-desc">Parabricks-style GPU <em>k</em>-mer radix counting &amp; batched Smith-Waterman alignment in <code>vkbio</code> vs. DeepBind 1D-CNN motif discovery.</p>
+            <p class="mod-desc">DNA motifs: k-mer counting and Smith-Waterman vs a 1D CNN.</p>
             <div class="mod-verdict"><span><b>Accuracy</b> 1D CNN &middot; 95.30% vs 79.94%</span><span><b>Speed</b> Classical &middot; 9.9 s vs 18.1 s</span></div>
-            <p class="mod-takeaway">Motifs are local, so the CNN wins accuracy decisively; the k-mer pipeline fits in about half the time and stays easier to interpret.</p>
-            <p class="mod-gpu"><span class="mod-gpu-tag">GPU fit</span> strong &mdash; thousands of independent alignments plus a 175k-element radix sort.</p>
             <div class="mod-chapters">
               <a class="ch-link" href="../../chapters/15_genomics_kmer_alignment_classical_ml.html">
                 <span class="ch-tag">Classical Genomics</span>
@@ -245,11 +235,8 @@
             <span class="mod-chev" aria-hidden="true">&#9662;</span>
           </summary>
           <div class="mod-body">
-            <p class="mod-desc"><code>cuQuantum</code>-style pure-Vulkan statevectors in <code>vkquantum</code>: 1,048,576 simultaneous states in VRAM, QFT, Grover&rsquo;s Search, and H&#8322; VQE.</p>
+            <p class="mod-desc">Qubits to VQE: exact statevectors vs a variational hybrid.</p>
             <div class="mod-verdict"><span><b>Not a contest</b> Exact vs variational</span><span><b>Use</b> Statevector for small circuits &middot; VQE for chemistry</span></div>
-            <p class="mod-takeaway">These are different jobs: exact statevectors teach and verify the circuit; VQE reaches chemical accuracy when exact matrices stop fitting.</p>
-            <p class="mod-use"><strong>Use when:</strong> statevector simulation to learn or verify a circuit at small qubit counts. VQE for a chemistry ground state under a shallow ansatz &mdash; a hybrid quantum-classical loop, not a deep-learning comparison.</p>
-            <p class="mod-gpu"><span class="mod-gpu-tag">GPU fit</span> strong &mdash; statevectors are large dense complex vectors, one parallel transform per gate.</p>
             <div class="mod-chapters">
               <a class="ch-link" href="../../chapters/17_quantum_circuits_and_grover.html">
                 <span class="ch-tag">Quantum Circuits</span>

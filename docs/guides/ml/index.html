@@ -67,7 +67,7 @@
             <span class="mod-chev" aria-hidden="true">&#9662;</span>
           </summary>
           <div class="mod-body">
-            <p class="mod-desc">A single neuron, five logic gates (AND, OR, NOT, NAND, NOR), watching a straight line learn with <code>vkmodels.Perceptron</code>, and hitting the XOR wall.</p>
+            <p class="mod-desc">A single neuron, five logic gates, and the XOR wall.</p>
             <a class="card-link-cue" href="../../chapters/00_the_perceptron.html">Read The Perceptron &rarr;</a>
           </div>
         </details>
@@ -84,7 +84,7 @@
             <span class="mod-chev" aria-hidden="true">&#9662;</span>
           </summary>
           <div class="mod-body">
-            <p class="mod-desc">Solve XOR by hand, see why <code>GELU</code> prevents linear collapse, sculpt concentric circles, and climb the parameter ladder up to 8B LLMs.</p>
+            <p class="mod-desc">XOR by hand, then <code>GELU</code>, concentric circles and 8B-scale models.</p>
             <a class="card-link-cue" href="../../chapters/00b_multi_layer_perceptron.html">Read MLPs &rarr;</a>
           </div>
         </details>
@@ -113,11 +113,8 @@
             <span class="mod-chev" aria-hidden="true">&#9662;</span>
           </summary>
           <div class="mod-body">
-            <p class="mod-desc">20,640 California districts: spatial EDA, GPU KNN, and <code>XGBRegressor</code> vs. a residual <code>HousingResNet</code> trained in VRAM.</p>
-            <div class="mod-verdict"><span><b>Accuracy</b> XGBoost &middot; USD 46.9k vs 47.9k RMSE</span><span><b>Speed</b> XGBoost &middot; 12.8 s vs ~35 s</span></div>
-            <p class="mod-takeaway">At ~20k rows the tree wins both axes, but the ResNet is close (R&sup2; 0.830 vs 0.837) after about 35 s of training.</p>
-            <p class="mod-use"><strong>Use when:</strong> XGBoost for small-to-medium tables, mixed feature types, missing values, fast iteration or interpretation. Reach for a neural table model when the data is much larger, interactions are dense, or the table shares embeddings with text or images.</p>
-            <p class="mod-gpu"><span class="mod-gpu-tag">GPU fit</span> mixed &mdash; a 20k &times; 20k distance matrix is wide, but tree growth is branchy and the rows are few.</p>
+            <p class="mod-desc">20,640 districts: spatial EDA, GPU KNN, and trees vs a residual ResNet.</p>
+            <div class="mod-verdict"><span><b>Accuracy</b> XGBoost &middot; USD 46.9k vs 47.9k RMSE</span><span><b>Speed</b> XGBoost &middot; 12.8 s vs ~35 s</span><span><b>CPU</b> the simpler default at 20k rows</span></div>
             <div class="mod-chapters">
               <a class="ch-link" href="../../chapters/01_housing_classical_ml.html">
                 <span class="ch-tag">Classical ML</span>
@@ -153,10 +150,8 @@
             <span class="mod-chev" aria-hidden="true">&#9662;</span>
           </summary>
           <div class="mod-body">
-            <p class="mod-desc">10 clothing classes (28&times;28 pixels): PCA Eigen-Clothes &amp; Sobel/HOG edges vs. a 100%-VRAM SPIR-V 2D Convolutional Neural Network.</p>
+            <p class="mod-desc">Fashion-MNIST: PCA/Sobel/HOG features vs a small 2D CNN.</p>
             <div class="mod-verdict"><span><b>Accuracy</b> CNN &middot; ~87.5% vs 86.45%</span><span><b>Speed</b> Classical &middot; 4.7 s vs ~24 s</span></div>
-            <p class="mod-takeaway">The CNN buys about one point with roughly 5&times; the training time; the classical pipeline is the better first pass.</p>
-            <p class="mod-gpu"><span class="mod-gpu-tag">GPU fit</span> strong &mdash; every pixel, filter and image is independent work.</p>
             <div class="mod-chapters">
               <a class="ch-link" href="../../chapters/03_fashion_classical_ml.html">
                 <span class="ch-tag">Classical CV</span>
@@ -192,11 +187,8 @@
             <span class="mod-chev" aria-hidden="true">&#9662;</span>
           </summary>
           <div class="mod-body">
-            <p class="mod-desc">2,225 full BBC articles: TF-IDF &amp; RAG chunking vs. 64-D Neural Embeddings, BM25 Hybrid Search, and GPU Voronoi <code>IVFIndex</code>.</p>
-            <div class="mod-verdict"><span><b>Accuracy</b> Near-tie &middot; 97.5% vs 97.30%</span><span><b>Speed</b> Lexical &middot; 0.94 s vs 10.6 s</span><span><b>Storage</b> Embeddings &middot; 31&times; smaller vectors</span></div>
-            <p class="mod-takeaway">On this set accuracy is a tie; embeddings win paraphrase recall, BM25 wins latency, embeddings win storage, and hybrid wins production.</p>
-            <p class="mod-use"><strong>Use when:</strong> BM25/TF-IDF for exact names, codes, rare terms, low latency and zero training data. Embeddings for paraphrase, synonyms and multilingual queries. Hybrid when both matter &mdash; usually the default.</p>
-            <p class="mod-gpu"><span class="mod-gpu-tag">GPU fit</span> mixed &mdash; TF-IDF is sparse and small; embedding matmuls and vector search are dense and wide.</p>
+            <p class="mod-desc">2,225 BBC articles: TF-IDF vs 64-D embeddings, plus BM25 hybrid search.</p>
+            <div class="mod-verdict"><span><b>Accuracy</b> Near-tie &middot; 97.5% vs 97.30%</span><span><b>Speed</b> Lexical &middot; 0.94 s vs 10.6 s</span><span><b>Storage</b> Embeddings &middot; 31&times; smaller vectors</span><span><b>CPU</b> TF-IDF + linear is already cheap</span></div>
             <div class="mod-chapters">
               <a class="ch-link" href="../../chapters/05_vector_search_classical_ml.html">
                 <span class="ch-tag">Lexical Retrieval</span>
@@ -232,10 +224,8 @@
             <span class="mod-chev" aria-hidden="true">&#9662;</span>
           </summary>
           <div class="mod-body">
-            <p class="mod-desc">Zero-copy CSR semirings (PageRank, BFS, Louvain), a 1M-node Poisson grid dodging a 4 TB OOM crash, and a dual-sparse 2-layer <code>GCN</code>.</p>
-            <div class="mod-verdict"><span><b>Accuracy</b> Tie &middot; 87.17% both vs 73.96% MLP</span><span><b>Speed</b> Tie &middot; 0.56 s vs 0.65 s</span><span><b>Memory</b> GCN &middot; 251&times; smaller A_hat</span></div>
-            <p class="mod-takeaway">Edges carry the signal, not the network: smoothing alone reaches the same 87.17%; the GCN learns the filters and stores the graph 251&times; smaller.</p>
-            <p class="mod-gpu"><span class="mod-gpu-tag">GPU fit</span> strong at scale &mdash; SpMV and PageRank parallelise over edges; a 34-node graph is launch-bound.</p>
+            <p class="mod-desc">Cora and Karate: GCN vs smoothed features over zero-copy sparse CSR.</p>
+            <div class="mod-verdict"><span><b>Accuracy</b> Tie &middot; 87.17% both vs 73.96% MLP</span><span><b>Speed</b> Tie &middot; 0.56 s vs 0.65 s</span><span><b>Memory</b> GCN &middot; 251&times; smaller A_hat</span><span><b>CPU</b> wins at 34 nodes; the GPU pays at scale</span></div>
             <div class="mod-chapters">
               <a class="ch-link" href="../../chapters/09_graph_classical_ml.html">
                 <span class="ch-tag">Classical &amp; PDE</span>
@@ -271,10 +261,8 @@
             <span class="mod-chev" aria-hidden="true">&#9662;</span>
           </summary>
           <div class="mod-body">
-            <p class="mod-desc">Break Bag-of-Words, build classical N-Gram language models, then train a decoder-only Mini-Llama (<code>RoPE</code>, <code>SwiGLU</code>, <code>KVCache</code>) in VRAM.</p>
+            <p class="mod-desc">BBC News: Markov n-grams vs a decoder-only Mini-Llama.</p>
             <div class="mod-verdict"><span><b>Accuracy</b> Transformer &middot; 5.14 vs 7.67 PPL</span><span><b>Speed</b> N-grams &middot; 1.62 s vs 160.9 s</span></div>
-            <p class="mod-takeaway">Attention buys better text for about 100&times; the training time; the Markov model is the cheap baseline.</p>
-            <p class="mod-gpu"><span class="mod-gpu-tag">GPU fit</span> strong &mdash; attention is a stack of large matrix multiplies.</p>
             <div class="mod-chapters">
               <a class="ch-link" href="../../chapters/13_sequence_ngrams_classical_ml.html">
                 <span class="ch-tag">Classical Sequence</span>
