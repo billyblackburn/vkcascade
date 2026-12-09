@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 420" width="960" height="420">
+  <defs>
+    <g id="swirl">
+      <path d="M 255 108 C 385 -15, 700 25, 615 222 C 660 50, 390 12, 255 108 Z" fill="#15A7E8"/>
+      <path d="M 290 118 C 395 25, 645 60, 585 210 C 615 80, 395 45, 290 118 Z" fill="#3B86E8"/>
+      <path d="M 325 126 C 405 60, 600 88, 562 198 C 576 105, 405 78, 325 126 Z" fill="#15A7E8"/>
+    </g>
+  </defs>
+  <g transform="translate(40 127) scale(0.45)">
+    <use href="#swirl"/>
+    <use href="#swirl" transform="rotate(180 400 185)"/>
+  </g>
+  <text x="418" y="282" fill="#BDEBFF" font-family="'Plus Jakarta Sans', sans-serif" font-weight="800"
+        font-size="150" letter-spacing="-4">vkops</text>
+</svg>

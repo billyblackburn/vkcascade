@@ -1,5 +1,8 @@
 <p align="center">
-  <img src="docs/assets/vkops-logo.png" alt="vkops" width="380" />
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/vkops-logo.png">
+    <img src="docs/assets/vkops-logo-light.png" alt="vkops" width="380" />
+  </picture>
 </p>
 
 # vkops

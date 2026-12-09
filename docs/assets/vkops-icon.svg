@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <g id="icon-swirl">
+      <path d="M 255 108 C 385 -15, 700 25, 615 222 C 660 50, 390 12, 255 108 Z" fill="#EAF8FF"/>
+      <path d="M 290 118 C 395 25, 645 60, 585 210 C 615 80, 395 45, 290 118 Z" fill="#7FD8FF"/>
+      <path d="M 325 126 C 405 60, 600 88, 562 198 C 576 105, 405 78, 325 126 Z" fill="#EAF8FF"/>
+    </g>
+  </defs>
+  <rect width="512" height="512" rx="108" fill="#0076BA"/>
+  <g transform="translate(256 256) rotate(-35) scale(0.62) translate(-400 -185)">
+    <use href="#icon-swirl"/>
+    <use href="#icon-swirl" transform="rotate(180 400 185)"/>
+  </g>
+</svg>
