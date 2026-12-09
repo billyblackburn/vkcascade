@@ -1,6 +1,6 @@
 # `vkcascade` Interactive Notebooks
 
-Every folder below mirrors the **[Online Notebooks](https://billyblackburn.github.io/vkcascade/)** chapter-for-chapter — 100% pure Vulkan GPU, zero NumPy, zero CUDA/ROCm.
+Every folder below mirrors the **[Online Notebooks](https://billyblackburn.github.io/vkops/)** chapter-for-chapter — 100% pure Vulkan GPU, zero NumPy, zero CUDA/ROCm.
 
 ## Part 0 · ML Foundations (`00_foundations/`)
 | Notebook | Topic |

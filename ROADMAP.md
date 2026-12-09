@@ -1,6 +1,6 @@
 # `vkCascade` & Khronos Vulkan GPU Toolkit Roadmap
 
-This roadmap tracks what is complete and where to build next across both the **interactive follow-along notebooks** ([billyblackburn.github.io/vkcascade](https://billyblackburn.github.io/vkcascade/)) and the bundled **Khronos Vulkan GPU computing toolkit** (**20 Python packages · SPIR-V via GLSL & Slang**).
+This roadmap tracks what is complete and where to build next across both the **interactive follow-along notebooks** ([billyblackburn.github.io/vkops](https://billyblackburn.github.io/vkops/)) and the bundled **Khronos Vulkan GPU computing toolkit** (**20 Python packages · SPIR-V via GLSL & Slang**).
 
 The project is organized into three pillars covering the full spectrum of GPU-accelerated computing:
 1. **GPU Systems & Custom Kernels** — Vulkan runtime, VRAM management, parallel math/algorithms primitives, and `@vnp.kernel` (Python → GLSL or Slang → SPIR-V).

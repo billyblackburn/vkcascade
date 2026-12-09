@@ -7,9 +7,9 @@
 **Open-source GPU computing in Python via Khronos Vulkan, SPIR-V, GLSL & Slang.**  
 Hands-on GPU computing on the hardware you already own—from a Steam Deck or laptop iGPU to desktop AMD, Intel, NVIDIA, and Apple Silicon (via MoltenVK).
 
-[![CI](https://github.com/billyblackburn/vkcascade/actions/workflows/ci.yml/badge.svg)](https://github.com/billyblackburn/vkcascade/actions/workflows/ci.yml)
+[![CI](https://github.com/billyblackburn/vkops/actions/workflows/ci.yml/badge.svg)](https://github.com/billyblackburn/vkops/actions/workflows/ci.yml)
 &nbsp;
-**[Read the Docs →](https://billyblackburn.github.io/vkcascade/)**
+**[Read the Docs →](https://billyblackburn.github.io/vkops/)**
 
 > **Work in Progress:** `vkCascade` is actively under construction. APIs are still shifting, packages are still being added and refined, and nothing should be treated as frozen yet.
 
@@ -21,7 +21,7 @@ Hands-on GPU computing on the hardware you already own—from a Steam Deck or la
 pip install --pre "vkcascade[all]"
 ```
 
-[Other install options (`uv`, `conda`/`micromamba`, `pixi`, Linux Vulkan deps, Google Colab) →](https://billyblackburn.github.io/vkcascade/guides/getting-started/#install)
+[Other install options (`uv`, `conda`/`micromamba`, `pixi`, Linux Vulkan deps, Google Colab) →](https://billyblackburn.github.io/vkops/guides/getting-started/#install)
 
 ---
 
@@ -31,7 +31,7 @@ GPU computing in Python usually pushes you to one of two extremes. On one side a
 
 `vkCascade` sits in the middle. It pairs a small, plain-C Vulkan runtime with a growing set of Python packages and GLSL/Slang shaders that all share the same zero-copy GPU buffers. Every layer is meant to be readable—you can use the high-level APIs directly, or open the code and follow a computation all the way down to the compiled SPIR-V.
 
-→ [Read the Zero-Template Architecture overview in the docs](https://billyblackburn.github.io/vkcascade/guides/getting-started/#architecture)
+→ [Read the Zero-Template Architecture overview in the docs](https://billyblackburn.github.io/vkops/guides/getting-started/#architecture)
 
 ---
 
@@ -39,19 +39,19 @@ GPU computing in Python usually pushes you to one of two extremes. On one side a
 
 `vkCascade` is actively under construction—APIs are still shifting, packages are still being added and refined, and we are nowhere near finished.
 
-Just as importantly: I am not an expert in every algorithm, architecture, or scientific field covered in these docs. Nobody is a master of Vulkan internals, deep learning, astrophysics, genomics, and quantum simulation all at once. I'm building `vkCascade` to teach myself how these systems actually work from the ground up, writing the code and the documentation as I learn. If you spot a mistake, a naive implementation, or a better way to explain a domain you know well, [issues](https://github.com/billyblackburn/vkcascade/issues) and [pull requests](https://github.com/billyblackburn/vkcascade/pulls) are genuinely welcome.
+Just as importantly: I am not an expert in every algorithm, architecture, or scientific field covered in these docs. Nobody is a master of Vulkan internals, deep learning, astrophysics, genomics, and quantum simulation all at once. I'm building `vkCascade` to teach myself how these systems actually work from the ground up, writing the code and the documentation as I learn. If you spot a mistake, a naive implementation, or a better way to explain a domain you know well, [issues](https://github.com/billyblackburn/vkops/issues) and [pull requests](https://github.com/billyblackburn/vkops/pulls) are genuinely welcome.
 
 ---
 
 ## Documentation
 
-Browse the full documentation at **[https://billyblackburn.github.io/vkcascade/](https://billyblackburn.github.io/vkcascade/)**:
+Browse the full documentation at **[https://billyblackburn.github.io/vkops/](https://billyblackburn.github.io/vkops/)**:
 
-- **[Getting Started & Foundations](https://billyblackburn.github.io/vkcascade/guides/getting-started/)** — Installation (`pip`, `uv`, `micromamba`/`conda`, `pixi`, Google Colab), Zero-Template Architecture, and building up from a single neuron to neural networks.
-- **[GPU Systems & Kernels](https://billyblackburn.github.io/vkcascade/guides/kernels/)** — Writing Python GPU kernels (`@vnp.kernel`), SPIR-V inspection and interop (`vnp.spirv`), VRAM profiling, and hardware benchmarks.
-- **[Machine Learning & Deep Learning](https://billyblackburn.github.io/vkcascade/guides/ml/)** — Worked examples comparing classical baselines against neural models on the same hardware.
-- **[Scientific Computing](https://billyblackburn.github.io/vkcascade/guides/science/)** — Applying the same GPU toolkit to geospatial data, time series, 3D point clouds, genomics, and quantum circuits.
-- **[API Reference](https://billyblackburn.github.io/vkcascade/reference.html)** & **[Glossary](https://billyblackburn.github.io/vkcascade/glossary.html)** — Searchable package docs and plain-English definitions for GPU, ML, and Vulkan terms (see also [`ROADMAP.md`](ROADMAP.md)).
+- **[Getting Started & Foundations](https://billyblackburn.github.io/vkops/guides/getting-started/)** — Installation (`pip`, `uv`, `micromamba`/`conda`, `pixi`, Google Colab), Zero-Template Architecture, and building up from a single neuron to neural networks.
+- **[GPU Systems & Kernels](https://billyblackburn.github.io/vkops/guides/kernels/)** — Writing Python GPU kernels (`@vnp.kernel`), SPIR-V inspection and interop (`vnp.spirv`), VRAM profiling, and hardware benchmarks.
+- **[Machine Learning & Deep Learning](https://billyblackburn.github.io/vkops/guides/ml/)** — Worked examples comparing classical baselines against neural models on the same hardware.
+- **[Scientific Computing](https://billyblackburn.github.io/vkops/guides/science/)** — Applying the same GPU toolkit to geospatial data, time series, 3D point clouds, genomics, and quantum circuits.
+- **[API Reference](https://billyblackburn.github.io/vkops/reference.html)** & **[Glossary](https://billyblackburn.github.io/vkops/glossary.html)** — Searchable package docs and plain-English definitions for GPU, ML, and Vulkan terms (see also [`ROADMAP.md`](ROADMAP.md)).
 
 ---
 

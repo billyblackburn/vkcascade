@@ -1762,7 +1762,7 @@ index_html = f"""<!DOCTYPE html>
 
     <div class="note">
       <strong>Want to run the notebooks interactively on your own GPU?</strong><br>
-      Clone <a href="https://github.com/billyblackburn/vkcascade">github.com/billyblackburn/vkcascade</a> and run
+      Clone <a href="https://github.com/billyblackburn/vkops">github.com/billyblackburn/vkops</a> and run
       <code>pixi run setup &amp;&amp; pixi run build &amp;&amp; pixi run lab</code>.
       Parts II&ndash;VI (Vulkan GPU Puzzles, GPU DataFrames, UMAP/Manifold Learning, Classical ML at scale, and Mini-Llama) are all included in the repo!
     </div>

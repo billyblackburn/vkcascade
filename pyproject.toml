@@ -39,11 +39,11 @@ viz = ["pillow>=10.0", "requests>=2.31", "ipywidgets>=8.0", "anywidget>=0.9"]
 all = ["pyarrow>=15.0", "pillow>=10.0", "requests>=2.31", "ipywidgets>=8.0", "anywidget>=0.9"]
 
 [project.urls]
-Homepage = "https://github.com/billyblackburn/vkcascade"
-Documentation = "https://billyblackburn.github.io/vkcascade/"
-Repository = "https://github.com/billyblackburn/vkcascade"
-Issues = "https://github.com/billyblackburn/vkcascade/issues"
-Changelog = "https://github.com/billyblackburn/vkcascade/releases"
+Homepage = "https://github.com/billyblackburn/vkops"
+Documentation = "https://billyblackburn.github.io/vkops/"
+Repository = "https://github.com/billyblackburn/vkops"
+Issues = "https://github.com/billyblackburn/vkops/issues"
+Changelog = "https://github.com/billyblackburn/vkops/releases"
 
 [tool.scikit-build]
 cmake.version = ">=3.26"
