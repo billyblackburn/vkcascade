@@ -34,6 +34,7 @@ Follow one dispatch from Python source to `vkCmdDispatch` — the AST, GLSL, pus
 - [`differentiable_kernels.ipynb`](00_systems/differentiable_kernels.ipynb) — reverse-mode autodiff through Slang, checked against finite differences, then a trained model.
 - [`zero_copy_pipeline.ipynb`](00_systems/zero_copy_pipeline.ipynb) — Parquet → dataframes → sparse → graph with zero host transfers, proven with counters and pointer identity.
 - [`pipeline_stats.ipynb`](00_systems/pipeline_stats.ipynb) — registers, spills, LDS and occupancy for a compiled kernel, read back from the driver.
+- [`autotuning.ipynb`](00_systems/autotuning.ipynb) — workgroup and subgroup sizes measured per device, checked for correctness, cached.
 
 ## Bonus Labs (`bonus_labs/`)
 - **[`bonus_labs/vram_profiling_and_oom.ipynb`](bonus_labs/vram_profiling_and_oom.ipynb)** — Featured Bonus Chapter: Vulkan VRAM profiling (`memory_info`, `profile_memory`, `memory_summary`, `empty_cache`), 2.0 GB staircase, & triggering/catching a real Vulkan `ErrorOutOfDeviceMemory`!

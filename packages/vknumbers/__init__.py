@@ -305,6 +305,8 @@ from .kernel import (
     subgroup_shuffle_xor,
     subgroup_size,
 )
+
+from .autotune import AutotuneResult, autotune, clear_autotune_cache
 from .slang import (
     SlangKernel,
     compile_slang_to_spirv,
