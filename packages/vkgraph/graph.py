@@ -27,7 +27,7 @@ from vksparse._kernels import (
     non_equal_flags_i32 as _non_equal_flags_i32,
 )
 
-from ._kernels import _dispatch_shader, _groups, scatter_iota_i32
+from ._kernels import _dispatch_shader, _groups, pagerank_step, scatter_iota_i32, zero_scalar
 
 
 class _GraphSummary(str):
@@ -542,8 +542,21 @@ class Graph:
         return list(dict.fromkeys(cols.tolist()))
 
     # ---------------- GraphBLAS Semiring Analytics ----------------
-    def pagerank(self, *, damping: float = 0.85, max_iter: int = 100, tol: float = 1e-6) -> vnp.ndarray:
-        """Compute PageRank scores via pure ``vksparse`` ``(*, +)`` subgroup SpMV power iteration."""
+    def pagerank(
+        self,
+        *,
+        damping: float = 0.85,
+        max_iter: int = 100,
+        tol: float = 1e-6,
+        check_every: int = 10,
+    ) -> vnp.ndarray:
+        """Compute PageRank scores via ``(*, +)`` power iteration on the GPU.
+
+        On graphs without dangling nodes one fused kernel performs the SpMV,
+        damping, base term and |delta| reduction per iteration. Convergence is
+        checked every ``check_every`` iterations to keep the loop on the device;
+        the reported delta is the total change across that window.
+        """
         n = self.num_nodes
         if n == 0:
             return vnp.zeros((0,), dtype=np.float32)
@@ -552,23 +565,43 @@ class Graph:
         out_deg = self.csr.sum(axis=1)
         inv_out = vnp.where(out_deg > 0.0, 1.0 / vnp.maximum(out_deg, 1e-12), 0.0).contiguous()
         has_dangling = bool(float(vnp.min(out_deg).item()) <= 0.0)
-        dangling_mask = vnp.where(out_deg <= 0.0, 1.0, 0.0).contiguous() if has_dangling else None
 
-        r = _fill_f32(n, 1.0 / n)
         d_f = float(damping)
         base_tp = float((1.0 - damping) / n)
 
+        if not has_dangling:
+            r = _fill_f32(n, 1.0 / n)
+            out = ndarray._empty_uninit((n,), np.float32)
+            diff = vnp.zeros(1, dtype=np.float32)
+            groups = (n + 63) // 64
+            every = max(1, int(check_every))
+            remaining = int(max_iter)
+            while remaining > 0:
+                steps = min(every, remaining)
+                for _ in range(steps):
+                    zero_scalar[1](diff)
+                    pagerank_step[groups](
+                        A_in.rowptr, A_in.col, A_in.val, r, inv_out, out,
+                        diff, n, np.float32(d_f), np.float32(base_tp),
+                    )
+                    r, out = out, r
+                remaining -= steps
+                if float(diff.item()) < tol:
+                    break
+            return r
+
+        # Graphs with dangling nodes keep the reference path: their mass term
+        # needs a second device reduction before the update.
+        dangling_mask = vnp.where(out_deg <= 0.0, 1.0, 0.0).contiguous()
+        r = _fill_f32(n, 1.0 / n)
         for _ in range(int(max_iter)):
             scaled = (r * inv_out).contiguous()
             prop = A_in._spmv(scaled) * np.float32(d_f)
-            if has_dangling and dangling_mask is not None:
-                d_mass = float(vnp.sum(r * dangling_mask).item()) * d_f / n
-                r_next = prop + (base_tp + d_mass)
-            else:
-                r_next = prop + base_tp
-            diff = float(vnp.sum(vnp.abs(r_next - r)).item())
+            d_mass = float(vnp.sum(r * dangling_mask).item()) * d_f / n
+            r_next = prop + (base_tp + d_mass)
+            delta = float(vnp.sum(vnp.abs(r_next - r)).item())
             r = r_next
-            if diff < tol:
+            if delta < tol:
                 break
         return r
 

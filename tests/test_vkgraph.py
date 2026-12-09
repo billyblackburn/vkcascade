@@ -282,3 +282,19 @@ def test_sparse_gcn_vktensors_training_step():
         losses.append(loss.item())
 
     assert losses[-1] < losses[0]
+
+
+def test_fused_pagerank_matches_cpu_without_dangling():
+    n = 100  # deliberately not a multiple of the workgroup size
+    edges = [(i, (i + 1) % n) for i in range(n)] + [(i, (i * 7 + 3) % n) for i in range(n)]
+    g = vkgraph.Graph(n, edges, directed=True)
+
+    pr = g.pagerank(damping=0.85, max_iter=30, tol=0.0).to_numpy()
+    ref = _cpu_pagerank(n, edges, directed=True, damping=0.85, max_iter=30)
+
+    np.testing.assert_allclose(pr, ref, atol=1e-5, rtol=1e-5)
+    assert abs(float(pr.sum()) - 1.0) < 1e-4
+
+    # The convergence-check window must not change the result.
+    pr_window = g.pagerank(damping=0.85, max_iter=30, tol=0.0, check_every=1).to_numpy()
+    np.testing.assert_allclose(pr, pr_window, atol=1e-6, rtol=1e-6)

@@ -5,6 +5,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Dict
 
+from vknumbers import atomic_add, global_id_x, kernel, subgroup_add, subgroup_lane_id
 from vknumbers._backend import dispatch_spv_gpu
 from vknumbers.cub import _WG, _grid
 from vknumbers.kernel import _compile_glsl_to_spirv
@@ -68,3 +69,43 @@ def scatter_iota_i32(keys: ndarray, out_len: int) -> ndarray:
             _groups(keys.size),
         )
     return inv
+
+
+@kernel(local_size=64)
+def pagerank_step(
+    rowptr: "i32",
+    col: "i32",
+    val: "f32",
+    r: "f32",
+    inv_out: "f32",
+    out: "f32",
+    diff: "f32",
+    n: int,
+    damping: float,
+    base: float,
+):
+    """One power iteration: SpMV, damping, base term and |delta| reduction."""
+    i = global_id_x()
+    v = 0.0
+    dv = 0.0
+    if i < n:
+        s = 0.0
+        k = rowptr[i]
+        end = rowptr[i + 1]
+        while k < end:
+            j = col[k]
+            s = s + val[k] * r[j] * inv_out[j]
+            k = k + 1
+        v = damping * s + base
+        out[i] = v
+        dv = abs(v - r[i])
+    # Uniform subgroup op: inactive lanes contribute zero instead of diverging.
+    total = subgroup_add(dv)
+    if subgroup_lane_id() == 0:
+        atomic_add(diff[0], total)
+
+
+@kernel(local_size=64)
+def zero_scalar(x: "f32"):
+    if global_id_x() == 0:
+        x[0] = 0.0
