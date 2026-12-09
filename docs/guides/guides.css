@@ -735,6 +735,30 @@ details.mod-card[open] > summary .mod-chev { transform: rotate(180deg); }
   font-variant-numeric: tabular-nums;
   margin-bottom: 3px;
 }
+.fit-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+  margin-top: 6px;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--vk-muted);
+}
+.fit-badge {
+  padding: 1px 7px;
+  border-radius: 999px;
+  border: 1px solid currentColor;
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  text-decoration: none;
+}
+.fit-badge:hover { background: color-mix(in srgb, currentColor 12%, transparent); }
+.fit-gpu { color: #34d399; }
+.fit-mixed { color: #fbbf24; }
+.fit-cpu { color: #38bdf8; }
 .mod-card h3 {
   margin: 0;
   font-size: 18.5px;
