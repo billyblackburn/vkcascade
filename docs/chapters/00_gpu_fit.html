@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 
-<html lang="en" data-theme="vivid" data-domain="tabular">
+<html lang="en">
 <head><meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
-<title>Systems &middot; When the GPU Wins (and When It Doesn't) &mdash; vkops</title><script src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.1.10/require.min.js"></script>
+<title>gpu_fit</title><script src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.1.10/require.min.js"></script>
 <style type="text/css">
     pre { line-height: 125%; }
 td.linenos .normal { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
@@ -7793,361 +7793,8 @@ a.anchor-link {
     white-space: normal;
   }
 </style>
-<!-- End of mermaid configuration -->
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<style>
-  :root {
-    --vk-font-scale: 1;
-    --jp-ui-font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
-    --jp-content-font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
-    --jp-code-font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace !important;
-    --jp-content-font-size1: calc(clamp(15.5px, 0.35vw + 14.5px, 16.8px) * var(--vk-font-scale, 1)) !important;
-    --jp-code-font-size: calc(14px * var(--vk-font-scale, 1)) !important;
-    --jp-layout-color0: #0d0f12 !important;
-    --jp-layout-color1: #14171c !important;
-    --jp-layout-color2: #1c2028 !important;
-    --jp-border-color1: #262b33 !important;
-    --jp-border-color2: #22272f !important;
-    --jp-ui-font-color1: #e6ebf2 !important;
-    --jp-content-font-color1: #e6ebf2 !important;
-    --jp-cell-editor-background: #14171c !important;
-    --jp-cell-editor-border-color: #262b33 !important;
-    --jp-mirror-editor-keyword-color: #7dcfff !important;
-    --jp-mirror-editor-atom-color: #e0af68 !important;
-    --jp-mirror-editor-number-color: #e0af68 !important;
-    --jp-mirror-editor-def-color: #8ab4f8 !important;
-    --jp-mirror-editor-variable-color: #e6ebf2 !important;
-    --jp-mirror-editor-variable-2-color: #8ab4f8 !important;
-    --jp-mirror-editor-variable-3-color: #a8db8f !important;
-    --jp-mirror-editor-punctuation-color: #9aa4b2 !important;
-    --jp-mirror-editor-property-color: #8ab4f8 !important;
-    --jp-mirror-editor-operator-color: #7dcfff !important;
-    --jp-mirror-editor-comment-color: #6e7787 !important;
-    --jp-mirror-editor-string-color: #a8db8f !important;
-    --jp-mirror-editor-string-2-color: #a8db8f !important;
-    --jp-mirror-editor-meta-color: #d2a8ff !important;
-    --jp-mirror-editor-qualifier-color: #7dcfff !important;
-    --jp-mirror-editor-builtin-color: #8ab4f8 !important;
-    --jp-mirror-editor-bracket-color: #9aa4b2 !important;
-    --jp-mirror-editor-tag-color: #7dcfff !important;
-    --jp-mirror-editor-attribute-color: #8ab4f8 !important;
-    --jp-mirror-editor-header-color: #ffffff !important;
-    --jp-mirror-editor-quote-color: #a8db8f !important;
-    --jp-mirror-editor-link-color: #8ab4f8 !important;
-    --jp-mirror-editor-error-color: #f7768e !important;
-  }
-  html, body, body.jp-Notebook {
-    background-color: #0d0f12 !important;
-    background-image: none !important;
-    color: #e2e8f0 !important;
-    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
-    text-rendering: optimizeLegibility;
-  }
-  .jp-Notebook {
-    max-width: 960px !important;
-    margin: 0 auto !important;
-    padding: 16px 24px 40px !important;
-  }
-  .jp-RenderedMarkdown {
-    color: #e2e8f0 !important;
-    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
-    font-size: calc(clamp(15.5px, 0.35vw + 14.5px, 16.8px) * var(--vk-font-scale, 1)) !important;
-    line-height: 1.72 !important;
-  }
-  .jp-RenderedMarkdown p {
-    font-size: calc(clamp(15.5px, 0.35vw + 14.5px, 16.8px) * var(--vk-font-scale, 1)) !important;
-    line-height: 1.72 !important;
-    margin-bottom: 0.85em !important;
-  }
-  .jp-RenderedMarkdown li {
-    font-size: calc(clamp(15.5px, 0.35vw + 14.5px, 16.8px) * var(--vk-font-scale, 1)) !important;
-    line-height: 1.68 !important;
-    margin-bottom: 0.4em !important;
-  }
-  .jp-RenderedMarkdown li::marker {
-    color: #8ab4f8 !important;
-  }
-  .jp-RenderedMarkdown h1 {
-    color: #f8fafc !important;
-    text-shadow: none !important;
-    border-color: #262b33 !important;
-    font-size: calc(clamp(24px, 1.4vw + 19px, 28px) * var(--vk-font-scale, 1)) !important;
-    font-weight: 700 !important;
-    letter-spacing: -0.022em;
-    line-height: 1.24 !important;
-    margin-bottom: 0.6em !important;
-  }
-  .jp-RenderedMarkdown h2 {
-    color: #f1f5f9 !important;
-    text-shadow: none !important;
-    border-bottom: 1px solid #262b33 !important;
-    padding-bottom: 0.3em !important;
-    margin-top: 1.5em !important;
-    font-size: calc(clamp(19px, 0.8vw + 16px, 22px) * var(--vk-font-scale, 1)) !important;
-    font-weight: 700 !important;
-    letter-spacing: -0.016em;
-    line-height: 1.32 !important;
-  }
-  .jp-RenderedMarkdown h3 {
-    color: #8ab4f8 !important;
-    text-shadow: none !important;
-    font-size: calc(clamp(16.5px, 0.5vw + 15px, 18.5px) * var(--vk-font-scale, 1)) !important;
-    font-weight: 600 !important;
-    letter-spacing: -0.01em;
-    margin-top: 1.2em !important;
-  }
-  .jp-RenderedImage img {
-    border-radius: 8px;
-  }
-  .jp-RenderedMarkdown strong { color: #ffffff !important; }
-  .jp-RenderedMarkdown a { color: #8ab4f8 !important; }
-  .jp-RenderedMarkdown a.vk-term {
-    color: inherit !important;
-    text-decoration: underline dotted #8ab4f8 !important;
-    text-underline-offset: 3px;
-    cursor: help;
-  }
-  .jp-RenderedMarkdown a.vk-code-term code { border-bottom: 1.5px dotted #8ab4f8 !important; }
-  .jp-RenderedMarkdown a.vk-term:hover {
-    color: #8ab4f8 !important;
-    text-shadow: none !important;
-  }
-  .jp-RenderedMarkdown code {
-    background: #1e232b !important; color: #93b4f8 !important;
-    border: 1px solid #2b323d;
-    padding: 2px 6px; border-radius: 5px;
-    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace !important;
-    font-size: 0.88em !important;
-  }
-  .jp-RenderedMarkdown blockquote {
-    border-left: 3px solid #8ab4f8 !important;
-    background: #14171c; padding: 10px 14px; border-radius: 0 8px 8px 0;
-    color: #c5cedb !important;
-    box-shadow: none;
-  }
-  .jp-RenderedMarkdown hr {
-    border: none; height: 1px;
-    background: #262b33;
-  }
-  .jp-InputArea-editor {
-    background: #14171c !important;
-    border: 1px solid #262b33 !important;
-    border-radius: 10px !important;
-    box-shadow: none;
-  }
-  .jp-OutputArea-output pre {
-    color: #cfd7e3 !important;
-    background: #111418 !important;
-    border: 1px solid #22272f;
-    border-radius: 8px; padding: 10px 12px;
-  }
-
-  /* Antigravity Dark Clean Syntax Highlighting */
-  .jp-CodeMirrorEditor, .jp-InputArea-editor, .highlight, .highlight pre { background: #14171c !important; color: #e6ebf2 !important; }
-  /* Always allow smooth horizontal scrolling for long code & output lines (phones portrait + landscape!) */
-  .jp-Cell, .jp-Cell-inputWrapper, .jp-Cell-outputWrapper, .jp-InputArea, .jp-OutputArea, .jp-OutputArea-child {
-    min-width: 0 !important;
-    max-width: 100% !important;
-  }
-  .jp-InputArea-editor, .jp-CodeMirrorEditor, .jp-InputArea-editor .highlight, .jp-OutputArea-output {
-    min-width: 0 !important;
-    max-width: 100% !important;
-    overflow-x: auto !important;
-    -webkit-overflow-scrolling: touch !important;
-  }
-  .jp-InputArea-editor pre, .highlight pre, .jp-OutputArea-output pre {
-    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace !important;
-    font-size: calc(15px * var(--vk-font-scale, 1)) !important;
-    line-height: 1.6 !important;
-    font-variant-numeric: tabular-nums;
-    white-space: pre !important;
-    word-wrap: normal !important;
-    overflow-wrap: normal !important;
-    overflow-x: auto !important;
-    -webkit-overflow-scrolling: touch !important;
-    max-width: 100% !important;
-    padding-bottom: 6px !important;
-  }
-  .jp-InputArea-editor::-webkit-scrollbar, .highlight pre::-webkit-scrollbar, .jp-OutputArea-output pre::-webkit-scrollbar {
-    height: 6px;
-  }
-  .jp-InputArea-editor::-webkit-scrollbar-thumb, .highlight pre::-webkit-scrollbar-thumb, .jp-OutputArea-output pre::-webkit-scrollbar-thumb {
-    background: #363e4b;
-    border-radius: 3px;
-  }
-  .highlight .c, .highlight .c1, .highlight .cm, .highlight .ch { color: #6e7787 !important; font-style: italic; }
-  .highlight .k, .highlight .kn, .highlight .kd, .highlight .kc, .highlight .ow { color: #7dcfff !important; font-weight: 500; }
-  .highlight .o { color: #9aa4b2 !important; }
-  .highlight .nn, .highlight .nc, .highlight .nb, .highlight .bp { color: #8ab4f8 !important; font-weight: 500; }
-  .highlight .nf, .highlight .fm, .highlight .nd { color: #8ab4f8 !important; font-weight: 500; }
-  .highlight .s, .highlight .s1, .highlight .s2, .highlight .sa, .highlight .sb, .highlight .sc, .highlight .sd, .highlight .se, .highlight .si { color: #a8db8f !important; }
-  .highlight .m, .highlight .mi, .highlight .mf, .highlight .mh, .highlight .mo { color: #e0af68 !important; }
-  .highlight .n { color: #e6ebf2 !important; }
-  .highlight .p { color: #9aa4b2 !important; }
-
-  /* Sticky Antigravity Dark top & bottom chapter navigation */
-  .vkdocs-nav {
-    position: sticky; top: 0; z-index: 1000;
-    background: #14171c;
-    color: #e6ebf2;
-    border-bottom: 1px solid #262b33;
-    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
-    padding: 10px 14px; display: flex; flex-wrap: wrap;
-    align-items: center; justify-content: space-between; gap: 8px;
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    font-size: 14px;
-  }
-  .vkdocs-nav a {
-    color: #e6ebf2; text-decoration: none; font-weight: 500;
-    padding: 5px 10px; border-radius: 6px; background: #1e232b;
-    border: 1px solid #2e3541;
-    text-shadow: none;
-  }
-  .vkdocs-nav a.gloss-btn {
-    color: #93b4f8; border-color: #2e3541;
-    text-shadow: none;
-  }
-  .vkdocs-nav a:hover { background: #262d38; border-color: #8ab4f8; color: #ffffff; }
-  .vkdocs-nav .title {
-    color: #ffffff; font-weight: 600;
-    text-shadow: none;
-  }
-  .vkdocs-footer {
-    margin: 32px 0 24px; padding: 14px;
-    border-top: 1px solid #262b33;
-    display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap;
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  }
-  .vkdocs-footer a {
-    color: #8ab4f8; text-decoration: none; font-weight: 500;
-    padding: 8px 14px; background: #14171c;
-    border: 1px solid #262b33; border-radius: 8px;
-  }
-  .vkdocs-footer a:hover { background: #1e232b; border-color: #8ab4f8; }
-
-  /* In-chapter tap-to-explain glossary drawer */
-  #vk-tip-box {
-    position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%);
-    width: min(94vw, 540px); z-index: 2000; display: none;
-    background: #14171c; color: #e6ebf2;
-    border: 1px solid #3b4351; border-radius: 12px; padding: 14px 16px;
-    box-shadow: 0 12px 36px rgba(0, 0, 0, 0.7);
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  }
-  #vk-tip-box .vk-tip-head {
-    display: flex; justify-content: space-between; align-items: baseline; gap: 10px;
-  }
-  #vk-tip-box .vk-tip-term { color: #ffffff; font-weight: 700; font-size: 18px; }
-  #vk-tip-box .vk-tip-full { color: #8ab4f8; font-weight: 600; font-size: 14px; margin: 2px 0 6px; }
-  #vk-tip-box .vk-tip-desc { color: #c5cedb; font-size: 14px; margin: 0 0 10px; line-height: 1.5; }
-  #vk-tip-box .vk-tip-actions { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-  #vk-tip-box button {
-    background: #1e232b; color: #e6ebf2; border: 1px solid #2e3541;
-    border-radius: 7px; padding: 5px 12px; font-weight: 600; cursor: pointer; font-size: 13px;
-  }
-  #vk-tip-box a { color: #8ab4f8; font-size: 13px; font-weight: 600; text-decoration: none; }
-
-  /* Collapsible Python Code Cells (Reader Mode by default — tap to inspect code!) */
-  .vkdocs-nav button.code-all-btn,
-  .vkdocs-nav button.font-btn {
-    color: #a8db8f; background: #1e232b; border: 1px solid #2e3541;
-    border-radius: 6px; padding: 5px 10px; font-weight: 600; font-size: 13.5px;
-    cursor: pointer; font-family: inherit;
-  }
-  .vkdocs-nav button.font-btn { color: #e2e8f0; padding: 5px 9px; }
-  .vkdocs-nav button.code-all-btn:hover { background: #262d38; border-color: #a8db8f; color: #ffffff; }
-  .vkdocs-nav button.font-btn:hover { background: #262d38; border-color: #8ab4f8; color: #ffffff; }
-  .vk-reader-banner {
-    max-width: 960px; margin: 14px auto 4px; padding: 12px 16px;
-    background: #14171c; border: 1px solid #262b33; border-left: 3px solid #8ab4f8;
-    border-radius: 8px; color: #b0bac9; font-size: calc(15px * var(--vk-font-scale, 1)); line-height: 1.6;
-    font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  }
-  .vk-reader-banner strong { color: #e6ebf2; }
-  .vk-reader-banner code {
-    background: #1e232b; color: #93b4f8; padding: 1px 6px; border-radius: 4px; font-size: 12.5px;
-  }
-  .vk-code-toggle {
-    display: flex; align-items: center; justify-content: space-between; gap: 10px;
-    width: 100%; margin: 4px 0 6px; padding: 7px 12px;
-    background: #14171c; color: #9aa4b2;
-    border: 1px solid #262b33; border-radius: 8px;
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    font-size: 12.5px; font-weight: 600; cursor: pointer; text-align: left;
-    transition: border-color 0.15s, background 0.15s, color 0.15s;
-  }
-  .vk-code-toggle:hover { border-color: #8ab4f8; background: #1a1f28; color: #e6ebf2; }
-  .vk-code-toggle .vk-code-tag { color: #93b4f8; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
-  .vk-code-toggle .vk-code-chev { transition: transform 0.15s; }
-  .vk-code-open .vk-code-toggle .vk-code-chev { transform: rotate(180deg); color: #8ab4f8; }
-  .vk-code-collapsed .jp-Cell-inputWrapper { display: none !important; }
-
-  /* Dark-theme HTML tables (fixes JupyterLab white zebra-striping on df.head()/df.describe()) */
-  .jp-RenderedHTMLCommon table {
-    background: #14171c !important;
-    color: #e6ebf2 !important;
-    border-collapse: collapse !important;
-    border: 1px solid #262b33 !important;
-    border-radius: 6px;
-    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace !important;
-    font-size: calc(14.5px * var(--vk-font-scale, 1)) !important;
-    line-height: 1.5 !important;
-    font-variant-numeric: tabular-nums;
-  }
-  .jp-RenderedHTMLCommon thead tr,
-  .jp-RenderedHTMLCommon thead th {
-    background: #1a1f28 !important;
-    color: #ffffff !important;
-    border-bottom: 2px solid #8ab4f8 !important;
-    padding: 8px 12px !important;
-  }
-  .jp-RenderedHTMLCommon tbody tr:nth-child(odd) {
-    background: #14171c !important;
-    color: #e6ebf2 !important;
-  }
-  .jp-RenderedHTMLCommon tbody tr:nth-child(even) {
-    background: #1b2029 !important;
-    color: #e6ebf2 !important;
-  }
-  .jp-RenderedHTMLCommon tbody tr:hover {
-    background: #232a36 !important;
-  }
-  .jp-RenderedHTMLCommon th,
-  .jp-RenderedHTMLCommon td {
-    color: #e6ebf2 !important;
-    border-color: #262b33 !important;
-    padding: 7px 12px !important;
-  }
-
-  @media (max-width: 768px) {
-    body.jp-Notebook { padding: 0 !important; margin: 0 !important; }
-    .jp-Notebook { padding: 10px !important; }
-    .jp-Cell { padding: 4px 2px !important; }
-    .jp-InputPrompt, .jp-OutputPrompt { display: none !important; }
-    .jp-RenderedImage img, .jp-Notebook img { max-width: 100% !important; height: auto !important; }
-    pre, code { font-size: calc(14px * var(--vk-font-scale, 1)) !important; }
-    .jp-CodeMirrorEditor, .jp-OutputArea-output pre { overflow-x: auto !important; }
-    table { display: block; overflow-x: auto; max-width: 100%; }
-  }
-</style>
-
-<!-- vkdocs-shared-start -->
-  <link rel="icon" type="image/png" href="../assets/favicon.png">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..600&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../docs.css">
-  <script src="../docs.js"></script>
-<!-- vkdocs-shared-end -->
-</head>
+<!-- End of mermaid configuration --></head>
 <body class="jp-Notebook" data-jp-theme-light="true" data-jp-theme-name="JupyterLab Light">
-<div class="vkdocs-nav"><span style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;"><a href="../index.html" class="vk-nav-brand" style="background:none !important;border:none !important;padding:0 4px 0 0 !important;display:inline-flex !important;align-items:center !important;" title="vkops Home"><img src="../assets/vkops-icon.png" alt="vkops" height="38" style="height:38px !important;width:auto !important;max-width:96px !important;display:block !important;"></a><a href="../index.html">&larr; Home</a><a class="gloss-btn" href="../glossary.html">Glossary</a><a class="gloss-btn" href="../reference.html">API Docs</a><button type="button" class="code-all-btn" id="vk-toggle-all-code">Show All Code</button><button type="button" class="font-btn" id="vk-font-dec" title="Decrease font size">A&minus;</button><button type="button" class="font-btn" id="vk-font-inc" title="Increase font size">A+</button></span><span class="title">Systems &middot; When the GPU Wins (and When It Doesn't)</span><span style="display:flex;gap:6px;"><a href="00_autotuning.html">&larr; Prev</a><a href="00_differentiable_kernels.html">Next &rarr;</a></span></div><div class="vk-reader-banner"><strong>Reader Mode:</strong> Modern coding assistants can write and run this code for you &mdash; so Python cells start collapsed to keep each page easy to read. Tap any <code>&lt;/&gt; Show Code</code> bar (or <strong>Show All Code</strong> above) whenever you want to peek under the hood and see how it works.</div>
-
 <main>
 <div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=ce9462f3">
 <div class="jp-Cell-inputWrapper" tabindex="0">
@@ -8155,16 +7802,16 @@ a.anchor-link {
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h1 id="When-the-GPU-Wins-(and-When-It-Doesn't)">When the GPU Wins (and When It Doesn't)<a class="anchor-link" href="#When-the-GPU-Wins-(and-When-It-Doesn't)">¶</a></h1><p>The pitch is simple: GPUs are fast. The reality is conditional. A <a class="vk-term" href="../glossary.html#term-gpu" title="Graphics Processing Unit: A chip with thousands of tiny parallel cores originally built for 3D graphics, now ideal for doing millions of matrix and math operations at once." data-term="GPU" data-full="Graphics Processing Unit" data-desc="A chip with thousands of tiny parallel cores originally built for 3D graphics, now ideal for doing millions of matrix and math operations at once.">GPU</a> is a throughput device with fixed costs, and those costs dominate exactly the workloads most people have.</p>
-<p>This chapter measures the four things that decide the outcome, on this machine, with the toolkit you are already using:</p>
+<h1 id="When-the-GPU-Wins-(and-When-It-Doesn't)">When the GPU Wins (and When It Doesn't)<a class="anchor-link" href="#When-the-GPU-Wins-(and-When-It-Doesn't)">¶</a></h1><p>The pitch is simple: GPUs are fast. The reality is conditional. A GPU is a throughput device with fixed costs, and those costs dominate exactly the workloads most people have.</p>
+<p>This chapter measures the four things that decide the outcome, on this machine, with the toolkit you are already using. This machine is a UMA APU (Vangogh), which softens the transfer numbers; on a discrete GPU, add PCIe.</p>
 <ol>
 <li><strong>Launch cost</strong> — every dispatch has a floor.</li>
 <li><strong>Width</strong> — small arrays leave most of the machine idle.</li>
 <li><strong>Shape</strong> — matmuls scale; branchy, sequential work does not.</li>
 <li><strong>Data movement</strong> — if the data starts in RAM, the bus can eat the win.</li>
 </ol>
-<p>Numbers below are medians from this run. They are a reality check, not a leaderboard: the CPU baselines are NumPy, not tuned C++/MKL, and the <a class="vk-term" href="../glossary.html#term-gpu" title="Graphics Processing Unit: A chip with thousands of tiny parallel cores originally built for 3D graphics, now ideal for doing millions of matrix and math operations at once." data-term="GPU" data-full="Graphics Processing Unit" data-desc="A chip with thousands of tiny parallel cores originally built for 3D graphics, now ideal for doing millions of matrix and math operations at once.">GPU</a> code is a readable teaching implementation.</p>
-<p>For the "is a <a class="vk-term" href="../glossary.html#term-gpu" title="Graphics Processing Unit: A chip with thousands of tiny parallel cores originally built for 3D graphics, now ideal for doing millions of matrix and math operations at once." data-term="GPU" data-full="Graphics Processing Unit" data-desc="A chip with thousands of tiny parallel cores originally built for 3D graphics, now ideal for doing millions of matrix and math operations at once.">GPU</a> even worth it?" question in AI: training a frontier model is a <a class="vk-term" href="../glossary.html#term-gpu" title="Graphics Processing Unit: A chip with thousands of tiny parallel cores originally built for 3D graphics, now ideal for doing millions of matrix and math operations at once." data-term="GPU" data-full="Graphics Processing Unit" data-desc="A chip with thousands of tiny parallel cores originally built for 3D graphics, now ideal for doing millions of matrix and math operations at once.">GPU</a> problem. Almost everything else — cleaning a table, fitting a gradient-boosted tree, joining two files — is not.</p>
+<p>Numbers below are medians from this run. They are a reality check, not a leaderboard: the CPU baselines are NumPy, not tuned C++/MKL, and the GPU code is a readable teaching implementation.</p>
+<p>For the "is a GPU even worth it?" question in AI: training a frontier model is a GPU problem. Almost everything else — cleaning a table, fitting a gradient-boosted tree, joining two files — is not.</p>
 </div>
 </div>
 </div>
@@ -8276,7 +7923,7 @@ a.anchor-link {
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>A thousand "operations" that compute nothing cost more than a second of wall time once you wait on each one. That is the hole every small <a class="vk-term" href="../glossary.html#term-gpu" title="Graphics Processing Unit: A chip with thousands of tiny parallel cores originally built for 3D graphics, now ideal for doing millions of matrix and math operations at once." data-term="GPU" data-full="Graphics Processing Unit" data-desc="A chip with thousands of tiny parallel cores originally built for 3D graphics, now ideal for doing millions of matrix and math operations at once.">GPU</a> workload starts in. Batching helps (one submit for many dispatches), but it does not make the work wider.</p>
+<p>A thousand "operations" that compute nothing cost more than a second of wall time once you wait on each one. That is the hole every small GPU workload starts in. Batching helps (one submit for many dispatches), but it does not make the work wider.</p>
 </div>
 </div>
 </div>
@@ -8287,7 +7934,7 @@ a.anchor-link {
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h2 id="2.-Width:-small-arrays-leave-the-machine-idle">2. Width: small arrays leave the machine idle<a class="anchor-link" href="#2.-Width:-small-arrays-leave-the-machine-idle">¶</a></h2><p>Elementwise work is the most <a class="vk-term" href="../glossary.html#term-gpu" title="Graphics Processing Unit: A chip with thousands of tiny parallel cores originally built for 3D graphics, now ideal for doing millions of matrix and math operations at once." data-term="GPU" data-full="Graphics Processing Unit" data-desc="A chip with thousands of tiny parallel cores originally built for 3D graphics, now ideal for doing millions of matrix and math operations at once.">GPU</a>-friendly shape there is — and it still loses below a certain size. The same expression, <code>2x + 1</code>, on both devices:</p>
+<h2 id="2.-Width:-small-arrays-leave-the-machine-idle">2. Width: small arrays leave the machine idle<a class="anchor-link" href="#2.-Width:-small-arrays-leave-the-machine-idle">¶</a></h2><p>Elementwise work is the most GPU-friendly shape there is — and it still loses below a certain size. The same expression, <code>2x + 1</code>, on both devices:</p>
 </div>
 </div>
 </div>
@@ -8344,8 +7991,8 @@ a.anchor-link {
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>At a thousand elements the <a class="vk-term" href="../glossary.html#term-gpu" title="Graphics Processing Unit: A chip with thousands of tiny parallel cores originally built for 3D graphics, now ideal for doing millions of matrix and math operations at once." data-term="GPU" data-full="Graphics Processing Unit" data-desc="A chip with thousands of tiny parallel cores originally built for 3D graphics, now ideal for doing millions of matrix and math operations at once.">GPU</a> is tens of times slower. The crossover here is around a million. Below it, launch cost and idle lanes dominate; above it, bandwidth does, and the <a class="vk-term" href="../glossary.html#term-gpu" title="Graphics Processing Unit: A chip with thousands of tiny parallel cores originally built for 3D graphics, now ideal for doing millions of matrix and math operations at once." data-term="GPU" data-full="Graphics Processing Unit" data-desc="A chip with thousands of tiny parallel cores originally built for 3D graphics, now ideal for doing millions of matrix and math operations at once.">GPU</a>'s parallel memory system wins.</p>
-<h2 id="3.-Shape:-the-same-story-with-matmuls">3. Shape: the same story with matmuls<a class="anchor-link" href="#3.-Shape:-the-same-story-with-matmuls">¶</a></h2><p>Matrix multiplication is the canonical <a class="vk-term" href="../glossary.html#term-gpu" title="Graphics Processing Unit: A chip with thousands of tiny parallel cores originally built for 3D graphics, now ideal for doing millions of matrix and math operations at once." data-term="GPU" data-full="Graphics Processing Unit" data-desc="A chip with thousands of tiny parallel cores originally built for 3D graphics, now ideal for doing millions of matrix and math operations at once.">GPU</a> win — but only once the matrices are big enough to give the machine something to chew on. At 128×128 the kernel is still mostly overhead.</p>
+<p>At a thousand elements the GPU is tens of times slower. The crossover here is around a million. Below it, launch cost and idle lanes dominate; above it, bandwidth does, and the GPU's parallel memory system wins.</p>
+<h2 id="3.-Shape:-the-same-story-with-matmuls">3. Shape: the same story with matmuls<a class="anchor-link" href="#3.-Shape:-the-same-story-with-matmuls">¶</a></h2><p>Matrix multiplication is the canonical GPU win — but only once the matrices are big enough to give the machine something to chew on. At 128×128 the kernel is still mostly overhead.</p>
 </div>
 </div>
 </div>
@@ -8409,8 +8056,9 @@ a.anchor-link {
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>Dense matmuls cross over early, because every element does the same work and the CPU's BLAS is already excellent. What does <em>not</em> cross over this way is the other half of the workload: tree growth, <a class="vk-term" href="../glossary.html#term-bfs" title="Breadth-First Search: Explores a graph layer-by-layer (1-hop, then 2-hop, ...) to find the shortest path between two nodes or retrieve k-hop neighborhoods for GraphRAG." data-term="BFS" data-full="Breadth-First Search" data-desc="Explores a graph layer-by-layer (1-hop, then 2-hop, ...) to find the shortest path between two nodes or retrieve k-hop neighborhoods for GraphRAG.">BFS</a> frontiers, <a class="vk-term" href="../glossary.html#term-smith-waterman" title="Local DNA Sequence Alignment (vkbio.smith_waterman): Dynamic programming algorithm that finds the highest-scoring matching region between two DNA sequences while allowing substitutions and gaps — the core kernel of NVIDIA Clara Parabricks." data-term="Smith-Waterman" data-full="Local DNA Sequence Alignment (vkbio.smith_waterman)" data-desc="Dynamic programming algorithm that finds the highest-scoring matching region between two DNA sequences while allowing substitutions and gaps — the core kernel of NVIDIA Clara Parabricks.">Smith-Waterman</a> traceback, DBSCAN expansion, autoregressive decoding. Those have a sequential spine or branchy memory access, and no amount of rows makes the <a class="vk-term" href="../glossary.html#term-gpu" title="Graphics Processing Unit: A chip with thousands of tiny parallel cores originally built for 3D graphics, now ideal for doing millions of matrix and math operations at once." data-term="GPU" data-full="Graphics Processing Unit" data-desc="A chip with thousands of tiny parallel cores originally built for 3D graphics, now ideal for doing millions of matrix and math operations at once.">GPU</a>'s lanes happier.</p>
-<h2 id="4.-Data-movement:-the-bus-is-part-of-the-machine">4. Data movement: the bus is part of the machine<a class="anchor-link" href="#4.-Data-movement:-the-bus-is-part-of-the-machine">¶</a></h2><p>If the data starts on the host, you pay to move it. A 64 MB array:</p>
+<p>Dense matmuls cross over early, because every element does the same work and the CPU's BLAS is already excellent. What does <em>not</em> cross over this way is the other half of the workload: tree growth, BFS frontiers, Smith-Waterman traceback, DBSCAN expansion, autoregressive decoding. Those have a sequential spine or branchy memory access, and no amount of rows makes the GPU's lanes happier.</p>
+<h2 id="4.-Data-movement:-the-bus-is-part-of-the-machine">4. Data movement: the bus is part of the machine<a class="anchor-link" href="#4.-Data-movement:-the-bus-is-part-of-the-machine">¶</a></h2><p>This machine is a <strong>UMA APU</strong>: the CPU and GPU share physical RAM, so an "upload" is a memcpy, not a trip over PCIe. That makes this the friendliest case for moving data. On a discrete GPU the same section is worse: the data crosses PCIe, and zero-copy over it is far slower than a device-local copy.</p>
+<p>A 64 MB array:</p>
 </div>
 </div>
 </div>
@@ -8471,8 +8119,8 @@ moving the data costs 1.8x the compute
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>That is the trap in "just put it on the <a class="vk-term" href="../glossary.html#term-gpu" title="Graphics Processing Unit: A chip with thousands of tiny parallel cores originally built for 3D graphics, now ideal for doing millions of matrix and math operations at once." data-term="GPU" data-full="Graphics Processing Unit" data-desc="A chip with thousands of tiny parallel cores originally built for 3D graphics, now ideal for doing millions of matrix and math operations at once.">GPU</a>": a pipeline that uploads, runs one kernel, and downloads has already lost. The win requires the data to stay resident across many operations — which is exactly why the toolkit's shared buffers matter.</p>
-<h2 id="5.-A-case-where-the-GPU-wins-despite-being-small">5. A case where the GPU wins despite being small<a class="anchor-link" href="#5.-A-case-where-the-GPU-wins-despite-being-small">¶</a></h2><p>Size is not the only axis. This <a class="vk-term" href="../glossary.html#term-pagerank" title="Graph Node Importance Algorithm: Google&#x27;s classic graph algorithm: a node is important if other important nodes link to it — computed on GPU by repeated matrix multiplication." data-term="PageRank" data-full="Graph Node Importance Algorithm" data-desc="Google&#x27;s classic graph algorithm: a node is important if other important nodes link to it — computed on GPU by repeated matrix multiplication.">PageRank</a> loop is small (10k–160k nodes), yet the fused <a class="vk-term" href="../glossary.html#term-gpu" title="Graphics Processing Unit: A chip with thousands of tiny parallel cores originally built for 3D graphics, now ideal for doing millions of matrix and math operations at once." data-term="GPU" data-full="Graphics Processing Unit" data-desc="A chip with thousands of tiny parallel cores originally built for 3D graphics, now ideal for doing millions of matrix and math operations at once.">GPU</a> kernel beats the NumPy loop comfortably, because the <a class="vk-term" href="../glossary.html#term-gpu" title="Graphics Processing Unit: A chip with thousands of tiny parallel cores originally built for 3D graphics, now ideal for doing millions of matrix and math operations at once." data-term="GPU" data-full="Graphics Processing Unit" data-desc="A chip with thousands of tiny parallel cores originally built for 3D graphics, now ideal for doing millions of matrix and math operations at once.">GPU</a> does the whole iteration in one dispatch while the CPU pays Python and memory overhead twenty times over.</p>
+<p>That is the trap in "just put it on the GPU": a pipeline that uploads, runs one kernel, and downloads has already lost. The win requires the data to stay resident across many operations — which is exactly why the toolkit's shared buffers matter.</p>
+<h2 id="5.-A-case-where-the-GPU-wins-despite-being-small">5. A case where the GPU wins despite being small<a class="anchor-link" href="#5.-A-case-where-the-GPU-wins-despite-being-small">¶</a></h2><p>Size is not the only axis. This PageRank loop is small (10k–160k nodes), yet the fused GPU kernel beats the NumPy loop comfortably, because the GPU does the whole iteration in one dispatch while the CPU pays Python and memory overhead twenty times over.</p>
 </div>
 </div>
 </div>
@@ -8556,7 +8204,27 @@ moving the data costs 1.8x the compute
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>The honest caveat: that CPU baseline is NumPy plus a Python loop, not a hand-written C++ implementation. A tuned CPU version would close much of the gap. The lesson is not "<a class="vk-term" href="../glossary.html#term-gpu" title="Graphics Processing Unit: A chip with thousands of tiny parallel cores originally built for 3D graphics, now ideal for doing millions of matrix and math operations at once." data-term="GPU" data-full="Graphics Processing Unit" data-desc="A chip with thousands of tiny parallel cores originally built for 3D graphics, now ideal for doing millions of matrix and math operations at once.">GPU</a> always wins at graphs"; it is that the comparison depends on how much of the work is one dispatch versus many small host-driven steps.</p>
+<p>The honest caveat: that CPU baseline is NumPy plus a Python loop, not a hand-written C++ implementation. A tuned CPU version would close much of the gap. The lesson is not "GPU always wins at graphs"; it is that the comparison depends on how much of the work is one dispatch versus many small host-driven steps.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=d95c211f">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h2 id="6.-What-changes-on-a-unified-memory-machine">6. What changes on a unified-memory machine<a class="anchor-link" href="#6.-What-changes-on-a-unified-memory-machine">¶</a></h2><p>These numbers come from a UMA APU: the CPU and GPU share one pool of physical DRAM. That removes one cost and changes the balance of two others.</p>
+<p><strong>What disappears.</strong> There is no PCIe crossing. An upload is a memcpy at memory bandwidth, and a buffer can be visible to both engines at once, so a true zero-copy path exists. That is the friendliest case for moving data. On a discrete card the same code pays a PCIe hop on top, so it is strictly worse — though at 64 MB the fixed staging overhead, not bandwidth, is what dominates.</p>
+<p><strong>What appears instead.</strong></p>
+<ul>
+<li><strong>Shared bandwidth.</strong> Both engines draw from the same memory controllers. A kernel streaming at full rate starves the cores feeding it, so overlapping CPU and GPU work often loses. A discrete card has its own VRAM and can run both at full speed.</li>
+<li><strong>Shared cache.</strong> The iGPU slices and the CPU share the last-level cache. A wide kernel evicts the CPU's working set, and vice versa, so a hand-off costs more than the queue suggests.</li>
+<li><strong>Shared power and thermal budget.</strong> One die, one cooling solution. Sustained GPU load downclocks the CPU, which matters on a laptop or handheld far more than on a server.</li>
+</ul>
+<p><strong>What does not change.</strong> Launch cost, width and shape are properties of the device, not the bus. The 182 µs floor, the roughly one-million-element crossover and the branchy-work penalty are the same on UMA. Step 4 of the decision order just becomes "how many times do I touch the data" instead of "how far does it travel."</p>
+<p>So UMA makes the GPU <em>easier to use</em>, not <em>better at small work</em>: it removes the toll, not the hill. The industry is moving this way — APUs in laptops and handhelds, and Grace-Hopper/MI300A-class packages in servers — but discrete GPUs are specializing rather than disappearing. HBM, larger caches and matrix units still buy throughput that a shared-memory APU cannot match.</p>
 </div>
 </div>
 </div>
@@ -8572,7 +8240,7 @@ moving the data costs 1.8x the compute
 <thead>
 <tr>
 <th>Workload</th>
-<th><a class="vk-term" href="../glossary.html#term-gpu" title="Graphics Processing Unit: A chip with thousands of tiny parallel cores originally built for 3D graphics, now ideal for doing millions of matrix and math operations at once." data-term="GPU" data-full="Graphics Processing Unit" data-desc="A chip with thousands of tiny parallel cores originally built for 3D graphics, now ideal for doing millions of matrix and math operations at once.">GPU</a></th>
+<th>GPU</th>
 <th>CPU</th>
 <th>Winner</th>
 </tr>
@@ -8585,7 +8253,7 @@ moving the data costs 1.8x the compute
 <td><strong>CPU, 42x</strong></td>
 </tr>
 <tr>
-<td><a class="vk-term" href="../glossary.html#term-bfs" title="Breadth-First Search: Explores a graph layer-by-layer (1-hop, then 2-hop, ...) to find the shortest path between two nodes or retrieve k-hop neighborhoods for GraphRAG." data-term="BFS" data-full="Breadth-First Search" data-desc="Explores a graph layer-by-layer (1-hop, then 2-hop, ...) to find the shortest path between two nodes or retrieve k-hop neighborhoods for GraphRAG.">BFS</a> on a 34-node graph</td>
+<td>BFS on a 34-node graph</td>
 <td>1.97 ms</td>
 <td>0.006 ms</td>
 <td><strong>CPU, ~300x</strong></td>
@@ -8604,13 +8272,13 @@ moving the data costs 1.8x the compute
 </tr>
 </tbody>
 </table>
-<p>That last row is the uncomfortable one. A reduction is "wide", but our <a class="vk-term" href="../glossary.html#term-gpu" title="Graphics Processing Unit: A chip with thousands of tiny parallel cores originally built for 3D graphics, now ideal for doing millions of matrix and math operations at once." data-term="GPU" data-full="Graphics Processing Unit" data-desc="A chip with thousands of tiny parallel cores originally built for 3D graphics, now ideal for doing millions of matrix and math operations at once.">GPU</a> sum is not competitive with NumPy's; a naive kernel loses to a tuned CPU loop. The lesson is not "the <a class="vk-term" href="../glossary.html#term-gpu" title="Graphics Processing Unit: A chip with thousands of tiny parallel cores originally built for 3D graphics, now ideal for doing millions of matrix and math operations at once." data-term="GPU" data-full="Graphics Processing Unit" data-desc="A chip with thousands of tiny parallel cores originally built for 3D graphics, now ideal for doing millions of matrix and math operations at once.">GPU</a> is bad at reductions" - it is that implementation quality matters as much as the device.</p>
-<p>The <a class="vk-term" href="../glossary.html#term-gpu" title="Graphics Processing Unit: A chip with thousands of tiny parallel cores originally built for 3D graphics, now ideal for doing millions of matrix and math operations at once." data-term="GPU" data-full="Graphics Processing Unit" data-desc="A chip with thousands of tiny parallel cores originally built for 3D graphics, now ideal for doing millions of matrix and math operations at once.">GPU</a>'s outright wins here are real but modest:</p>
+<p>That last row is the uncomfortable one. A reduction is "wide", but our GPU sum is not competitive with NumPy's; a naive kernel loses to a tuned CPU loop. The lesson is not "the GPU is bad at reductions" - it is that implementation quality matters as much as the device.</p>
+<p>The GPU's outright wins here are real but modest:</p>
 <table>
 <thead>
 <tr>
 <th>Workload</th>
-<th><a class="vk-term" href="../glossary.html#term-gpu" title="Graphics Processing Unit: A chip with thousands of tiny parallel cores originally built for 3D graphics, now ideal for doing millions of matrix and math operations at once." data-term="GPU" data-full="Graphics Processing Unit" data-desc="A chip with thousands of tiny parallel cores originally built for 3D graphics, now ideal for doing millions of matrix and math operations at once.">GPU</a></th>
+<th>GPU</th>
 <th>CPU</th>
 <th>Winner</th>
 </tr>
@@ -8620,19 +8288,19 @@ moving the data costs 1.8x the compute
 <td>Matmul 2,048 squared</td>
 <td>34.6 ms</td>
 <td>67.0 ms</td>
-<td><strong><a class="vk-term" href="../glossary.html#term-gpu" title="Graphics Processing Unit: A chip with thousands of tiny parallel cores originally built for 3D graphics, now ideal for doing millions of matrix and math operations at once." data-term="GPU" data-full="Graphics Processing Unit" data-desc="A chip with thousands of tiny parallel cores originally built for 3D graphics, now ideal for doing millions of matrix and math operations at once.">GPU</a>, 1.9x</strong></td>
+<td><strong>GPU, 1.9x</strong></td>
 </tr>
 <tr>
-<td><a class="vk-term" href="../glossary.html#term-pagerank" title="Graph Node Importance Algorithm: Google&#x27;s classic graph algorithm: a node is important if other important nodes link to it — computed on GPU by repeated matrix multiplication." data-term="PageRank" data-full="Graph Node Importance Algorithm" data-desc="Google&#x27;s classic graph algorithm: a node is important if other important nodes link to it — computed on GPU by repeated matrix multiplication.">PageRank</a>, 160k nodes x 20</td>
+<td>PageRank, 160k nodes x 20</td>
 <td>46 ms</td>
 <td>222 ms</td>
-<td><strong><a class="vk-term" href="../glossary.html#term-gpu" title="Graphics Processing Unit: A chip with thousands of tiny parallel cores originally built for 3D graphics, now ideal for doing millions of matrix and math operations at once." data-term="GPU" data-full="Graphics Processing Unit" data-desc="A chip with thousands of tiny parallel cores originally built for 3D graphics, now ideal for doing millions of matrix and math operations at once.">GPU</a>, 4.8x</strong></td>
+<td><strong>GPU, 4.8x</strong></td>
 </tr>
 <tr>
 <td>Distance matrix, 8k x 8k</td>
 <td>1.97 s</td>
 <td>3.97 s</td>
-<td><strong><a class="vk-term" href="../glossary.html#term-gpu" title="Graphics Processing Unit: A chip with thousands of tiny parallel cores originally built for 3D graphics, now ideal for doing millions of matrix and math operations at once." data-term="GPU" data-full="Graphics Processing Unit" data-desc="A chip with thousands of tiny parallel cores originally built for 3D graphics, now ideal for doing millions of matrix and math operations at once.">GPU</a>, 2.0x</strong></td>
+<td><strong>GPU, 2.0x</strong></td>
 </tr>
 </tbody>
 </table>
@@ -8706,114 +8374,24 @@ sort 1,000   : GPU 1.48 ms | CPU 0.012 ms | 123x CPU
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <h2 id="How-to-decide,-in-order">How to decide, in order<a class="anchor-link" href="#How-to-decide,-in-order">¶</a></h2><ol>
-<li><strong>Where does the data live?</strong> If it starts in RAM and you need one pass, CPU. If it stays in <a class="vk-term" href="../glossary.html#term-vram" title="Video RAM (GPU Memory): The high-speed memory attached to your GPU where tensors, model weights, and shaders live while training." data-term="VRAM" data-full="Video RAM (GPU Memory)" data-desc="The high-speed memory attached to your GPU where tensors, model weights, and shaders live while training.">VRAM</a> across many operations, the <a class="vk-term" href="../glossary.html#term-gpu" title="Graphics Processing Unit: A chip with thousands of tiny parallel cores originally built for 3D graphics, now ideal for doing millions of matrix and math operations at once." data-term="GPU" data-full="Graphics Processing Unit" data-desc="A chip with thousands of tiny parallel cores originally built for 3D graphics, now ideal for doing millions of matrix and math operations at once.">GPU</a> is in play.</li>
-<li><strong>How wide is the work?</strong> Millions of independent elements: <a class="vk-term" href="../glossary.html#term-gpu" title="Graphics Processing Unit: A chip with thousands of tiny parallel cores originally built for 3D graphics, now ideal for doing millions of matrix and math operations at once." data-term="GPU" data-full="Graphics Processing Unit" data-desc="A chip with thousands of tiny parallel cores originally built for 3D graphics, now ideal for doing millions of matrix and math operations at once.">GPU</a>. Thousands: measure, expect CPU.</li>
-<li><strong>What is the shape?</strong> Dense GEMM, convolutions, <a class="vk-term" href="../glossary.html#term-fft" title="Fast Fourier Transform: An algorithm that breaks a time-series signal into its underlying sine-wave frequencies, revealing hidden periodic cycles instantly." data-term="FFT" data-full="Fast Fourier Transform" data-desc="An algorithm that breaks a time-series signal into its underlying sine-wave frequencies, revealing hidden periodic cycles instantly.">FFT</a>, elementwise: <a class="vk-term" href="../glossary.html#term-gpu" title="Graphics Processing Unit: A chip with thousands of tiny parallel cores originally built for 3D graphics, now ideal for doing millions of matrix and math operations at once." data-term="GPU" data-full="Graphics Processing Unit" data-desc="A chip with thousands of tiny parallel cores originally built for 3D graphics, now ideal for doing millions of matrix and math operations at once.">GPU</a> at scale. Tree growth, graph frontiers, traceback, token-by-token decoding: CPU stays competitive.</li>
+<li><strong>Where does the data live?</strong> If it starts in RAM and you need one pass, CPU. If it stays in VRAM across many operations, the GPU is in play.</li>
+<li><strong>How wide is the work?</strong> Millions of independent elements: GPU. Thousands: measure, expect CPU.</li>
+<li><strong>What is the shape?</strong> Dense GEMM, convolutions, FFT, elementwise: GPU at scale. Tree growth, graph frontiers, traceback, token-by-token decoding: CPU stays competitive.</li>
 <li><strong>How many launches?</strong> One big kernel beats a thousand small ones. Batch, fuse, or stay on the CPU.</li>
-<li><strong>What is the baseline?</strong> NumPy is not the fastest CPU; BLAS is not the fastest possible either. A "<a class="vk-term" href="../glossary.html#term-gpu" title="Graphics Processing Unit: A chip with thousands of tiny parallel cores originally built for 3D graphics, now ideal for doing millions of matrix and math operations at once." data-term="GPU" data-full="Graphics Processing Unit" data-desc="A chip with thousands of tiny parallel cores originally built for 3D graphics, now ideal for doing millions of matrix and math operations at once.">GPU</a> win" over a naive baseline can disappear against a tuned one.</li>
+<li><strong>What is the baseline?</strong> NumPy is not the fastest CPU; BLAS is not the fastest possible either. A "GPU win" over a naive baseline can disappear against a tuned one.</li>
 </ol>
 <h2 id="The-reality-check">The reality check<a class="anchor-link" href="#The-reality-check">¶</a></h2><p>AI made accelerators famous, and the frontier really does need them. But most computing is small, irregular, or sequential — a table of 20,000 rows, a 34-node graph, a few thousand measurements. For those, a CPU is often the right tool, and saying so is part of understanding the machine.</p>
-<p>These notebooks run on the <a class="vk-term" href="../glossary.html#term-gpu" title="Graphics Processing Unit: A chip with thousands of tiny parallel cores originally built for 3D graphics, now ideal for doing millions of matrix and math operations at once." data-term="GPU" data-full="Graphics Processing Unit" data-desc="A chip with thousands of tiny parallel cores originally built for 3D graphics, now ideal for doing millions of matrix and math operations at once.">GPU</a> because the goal is to understand the <a class="vk-term" href="../glossary.html#term-gpu" title="Graphics Processing Unit: A chip with thousands of tiny parallel cores originally built for 3D graphics, now ideal for doing millions of matrix and math operations at once." data-term="GPU" data-full="Graphics Processing Unit" data-desc="A chip with thousands of tiny parallel cores originally built for 3D graphics, now ideal for doing millions of matrix and math operations at once.">GPU</a> path, and to know when it pays. That is a different claim from "the <a class="vk-term" href="../glossary.html#term-gpu" title="Graphics Processing Unit: A chip with thousands of tiny parallel cores originally built for 3D graphics, now ideal for doing millions of matrix and math operations at once." data-term="GPU" data-full="Graphics Processing Unit" data-desc="A chip with thousands of tiny parallel cores originally built for 3D graphics, now ideal for doing millions of matrix and math operations at once.">GPU</a> is always faster", and it is the one the numbers support.</p>
+<p>These notebooks run on the GPU because the goal is to understand the GPU path, and to know when it pays. That is a different claim from "the GPU is always faster", and it is the one the numbers support.</p>
 <h2 id="Where-to-go-next">Where to go next<a class="anchor-link" href="#Where-to-go-next">¶</a></h2><ul>
 <li><strong>Autotuning a Kernel</strong> — the launch choices that move these numbers.</li>
 <li><strong>Reading a Kernel's Pipeline</strong> — registers, spills and occupancy behind the timing.</li>
 <li><strong>One Buffer, Four Libraries</strong> — why resident data changes the economics.</li>
-<li><strong>Vulkan <a class="vk-term" href="../glossary.html#term-gpu" title="Graphics Processing Unit: A chip with thousands of tiny parallel cores originally built for 3D graphics, now ideal for doing millions of matrix and math operations at once." data-term="GPU" data-full="Graphics Processing Unit" data-desc="A chip with thousands of tiny parallel cores originally built for 3D graphics, now ideal for doing millions of matrix and math operations at once.">GPU</a> Puzzles</strong> — small kernels where launch cost is the lesson.</li>
+<li><strong>Vulkan GPU Puzzles</strong> — small kernels where launch cost is the lesson.</li>
 </ul>
 </div>
 </div>
 </div>
 </div>
 </main>
-
-<div class="vkdocs-footer"><a href="00_autotuning.html">&larr; Prev</a><a href="../glossary.html">Acronym Glossary</a><a href="../reference.html">vkops API Docs</a><a href="00_differentiable_kernels.html">Next &rarr;</a></div>
-<div id="vk-tip-box" role="dialog" aria-live="polite">
-  <div class="vk-tip-head">
-    <span class="vk-tip-term" id="vk-t-abbr"></span>
-    <button type="button" onclick="document.getElementById('vk-tip-box').style.display='none'">Close</button>
-  </div>
-  <div class="vk-tip-full" id="vk-t-full"></div>
-  <p class="vk-tip-desc" id="vk-t-desc"></p>
-  <div class="vk-tip-actions">
-    <span style="font-size:12px;color:#6e7787;">Tap anywhere outside to dismiss</span>
-    <a id="vk-t-more" href="../glossary.html">Open Full Glossary &rarr;</a>
-  </div>
-</div>
-<script>
-  // 1. Tap-to-explain acronym glossary drawer
-  document.addEventListener('click', (e) => {
-    const box = document.getElementById('vk-tip-box');
-    const a = e.target.closest('a.vk-term');
-    if (a) {
-      e.preventDefault();
-      document.getElementById('vk-t-abbr').textContent = a.dataset.term || a.textContent;
-      document.getElementById('vk-t-full').textContent = a.dataset.full || '';
-      document.getElementById('vk-t-desc').textContent = a.dataset.desc || a.title || '';
-      document.getElementById('vk-t-more').href = a.getAttribute('href');
-      box.style.display = 'block';
-    } else if (box.style.display === 'block' && !e.target.closest('#vk-tip-box')) {
-      box.style.display = 'none';
-    }
-  });
-
-  // 2. Collapsible Python code cells (collapsed by default for clean reading!)
-  (function initCollapsibleCode() {
-    const cells = Array.from(document.querySelectorAll('.jp-CodeCell'));
-    const allBtn = document.getElementById('vk-toggle-all-code');
-    let allOpen = false;
-
-    function setCellState(cell, open) {
-      cell.classList.toggle('vk-code-collapsed', !open);
-      cell.classList.toggle('vk-code-open', open);
-      const lbl = cell.querySelector('.vk-code-lbl');
-      if (lbl) lbl.textContent = open ? 'Hide Code' : 'Show Code';
-    }
-
-    cells.forEach((cell) => {
-      const inp = cell.querySelector('.jp-Cell-inputWrapper');
-      if (!inp) return;
-      const pre = inp.querySelector('pre');
-      const lines = pre ? pre.textContent.trim().split('\n').length : 0;
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'vk-code-toggle';
-      btn.innerHTML =
-        '<span><span class="vk-code-tag">&lt;/&gt;</span> <span class="vk-code-lbl">Show Code</span>' +
-        (lines ? ' <span style="color:#6e7787;font-weight:500;">(' + lines + ' lines)</span>' : '') +
-        '</span><span class="vk-code-chev">&#9662;</span>';
-      btn.addEventListener('click', () => {
-        setCellState(cell, cell.classList.contains('vk-code-collapsed'));
-      });
-      cell.insertBefore(btn, inp);
-      setCellState(cell, false);
-    });
-
-    if (allBtn) {
-      allBtn.addEventListener('click', () => {
-        allOpen = !allOpen;
-        cells.forEach((c) => setCellState(c, allOpen));
-        allBtn.textContent = allOpen ? 'Hide All Code' : 'Show All Code';
-      });
-    }
-  })();
-
-  // 3. Persistent A- / A+ reading font-size controls (saved in localStorage)
-  (function initFontScale() {
-    const KEY = 'vkdocs_font_scale';
-    let scale = parseFloat(localStorage.getItem(KEY) || '1');
-    if (isNaN(scale) || scale < 0.85 || scale > 1.45) scale = 1;
-    function apply(s) {
-      scale = Math.round(Math.min(1.45, Math.max(0.85, s)) * 100) / 100;
-      document.documentElement.style.setProperty('--vk-font-scale', scale);
-      try { localStorage.setItem(KEY, String(scale)); } catch (_) {}
-    }
-    apply(scale);
-    const dec = document.getElementById('vk-font-dec');
-    const inc = document.getElementById('vk-font-inc');
-    if (dec) dec.addEventListener('click', () => apply(scale - 0.1));
-    if (inc) inc.addEventListener('click', () => apply(scale + 0.1));
-  })();
-</script>
-
 </body>
 </html>
