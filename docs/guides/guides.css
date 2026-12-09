@@ -569,6 +569,13 @@ body.gd-page {
   font-size: 12.8px;
   color: var(--vk-text);
 }
+.why-gpu-note {
+  margin: 10px 0 0;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--vk-muted);
+}
+.why-gpu-note strong { color: var(--vk-text); }
 
 /* Data-format note & Data-center chain */
 .format-note {
