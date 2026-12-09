@@ -90,7 +90,7 @@ _SEMIRING_I32 = {
 }
 
 
-def _is_vktorch_tensor(x: Any) -> bool:
+def _is_vktensors_tensor(x: Any) -> bool:
     return (
         hasattr(x, "_accum_grad")
         and hasattr(x, "requires_grad")
@@ -541,8 +541,8 @@ class csr_matrix:
             return self._spgemm(other)
         if isinstance(other, csc_matrix):
             return self._spgemm(other.tocsr())
-        if _is_vktorch_tensor(other):
-            from vktorch.tensor import Tensor, is_grad_enabled
+        if _is_vktensors_tensor(other):
+            from vktensors.tensor import Tensor, is_grad_enabled
 
             x_d = other.data
             if x_d.dtype != _np.dtype(_np.float32):
@@ -589,8 +589,8 @@ class csr_matrix:
     __matmul__ = dot
 
     def __rmatmul__(self, other: Any):
-        if _is_vktorch_tensor(other):
-            from vktorch.tensor import Tensor, is_grad_enabled
+        if _is_vktensors_tensor(other):
+            from vktensors.tensor import Tensor, is_grad_enabled
 
             x_d = other.data
             if x_d.dtype != _np.dtype(_np.float32):
@@ -898,7 +898,7 @@ class csc_matrix:
     def __rmatmul__(self, other: Any):
         # x @ CSC == (CSC.T @ x.T).T using zero-copy CSR view of CSC.T
         csr_t = self.as_csr_transpose()
-        if _is_vktorch_tensor(other):
+        if _is_vktensors_tensor(other):
             res = csr_t.dot(other.T if other.ndim == 2 else other)
             return res.T if other.ndim == 2 else res
         X = vnp.asarray(other, dtype=_np.float32)

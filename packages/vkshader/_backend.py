@@ -212,7 +212,7 @@ def shade_rgba_gpu(
     spread_px: int = 0,
     cmap: object = "fire",
 ) -> vnp.ndarray:
-    """Shade a 2D int32 count grid with any vkcolorcet colormap + optional GPU basemap compositing.
+    """Shade a 2D int32 count grid with any vkcolormaps colormap + optional GPU basemap compositing.
 
     Runs 100% on vknumbers's VkDevice with zero host intermediate copies.
     Returns a GPU int32 array of shape (H, W) whose bytes are packed RGBA8.
@@ -220,7 +220,7 @@ def shade_rgba_gpu(
     if how not in _SHADE_HOW_MAP:
         raise ValueError(f"Unsupported how={how!r}; expected one of {tuple(_SHADE_HOW_MAP)}")
 
-    from vkcolorcet import get_lut_gpu
+    from vkcolormaps import get_lut_gpu
 
     lib = _ensure_init()
     vl = vkn_lib()

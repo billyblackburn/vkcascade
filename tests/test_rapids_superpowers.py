@@ -1,12 +1,12 @@
-"""Tests for cuML-style tabular ML models (vklearn) and cuVS-style IVFIndex (vkvec)."""
+"""Tests for cuML-style tabular ML models (vkmodels) and cuVS-style IVFIndex (vkvectors)."""
 
 from __future__ import annotations
 
 import numpy as np
 
-import vklearn as vkl
+import vkmodels as vkl
 import vknumbers as vnp
-import vkvec
+import vkvectors
 
 
 def test_knn_regressor_and_dbscan_gpu():
@@ -72,7 +72,7 @@ def test_random_forest_and_gradient_boosting_and_cv():
     assert float(vnp.mean(cv_scores)) > 0.92
 
 
-def test_vklearn_accel_ensemble():
+def test_vkmodels_accel_ensemble():
     vkl.accel.install()
     try:
         from sklearn.ensemble import GradientBoostingRegressor, RandomForestClassifier
@@ -89,20 +89,20 @@ def test_vklearn_accel_ensemble():
         vkl.accel.uninstall()
 
 
-def test_vkvec_ivf_index_cosine_l2_filter_and_persistence(tmp_path):
+def test_vkvectors_ivf_index_cosine_l2_filter_and_persistence(tmp_path):
     rng = np.random.default_rng(99)
     # 600 clustered 32-D vectors across 12 topic centers
     centers = rng.normal(0, 1, (12, 32)).astype(np.float32)
     vecs = np.vstack([c + rng.normal(0, 0.15, (50, 32)) for c in centers]).astype(np.float32)
     meta = [{"topic": i // 50, "idx": i} for i in range(len(vecs))]
 
-    ivf = vkvec.IVFIndex(nlist=12, nprobe=4, metric="cosine", seed=42)
+    ivf = vkvectors.IVFIndex(nlist=12, nprobe=4, metric="cosine", seed=42)
     ivf.add(vecs, metadata=meta)
     assert len(ivf) == 600
     assert ivf.is_trained
 
     # Compare recall against exact brute-force VectorIndex
-    exact = vkvec.VectorIndex(metric="cosine").add(vecs, metadata=meta)
+    exact = vkvectors.VectorIndex(metric="cosine").add(vecs, metadata=meta)
     hits_ivf = ivf.search(vecs[5], k=10)
     hits_exact = exact.search(vecs[5], k=10)[0]
     assert hits_ivf[0]["id"] == 5
@@ -117,13 +117,13 @@ def test_vkvec_ivf_index_cosine_l2_filter_and_persistence(tmp_path):
     # Save & reload roundtrip
     save_path = tmp_path / "demo_ivf"
     ivf.save(save_path)
-    loaded = vkvec.IVFIndex.load(save_path)
+    loaded = vkvectors.IVFIndex.load(save_path)
     assert len(loaded) == 600
     hits_loaded = loaded.search(vecs[5], k=5)
     assert [h["id"] for h in hits_loaded] == [h["id"] for h in hits_ivf[:5]]
 
     # L2 metric test
-    ivf_l2 = vkvec.IVFIndex(nlist=8, nprobe=4, metric="l2", seed=42).add(vecs)
+    ivf_l2 = vkvectors.IVFIndex(nlist=8, nprobe=4, metric="l2", seed=42).add(vecs)
     l2_hits = ivf_l2.search(vecs[100], k=3)
     assert l2_hits[0]["id"] == 100
     assert l2_hits[0]["score"] < 1e-3

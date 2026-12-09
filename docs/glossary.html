@@ -198,13 +198,13 @@
         <div class="term-full">Accelerated Processing Unit</div>
         <p class="term-desc">A single chip combining a CPU and GPU that share unified memory — like the AMD chip inside the Steam Deck.</p>
       </article>
-      <article class="term-card" id="term-autograd" data-cat="deep learning" data-search="autograd automatic differentiation deep learning the engine inside vktorch/pytorch that remembers every math operation in the forward pass and automatically computes exact gradients on .backward()." style="--cat-accent:var(--dom-image);">
+      <article class="term-card" id="term-autograd" data-cat="deep learning" data-search="autograd automatic differentiation deep learning the engine inside vktensors/pytorch that remembers every math operation in the forward pass and automatically computes exact gradients on .backward()." style="--cat-accent:var(--dom-image);">
         <div class="term-head">
           <span class="term-abbr">Autograd</span>
           <span class="term-cat">Deep Learning</span>
         </div>
         <div class="term-full">Automatic Differentiation</div>
-        <p class="term-desc">The engine inside vktorch/PyTorch that remembers every math operation in the forward pass and automatically computes exact gradients on .backward().</p>
+        <p class="term-desc">The engine inside vktensors/PyTorch that remembers every math operation in the forward pass and automatically computes exact gradients on .backward().</p>
       </article>
       <article class="term-card" id="term-autoregressive" data-cat="sequence &amp; language" data-search="autoregressive token-by-token sequential generation sequence &amp; language generating a sequence one token at a time by predicting the next token, appending it to the prompt, and feeding it back in (accelerated in vram with a kv-cache)." style="--cat-accent:var(--dom-seq);">
         <div class="term-head">
@@ -286,12 +286,12 @@
         <div class="term-full">Graph Reachability Clusters (vkgraph.Graph.connected_components)</div>
         <p class="term-desc">Identifies disconnected subgraphs on GPU by propagating minimum node IDs across edges via the (first, min) semiring and pointer jumping.</p>
       </article>
-      <article class="term-card" id="term-conv1d" data-cat="deep learning" data-search="conv1d 1d convolutional layer (vktorch.nn.conv1d) deep learning slides learned 1d motif filters across a sequence (dna, audio, or time-series). on one-hot dna, each conv1d filter acts as a learned position weight matrix (pwm) motif scanner." style="--cat-accent:var(--dom-image);">
+      <article class="term-card" id="term-conv1d" data-cat="deep learning" data-search="conv1d 1d convolutional layer (vktensors.nn.conv1d) deep learning slides learned 1d motif filters across a sequence (dna, audio, or time-series). on one-hot dna, each conv1d filter acts as a learned position weight matrix (pwm) motif scanner." style="--cat-accent:var(--dom-image);">
         <div class="term-head">
           <span class="term-abbr">Conv1d</span>
           <span class="term-cat">Deep Learning</span>
         </div>
-        <div class="term-full">1D Convolutional Layer (vktorch.nn.Conv1d)</div>
+        <div class="term-full">1D Convolutional Layer (vktensors.nn.Conv1d)</div>
         <p class="term-desc">Slides learned 1D motif filters across a sequence (DNA, audio, or time-series). On one-hot DNA, each Conv1d filter acts as a learned Position Weight Matrix (PWM) motif scanner.</p>
       </article>
       <article class="term-card" id="term-conv2d" data-cat="deep learning" data-search="conv2d 2d convolution layer deep learning slides small learned 2d filters (like 3x3 patches) across an image to detect edges, shapes, and textures anywhere in the picture." style="--cat-accent:var(--dom-image);">
@@ -318,13 +318,13 @@
         <div class="term-full">Angle-Based Vector Similarity</div>
         <p class="term-desc">Measures how closely two vectors point in the same direction (1.0 = identical direction, 0.0 = unrelated). For unit-length vectors, it&#x27;s just one dot product!</p>
       </article>
-      <article class="term-card" id="term-csr" data-cat="data &amp; ml" data-search="csr compressed sparse row matrix (vksparse.csr_matrix) data &amp; ml a zero-copy sparse matrix format storing only three 1d gpu arrays — val (non-zeros), col (column indices), and rowptr (row boundaries) — shared seamlessly across vkdataframes edge tables, vksparse, vkgraph, and vktorch (shrinking cora&#x27;s adjacency matrix 251x from 28 mb to 114 kb)." style="--cat-accent:var(--dom-pointcloud);">
+      <article class="term-card" id="term-csr" data-cat="data &amp; ml" data-search="csr compressed sparse row matrix (vksparse.csr_matrix) data &amp; ml a zero-copy sparse matrix format storing only three 1d gpu arrays — val (non-zeros), col (column indices), and rowptr (row boundaries) — shared seamlessly across vkdataframes edge tables, vksparse, vkgraph, and vktensors (shrinking cora&#x27;s adjacency matrix 251x from 28 mb to 114 kb)." style="--cat-accent:var(--dom-pointcloud);">
         <div class="term-head">
           <span class="term-abbr">CSR</span>
           <span class="term-cat">Data &amp; ML</span>
         </div>
         <div class="term-full">Compressed Sparse Row Matrix (vksparse.csr_matrix)</div>
-        <p class="term-desc">A zero-copy sparse matrix format storing only three 1D GPU arrays — val (non-zeros), col (column indices), and rowptr (row boundaries) — shared seamlessly across vkdataframes edge tables, vksparse, vkgraph, and vktorch (shrinking Cora&#x27;s adjacency matrix 251x from 28 MB to 114 KB).</p>
+        <p class="term-desc">A zero-copy sparse matrix format storing only three 1D GPU arrays — val (non-zeros), col (column indices), and rowptr (row boundaries) — shared seamlessly across vkdataframes edge tables, vksparse, vkgraph, and vktensors (shrinking Cora&#x27;s adjacency matrix 251x from 28 MB to 114 KB).</p>
       </article>
       <article class="term-card" id="term-csv" data-cat="data &amp; ml" data-search="csv comma-separated values data &amp; ml a plain-text table format where each line is a row and columns are separated by commas." style="--cat-accent:var(--dom-pointcloud);">
         <div class="term-head">
@@ -598,13 +598,13 @@
         <div class="term-full">Modularity Community Detection (vkgraph.Graph.louvain)</div>
         <p class="term-desc">An unsupervised multi-level graph clustering algorithm that discovers tightly knit communities by maximizing modularity Q directly on GPU CSR graphs.</p>
       </article>
-      <article class="term-card" id="term-lut" data-cat="data &amp; ml" data-search="lut lookup table data &amp; ml a fast 256-entry color table (used by vkcolorcet) that maps numbers to rgb colors in one instant lookup." style="--cat-accent:var(--dom-pointcloud);">
+      <article class="term-card" id="term-lut" data-cat="data &amp; ml" data-search="lut lookup table data &amp; ml a fast 256-entry color table (used by vkcolormaps) that maps numbers to rgb colors in one instant lookup." style="--cat-accent:var(--dom-pointcloud);">
         <div class="term-head">
           <span class="term-abbr">LUT</span>
           <span class="term-cat">Data &amp; ML</span>
         </div>
         <div class="term-full">Lookup Table</div>
-        <p class="term-desc">A fast 256-entry color table (used by vkcolorcet) that maps numbers to RGB colors in one instant lookup.</p>
+        <p class="term-desc">A fast 256-entry color table (used by vkcolormaps) that maps numbers to RGB colors in one instant lookup.</p>
       </article>
       <article class="term-card" id="term-mae" data-cat="metrics &amp; losses" data-search="mae mean absolute error metrics &amp; losses average of |prediction - actual|. your average mistake in real-world units, less sensitive to extreme outliers than rmse." style="--cat-accent:var(--dom-bench);">
         <div class="term-head">
@@ -918,13 +918,13 @@
         <div class="term-full">Exon-Intron Gene Boundary (EI / IE)</div>
         <p class="term-desc">The exact DNA boundary where a cell cuts out non-coding introns (marked by canonical GT donor and AG acceptor motifs) before translating a gene into protein.</p>
       </article>
-      <article class="term-card" id="term-spmm" data-cat="hardware &amp; vulkan" data-search="spmm sparse-dense matrix multiplication (vksparse.spmm) hardware &amp; vulkan multiplying a sparse csr matrix by a dense 2d feature matrix (y = a @ x) on gpu — powering sparse gnn / gcn message passing and autograd backward passes in vktorch." style="--cat-accent:var(--dom-geo);">
+      <article class="term-card" id="term-spmm" data-cat="hardware &amp; vulkan" data-search="spmm sparse-dense matrix multiplication (vksparse.spmm) hardware &amp; vulkan multiplying a sparse csr matrix by a dense 2d feature matrix (y = a @ x) on gpu — powering sparse gnn / gcn message passing and autograd backward passes in vktensors." style="--cat-accent:var(--dom-geo);">
         <div class="term-head">
           <span class="term-abbr">SpMM</span>
           <span class="term-cat">Hardware &amp; Vulkan</span>
         </div>
         <div class="term-full">Sparse-Dense Matrix Multiplication (vksparse.spmm)</div>
-        <p class="term-desc">Multiplying a sparse CSR matrix by a dense 2D feature matrix (Y = A @ X) on GPU — powering sparse GNN / GCN message passing and autograd backward passes in vktorch.</p>
+        <p class="term-desc">Multiplying a sparse CSR matrix by a dense 2D feature matrix (Y = A @ X) on GPU — powering sparse GNN / GCN message passing and autograd backward passes in vktensors.</p>
       </article>
       <article class="term-card" id="term-spmv" data-cat="hardware &amp; vulkan" data-search="spmv sparse matrix-vector multiplication (vksparse.spmv) hardware &amp; vulkan multiplying a sparse matrix by a dense vector (y = a @ x) using vulkan 1.1 subgroup reductions (subgroupadd) per row. powers iterative pde solvers (cg, bicgstab) and graphblas algorithms like pagerank." style="--cat-accent:var(--dom-geo);">
         <div class="term-head">

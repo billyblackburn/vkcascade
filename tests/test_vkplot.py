@@ -52,9 +52,9 @@ def test_vkplot_dataframe_series_and_geodataframe():
     assert img3d.rgba.shape == (96, 128, 4)
 
 
-def test_vkplot_reusable_ml_charts_and_vkvis_legend():
+def test_vkplot_reusable_ml_charts_and_vkembed_legend():
     import vkplot
-    import vkvis
+    import vkembed
 
     x = np.linspace(0, 10, 50, dtype=np.float32)
     im_line = vkplot.line_chart([(x, np.sin(x), "sin"), (x, np.cos(x), "#ff7edb", "cos")], title="Wave", vline=(5.0, "Split"))
@@ -80,7 +80,7 @@ def test_vkplot_reusable_ml_charts_and_vkvis_legend():
 
     Y = np.random.default_rng(1).standard_normal((60, 2)).astype(np.float32)
     labs = np.repeat([0, 1, 2], 20)
-    im_emb = vkvis.render_embedding(
+    im_emb = vkembed.render_embedding(
         Y, labels=labs, class_names=["A", "B", "C"], legend_loc="lower left", clip_percentile=1.5, title="UMAP"
     )
     assert im_emb.width == 640 and im_emb.height == 504

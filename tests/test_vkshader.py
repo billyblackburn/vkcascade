@@ -30,7 +30,7 @@ def test_canvas_and_spatial_points_gpu_shading():
 
 
 def test_canvas_line_raster_and_holoviews_path():
-    import vkholoviews as hv
+    import vkcharts as hv
 
     # Two NaN-separated trajectories: diagonal (cat=0, vel=50) and anti-diagonal (cat=1, vel=250)
     xs = vnp.array(np.array([-5.0, 5.0, np.nan, -5.0, 5.0], dtype=np.float32))
@@ -55,7 +55,7 @@ def test_canvas_line_raster_and_holoviews_path():
     assert int(img_cat.rgba[:, :, 0].max()) > 100  # red channel present
     assert int(img_cat.rgba[:, :, 2].max()) > 100  # blue channel present
 
-    # Declarative vkholoviews.Path + datashade
+    # Declarative vkcharts.Path + datashade
     pil = hv.datashade(hv.Path(src, ["x", "y"]), agg="by", column="cat", color_key=["red", "blue"]).opts(
         width=64, height=64, xlim=(-6.0, 6.0), ylim=(-6.0, 6.0), title="Paths"
     ).render()

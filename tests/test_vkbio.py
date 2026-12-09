@@ -1,4 +1,4 @@
-"""Tests for vkbio (Clara Parabricks / cuAlign-style Vulkan GPU Genomics) & vktorch.nn.Conv1d."""
+"""Tests for vkbio (Clara Parabricks / cuAlign-style Vulkan GPU Genomics) & vktensors.nn.Conv1d."""
 
 from collections import Counter
 
@@ -6,8 +6,8 @@ import numpy as np
 
 import vkbio
 import vknumbers as vnp
-import vktorch as vt
-import vktorch.nn as nn
+import vktensors as vt
+import vktensors.nn as nn
 
 
 def _ref_sw(q: str, t: str, match=2, mismatch=-1, gap=-2) -> int:
@@ -125,7 +125,7 @@ def test_gpu_batched_smith_waterman_and_needleman_wunsch_zero_copy():
     assert sc == 18 and aq == motif and at == motif and sq == 25 and st == 0
 
 
-def test_vktorch_conv1d_autograd_and_dna_pipeline():
+def test_vktensors_conv1d_autograd_and_dna_pipeline():
     rng = np.random.default_rng(3)
     x_np = rng.standard_normal((4, 4, 24)).astype(np.float32)
     conv = nn.Conv1d(4, 6, kernel_size=5, stride=1, padding=2, seed=42)

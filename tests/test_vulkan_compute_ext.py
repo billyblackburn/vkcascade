@@ -14,8 +14,8 @@ import sys
 import numpy as np
 import vknumbers as vnp
 import vkquantum as vkq
-import vktorch as vt
-from vklearn._hist_gpu import build_node_histograms, hist_uses_atomic_float, prebin_features
+import vktensors as vt
+from vkmodels._hist_gpu import build_node_histograms, hist_uses_atomic_float, prebin_features
 from vknumbers import (
     barrier,
     dFdxFine,
@@ -50,8 +50,8 @@ from vknumbers._spirv_rewrite import (
     has_quad_control,
     has_shader_clock,
 )
-from vkscipy import ndimage, special
-from vktorch._kernels import embedding_backward_uses_atomic_float, fused_embedding_backward
+from vkmath import ndimage, special
+from vktensors._kernels import embedding_backward_uses_atomic_float, fused_embedding_backward
 
 _REPO_ROOT = Path(__file__).resolve().parent.parent
 _PACKAGES_DIR = _REPO_ROOT / "packages"
@@ -237,7 +237,7 @@ def test_atomic_float_add_paths_and_fallback(tmp_path: Path):
     np.testing.assert_allclose(bc_gpu, bc_ref, atol=1e-4)
     assert rt["bincount_wf32_uses_atomic_float"] == rt["atomic_float32_add_active"]
 
-    # 3. vktorch fused_embedding_backward + nn.Embedding autograd
+    # 3. vktensors fused_embedding_backward + nn.Embedding autograd
     g_out_np = rng.standard_normal((16, 12)).astype(np.float32)
     e_idx_np = rng.integers(0, 8, size=16, dtype=np.int32)
     dw_gpu = fused_embedding_backward(vnp.asarray(g_out_np), vnp.asarray(e_idx_np), 8, 12).to_numpy()
@@ -251,7 +251,7 @@ def test_atomic_float_add_paths_and_fallback(tmp_path: Path):
     (out_e * vt.Tensor(g_out_np.reshape(2, 8, 12))).sum().backward()
     np.testing.assert_allclose(emb.weight.grad.to_numpy(), dw_ref, atol=1e-5)
 
-    # 4. vklearn build_node_histograms
+    # 4. vkmodels build_node_histograms
     X_np = rng.standard_normal((256, 4)).astype(np.float32)
     max_bins = 32
     edges = [np.quantile(X_np[:, j], np.linspace(0.05, 0.95, max_bins - 1)).astype(np.float32) for j in range(4)]
@@ -283,11 +283,11 @@ def test_atomic_float_add_paths_and_fallback(tmp_path: Path):
         """from __future__ import annotations
 import numpy as np
 import vknumbers as vnp
-from vklearn._hist_gpu import build_node_histograms, hist_uses_atomic_float, prebin_features
+from vkmodels._hist_gpu import build_node_histograms, hist_uses_atomic_float, prebin_features
 from vknumbers import atomic_add, barrier, global_id_x, local_id_x, shared_array
 from vknumbers._backend import spv_runtime_info
 from vknumbers._spirv_rewrite import has_atomic_float_add
-from vktorch._kernels import embedding_backward_uses_atomic_float, fused_embedding_backward
+from vktensors._kernels import embedding_backward_uses_atomic_float, fused_embedding_backward
 
 rt = spv_runtime_info()
 assert rt["atomic_float32_add_active"] is False
@@ -400,7 +400,7 @@ def test_kernel_extended_dtypes_and_int64_atomics():
         np.testing.assert_array_equal(ou8.to_numpy(), c8 + np.uint8(5))
 
 
-def test_vkquantum_and_vkscipy_fp64():
+def test_vkquantum_and_vkmath_fp64():
     rt = spv_runtime_info()
     assert vkq.fp64_supported() == rt["fp64_active"]
     if not vkq.fp64_supported():
@@ -444,7 +444,7 @@ def test_vkquantum_and_vkscipy_fp64():
         exact = float(np.real(np.vdot(psi, mat @ psi)))
         assert abs(sv3.expectation_pauli(pstr) - exact) < 1e-13
 
-    # 5. vkscipy.special.erf / erfc in float64
+    # 5. vkmath.special.erf / erfc in float64
     xs = np.linspace(-4.5, 4.5, 65, dtype=np.float64)
     y_erf = special.erf(xs, dtype=np.float64)
     y_erfc = special.erfc(xs, dtype=np.float64)
@@ -702,7 +702,7 @@ def test_compute_shader_derivatives_and_gradient_2d(tmp_path: Path):
         fw_np = fw_o.to_numpy()
         assert np.all(np.isclose(fw_np, rmag, atol=1e-5) | np.isclose(fw_np, rmag_coarse, atol=1e-5))
 
-    # Test vkscipy.ndimage.gradient_2d on both even and odd shapes
+    # Test vkmath.ndimage.gradient_2d on both even and odd shapes
     rng = np.random.default_rng(99)
     for shape in ((8, 10), (5, 7)):
         img = rng.uniform(-3.0, 4.0, size=shape).astype(np.float32)
@@ -718,7 +718,7 @@ def test_compute_shader_derivatives_and_gradient_2d(tmp_path: Path):
         """from __future__ import annotations
 import numpy as np
 from vknumbers._backend import spv_runtime_info
-from vkscipy import ndimage
+from vkmath import ndimage
 
 rt = spv_runtime_info()
 assert rt["compute_derivatives_quads_active"] is False

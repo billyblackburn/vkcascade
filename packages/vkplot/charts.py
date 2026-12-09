@@ -7,7 +7,7 @@ from typing import Any, Optional, Sequence, Tuple, Union
 import numpy as np
 from PIL import Image, ImageDraw
 
-import vkcolorcet as vkc
+import vkcolormaps as vkc
 import vkdataframes as vpd
 import vkshader as vks
 from .html_render import (

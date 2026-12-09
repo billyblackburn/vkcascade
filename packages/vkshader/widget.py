@@ -1,4 +1,4 @@
-"""Interactive mouse/wheel/touch/box-zoom anywidget for vkshader & vkholoviews."""
+"""Interactive mouse/wheel/touch/box-zoom anywidget for vkshader & vkcharts."""
 
 from __future__ import annotations
 

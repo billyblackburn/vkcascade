@@ -1,6 +1,6 @@
-"""Targeted tests for vkpanel.playgrounds HTML5 Canvas widgets."""
+"""Targeted tests for vkdashboards.playgrounds HTML5 Canvas widgets."""
 
-import vkpanel as vkp
+import vkdashboards as vkp
 
 
 def test_interact_perceptron_html():
@@ -43,7 +43,7 @@ def test_interact_attention_html():
 
 
 def test_domain_playgrounds_render_valid_html():
-    import vkpanel as vkpn
+    import vkdashboards as vkpn
 
     widgets = [
         vkpn.interact_regression(),

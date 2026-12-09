@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import time
 import vknumbers as vnp
-import vktorch as vt
+import vktensors as vt
 
 
 def main() -> None:
@@ -112,7 +112,7 @@ def main() -> None:
     dt_batch = (time.perf_counter() - t0) * 1000.0
     print(f"  Sync (50 fences): {dt_sync:6.2f} ms | vnp.batch() (1 submit): {dt_batch:6.2f} ms ({dt_sync / dt_batch:.2f}x faster)")
 
-    # 4. 4-Layer MLP Inference: Eager vktorch vs vt.compile(model)
+    # 4. 4-Layer MLP Inference: Eager vktensors vs vt.compile(model)
     print("\n[4/4] 4-Layer MLP Inference (784->512->256->128->10, LayerNorm+GELU, B=256)")
     model = vt.nn.Sequential(
         vt.nn.Linear(784, 512), vt.nn.LayerNorm(512), vt.nn.GELU(),

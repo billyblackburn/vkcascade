@@ -1,10 +1,10 @@
-"""Tests for vkscipy.sparse — cuSPARSE/cuDSS-style CSR matrices & GPU solvers."""
+"""Tests for vkmath.sparse — cuSPARSE/cuDSS-style CSR matrices & GPU solvers."""
 
 import numpy as np
 
 import vknumbers as vnp
-from vkscipy import sparse
-from vkscipy.sparse import linalg as sla
+from vkmath import sparse
+from vkmath.sparse import linalg as sla
 
 
 def _poisson2d(g):

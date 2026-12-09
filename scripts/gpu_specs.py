@@ -189,7 +189,7 @@ def main() -> None:
         af32 = bool(cext.get("atomic_float32_add"))
         print(f"  Vulkan 1.4 Compute  : PushDesc={push_str}, {m56}, SubgroupRotate={sgr}, AtomicF32={af32}")
     print("-" * 66)
-    print("  Compute & Workgroup Limits (used in Part II GPU Puzzles & vktorch)")
+    print("  Compute & Workgroup Limits (used in Part II GPU Puzzles & vktensors)")
     sg_range = f" (min={min_sg}, max={max_sg})" if min_sg != max_sg else ""
     print(f"  Wavefront / Subgroup: {subgroup} threads{sg_range}")
     print(f"  Shared Memory / WG  : {shared_kb:.0f} KB  (fast on-chip 'cutting board')")

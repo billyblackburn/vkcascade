@@ -164,7 +164,7 @@ def kmer_counts(seqs, k: int = 6, canonical: bool = False) -> Tuple[ndarray, nda
 def kmer_frequency_matrix(seqs, k: int = 3, normalize: bool = True) -> ndarray:
     """Build a dense ``(B, 4**k)`` float32 k-mer frequency feature matrix on Vulkan GPU.
 
-    Ideal input for ``vklearn`` classifiers (``LogisticRegression``, ``XGBClassifier``, ``PCA``).
+    Ideal input for ``vkmodels`` classifiers (``LogisticRegression``, ``XGBClassifier``, ``PCA``).
     Supports ``1 <= k <= 6`` (4 to 4,096 features).
     """
     if not 1 <= k <= 6:

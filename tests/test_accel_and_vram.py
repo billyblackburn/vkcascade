@@ -1,10 +1,10 @@
-"""Tests for Vulkan VRAM profiling (vknumbers) and zero-code-change accelerators (vkdataframes.accel, vklearn.accel)."""
+"""Tests for Vulkan VRAM profiling (vknumbers) and zero-code-change accelerators (vkdataframes.accel, vkmodels.accel)."""
 
 from __future__ import annotations
 
 import sys
 
-import vklearn.accel as vkl_accel
+import vkmodels.accel as vkl_accel
 import vknumbers as vnp
 import vkdataframes.accel as vpd_accel
 
@@ -64,7 +64,7 @@ def test_vkdataframes_zero_code_change_accel():
     assert "pandas" not in sys.modules or not getattr(sys.modules["pandas"], "__vkcascade_accel__", False)
 
 
-def test_vklearn_zero_code_change_accel():
+def test_vkmodels_zero_code_change_accel():
     assert not vkl_accel.is_installed()
     vkl_accel.reset_stats()
     vkl_accel.install()

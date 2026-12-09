@@ -1,8 +1,8 @@
-"""Tests for vklearn.xgb: XGBRegressor, XGBClassifier, HistGradientBoosting aliases, and native NaN routing."""
+"""Tests for vkmodels.xgb: XGBRegressor, XGBClassifier, HistGradientBoosting aliases, and native NaN routing."""
 
 import numpy as np
 import vknumbers as vnp
-import vklearn as vkl
+import vkmodels as vkl
 
 
 def test_xgb_regressor_nonlinear_and_regularization():
@@ -121,8 +121,8 @@ def test_hist_gradient_boosting_aliases_and_accel():
 
 
 def test_gpu_histogram_kernel_parity_with_cpu():
-    from vklearn._hist_gpu import build_node_histograms, prebin_features
-    from vklearn.xgb import _xgb_bin_edges
+    from vkmodels._hist_gpu import build_node_histograms, prebin_features
+    from vkmodels.xgb import _xgb_bin_edges
 
     rng = np.random.default_rng(123)
     n, d, max_bins = 4096, 12, 64

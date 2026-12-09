@@ -121,11 +121,11 @@ GLOSSARY = [
     ("CUB / Thrust", "GPU Parallel Primitives (vknumbers.cub)", "Hardware & Vulkan",
      "NVIDIA's foundational GPU building blocks: prefix scan, LSD radix sort, stream compaction, run-length encoding, and reduce-by-key. In vkCascade, vknumbers.cub implements them in portable GLSL 450 SPIR-V."),
     ("CSR", "Compressed Sparse Row Matrix (vksparse.csr_matrix)", "Data & ML",
-     "A zero-copy sparse matrix format storing only three 1D GPU arrays — val (non-zeros), col (column indices), and rowptr (row boundaries) — shared seamlessly across vkdataframes edge tables, vksparse, vkgraph, and vktorch (shrinking Cora's adjacency matrix 251x from 28 MB to 114 KB)."),
+     "A zero-copy sparse matrix format storing only three 1D GPU arrays — val (non-zeros), col (column indices), and rowptr (row boundaries) — shared seamlessly across vkdataframes edge tables, vksparse, vkgraph, and vktensors (shrinking Cora's adjacency matrix 251x from 28 MB to 114 KB)."),
     ("SpMV", "Sparse Matrix-Vector Multiplication (vksparse.spmv)", "Hardware & Vulkan",
      "Multiplying a sparse matrix by a dense vector (y = A @ x) using Vulkan 1.1 subgroup reductions (subgroupAdd) per row. Powers iterative PDE solvers (CG, BiCGSTAB) and GraphBLAS algorithms like PageRank."),
     ("SpMM", "Sparse-Dense Matrix Multiplication (vksparse.spmm)", "Hardware & Vulkan",
-     "Multiplying a sparse CSR matrix by a dense 2D feature matrix (Y = A @ X) on GPU — powering sparse GNN / GCN message passing and autograd backward passes in vktorch."),
+     "Multiplying a sparse CSR matrix by a dense 2D feature matrix (Y = A @ X) on GPU — powering sparse GNN / GCN message passing and autograd backward passes in vktensors."),
     ("GraphBLAS", "Graph Algorithms as Sparse Semiring Linear Algebra", "Graph & Network",
      "The mathematical unifying insight behind vkgraph and cuGraph: replacing (*, +) in sparse matrix-vector multiply with alternate semirings executes PageRank, BFS, SSSP, and Connected Components on the exact same 3-buffer CSR."),
     ("Semiring", "Algebraic (Add, Multiply) Operator Pair for GraphBLAS", "Graph & Network",
@@ -146,7 +146,7 @@ GLOSSARY = [
      "Dynamic programming algorithm that finds the highest-scoring matching region between two DNA sequences while allowing substitutions and gaps — the core kernel of NVIDIA Clara Parabricks."),
     ("Splice Junction", "Exon-Intron Gene Boundary (EI / IE)", "Science & Genomics",
      "The exact DNA boundary where a cell cuts out non-coding introns (marked by canonical GT donor and AG acceptor motifs) before translating a gene into protein."),
-    ("Conv1d", "1D Convolutional Layer (vktorch.nn.Conv1d)", "Deep Learning",
+    ("Conv1d", "1D Convolutional Layer (vktensors.nn.Conv1d)", "Deep Learning",
      "Slides learned 1D motif filters across a sequence (DNA, audio, or time-series). On one-hot DNA, each Conv1d filter acts as a learned Position Weight Matrix (PWM) motif scanner."),
     ("Qubit", "Quantum Bit (vkquantum)", "Science & Quantum",
      "Unlike a classical bit (strictly 0 or 1), a qubit exists in a superposition of both states at once and produces percentage probabilities P(0) + P(1) = 100% when measured."),
@@ -163,7 +163,7 @@ GLOSSARY = [
     ("VQE", "Variational Quantum Eigensolver", "Science & Quantum",
      "A hybrid quantum-classical algorithm that tunes rotation angles in a shallow quantum circuit using parameter-shift gradients to find a molecule's lowest (ground-state) energy."),
     ("LUT", "Lookup Table", "Data & ML",
-     "A fast 256-entry color table (used by vkcolorcet) that maps numbers to RGB colors in one instant lookup."),
+     "A fast 256-entry color table (used by vkcolormaps) that maps numbers to RGB colors in one instant lookup."),
     ("R²", "Coefficient of Determination (R-Squared)", "Metrics & Losses",
      "Measures what fraction of the variation in the target your model explains. 1.00 = perfect predictions, 0.00 = no better than guessing the average."),
     ("Conv2d", "2D Convolution Layer", "Deep Learning",
@@ -185,7 +185,7 @@ GLOSSARY = [
     ("Tensor", "Multi-Dimensional GPU Array", "Deep Learning",
      "A grid of numbers (1D vector, 2D matrix, 4D image batch) stored in GPU VRAM that tracks gradients for automatic backpropagation."),
     ("Autograd", "Automatic Differentiation", "Deep Learning",
-     "The engine inside vktorch/PyTorch that remembers every math operation in the forward pass and automatically computes exact gradients on .backward()."),
+     "The engine inside vktensors/PyTorch that remembers every math operation in the forward pass and automatically computes exact gradients on .backward()."),
     ("Backpropagation", "Backward Propagation of Errors", "Deep Learning",
      "Using the chain rule of calculus in reverse from the loss back to every weight so the optimizer knows which way to nudge each knob."),
     ("Overfitting", "Memorizing Training Data", "Training",
@@ -1318,7 +1318,7 @@ index_html = f"""<!DOCTYPE html>
     </p>
 
     <h2>Table of Contents &middot; Tap Any Section to Open</h2>
-    <p style="color:var(--muted);font-size:14px;margin:-6px 0 14px;">Start with <strong>ML Foundations</strong>, then open <strong>Learn by Domain Modality</strong> and click any domain modality to explore its <strong>Classical</strong> and <strong>Deep Learning (<code>vktorch</code>)</strong> chapters.</p>
+    <p style="color:var(--muted);font-size:14px;margin:-6px 0 14px;">Start with <strong>ML Foundations</strong>, then open <strong>Learn by Domain Modality</strong> and click any domain modality to explore its <strong>Classical</strong> and <strong>Deep Learning (<code>vktensors</code>)</strong> chapters.</p>
 
     <div class="grid">
       <details class="dt-box dt-foundations">
@@ -1338,7 +1338,7 @@ index_html = f"""<!DOCTYPE html>
           <a class="dt-part" href="chapters/00_the_perceptron.html">
             <div class="dt-part-tag"><span>1 Artificial Neuron</span><span>5 Gates &rarr; XOR Wall</span></div>
             <h4>The Perceptron</h4>
-            <p>Weighted votes (AND, OR, NOT, NAND, NOR), watching a straight line learn with <code>vklearn.Perceptron</code>, and running a smooth neuron on Vulkan GPU.</p>
+            <p>Weighted votes (AND, OR, NOT, NAND, NOR), watching a straight line learn with <code>vkmodels.Perceptron</code>, and running a smooth neuron on Vulkan GPU.</p>
           </a>
           <a class="dt-part" href="chapters/00b_multi_layer_perceptron.html">
             <div class="dt-part-tag"><span>Hidden Layers</span><span>XOR 100% &rarr; 8B</span></div>
@@ -1390,7 +1390,7 @@ index_html = f"""<!DOCTYPE html>
           <a class="dt-part" href="chapters/02_housing_neural_network.html">
             <div class="dt-part-tag"><span>Deep Learning</span><span>$47.9k RMSE</span></div>
             <h4>Beating Classical ML with a Deep Residual Net</h4>
-            <p>Train a <code>vktorch</code> Pre-Norm Residual MLP (fused SPIR-V LayerNorm, GELU, AdamW) with live <code>vnp.memory_summary()</code> VRAM profiling and .npz checkpointing.</p>
+            <p>Train a <code>vktensors</code> Pre-Norm Residual MLP (fused SPIR-V LayerNorm, GELU, AdamW) with live <code>vnp.memory_summary()</code> VRAM profiling and .npz checkpointing.</p>
           </a>
         </div>
       </details>
@@ -1441,7 +1441,7 @@ index_html = f"""<!DOCTYPE html>
           <a class="dt-part" href="chapters/05_vector_search_classical_ml.html">
             <div class="dt-part-tag"><span>Classical NLP</span><span>97.30% Acc</span></div>
             <h4>TF-IDF Vectors, RAG Chunking &amp; Vector Search</h4>
-            <p>Chunk long articles with <code>vkvec.chunk_text</code>, run filtered GPU Cosine Search, map 5 topic islands with <code>vkvis.UMAP</code>, and hit the Synonym Wall.</p>
+            <p>Chunk long articles with <code>vkvectors.chunk_text</code>, run filtered GPU Cosine Search, map 5 topic islands with <code>vkembed.UMAP</code>, and hit the Synonym Wall.</p>
           </a>
           <a class="dt-part" href="chapters/06_vector_embeddings_neural_net.html">
             <div class="dt-part-tag"><span>Deep NLP &amp; ANN</span><span>97.53% &middot; 100% Recall</span></div>
@@ -1502,7 +1502,7 @@ index_html = f"""<!DOCTYPE html>
           <a class="dt-part" href="chapters/10_graph_neural_network_gcn.html">
             <div class="dt-part-tag"><span>Fully Sparse Deep Learning</span><span>87.17% &middot; 0.56s Sparse GPU</span></div>
             <h4>Dual-Sparse 2-Layer <code>GCN</code> (<code>X_csr @ W</code> + <code>A_csr @ H</code>)</h4>
-            <p>Compress both Cora&rsquo;s adjacency (114 KB vs. 28 MB) and 1,433-word features (395 KB vs. 14.8 MB) into CSR <code>SpMM</code> passes (17.8&times; / 7.2&times; faster), train in 0.56s, and map topics with <code>vkvis.UMAP</code>.</p>
+            <p>Compress both Cora&rsquo;s adjacency (114 KB vs. 28 MB) and 1,433-word features (395 KB vs. 14.8 MB) into CSR <code>SpMM</code> passes (17.8&times; / 7.2&times; faster), train in 0.56s, and map topics with <code>vkembed.UMAP</code>.</p>
           </a>
         </div>
       </details>
@@ -1556,7 +1556,7 @@ index_html = f"""<!DOCTYPE html>
             <p>See Bag-of-Words fail on opposite headlines, build Unigram/Bigram/Trigram models with Laplace smoothing, and hit the N-Gram sparsity wall.</p>
           </a>
           <a class="dt-part" href="chapters/14_sequence_transformer_deep_learning.html">
-            <div class="dt-part-tag"><span>Deep Learning</span><span>Mini-Llama &middot; vktorch</span></div>
+            <div class="dt-part-tag"><span>Deep Learning</span><span>Mini-Llama &middot; vktensors</span></div>
             <h4>Causal Self-Attention &amp; Mini-Llama Transformer</h4>
             <p>Train a decoder-only Mini-Llama (<code>RMSNorm</code>, <code>RoPE</code>, <code>SwiGLU</code>, causal attention, and <code>KVCache</code> generation) from scratch on BBC News in pure Vulkan.</p>
           </a>
@@ -1586,7 +1586,7 @@ index_html = f"""<!DOCTYPE html>
           <a class="dt-part" href="chapters/20_pointclouds_pointnet_deep_learning.html">
             <div class="dt-part-tag"><span>Deep 3D Learning</span><span>PointNet &middot; Permutation-Invariant</span></div>
             <h4>PointNet: End-to-End Deep Learning on Raw 3D Point Sets</h4>
-            <p>Build a permutation-invariant <code>PointNet</code> in <code>vktorch</code> (shared per-point MLP + symmetric max-pooling) that classifies raw unordered <code>(x, y, z)</code> clouds with zero hand-crafted features.</p>
+            <p>Build a permutation-invariant <code>PointNet</code> in <code>vktensors</code> (shared per-point MLP + symmetric max-pooling) that classifies raw unordered <code>(x, y, z)</code> clouds with zero hand-crafted features.</p>
           </a>
         </div>
       </details>
@@ -1602,7 +1602,7 @@ index_html = f"""<!DOCTYPE html>
               <span class="dt-chev">&#9662;</span>
             </div>
           </div>
-          <p class="dt-sum-sub">From Clara Parabricks-style GPU bioinformatics (<em>k</em>-mer radix counting &amp; batched Smith-Waterman in <code>vkbio</code>) to end-to-end DeepBind 1D-CNN motif discovery in <code>vktorch</code>.</p>
+          <p class="dt-sum-sub">From Clara Parabricks-style GPU bioinformatics (<em>k</em>-mer radix counting &amp; batched Smith-Waterman in <code>vkbio</code>) to end-to-end DeepBind 1D-CNN motif discovery in <code>vktensors</code>.</p>
         </summary>
         <div class="dt-meta"><span><strong>Popular Algorithms:</strong> k-mer Spectra, Smith-Waterman Alignment, DeepBind 1D-CNNs, AlphaGenome / Evo</span><span><strong>Used by:</strong> Illumina, Broad Institute, Google DeepMind, NVIDIA Parabricks</span></div>
         <div class="dt-parts">
@@ -1614,7 +1614,7 @@ index_html = f"""<!DOCTYPE html>
           <a class="dt-part" href="chapters/16_genomics_motif_cnn_deep_learning.html">
             <div class="dt-part-tag"><span>Deep Learning</span><span>95.30% &middot; Conv1d</span></div>
             <h4>DeepBind 1D-CNN &amp; Autonomous DNA Motif Discovery</h4>
-            <p>Feed raw one-hot <code>ACGT</code> tensors into <code>vktorch.nn.Conv1d</code> to beat classical <em>k</em>-mers and autonomously rediscover biological <code>GT</code>/<code>AG</code> splice motifs.</p>
+            <p>Feed raw one-hot <code>ACGT</code> tensors into <code>vktensors.nn.Conv1d</code> to beat classical <em>k</em>-mers and autonomously rediscover biological <code>GT</code>/<code>AG</code> splice motifs.</p>
           </a>
         </div>
       </details>
@@ -1701,7 +1701,7 @@ index_html = f"""<!DOCTYPE html>
               Traditional GPU stacks rely heavily on <strong>C++ template metaprogramming</strong>: every data type, iterator, functor, and memory layout generates a fresh tree of compiled C++ templates across each layer &mdash; inflating compile times, binary sizes, and C++ ABI complexity.
             </p>
             <p style="margin:8px 0 0;color:var(--muted);">
-              <code>vkCascade</code> takes the opposite path with a <strong>zero-template C core</strong> (~6,300 lines across <code>libvkcore</code>, <code>libvkshader</code>, and <code>libvkspatial</code>). One thin <code>extern &quot;C&quot;</code> runtime handles Vulkan device setup, AMD VMA <code>VkBuffer</code> suballocation, and SPIR-V compute dispatch (<code>vkn_dispatch_spv</code>). Every higher layer &mdash; <code>vkdataframes</code>, <code>vksparse</code>, <code>vkgraph</code>, <code>vktorch</code>, <code>vkscipy</code>, <code>vkbio</code>, and <code>vkquantum</code> &mdash; lives in Python and tiny GLSL/SPIR-V compute shaders sharing the exact same GPU <code>VkBuffer</code> handles <strong>zero-copy</strong>.
+              <code>vkCascade</code> takes the opposite path with a <strong>zero-template C core</strong> (~6,300 lines across <code>libvkcore</code>, <code>libvkshader</code>, and <code>libvkspatial</code>). One thin <code>extern &quot;C&quot;</code> runtime handles Vulkan device setup, AMD VMA <code>VkBuffer</code> suballocation, and SPIR-V compute dispatch (<code>vkn_dispatch_spv</code>). Every higher layer &mdash; <code>vkdataframes</code>, <code>vksparse</code>, <code>vkgraph</code>, <code>vktensors</code>, <code>vkmath</code>, <code>vkbio</code>, and <code>vkquantum</code> &mdash; lives in Python and tiny GLSL/SPIR-V compute shaders sharing the exact same GPU <code>VkBuffer</code> handles <strong>zero-copy</strong>.
             </p>
             <ul class="num-list">
               <li><strong style="color:#f7768e;">Native Footprint &amp; Builds:</strong> Traditional stacks (PyTorch, <code>cuDF</code>, <code>rocPRIM</code>) instantiate large C++/CUDA/HIP template hierarchies at compile time; <code>vkCascade</code> uses a flat <code>extern &quot;C&quot;</code> Vulkan runtime (~6.3k lines) for fast native rebuilds.</li>
@@ -1745,7 +1745,7 @@ index_html = f"""<!DOCTYPE html>
           <span class="pill">Searchable Functions, Classes &amp; Signatures</span>
         </div>
         <h3><code>vkcascade</code> Toolset Documentation (Complete Function Guide)</h3>
-        <p>Browse and search every exported class, method, and function across <code>vknumbers</code>, <code>vkdataframes</code>, <code>vksparse</code>, <code>vkscipy</code>, <code>vklearn</code>, <code>vktorch</code>, <code>vkvec</code>, <code>vktime</code>, <code>vkgraph</code>, <code>vkvis</code>, <code>vkspatial</code>, <code>vkastro</code>, <code>vkbio</code>, <code>vkquantum</code>, and the visualization stack &mdash; with signatures, plain-English explanations, and quick-start examples.</p>
+        <p>Browse and search every exported class, method, and function across <code>vknumbers</code>, <code>vkdataframes</code>, <code>vksparse</code>, <code>vkmath</code>, <code>vkmodels</code>, <code>vktensors</code>, <code>vkvectors</code>, <code>vktime</code>, <code>vkgraph</code>, <code>vkembed</code>, <code>vkspatial</code>, <code>vkastro</code>, <code>vkbio</code>, <code>vkquantum</code>, and the visualization stack &mdash; with signatures, plain-English explanations, and quick-start examples.</p>
       </a>
 
       <a class="card dt-foundations" href="glossary.html">

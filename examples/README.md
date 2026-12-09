@@ -9,7 +9,7 @@ Every folder below mirrors the **[Online Notebooks](https://billyblackburn.githu
 | [`00_foundations/00b_multi_layer_perceptron.ipynb`](00_foundations/00b_multi_layer_perceptron.ipynb) | Bending space with `GELU`, solving `XOR` & concentric circles, and the 3 → 8B parameter ladder |
 
 ## Machine Learning by Data Type
-| Folder | Data Type | Part 1 · Classical ML | Part 2 · Deep Learning (`vktorch`) |
+| Folder | Data Type | Part 1 · Classical ML | Part 2 · Deep Learning (`vktensors`) |
 |---|---|---|---|
 | **`01_tabular/`** | **Tabular** *(California Housing)* | [`01_housing_classical_ml.ipynb`](01_tabular/01_housing_classical_ml.ipynb) | [`02_housing_neural_network.ipynb`](01_tabular/02_housing_neural_network.ipynb) |
 | **`02_images/`** | **Images** *(Fashion-MNIST)* | [`03_fashion_classical_ml.ipynb`](02_images/03_fashion_classical_ml.ipynb) | [`04_fashion_cnn_deep_learning.ipynb`](02_images/04_fashion_cnn_deep_learning.ipynb) |
@@ -36,5 +36,5 @@ Follow one dispatch from Python source to `vkCmdDispatch` — the AST, GLSL, pus
 
 ## Bonus Labs (`bonus_labs/`)
 - **[`bonus_labs/vram_profiling_and_oom.ipynb`](bonus_labs/vram_profiling_and_oom.ipynb)** — Featured Bonus Chapter: Vulkan VRAM profiling (`memory_info`, `profile_memory`, `memory_summary`, `empty_cache`), 2.0 GB staircase, & triggering/catching a real Vulkan `ErrorOutOfDeviceMemory`!
-- **`bonus_labs/package_demos/`** — Focused demos for `vknumbers`, `vkdataframes`, `vkscipy`, `vkplot`, `vkpanel`, `vkcolorcet`, `vkshader`, `vkspatial`, `vkgeoviews`, and `vkvis`.
+- **`bonus_labs/package_demos/`** — Focused demos for `vknumbers`, `vkdataframes`, `vkmath`, `vkplot`, `vkdashboards`, `vkcolormaps`, `vkshader`, `vkspatial`, `vkmaps`, and `vkembed`.
 - **`bonus_labs/3d_and_deep_dives/`** — 3D GPU showcases (galaxies, ocean FFT, proteins, earthquakes, OpenSky flights) and deep-learning labs (backprop, Mini-GPT, Mini-Llama).

@@ -33,7 +33,7 @@ That inverted ownership blocks the [`VULKAN_TODO.md`](VULKAN_TODO.md) roadmap:
 
 ```mermaid
 flowchart TD
-    Py["Python packages (vknumbers, vktorch, vkshader, vkspatial)"] --> GgmlCpp["cpp/vknumbers_ggml.cpp: vkn_init()"]
+    Py["Python packages (vknumbers, vktensors, vkshader, vkspatial)"] --> GgmlCpp["cpp/vknumbers_ggml.cpp: vkn_init()"]
     GgmlCpp -->|"ggml_backend_vk_init(0)"| GgmlVk["third_party/llama.cpp ggml-vulkan.cpp"]
     GgmlVk -->|"Owns & creates"| VkHandles["VkInstance, VkPhysicalDevice, VkDevice, VkQueue"]
     VkHandles -->|"Borrows via 6 patched getters"| Patch["scripts/patch_ggml_vulkan.py (8 hooks)"]

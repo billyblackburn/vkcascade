@@ -1,8 +1,8 @@
-"""Tests for vnp.Graph (multi-op persistent ggml_cgraph) and vktorch.compile(model)."""
+"""Tests for vnp.Graph (multi-op persistent ggml_cgraph) and vktensors.compile(model)."""
 
 import numpy as np
 import vknumbers as vnp
-import vktorch as vt
+import vktensors as vt
 
 
 def test_vnp_graph_multi_op_and_rebind_replay():
@@ -42,7 +42,7 @@ def test_vnp_graph_multi_op_and_rebind_replay():
     np.testing.assert_allclose(out_arr.to_numpy(), p_ref2, rtol=1e-4, atol=1e-4)
 
 
-def test_vktorch_compile_sequential_inference_and_training():
+def test_vktensors_compile_sequential_inference_and_training():
     rng = np.random.default_rng(13)
     model = vt.nn.Sequential(
         vt.nn.Linear(64, 128),

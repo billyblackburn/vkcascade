@@ -1094,7 +1094,7 @@ def sum(a: Any, axis: Any = None, keepdims: bool = False) -> ndarray:
                 return xa.copy()
             if len(axes) == xa.ndim:
                 return sum(xa, axis=None, keepdims=keepdims)
-            # Fast path: leading contiguous axes (0, 1, ..., k-1) — e.g. vktorch _unbroadcast!
+            # Fast path: leading contiguous axes (0, 1, ..., k-1) — e.g. vktensors _unbroadcast!
             if axes == list(range(len(axes))):
                 lead = math.prod(xa.shape[:len(axes)])
                 tail_shape = xa.shape[len(axes):]

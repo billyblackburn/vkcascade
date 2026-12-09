@@ -71,23 +71,23 @@ Tracking plan for keeping `vkcascade` up to date with **Vulkan 1.4.x** (currentl
   - Added `vkn_image2d_copy_from_buffer` / `vkn_image2d_copy_to_buffer` in [`cpp/vknumbers_transfer.cpp`](cpp/vknumbers_transfer.cpp) and pooled `HostImage2D` RGBA I/O (`upload_rgba_gpu`, `download_rgba_gpu`, `image_io_info`) in [`packages/vkshader/_backend.py`](packages/vkshader/_backend.py) wired through `shade()`, `hdr_bloom()`, `render_3d()`, and basemap uploads.
 
 ### Matrix & Neural Hardware Extensions
-- [ ] **`VK_KHR_cooperative_matrix`** — already probed in `vknumbers_caps.cpp`; wire into custom `vknumbers` / `vktorch` GEMM and FlashAttention shaders (not just `ggml-vulkan`).
+- [ ] **`VK_KHR_cooperative_matrix`** — already probed in `vknumbers_caps.cpp`; wire into custom `vknumbers` / `vktensors` GEMM and FlashAttention shaders (not just `ggml-vulkan`).
 - [ ] **`VK_EXT_cooperative_matrix_maintenance1`** *(Vulkan 1.4.359)* — reductions, per-element ops, type/use conversions, element-index-to-coordinate queries, and subgroup/workgroup-aware property queries for fused attention & epilogues.
 - [ ] **`VK_NV_cooperative_matrix2`** — workgroup-scope cooperative matrices where supported.
 - [ ] **`VK_EXT_cooperative_vector`** *(Vulkan 1.4.370)* — multi-vendor per-invocation matrix-vector multiplies & outer-product accumulation for small MLPs / neural shaders.
 
 ### Numeric Types, Atomics & Execution Control
 - [x] **`VK_EXT_shader_atomic_float` & `VK_EXT_shader_atomic_float2`** — native FP32/FP16/FP64 `atomicAdd`/`atomicMin`/`atomicMax` (replace CAS loops in histograms, `bincount`, `embedding_backward`, and `vksparse`).
-  - Wired `shaderBufferFloat32Atomics`, `shaderSharedFloat32Atomics`, `shaderBufferFloat32AtomicMinMax`, `shaderSharedFloat32AtomicMinMax`, `shaderBufferFloat64AtomicMinMax`, `bincount_wf32_atomic.comp`, `vktorch.fused_embedding_backward`, `vklearn._hist_gpu.build_node_histograms`, and `@vnp.kernel` with automatic portable `atomicCompSwap` CAS fallback when unsupported or disabled via `VKCASCADE_DISABLE_ATOMIC_FLOAT=1`.
-- [ ] **`VK_KHR_shader_bfloat16`** — already probed; wire `bfloat16` dtype through `VknBuffer`, `ndarray`, and `vktorch`.
+  - Wired `shaderBufferFloat32Atomics`, `shaderSharedFloat32Atomics`, `shaderBufferFloat32AtomicMinMax`, `shaderSharedFloat32AtomicMinMax`, `shaderBufferFloat64AtomicMinMax`, `bincount_wf32_atomic.comp`, `vktensors.fused_embedding_backward`, `vkmodels._hist_gpu.build_node_histograms`, and `@vnp.kernel` with automatic portable `atomicCompSwap` CAS fallback when unsupported or disabled via `VKCASCADE_DISABLE_ATOMIC_FLOAT=1`.
+- [ ] **`VK_KHR_shader_bfloat16`** — already probed; wire `bfloat16` dtype through `VknBuffer`, `ndarray`, and `vktensors`.
 - [ ] **`VK_EXT_shader_float8`** — FP8 (`E4M3` / `E5M2`) storage & compute for quantized ML.
-- [x] **`VK_KHR_shader_atomic_int64`, `shaderInt64`, `shaderFloat64`** — 64-bit scientific compute (`vkscipy`, `vkquantum`).
-  - Enabled device features (`shaderFloat64`, `shaderInt64`, `shaderBufferInt64Atomics`, `shaderSharedInt64Atomics`), added native FP64 `complex128`/`float64` simulation + GPU reductions in `vkquantum.StateVector`, FP64 `erf`/`erfc` in `vkscipy.special`, and `f64`/`i64`/`u64` + 64-bit atomics in `@vnp.kernel`.
+- [x] **`VK_KHR_shader_atomic_int64`, `shaderInt64`, `shaderFloat64`** — 64-bit scientific compute (`vkmath`, `vkquantum`).
+  - Enabled device features (`shaderFloat64`, `shaderInt64`, `shaderBufferInt64Atomics`, `shaderSharedInt64Atomics`), added native FP64 `complex128`/`float64` simulation + GPU reductions in `vkquantum.StateVector`, FP64 `erf`/`erfc` in `vkmath.special`, and `f64`/`i64`/`u64` + 64-bit atomics in `@vnp.kernel`.
 - [ ] **`VK_EXT_shader_64bit_indexing`** — clean >4 GiB tensor indexing without manual hi/lo splits.
 - [x] **`VK_KHR_shader_maximal_reconvergence` & `VK_KHR_shader_quad_control`** — well-defined subgroup convergence semantics for warp-level algorithms.
   - Enabled device features (`VKCASCADE_DISABLE_MAXIMAL_RECONVERGENCE` / `VKCASCADE_DISABLE_QUAD_CONTROL` toggles) and added `maximal_reconvergence=True`, `subgroup_quad_all`, `subgroup_quad_any`, and `subgroup_quad_*` to `@vnp.kernel`.
 - [x] **`VK_KHR_compute_shader_derivatives`** — 2D finite differences / gradients directly in compute shaders.
-  - Enabled `computeDerivativeGroupQuads` / `computeDerivativeGroupLinear` (`VKCASCADE_DISABLE_COMPUTE_DERIVATIVES` toggle), added `vkscipy.ndimage.gradient_2d` (HW quad derivatives + bit-exact fallback), and exposed `derivative_group` / `dFdx` / `dFdxFine` / `dFdy` / `dFdyFine` / `fwidth` in `@vnp.kernel`.
+  - Enabled `computeDerivativeGroupQuads` / `computeDerivativeGroupLinear` (`VKCASCADE_DISABLE_COMPUTE_DERIVATIVES` toggle), added `vkmath.ndimage.gradient_2d` (HW quad derivatives + bit-exact fallback), and exposed `derivative_group` / `dFdx` / `dFdxFine` / `dFdy` / `dFdyFine` / `fwidth` in `@vnp.kernel`.
 - [x] **`VK_KHR_shader_clock`** — per-invocation GPU cycle profiling.
   - Enabled subgroup & device shader clock features (`VKCASCADE_DISABLE_SHADER_CLOCK` toggle), exposed telemetry in `spv_runtime_info()`, and added `shader_clock()` / `shader_clock_device()` to `@vnp.kernel`.
 

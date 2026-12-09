@@ -160,7 +160,7 @@ def one_hot_dna(encoded: ndarray) -> ndarray:
     """One-hot encode ``(B, L)`` or ``(L,)`` DNA bases into ``(B, 4, L)`` ``float32`` on Vulkan GPU.
 
     Channel order is ``[A, C, G, T]`` (ambiguous ``N`` bases map to all-zeros),
-    directly matching ``vktorch.nn.Conv1d`` input layout ``(N, C_in=4, L)``.
+    directly matching ``vktensors.nn.Conv1d`` input layout ``(N, C_in=4, L)``.
     """
     x = vnp.asarray(encoded, dtype=_np.int32).contiguous()
     squeeze = x.ndim == 1

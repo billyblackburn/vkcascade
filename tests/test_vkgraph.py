@@ -5,7 +5,7 @@ import vknumbers as vnp
 from vknumbers._backend import _mem_tracker
 import vkdataframes as vpd
 import vksparse
-import vktorch
+import vktensors
 
 import vkgraph
 
@@ -256,19 +256,19 @@ def test_gpu_louvain_community_detection():
     np.testing.assert_allclose(kc_q, _cpu_modularity(34, list(zip(g_kc.src.tolist(), g_kc.dst.tolist())), kc_np), atol=1e-4)
 
 
-def test_sparse_gcn_vktorch_training_step():
+def test_sparse_gcn_vktensors_training_step():
     g, factions = vkgraph.karate_club()
     A_hat = g.sparse_normalized_adjacency(add_self_loops=True)
-    X_in = vktorch.Tensor(np.eye(34, dtype=np.float32), requires_grad=False)
-    l1 = vktorch.nn.Linear(34, 8, seed=1)
-    l2 = vktorch.nn.Linear(8, 2, seed=2)
-    opt = vktorch.optim.Adam(l1.parameters() + l2.parameters(), lr=0.05)
+    X_in = vktensors.Tensor(np.eye(34, dtype=np.float32), requires_grad=False)
+    l1 = vktensors.nn.Linear(34, 8, seed=1)
+    l2 = vktensors.nn.Linear(8, 2, seed=2)
+    opt = vktensors.optim.Adam(l1.parameters() + l2.parameters(), lr=0.05)
 
     y_onehot = np.zeros((34, 2), dtype=np.float32)
     y_onehot[0, factions[0]] = 1.0
     y_onehot[33, factions[33]] = 1.0
-    mask = vktorch.Tensor(np.array([1.0 if i in (0, 33) else 0.0 for i in range(34)], dtype=np.float32).reshape(-1, 1))
-    targets = vktorch.Tensor(y_onehot)
+    mask = vktensors.Tensor(np.array([1.0 if i in (0, 33) else 0.0 for i in range(34)], dtype=np.float32).reshape(-1, 1))
+    targets = vktensors.Tensor(y_onehot)
 
     losses = []
     for _ in range(15):

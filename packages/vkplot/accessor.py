@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Any, Optional, Tuple
 
-import vkholoviews as hv
+import vkcharts as hv
 import vkshader as vks
 
 
@@ -26,7 +26,7 @@ def _apply_opts(elem: Any, opts: dict) -> Any:
 
 
 class vkPlot:
-    """High-level hvPlot-style plotting accessor backed by Vulkan GPU vkholoviews & vkshader."""
+    """High-level hvPlot-style plotting accessor backed by Vulkan GPU vkcharts & vkshader."""
 
     def __init__(self, data: Any) -> None:
         # Unwrap vkspatial.GeoDataFrame cleanly while remembering default (x, y)
@@ -78,7 +78,7 @@ class vkPlot:
         cmap: Any = "fire",
         **opts: Any,
     ) -> Any:
-        """2D GPU point cloud / scatter plot (with optional Esri/dark tiles & vkcolorcet cmap)."""
+        """2D GPU point cloud / scatter plot (with optional Esri/dark tiles & vkcolormaps cmap)."""
         rx, ry = self._resolve_xy(x, y)
         elem: Any = hv.Points(self._df, [rx, ry])
         if datashade:

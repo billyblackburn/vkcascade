@@ -1,4 +1,4 @@
-"""Tests for vksparse — zero-copy vkdataframes CSR/CSC, subgroup SpMV, SpMM, semirings & vktorch GNN autograd."""
+"""Tests for vksparse — zero-copy vkdataframes CSR/CSC, subgroup SpMV, SpMM, semirings & vktensors GNN autograd."""
 
 import numpy as np
 
@@ -6,8 +6,8 @@ import vknumbers as vnp
 from vknumbers._backend import _mem_tracker
 import vkdataframes as vpd
 import vksparse
-from vkscipy.sparse import linalg as sla
-import vktorch
+from vkmath.sparse import linalg as sla
+import vktensors
 
 
 def _cpu_csr_reference_semiring(indptr, indices, data, x, semiring: str):
@@ -159,7 +159,7 @@ def test_subgroup_spmv_edge_cases():
         np.testing.assert_allclose(out.to_numpy(), D @ x_np, atol=1e-4)
 
 
-def test_spmm_and_vktorch_sparse_gnn_autograd():
+def test_spmm_and_vktensors_sparse_gnn_autograd():
     rng = np.random.default_rng(19)
     m, n = 48, 36
     A = vksparse.random(m, n, density=0.15, random_state=42)
@@ -170,19 +170,19 @@ def test_spmm_and_vktorch_sparse_gnn_autograd():
         Y = vksparse.spmm(A, vnp.asarray(X_np))
         np.testing.assert_allclose(Y.to_numpy(), A_dense @ X_np, atol=1e-4)
 
-    # Compare sparse vktorch GNN message passing & autograd vs dense reference
+    # Compare sparse vktensors GNN message passing & autograd vs dense reference
     X_np = rng.standard_normal((n, 8)).astype(np.float32)
     W_np = rng.standard_normal((8, 5)).astype(np.float32)
 
-    X_sp = vktorch.Tensor(X_np.copy(), requires_grad=True)
-    W_sp = vktorch.Tensor(W_np.copy(), requires_grad=True)
+    X_sp = vktensors.Tensor(X_np.copy(), requires_grad=True)
+    W_sp = vktensors.Tensor(W_np.copy(), requires_grad=True)
     out_sp = (A @ (X_sp @ W_sp)).relu()
     loss_sp = out_sp.sum()
     loss_sp.backward()
 
-    X_de = vktorch.Tensor(X_np.copy(), requires_grad=True)
-    W_de = vktorch.Tensor(W_np.copy(), requires_grad=True)
-    out_de = (vktorch.Tensor(A_dense, requires_grad=False) @ (X_de @ W_de)).relu()
+    X_de = vktensors.Tensor(X_np.copy(), requires_grad=True)
+    W_de = vktensors.Tensor(W_np.copy(), requires_grad=True)
+    out_de = (vktensors.Tensor(A_dense, requires_grad=False) @ (X_de @ W_de)).relu()
     loss_de = out_de.sum()
     loss_de.backward()
 
@@ -273,23 +273,23 @@ def test_csc_matrix_and_zero_copy_transpose_views():
     np.testing.assert_allclose(P_csc.toarray().to_numpy() @ x_sol.to_numpy(), b, atol=1e-3)
 
 
-def test_vktorch_linear_sparse_csr_autograd():
+def test_vktensors_linear_sparse_csr_autograd():
     rng = np.random.default_rng(7)
     X_np = rng.standard_normal((12, 16)).astype(np.float32)
     X_np[np.abs(X_np) < 0.8] = 0.0
     W_target = rng.standard_normal((12, 5)).astype(np.float32)
 
     X_csr = vksparse.csr_matrix(vnp.asarray(X_np))
-    X_t = vktorch.Tensor(X_np, requires_grad=False)
+    X_t = vktensors.Tensor(X_np, requires_grad=False)
 
-    lin_sp = vktorch.nn.Linear(16, 5, bias=True, seed=42)
-    lin_dn = vktorch.nn.Linear(16, 5, bias=True, seed=42)
+    lin_sp = vktensors.nn.Linear(16, 5, bias=True, seed=42)
+    lin_dn = vktensors.nn.Linear(16, 5, bias=True, seed=42)
 
     out_sp = lin_sp(X_csr)
     out_dn = lin_dn(X_t)
     np.testing.assert_allclose(out_sp.data.to_numpy(), out_dn.data.to_numpy(), rtol=1e-4, atol=1e-4)
 
-    w_t = vktorch.Tensor(W_target, requires_grad=False)
+    w_t = vktensors.Tensor(W_target, requires_grad=False)
     loss_sp = (out_sp * w_t).sum()
     loss_dn = (out_dn * w_t).sum()
     loss_sp.backward()
@@ -299,8 +299,8 @@ def test_vktorch_linear_sparse_csr_autograd():
     np.testing.assert_allclose(lin_sp.bias.grad, lin_dn.bias.grad, rtol=1e-4, atol=1e-4)
 
     # Also test bias=False and CSC input
-    lin_nb_sp = vktorch.nn.Linear(16, 5, bias=False, seed=9)
-    lin_nb_dn = vktorch.nn.Linear(16, 5, bias=False, seed=9)
+    lin_nb_sp = vktensors.nn.Linear(16, 5, bias=False, seed=9)
+    lin_nb_dn = vktensors.nn.Linear(16, 5, bias=False, seed=9)
     out_csc = lin_nb_sp(X_csr.tocsc())
     out_nb_dn = lin_nb_dn(X_t)
     np.testing.assert_allclose(out_csc.data.to_numpy(), out_nb_dn.data.to_numpy(), rtol=1e-4, atol=1e-4)
