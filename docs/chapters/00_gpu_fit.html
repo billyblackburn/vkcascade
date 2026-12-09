@@ -8149,7 +8149,7 @@ a.anchor-link {
 <div class="vkdocs-nav"><span style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;"><a href="../index.html" class="vk-nav-brand" style="background:none !important;border:none !important;padding:0 4px 0 0 !important;display:inline-flex !important;align-items:center !important;" title="vkops Home"><img src="../assets/vkops-icon.png" alt="vkops" height="38" style="height:38px !important;width:auto !important;max-width:96px !important;display:block !important;"></a><a href="../index.html">&larr; Home</a><a class="gloss-btn" href="../glossary.html">Glossary</a><a class="gloss-btn" href="../reference.html">API Docs</a><button type="button" class="code-all-btn" id="vk-toggle-all-code">Show All Code</button><button type="button" class="font-btn" id="vk-font-dec" title="Decrease font size">A&minus;</button><button type="button" class="font-btn" id="vk-font-inc" title="Increase font size">A+</button></span><span class="title">Systems &middot; When the GPU Wins (and When It Doesn't)</span><span style="display:flex;gap:6px;"><a href="00_autotuning.html">&larr; Prev</a><a href="00_differentiable_kernels.html">Next &rarr;</a></span></div><div class="vk-reader-banner"><strong>Reader Mode:</strong> Modern coding assistants can write and run this code for you &mdash; so Python cells start collapsed to keep each page easy to read. Tap any <code>&lt;/&gt; Show Code</code> bar (or <strong>Show All Code</strong> above) whenever you want to peek under the hood and see how it works.</div>
 
 <main>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=4df4d589">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=ce9462f3">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -8168,7 +8168,7 @@ a.anchor-link {
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=981c08e6">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=45648fe2">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -8216,7 +8216,7 @@ a.anchor-link {
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=eea0caa3">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=6f0c2392">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -8226,7 +8226,7 @@ a.anchor-link {
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=97c2bfae">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=a2dbe6a8">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -8262,15 +8262,15 @@ a.anchor-link {
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>null dispatch + flush: 0.182 ms  (182 µs)
-1000 tiny dispatches  : 117.2 ms total
+<pre>null dispatch + flush: 0.135 ms  (135 µs)
+1000 tiny dispatches  : 120.4 ms total
 </pre>
 </div>
 </div>
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=cda00177">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=e54575dc">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -8281,7 +8281,7 @@ a.anchor-link {
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=8c160637">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=a1a0ea55">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -8291,7 +8291,7 @@ a.anchor-link {
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=b5ba11cd">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=16bba4db">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -8321,24 +8321,24 @@ a.anchor-link {
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
 <pre>  elements   GPU ms   CPU ms  GPU/CPU
-     1,000    0.240    0.006   42.04x  CPU
-    10,000    0.212    0.007   28.39x  CPU
-   100,000    0.324    0.043    7.54x  CPU
- 1,000,000    0.805    3.830    0.21x  GPU
+     1,000    0.252    0.005   45.86x  CPU
+    10,000    0.221    0.010   22.34x  CPU
+   100,000    0.282    0.050    5.62x  CPU
+ 1,000,000    0.841    4.754    0.18x  GPU
 </pre>
 </div>
 </div>
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>10,000,000    7.256   18.524    0.39x  GPU
+<pre>10,000,000    8.292   18.721    0.44x  GPU
 </pre>
 </div>
 </div>
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=ad10f942">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=97938be4">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -8349,7 +8349,7 @@ a.anchor-link {
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=b7114e76">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=a52daddd">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -8381,29 +8381,29 @@ a.anchor-link {
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
 <pre>     n   GPU ms   CPU ms  GPU/CPU
-   128     0.44     0.05    9.10x  CPU
 </pre>
 </div>
 </div>
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>   512     0.74     1.12    0.66x  GPU
-  1024     4.28     9.77    0.44x  GPU
+<pre>   128     0.36     0.04    8.28x  CPU
+   512     0.95     1.72    0.55x  GPU
+  1024     4.18    10.82    0.39x  GPU
 </pre>
 </div>
 </div>
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>  2048    34.58    67.00    0.52x  GPU
+<pre>  2048    30.03    70.03    0.43x  GPU
 </pre>
 </div>
 </div>
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=4627ab9e">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=1162181a">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -8414,7 +8414,7 @@ a.anchor-link {
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=516d8398">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=5a797a75">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -8454,18 +8454,18 @@ a.anchor-link {
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>upload  :  20.90 ms
-compute :  10.97 ms
-download:  14.49 ms
+<pre>upload  :  19.97 ms
+compute :  10.92 ms
+download:  16.93 ms
 
-moving the data costs 1.9x the compute
+moving the data costs 1.8x the compute
 </pre>
 </div>
 </div>
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=0cf5773e">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=ab9fb267">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -8476,7 +8476,7 @@ moving the data costs 1.9x the compute
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=a197195f">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=b4e84b1f">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -8529,34 +8529,182 @@ moving the data costs 1.9x the compute
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>  10,000     7.89    10.65    0.74x
+<pre>  10,000     7.69    12.41    0.62x
 </pre>
 </div>
 </div>
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>  40,000    14.54    51.45    0.28x
+<pre>  40,000    14.43    51.80    0.28x
 </pre>
 </div>
 </div>
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre> 160,000    46.16   221.51    0.21x
+<pre> 160,000    46.82   216.74    0.22x
 </pre>
 </div>
 </div>
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=704e45ca">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=08d1e3f9">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <p>The honest caveat: that CPU baseline is NumPy plus a Python loop, not a hand-written C++ implementation. A tuned CPU version would close much of the gap. The lesson is not "<a class="vk-term" href="../glossary.html#term-gpu" title="Graphics Processing Unit: A chip with thousands of tiny parallel cores originally built for 3D graphics, now ideal for doing millions of matrix and math operations at once." data-term="GPU" data-full="Graphics Processing Unit" data-desc="A chip with thousands of tiny parallel cores originally built for 3D graphics, now ideal for doing millions of matrix and math operations at once.">GPU</a> always wins at graphs"; it is that the comparison depends on how much of the work is one dispatch versus many small host-driven steps.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=25ef61cd">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h2 id="Where-each-side-wins-outright">Where each side wins outright<a class="anchor-link" href="#Where-each-side-wins-outright">¶</a></h2><p>The most lopsided results on this machine are not the ones the hype predicts. CPU:</p>
+<table>
+<thead>
+<tr>
+<th>Workload</th>
+<th><a class="vk-term" href="../glossary.html#term-gpu" title="Graphics Processing Unit: A chip with thousands of tiny parallel cores originally built for 3D graphics, now ideal for doing millions of matrix and math operations at once." data-term="GPU" data-full="Graphics Processing Unit" data-desc="A chip with thousands of tiny parallel cores originally built for 3D graphics, now ideal for doing millions of matrix and math operations at once.">GPU</a></th>
+<th>CPU</th>
+<th>Winner</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>2x + 1</code> on 1,000 elements</td>
+<td>0.24 ms</td>
+<td>0.006 ms</td>
+<td><strong>CPU, 42x</strong></td>
+</tr>
+<tr>
+<td><a class="vk-term" href="../glossary.html#term-bfs" title="Breadth-First Search: Explores a graph layer-by-layer (1-hop, then 2-hop, ...) to find the shortest path between two nodes or retrieve k-hop neighborhoods for GraphRAG." data-term="BFS" data-full="Breadth-First Search" data-desc="Explores a graph layer-by-layer (1-hop, then 2-hop, ...) to find the shortest path between two nodes or retrieve k-hop neighborhoods for GraphRAG.">BFS</a> on a 34-node graph</td>
+<td>1.97 ms</td>
+<td>0.006 ms</td>
+<td><strong>CPU, ~300x</strong></td>
+</tr>
+<tr>
+<td>Sort 1,000 floats</td>
+<td>1.5 ms</td>
+<td>0.01 ms</td>
+<td><strong>CPU, ~100x</strong></td>
+</tr>
+<tr>
+<td>Sum 50M floats</td>
+<td>344 ms</td>
+<td>24 ms</td>
+<td><strong>CPU, 14x</strong></td>
+</tr>
+</tbody>
+</table>
+<p>That last row is the uncomfortable one. A reduction is "wide", but our <a class="vk-term" href="../glossary.html#term-gpu" title="Graphics Processing Unit: A chip with thousands of tiny parallel cores originally built for 3D graphics, now ideal for doing millions of matrix and math operations at once." data-term="GPU" data-full="Graphics Processing Unit" data-desc="A chip with thousands of tiny parallel cores originally built for 3D graphics, now ideal for doing millions of matrix and math operations at once.">GPU</a> sum is not competitive with NumPy's; a naive kernel loses to a tuned CPU loop. The lesson is not "the <a class="vk-term" href="../glossary.html#term-gpu" title="Graphics Processing Unit: A chip with thousands of tiny parallel cores originally built for 3D graphics, now ideal for doing millions of matrix and math operations at once." data-term="GPU" data-full="Graphics Processing Unit" data-desc="A chip with thousands of tiny parallel cores originally built for 3D graphics, now ideal for doing millions of matrix and math operations at once.">GPU</a> is bad at reductions" - it is that implementation quality matters as much as the device.</p>
+<p>The <a class="vk-term" href="../glossary.html#term-gpu" title="Graphics Processing Unit: A chip with thousands of tiny parallel cores originally built for 3D graphics, now ideal for doing millions of matrix and math operations at once." data-term="GPU" data-full="Graphics Processing Unit" data-desc="A chip with thousands of tiny parallel cores originally built for 3D graphics, now ideal for doing millions of matrix and math operations at once.">GPU</a>'s outright wins here are real but modest:</p>
+<table>
+<thead>
+<tr>
+<th>Workload</th>
+<th><a class="vk-term" href="../glossary.html#term-gpu" title="Graphics Processing Unit: A chip with thousands of tiny parallel cores originally built for 3D graphics, now ideal for doing millions of matrix and math operations at once." data-term="GPU" data-full="Graphics Processing Unit" data-desc="A chip with thousands of tiny parallel cores originally built for 3D graphics, now ideal for doing millions of matrix and math operations at once.">GPU</a></th>
+<th>CPU</th>
+<th>Winner</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Matmul 2,048 squared</td>
+<td>34.6 ms</td>
+<td>67.0 ms</td>
+<td><strong><a class="vk-term" href="../glossary.html#term-gpu" title="Graphics Processing Unit: A chip with thousands of tiny parallel cores originally built for 3D graphics, now ideal for doing millions of matrix and math operations at once." data-term="GPU" data-full="Graphics Processing Unit" data-desc="A chip with thousands of tiny parallel cores originally built for 3D graphics, now ideal for doing millions of matrix and math operations at once.">GPU</a>, 1.9x</strong></td>
+</tr>
+<tr>
+<td><a class="vk-term" href="../glossary.html#term-pagerank" title="Graph Node Importance Algorithm: Google&#x27;s classic graph algorithm: a node is important if other important nodes link to it — computed on GPU by repeated matrix multiplication." data-term="PageRank" data-full="Graph Node Importance Algorithm" data-desc="Google&#x27;s classic graph algorithm: a node is important if other important nodes link to it — computed on GPU by repeated matrix multiplication.">PageRank</a>, 160k nodes x 20</td>
+<td>46 ms</td>
+<td>222 ms</td>
+<td><strong><a class="vk-term" href="../glossary.html#term-gpu" title="Graphics Processing Unit: A chip with thousands of tiny parallel cores originally built for 3D graphics, now ideal for doing millions of matrix and math operations at once." data-term="GPU" data-full="Graphics Processing Unit" data-desc="A chip with thousands of tiny parallel cores originally built for 3D graphics, now ideal for doing millions of matrix and math operations at once.">GPU</a>, 4.8x</strong></td>
+</tr>
+<tr>
+<td>Distance matrix, 8k x 8k</td>
+<td>1.97 s</td>
+<td>3.97 s</td>
+<td><strong><a class="vk-term" href="../glossary.html#term-gpu" title="Graphics Processing Unit: A chip with thousands of tiny parallel cores originally built for 3D graphics, now ideal for doing millions of matrix and math operations at once." data-term="GPU" data-full="Graphics Processing Unit" data-desc="A chip with thousands of tiny parallel cores originally built for 3D graphics, now ideal for doing millions of matrix and math operations at once.">GPU</a>, 2.0x</strong></td>
+</tr>
+</tbody>
+</table>
+<p>No 100x headline. Wide, dense operations win; small, branchy and reduction-heavy ones lose. That is what a teaching toolkit on one iGPU looks like, and it is worth knowing before believing a benchmark chart.</p>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=db57ce1f">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [7]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="c1"># Two of the CPU blowouts, measured live.</span>
+<span class="n">n</span> <span class="o">=</span> <span class="mi">34</span>
+<span class="n">edges</span> <span class="o">=</span> <span class="p">[(</span><span class="n">i</span><span class="p">,</span> <span class="p">(</span><span class="n">i</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span> <span class="o">%</span> <span class="n">n</span><span class="p">)</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">n</span><span class="p">)]</span> <span class="o">+</span> <span class="p">[(</span><span class="n">i</span><span class="p">,</span> <span class="p">(</span><span class="n">i</span> <span class="o">*</span> <span class="mi">7</span> <span class="o">+</span> <span class="mi">3</span><span class="p">)</span> <span class="o">%</span> <span class="n">n</span><span class="p">)</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">n</span><span class="p">)]</span>
+<span class="n">graph</span> <span class="o">=</span> <span class="n">vkgraph</span><span class="o">.</span><span class="n">Graph</span><span class="p">(</span><span class="n">n</span><span class="p">,</span> <span class="n">edges</span><span class="p">,</span> <span class="n">directed</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+
+<span class="n">adj</span> <span class="o">=</span> <span class="p">{</span><span class="n">i</span><span class="p">:</span> <span class="p">[]</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">n</span><span class="p">)}</span>
+<span class="k">for</span> <span class="n">u</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">edges</span><span class="p">:</span>
+    <span class="n">adj</span><span class="p">[</span><span class="n">u</span><span class="p">]</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">v</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">cpu_bfs</span><span class="p">():</span>
+    <span class="n">seen</span> <span class="o">=</span> <span class="p">{</span><span class="mi">0</span><span class="p">}</span>
+    <span class="n">queue</span> <span class="o">=</span> <span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+    <span class="k">while</span> <span class="n">queue</span><span class="p">:</span>
+        <span class="n">u</span> <span class="o">=</span> <span class="n">queue</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">adj</span><span class="p">[</span><span class="n">u</span><span class="p">]:</span>
+            <span class="k">if</span> <span class="n">v</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">seen</span><span class="p">:</span>
+                <span class="n">seen</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">v</span><span class="p">)</span>
+                <span class="n">queue</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">v</span><span class="p">)</span>
+    <span class="k">return</span> <span class="nb">len</span><span class="p">(</span><span class="n">seen</span><span class="p">)</span>
+
+
+<span class="n">gpu_bfs</span> <span class="o">=</span> <span class="n">ms</span><span class="p">(</span><span class="k">lambda</span><span class="p">:</span> <span class="n">graph</span><span class="o">.</span><span class="n">bfs</span><span class="p">(</span><span class="mi">0</span><span class="p">),</span> <span class="n">reps</span><span class="o">=</span><span class="mi">5</span><span class="p">)</span>
+<span class="n">cpu_time</span> <span class="o">=</span> <span class="n">ms</span><span class="p">(</span><span class="n">cpu_bfs</span><span class="p">,</span> <span class="n">reps</span><span class="o">=</span><span class="mi">50</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"BFS 34 nodes : GPU </span><span class="si">{</span><span class="n">gpu_bfs</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2"> ms | CPU </span><span class="si">{</span><span class="n">cpu_time</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2"> ms | </span><span class="si">{</span><span class="n">gpu_bfs</span><span class="o">/</span><span class="n">cpu_time</span><span class="si">:</span><span class="s2">.0f</span><span class="si">}</span><span class="s2">x CPU"</span><span class="p">)</span>
+
+<span class="n">small_np</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">standard_normal</span><span class="p">(</span><span class="mi">1000</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">float32</span><span class="p">)</span>
+<span class="n">small_gpu</span> <span class="o">=</span> <span class="n">vnp</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">small_np</span><span class="p">)</span>
+<span class="n">gpu_sort</span> <span class="o">=</span> <span class="n">ms</span><span class="p">(</span><span class="k">lambda</span><span class="p">:</span> <span class="n">vnp</span><span class="o">.</span><span class="n">sort</span><span class="p">(</span><span class="n">small_gpu</span><span class="p">),</span> <span class="n">reps</span><span class="o">=</span><span class="mi">5</span><span class="p">)</span>
+<span class="n">cpu_sort</span> <span class="o">=</span> <span class="n">ms</span><span class="p">(</span><span class="k">lambda</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">sort</span><span class="p">(</span><span class="n">small_np</span><span class="p">),</span> <span class="n">reps</span><span class="o">=</span><span class="mi">50</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"sort 1,000   : GPU </span><span class="si">{</span><span class="n">gpu_sort</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2"> ms | CPU </span><span class="si">{</span><span class="n">cpu_sort</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2"> ms | </span><span class="si">{</span><span class="n">gpu_sort</span><span class="o">/</span><span class="n">cpu_sort</span><span class="si">:</span><span class="s2">.0f</span><span class="si">}</span><span class="s2">x CPU"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>BFS 34 nodes : GPU 3.039 ms | CPU 0.0094 ms | 324x CPU
+sort 1,000   : GPU 1.48 ms | CPU 0.012 ms | 123x CPU
+</pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=7645e0bd">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <h2 id="How-to-decide,-in-order">How to decide, in order<a class="anchor-link" href="#How-to-decide,-in-order">¶</a></h2><ol>
 <li><strong>Where does the data live?</strong> If it starts in RAM and you need one pass, CPU. If it stays in <a class="vk-term" href="../glossary.html#term-vram" title="Video RAM (GPU Memory): The high-speed memory attached to your GPU where tensors, model weights, and shaders live while training." data-term="VRAM" data-full="Video RAM (GPU Memory)" data-desc="The high-speed memory attached to your GPU where tensors, model weights, and shaders live while training.">VRAM</a> across many operations, the <a class="vk-term" href="../glossary.html#term-gpu" title="Graphics Processing Unit: A chip with thousands of tiny parallel cores originally built for 3D graphics, now ideal for doing millions of matrix and math operations at once." data-term="GPU" data-full="Graphics Processing Unit" data-desc="A chip with thousands of tiny parallel cores originally built for 3D graphics, now ideal for doing millions of matrix and math operations at once.">GPU</a> is in play.</li>
 <li><strong>How wide is the work?</strong> Millions of independent elements: <a class="vk-term" href="../glossary.html#term-gpu" title="Graphics Processing Unit: A chip with thousands of tiny parallel cores originally built for 3D graphics, now ideal for doing millions of matrix and math operations at once." data-term="GPU" data-full="Graphics Processing Unit" data-desc="A chip with thousands of tiny parallel cores originally built for 3D graphics, now ideal for doing millions of matrix and math operations at once.">GPU</a>. Thousands: measure, expect CPU.</li>
