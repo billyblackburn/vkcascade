@@ -58,6 +58,7 @@ wheel.packages = [
     "packages/vkcharts",
     "packages/vkmaps",
     "packages/vkplot",
+    "packages/vkgfx",
     "packages/vkmodels",
     "packages/vkspatial",
     "packages/vkdashboards",

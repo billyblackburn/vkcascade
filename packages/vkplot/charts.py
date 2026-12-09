@@ -48,6 +48,36 @@ def side_by_side(*images: Image.Image, pad: int = 16, bg: str = "#14171c") -> Im
     return ChartImage(canvas, render_side_by_side_html(images))
 
 
+
+class _GpuDraw:
+    """ImageDraw-compatible facade: shapes on the GPU, text queued for PIL."""
+
+    def __init__(self, canvas):
+        self.canvas = canvas
+        self.texts = []
+
+    def rectangle(self, xy, fill=None, outline=None, width=1):
+        x0, y0, x1, y1 = xy
+        if fill is not None:
+            self.canvas.rect(int(x0), int(y0), int(x1 - x0 + 1), int(y1 - y0 + 1), fill)
+        if outline is not None:
+            self.canvas.frame(int(x0), int(y0), int(x1), int(y1), outline, int(width))
+
+    def line(self, pts, fill=None, width=1):
+        self.canvas.line([(float(x), float(y)) for x, y in pts], fill, int(width))
+
+    def text(self, xy, s, fill=None):
+        self.texts.append((xy, s, fill))
+
+    def finish(self):
+        img = self.canvas.to_pil()
+        if self.texts:
+            d = ImageDraw.Draw(img)
+            for xy, s, fill in self.texts:
+                d.text(xy, s, fill=fill)
+        return img
+
+
 def line_chart(
     series: Sequence[Tuple[Any, ...]],
     *,
@@ -59,11 +89,15 @@ def line_chart(
     width: int = 900,
     height: int = 340,
     y_min: Optional[float] = None,
+    backend: str = "pil",
 ) -> Image.Image:
     """Render one or more 2D line series on a crisp SynthWave '84 dark canvas.
 
     Each entry in ``series`` may be ``(xs, ys, label)``, ``(xs, ys, color, label)``,
     or ``(xs, ys, color, line_width, label)``.
+
+    ``backend="gpu"`` draws the data ink and grid with vkgfx kernels and keeps
+    text on PIL, so the type stays crisp while the pixels come from the card.
     """
     parsed = []
     for idx, item in enumerate(series):
@@ -82,7 +116,14 @@ def line_chart(
         parsed.append((xs, ys, col, lw, lbl))
 
     img = Image.new("RGB", (width, height), "#1b1728")
-    d = ImageDraw.Draw(img)
+    canvas = None
+    if backend == "gpu":
+        import vkgfx
+
+        canvas = vkgfx.Canvas(width, height, bg=0x1B1728)
+        d = _GpuDraw(canvas)
+    else:
+        d = ImageDraw.Draw(img)
     pad_l, pad_r, pad_t, pad_b = 58, 22, 42, 40
     pw, ph = width - pad_l - pad_r, height - pad_t - pad_b
     d.rectangle([pad_l, pad_t, width - pad_r, height - pad_b], fill="#171324", outline="#495495", width=1)
@@ -132,9 +173,13 @@ def line_chart(
                 d.text((width - pad_r - len(h_lbl) * 6 - 10, max(pad_t + 2, hy - 14)), h_lbl, fill=h_col)
 
     for xs, ys, col, lw, _ in parsed:
-        pts = [to_px(float(x), float(y)) for x, y in zip(xs, ys)]
-        if len(pts) > 1:
-            d.line(pts, fill=col, width=lw)
+        if canvas is not None:
+            canvas.strip_data(xs, ys, xmin, xmax, ymin, ymax,
+                              pad_l, pad_t, pw, ph, col, lw)
+        else:
+            pts = [to_px(float(x), float(y)) for x, y in zip(xs, ys)]
+            if len(pts) > 1:
+                d.line(pts, fill=col, width=lw)
 
     if title:
         d.text((pad_l, 12), title, fill="#f4eee4")
@@ -147,6 +192,9 @@ def line_chart(
         lx -= len(lbl) * 6 + 22
         d.rectangle([lx, 14, lx + 10, 22], fill=col)
         d.text((lx + 14, 12), lbl, fill="#f4eee4")
+    if canvas is not None:
+        img = d.finish()
+
     html_str = render_line_chart_html(
         parsed, title=title, x_label=x_label, y_label=y_label,
         vline=vline, hlines=hlines, width=width, height=height, y_min=y_min,

@@ -155,6 +155,15 @@ PACKAGES: List[Tuple[str, str, str, str, str, str, List[str]]] = [
         [],
     ),
     (
+        "vkgfx",
+        "Visualization & Dashboards",
+        "#e879f9",
+        "skia-python / PIL ImageDraw",
+        "GPU raster primitives for charts and consoles: rectangles, polylines and heatmaps drawn by compute kernels into a packed-RGB framebuffer, with an affine data-to-pixel transform inside the line kernel so a million-point series never takes a per-point host loop. Text stays with the caller.",
+        "import vkgfx\nc = vkgfx.Canvas(900, 340)\nc.line([(0, 300), (450, 40), (899, 300)], '#72f1b8', width=2)\nc.save('chart.png')",
+        [],
+    ),
+    (
         "vkdashboards",
         "Visualization & Dashboards",
         "#e879f9",
