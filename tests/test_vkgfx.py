@@ -66,6 +66,29 @@ def test_parse_color_forms():
     assert vkgfx.parse_color(0x00FF00) == 0x00FF00
 
 
+def test_stream_plots_device_ring_buffer():
+    import vknumbers as vnp
+
+    c = vkgfx.Canvas(40, 10, bg=0)
+    hist = vnp.array(np.array([0.0, 1.0, 2.0, 3.0], dtype=np.float32))
+    c.stream(hist, 0, 4, 0, 0, 40, 10, 0xFFFFFF, 0.0, 3.0)
+    px = c.to_numpy()[..., 0]
+    assert px[9, 0] > 200          # vmin at the bottom left
+    assert px[0, 39] > 200         # vmax at the top right
+    assert (px > 0).sum() >= 40    # a connected trace, not four dots
+
+
+def test_stream_wraps_ring_start():
+    import vknumbers as vnp
+
+    c = vkgfx.Canvas(20, 10, bg=0)
+    hist = vnp.array(np.array([9.0, 9.0, 1.0, 2.0, 3.0], dtype=np.float32))
+    c.stream(hist, 2, 3, 0, 0, 20, 10, 0xFFFFFF, 0.0, 3.0)
+    px = c.to_numpy()[..., 0]
+    assert px[7, 0] > 200 and px[0, 19] > 200
+    assert (px > 0).sum() >= 15
+
+
 def test_density_counts_peak_and_scale():
     c = vkgfx.Canvas(8, 8, bg=0)
     xs = np.array([0.0, 0.0, 0.0, 4.0], dtype=np.float32)

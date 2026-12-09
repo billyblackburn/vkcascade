@@ -208,6 +208,62 @@ def shade_counts(fb: "uint32_buf", counts: "uint32_buf", lut: "uint32_buf",
         fb[(y0 + i // gw) * stride + (x0 + i % gw)] = lut[idx]
 
 
+@vnp.kernel(local_size=(64, 1, 1))
+def stream_plot(fb: "uint32_buf", hist: "float32_buf", start: int, count: int,
+                ring: int, x0: int, y0: int, w: int, h: int, stride: int,
+                vmin: float, vmax: float, color: uint32, thick: int):
+    i = global_id_x()
+    if i < count:
+        ia = (start + i) % ring
+        rng = vmax - vmin
+        if rng < 1e-12:
+            rng = 1.0
+        va = (hist[ia] - vmin) / rng
+        if va < 0.0:
+            va = 0.0
+        if va > 1.0:
+            va = 1.0
+        ya = y0 + h - int(va * h + 0.5)
+        if ya < y0:
+            ya = y0
+        if ya > y0 + h - 1:
+            ya = y0 + h - 1
+        xa = x0 + i * (w - 1) // (count - 1)
+        if i < count - 1:
+            ib = (start + i + 1) % ring
+            vb = (hist[ib] - vmin) / rng
+            if vb < 0.0:
+                vb = 0.0
+            if vb > 1.0:
+                vb = 1.0
+            yb = y0 + h - int(vb * h + 0.5)
+            if yb < y0:
+                yb = y0
+            if yb > y0 + h - 1:
+                yb = y0 + h - 1
+            xb = x0 + (i + 1) * (w - 1) // (count - 1)
+            dx = xb - xa
+            dy = yb - ya
+            ax = dx
+            if ax < 0:
+                ax = -ax
+            ay = dy
+            if ay < 0:
+                ay = -ay
+            steps = ax
+            if ay > ax:
+                steps = ay
+            if steps < 1:
+                steps = 1
+            k = 0
+            while k <= steps:
+                t = k / steps
+                px = int(xa + dx * t)
+                py = int(ya + dy * t)
+                fb[py * stride + px] = color
+                k = k + 1
+
+
 class Canvas:
     """A packed-RGB framebuffer with GPU drawing primitives."""
 
@@ -328,6 +384,18 @@ class Canvas:
             self.fb, counts, lut, w, h, int(x0), int(y0), self.w,
             vmax, 1 if log_scale else 0)
         return peak
+
+    def stream(self, hist, start: int, count: int, x0: int, y0: int, w: int, h: int,
+               color: Color, vmin: float, vmax: float, width: int = 1):
+        """Plot a ring buffer that is already in VRAM; nothing is uploaded."""
+        ring = int(np.prod(hist.shape)) if hasattr(hist, "shape") else len(hist)
+        count = max(0, min(int(count), ring))
+        if count < 2:
+            return
+        stream_plot[(count + 63) // 64](
+            self.fb, hist, int(start) % ring, count, ring,
+            int(x0), int(y0), int(w), int(h), self.w,
+            float(vmin), float(vmax), parse_color(color), int(width))
     # -- export -----------------------------------------------------
     def to_numpy(self) -> np.ndarray:
         self.flush()
