@@ -661,6 +661,20 @@ typedef struct {
     uint32_t               binding_count;
 } VknDispatchOptions;
 
+/* Pipeline introspection (VK_KHR_pipeline_executable_properties).
+ * Returns 0 and a JSON document in out/out_len, -1 when the pipeline has not been
+ * created yet, -2 when the extension is unavailable, -3 when the buffer is small
+ * (out_len still reports the required size). */
+int vkn_pipeline_stats(
+    const uint32_t* spv_words,
+    size_t          spv_bytes,
+    uint32_t        num_bufs,
+    uint32_t        push_bytes,
+    char*           out,
+    size_t          out_cap,
+    size_t*         out_len
+);
+
 int vkn_dispatch_spv(
     const uint32_t* spv_words,
     size_t spv_bytes,

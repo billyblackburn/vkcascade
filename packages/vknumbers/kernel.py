@@ -1924,6 +1924,34 @@ class VulkanKernel:
             )
         return bytes(data)
 
+    @property
+    def push_constant_size(self) -> int:
+        """Bytes of push-constant data this kernel sends per dispatch."""
+        pos = 0
+        max_align = 1
+        for _kind, _name, _typ, _logical, size, _fmt, align in self._pc_fields:
+            max_align = max(max_align, int(align))
+            pos += (-pos) & (int(align) - 1)
+            pos += int(size)
+        pos += (-pos) & (max_align - 1)
+        return pos
+
+    def stats(self) -> Dict[str, Any]:
+        """Driver statistics for this kernel's compute pipeline.
+
+        Requires ``VK_KHR_pipeline_executable_properties`` and one dispatch: the
+        pipeline is created on first use. Returns a dict with one entry per
+        executable (usually one) and a ``statistics`` list of name/description/value
+        records such as registers, spills, LDS size and code size. Names are
+        driver-specific.
+        """
+        from ._backend import pipeline_stats
+
+        cur_env = resolve_spirv_target_env()
+        if self._runtime_sig(cur_env) != self._compile_sig:
+            self._compile_kernel()
+        return pipeline_stats(self.spirv_bytes, len(self.buf_params), self.push_constant_size)
+
     def __getitem__(self, grid):
         """Return a launcher bound to workgroup grid ``gx`` or ``(gx, gy)`` or ``(gx, gy, gz)``."""
         if isinstance(grid, int):
@@ -2056,6 +2084,14 @@ class VulkanKernel:
             require_full_subgroups=self.require_full_subgroups,
             robustness=self.robustness if robustness is None else robustness,
         )
+
+
+
+def kernel_stats(kernel: "VulkanKernel") -> Dict[str, Any]:
+    """Return driver pipeline statistics for a dispatched ``@vnp.kernel``."""
+    if not isinstance(kernel, VulkanKernel):
+        raise TypeError("kernel_stats() expects a @vnp.kernel object")
+    return kernel.stats()
 
 
 def kernel(

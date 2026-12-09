@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import atexit
 import ctypes
+import json
 import os
 import sys
 import threading
@@ -999,6 +1000,17 @@ class _LibHandle:
         ]
         lib.vkn_ncnn_histogram2d_f32.restype = c_int
 
+        lib.vkn_pipeline_stats.argtypes = [
+            ctypes.c_void_p,
+            c_size_t,
+            ctypes.c_uint32,
+            ctypes.c_uint32,
+            ctypes.c_char_p,
+            c_size_t,
+            ctypes.POINTER(c_size_t),
+        ]
+        lib.vkn_pipeline_stats.restype = c_int
+
         lib.vkn_dispatch_spv.argtypes = [
             c_void_p, c_size_t,
             c_void_p, c_void_p, ctypes.c_uint32,
@@ -1302,6 +1314,40 @@ class DeviceBuffer:
                 _mem_tracker.on_free(nbytes)
             except Exception:
                 pass
+
+
+
+def pipeline_stats(spv_bytes: bytes, num_bufs: int, push_bytes: int) -> dict:
+    """Return VK_KHR_pipeline_executable_properties statistics for a dispatched module.
+
+    Raises RuntimeError when the pipeline has not been created yet (dispatch the
+    kernel once) or when the driver does not expose the extension.
+    """
+    spv = bytes(spv_bytes)
+    buf = ctypes.create_string_buffer(spv, len(spv))
+    need = ctypes.c_size_t(0)
+    args = (
+        ctypes.addressof(buf),
+        len(spv),
+        int(num_bufs),
+        int(push_bytes),
+    )
+    rc = lib().vkn_pipeline_stats(*args, None, 0, ctypes.byref(need))
+    if rc == -1:
+        raise RuntimeError(
+            "no pipeline cached for this module yet; dispatch the kernel once before reading stats"
+        )
+    if rc == -2:
+        raise RuntimeError(
+            "this driver does not expose VK_KHR_pipeline_executable_properties for compute pipelines"
+        )
+    if rc != -3:
+        raise RuntimeError(f"vkn_pipeline_stats failed (rc={rc})")
+    out = ctypes.create_string_buffer(need.value + 1)
+    rc = lib().vkn_pipeline_stats(*args, out, need.value + 1, ctypes.byref(need))
+    if rc != 0:
+        raise RuntimeError(f"vkn_pipeline_stats failed (rc={rc})")
+    return json.loads(out.value.decode("utf-8"))
 
 
 def i64_array(values) -> ctypes.Array:

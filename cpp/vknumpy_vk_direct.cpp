@@ -17,6 +17,7 @@
 #include <cstdint>
 #include <cstdlib>
 #include <cstring>
+#include <cstdio>
 #include <filesystem>
 #include <fstream>
 #include <iomanip>
@@ -103,6 +104,9 @@ struct DynPipeline {
     uint32_t              applied_req_sg = 0;
     bool                  applied_full_sg = false;
     int32_t               applied_robustness = VKN_ROBUSTNESS_DEFAULT;
+    /* Hash of (SPIR-V, buffer count, push size) so stats can find this pipeline
+     * without reconstructing the full dispatch key. */
+    uint64_t              lookup_hash = 0;
 };
 
 struct DirectState {
@@ -1442,6 +1446,25 @@ static uint64_t fnv1a_spv_key(
     return h;
 }
 
+static uint64_t fnv1a_lookup_key(
+    const uint32_t* spv_words,
+    size_t          spv_bytes,
+    uint32_t        num_bufs,
+    uint32_t        push_bytes
+) {
+    uint64_t h = 14695981039346656037ULL;
+    const uint8_t* p = reinterpret_cast<const uint8_t*>(spv_words);
+    for (size_t i = 0; i < spv_bytes; ++i) {
+        h ^= static_cast<uint64_t>(p[i]);
+        h *= 1099511628211ULL;
+    }
+    h ^= static_cast<uint64_t>(num_bufs) * 0x9e3779b97f4a7c15ULL;
+    h *= 1099511628211ULL;
+    h ^= static_cast<uint64_t>(push_bytes) * 0xbf58476d1ce4e5b9ULL;
+    h *= 1099511628211ULL;
+    return h;
+}
+
 static bool create_dyn_pipeline(
     DirectState&           st,
     const uint32_t*        spv_words,
@@ -1466,6 +1489,7 @@ static bool create_dyn_pipeline(
     out.applied_req_sg = apply_req_sg;
     out.applied_full_sg = apply_full_sg;
     out.applied_robustness = apply_robustness;
+    out.lookup_hash = fnv1a_lookup_key(spv_words, spv_bytes, num_bufs, push_bytes);
 
     VkShaderModuleCreateInfo sm_ci{};
     sm_ci.sType = VK_STRUCTURE_TYPE_SHADER_MODULE_CREATE_INFO;
@@ -2146,6 +2170,131 @@ int vkn_dispatch_spv_indirect(
         indirect_buf, indirect_offset,
         opts
     );
+}
+
+/* ------------------------------------------------------------------------- */
+/* Pipeline introspection (VK_KHR_pipeline_executable_properties)             */
+/* ------------------------------------------------------------------------- */
+
+static void json_append_escaped(std::string& out, const char* text) {
+    out += '"';
+    for (const char* p = text ? text : ""; *p; ++p) {
+        switch (*p) {
+            case '"':  out += "\\\""; break;
+            case '\\': out += "\\\\"; break;
+            case '\n': out += "\\n";  break;
+            case '\r': out += "\\r";  break;
+            case '\t': out += "\\t";  break;
+            default:   out += *p;     break;
+        }
+    }
+    out += '"';
+}
+
+int vkn_pipeline_stats(
+    const uint32_t* spv_words,
+    size_t          spv_bytes,
+    uint32_t        num_bufs,
+    uint32_t        push_bytes,
+    char*           out,
+    size_t          out_cap,
+    size_t*         out_len
+) {
+    if (out_len) *out_len = 0;
+    ggml_backend_t backend = vkn_internal_get_backend();
+    std::lock_guard<std::mutex> lock(g_direct_mutex);
+    if (!ensure_direct_locked(backend)) return -1;
+
+    const uint64_t lookup = fnv1a_lookup_key(spv_words, spv_bytes, num_bufs, push_bytes);
+    const DynPipeline* found = nullptr;
+    for (const auto& entry : g_state.dyn_cache) {
+        if (entry.second.lookup_hash == lookup) {
+            found = &entry.second;
+            break;
+        }
+    }
+    if (!found || found->pipeline == VK_NULL_HANDLE) return -1;
+
+    auto pfn_props = reinterpret_cast<PFN_vkGetPipelineExecutablePropertiesKHR>(
+        vkGetDeviceProcAddr(g_state.dev, "vkGetPipelineExecutablePropertiesKHR"));
+    auto pfn_stats = reinterpret_cast<PFN_vkGetPipelineExecutableStatisticsKHR>(
+        vkGetDeviceProcAddr(g_state.dev, "vkGetPipelineExecutableStatisticsKHR"));
+    if (!pfn_props || !pfn_stats) return -2;
+
+    VkPipelineInfoKHR info{};
+    info.sType = VK_STRUCTURE_TYPE_PIPELINE_INFO_KHR;
+    info.pipeline = found->pipeline;
+
+    uint32_t exec_count = 0;
+    if (pfn_props(g_state.dev, &info, &exec_count, nullptr) != VK_SUCCESS || exec_count == 0) {
+        return -2;
+    }
+    std::vector<VkPipelineExecutablePropertiesKHR> props(exec_count);
+    for (auto& p : props) p.sType = VK_STRUCTURE_TYPE_PIPELINE_EXECUTABLE_PROPERTIES_KHR;
+    if (pfn_props(g_state.dev, &info, &exec_count, props.data()) != VK_SUCCESS) return -2;
+
+    std::string json = "{\"executables\":[";
+    for (uint32_t e = 0; e < exec_count; ++e) {
+        if (e) json += ',';
+        json += "{\"name\":";
+        json_append_escaped(json, props[e].name);
+        json += ",\"description\":";
+        json_append_escaped(json, props[e].description);
+        json += ",\"subgroup_size\":" + std::to_string(props[e].subgroupSize);
+        json += ",\"statistics\":[";
+
+        VkPipelineExecutableInfoKHR einfo{};
+        einfo.sType = VK_STRUCTURE_TYPE_PIPELINE_EXECUTABLE_INFO_KHR;
+        einfo.pipeline = found->pipeline;
+        einfo.executableIndex = e;
+
+        uint32_t stat_count = 0;
+        pfn_stats(g_state.dev, &einfo, &stat_count, nullptr);
+        std::vector<VkPipelineExecutableStatisticKHR> stats(stat_count);
+        for (auto& st : stats) st.sType = VK_STRUCTURE_TYPE_PIPELINE_EXECUTABLE_STATISTIC_KHR;
+        if (stat_count && pfn_stats(g_state.dev, &einfo, &stat_count, stats.data()) != VK_SUCCESS) {
+            stat_count = 0;
+        }
+
+        char num[64];
+        for (uint32_t i = 0; i < stat_count; ++i) {
+            if (i) json += ',';
+            json += "{\"name\":";
+            json_append_escaped(json, stats[i].name);
+            json += ",\"description\":";
+            json_append_escaped(json, stats[i].description);
+            json += ",\"value\":";
+            switch (stats[i].format) {
+                case VK_PIPELINE_EXECUTABLE_STATISTIC_FORMAT_BOOL32_KHR:
+                    json += stats[i].value.b32 ? "true" : "false";
+                    break;
+                case VK_PIPELINE_EXECUTABLE_STATISTIC_FORMAT_INT64_KHR:
+                    std::snprintf(num, sizeof(num), "%lld", (long long)stats[i].value.i64);
+                    json += num;
+                    break;
+                case VK_PIPELINE_EXECUTABLE_STATISTIC_FORMAT_UINT64_KHR:
+                    std::snprintf(num, sizeof(num), "%llu", (unsigned long long)stats[i].value.u64);
+                    json += num;
+                    break;
+                case VK_PIPELINE_EXECUTABLE_STATISTIC_FORMAT_FLOAT64_KHR:
+                    std::snprintf(num, sizeof(num), "%.6g", (double)stats[i].value.f64);
+                    json += num;
+                    break;
+                default:
+                    json += "null";
+                    break;
+            }
+            json += '}';
+        }
+        json += "]}";
+    }
+    json += "]}";
+
+    if (out_len) *out_len = json.size();
+    if (!out || out_cap < json.size() + 1) return -3;
+    std::memcpy(out, json.data(), json.size());
+    out[json.size()] = '\0';
+    return 0;
 }
 
 } // extern "C"

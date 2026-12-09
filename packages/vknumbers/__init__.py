@@ -248,6 +248,7 @@ from .kernel import (
     group_size_y,
     group_size_z,
     kernel,
+    kernel_stats,
     local_id_x,
     local_id_y,
     local_id_z,
