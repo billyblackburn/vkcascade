@@ -3,9 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="vkops — Open-source GPU computing in Python via Khronos Vulkan, SPIR-V, GLSL &amp; Slang. Interactive notebooks, custom Python GPU kernels, ML/DL baselines, and scientific computing.">
+  <meta name="description" content="vkops — GPU computing in Python via Khronos Vulkan, no CUDA required. Kernels you can read from Python to SPIR-V, running on AMD, Intel, NVIDIA, Apple and handheld hardware.">
   <meta property="og:title" content="vkops — Open-Source GPU Computing in Python via Khronos Vulkan, SPIR-V, GLSL &amp; Slang">
-  <meta property="og:description" content="Cross-vendor Khronos Vulkan GPU computing in Python with zero-copy buffers, @vnp.kernel GLSL/Slang compilation to SPIR-V, and hands-on documentation.">
+  <meta property="og:description" content="Cross-vendor Khronos Vulkan GPU computing in Python with zero-copy buffers, @vnp.kernel GLSL/Slang compilation to SPIR-V, and hands-on documentation. CUDA, ROCm and oneAPI assume a vendor; Vulkan assumes a driver.">
   <meta property="og:image" content="https://billyblackburn.github.io/vkops/assets/vkops-social.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -143,6 +143,16 @@
       margin: 0 0 22px;
       max-width: 62ch;
     }
+    .hero-vendor {
+      font-size: 14.5px;
+      line-height: 1.6;
+      color: var(--vk-muted);
+      margin: -8px 0 22px;
+      max-width: 62ch;
+      padding-left: 12px;
+      border-left: 2px solid var(--vk-accent);
+    }
+    .hero-vendor strong { color: var(--vk-text-strong); }
 
     /* Single Install Command */
     .hero-install {
@@ -733,6 +743,9 @@
           <p class="hero-sub">
             Write GPU kernels in Python, run them on the Vulkan driver you already have, and follow every layer from source to SPIR-V.
           </p>
+          <p class="hero-vendor">
+            <strong>CUDA, ROCm and oneAPI assume a vendor. Vulkan assumes a driver</strong> &mdash; so it runs on the Deck, an Intel iGPU, a phone, or a card the vendor stacks have moved on from.
+          </p>
 
           <div class="hero-install">
             <div class="install-cmd-box">
@@ -826,6 +839,7 @@
     <section class="brief" aria-label="What vkops is">
       <h2>What it is</h2>
       <p>vkops is a small Vulkan compute core with twenty reference implementations in Python &mdash; arrays, dataframes, sparse matrices, graphs, tensors and scientific tools &mdash; all sharing one GPU buffer. It is built to be read: a kernel can be followed from Python to GLSL or Slang to SPIR-V, on any conformant driver.</p>
+      <p>The property that makes it portable is the one that makes it legible. Memory heaps, queues, barriers, descriptors and SPIR-V stay visible instead of hiding behind a library call &mdash; which is why the same code runs on a handheld and still shows you why a kernel is slow.</p>
       <p class="brief-link"><a href="about.html">Design philosophy, the core claims, and where this fits &rarr;</a></p>
     </section>
 

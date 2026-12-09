@@ -36,6 +36,8 @@ GPU computing in Python usually pushes you to one of two extremes. On one side a
 
 `vkops` sits in the middle. It pairs a small, plain-C Vulkan runtime with a growing set of Python packages and GLSL/Slang shaders that all share the same zero-copy GPU buffers. Every layer is meant to be readable—you can use the high-level APIs directly, or open the code and follow a computation all the way down to the compiled SPIR-V.
 
+Vulkan is what makes that possible. CUDA, ROCm and oneAPI each assume a vendor; Vulkan assumes only a conformant driver—AMD, Intel, NVIDIA, Apple via MoltenVK, even a software rasterizer. The property that makes it portable is the one that makes it legible: memory heaps, queues, barriers, descriptors and SPIR-V stay visible instead of hiding behind a library call. You can run it on a Steam Deck and still see why a kernel is slow.
+
 → [Read the Zero-Template Architecture overview in the docs](https://billyblackburn.github.io/vkops/guides/getting-started/#architecture)
 
 ---

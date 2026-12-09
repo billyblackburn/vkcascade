@@ -765,7 +765,7 @@
           <code>vkops</code> sits in the middle. It pairs a small, plain-C Vulkan runtime with twenty reference implementations in Python and GLSL/Slang shaders that all share the same zero-copy GPU buffers. Every layer is meant to be readable&mdash;you can use the high-level APIs directly, or open the code and follow a computation all the way down to the compiled SPIR-V.
         </p>
         <p>
-          Vulkan is what makes the cross-vendor part possible: AMD, Intel and NVIDIA each ship a driver for one open specification, and MoltenVK brings it to Apple Silicon. Code written against it runs on all of them, so what you learn is the GPU itself rather than one vendor's toolkit.
+          Vulkan is what makes that possible. CUDA, ROCm and oneAPI each assume a vendor; Vulkan assumes only a conformant driver &mdash; AMD, Intel, NVIDIA, MoltenVK on Apple, even a software rasterizer. The property that makes it portable is the one that makes it legible: it hands you memory heaps and types, queues, barriers, descriptors and SPIR-V instead of hiding them behind a library call. What you learn is the GPU itself, not one vendor's toolkit.
         </p>
         <div class="prose-links">
           <a class="prose-link" href="guides/getting-started/#architecture">Inspect the Zero-Template Architecture &rarr;</a>

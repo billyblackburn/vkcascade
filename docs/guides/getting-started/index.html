@@ -153,6 +153,7 @@ pixi run lab</code></pre>
         <h2>Why run this on a GPU?</h2>
         <p>A GPU is not automatically faster &mdash; it is faster when the work is <em>wide</em>. At a few thousand rows a CPU implementation can be as fast or faster: the machine is barely occupied and launch overhead dominates. As the data grows, the same kernel has more lanes to fill and the gap opens.</p>
         <p>Every chapter runs its classical baseline on the GPU too, so each pair compares methods on the same device &mdash; accuracy first, then speed. The CPU notes on the guide cards mark where a CPU implementation is the simpler default at that size.</p>
+        <p><strong>And why Vulkan?</strong> Because CUDA, ROCm and oneAPI each assume a vendor, while Vulkan assumes only a driver &mdash; Deck APUs, Intel iGPUs, ARM, NVIDIA. It is also the layer where the machinery stays visible: memory types, queues, barriers and SPIR-V, not just a library call. That is the access CUDA cannot give you.</p>
       </div>
       <div class="why-gpu-grid">
         <div class="why-gpu-col good">
