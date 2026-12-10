@@ -49,7 +49,11 @@ a visual mode.
 | `bench` | Time a 512×512 matmul |
 | `sum` | Time a 4M-element reduction |
 | `fps` | Current frame rate |
+| `telemetry` | Toggle the frame-time chart |
+| `reset` | Reset the Mandelbrot view |
 | `quit` | Exit |
+
+In the Mandelbrot view: **wheel** zooms, **drag** pans, **Esc** returns.
 
 Environment: `VKOS_SECONDS=n` runs for n seconds and prints the frame rate;
 `VKOS_CMD="bench;fps"` runs commands at startup; `VKOS_SNAPSHOT=path.png` saves

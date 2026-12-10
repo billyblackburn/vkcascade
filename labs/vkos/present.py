@@ -14,7 +14,7 @@ import numpy as np
 import vknumbers as vnp
 from vknumbers import _backend as B
 
-from gpuos import GPUOS, BLACK, BLUE, GREEN, CYAN, LCYAN, LGRAY, WHITE
+from gpuos import GPUOS, BLACK, BLUE, GREEN, CYAN, LCYAN, LGRAY, DGRAY, LGREEN, WHITE
 
 CELL, BAR, FOOT = 16, 40, 32
 
@@ -30,6 +30,10 @@ SDL_WINDOWEVENT_SIZE_CHANGED = 6
 SDL_KEYDOWN = 0x300
 SDL_TEXTINPUT = 0x303
 SDLK_ESCAPE, SDLK_RETURN, SDLK_BACKSPACE = 27, 13, 8
+SDL_MOUSEMOTION = 0x400
+SDL_MOUSEBUTTONDOWN = 0x401
+SDL_MOUSEBUTTONUP = 0x402
+SDL_MOUSEWHEEL = 0x403
 
 L = B.lib()
 L.vkn_present_instance.restype = ctypes.c_uint64
@@ -117,6 +121,11 @@ mode = "gram" if "--gram" in sys.argv else "shell"
 log = ["vkOS 0.1  -  type 'help'", ""]
 cmdline = ""
 dirty = True
+m_cx, m_cy, m_scale = -0.6, 0.0, 0.0035
+dragging = False
+telemetry = False
+CHART_H = 140
+frame_times = []
 
 
 def chrome(title, footer, right=""):
@@ -134,7 +143,7 @@ def draw_shell():
     os_.clear(BLACK)
     chrome("GPU SHELL  |  ZERO-COPY FRAMES", "enter: run   esc: visual   type quit")
     os_.row = 3
-    for line in log[-(os_.rows - 7):]:
+    for line in log[-(os_.rows - (16 if telemetry else 7)):]:
         os_.put(line)
     os_.text_at("> " + cmdline, 0, os_.row, WHITE, BLACK)
     os_.flush()
@@ -149,14 +158,25 @@ def draw_gram():
 
 
 def draw_mandel(t):
-    scale = 0.0035 * math.exp(-1.1 * (0.5 + 0.5 * math.sin(t * 0.25)))
-    os_.mandelbrot(-0.6, 0.0, scale, iters=260, shift=int(t * 10) % 16)
-    chrome("MANDELBROT  |  ZERO-COPY PRESENT", "esc: shell   g: matmul", "no readback")
+    os_.mandelbrot(m_cx, m_cy, m_scale, iters=260, shift=int(t * 10) % 16)
+    chrome("MANDELBROT  |  ZERO-COPY PRESENT",
+           "wheel: zoom   drag: pan   esc: shell", "no readback")
     os_.flush()
 
 
+def draw_chart():
+    if not telemetry or len(frame_times) < 2:
+        return
+    y0 = H - FOOT - CHART_H
+    os_.rect(0, y0, W, CHART_H, BLACK)
+    os_.rect(0, y0, W, 1, DGRAY)
+    data = np.array(frame_times[-240:], dtype=np.float32)
+    hi = max(1.0, float(data.max()))
+    os_.plot(data / hi, 8, y0 + 4, W - 16, CHART_H - 8, LGREEN)
+
+
 def run_command(cmd):
-    global mode, running, dirty, log
+    global mode, running, dirty, log, telemetry, m_cx, m_cy, m_scale
     cmd = cmd.strip()
     if not cmd:
         return
@@ -172,6 +192,8 @@ def run_command(cmd):
             "  bench         time a 512x512 matmul",
             "  sum           time a 4M-element reduction",
             "  fps           current frame rate",
+            "  telemetry     toggle the frame-time chart",
+            "  reset         reset the mandelbrot view",
             "  quit          exit",
         ]
     elif name == "clear":
@@ -190,6 +212,12 @@ def run_command(cmd):
         log.append(f"  sum 4M f32       {ms:6.2f} ms")
     elif name == "fps":
         log.append(f"  {fps:5.1f} fps")
+    elif name == "telemetry":
+        telemetry = not telemetry
+        log.append("  telemetry " + ("on" if telemetry else "off"))
+    elif name == "reset":
+        m_cx, m_cy, m_scale = -0.6, 0.0, 0.0035
+        log.append("  view reset")
     elif name in ("quit", "exit"):
         running = False
     else:
@@ -271,11 +299,25 @@ while running:
             txt = ctypes.string_at(ctypes.addressof(event) + 12, 32).split(b"\0")[0]
             cmdline += txt.decode("utf-8", "ignore")
             dirty = True
+        elif etype == SDL_MOUSEWHEEL and mode == "mandel":
+            wy = ctypes.cast(event, ctypes.POINTER(ctypes.c_int32))[5]
+            m_scale = max(1e-9, min(0.02, m_scale * (0.85 ** wy)))
+        elif etype == SDL_MOUSEMOTION and mode == "mandel" and dragging:
+            xrel = ctypes.cast(event, ctypes.POINTER(ctypes.c_int32))[7]
+            yrel = ctypes.cast(event, ctypes.POINTER(ctypes.c_int32))[8]
+            m_cx -= xrel * m_scale
+            m_cy += yrel * m_scale
+        elif etype == SDL_MOUSEBUTTONDOWN and mode == "mandel":
+            dragging = True
+        elif etype == SDL_MOUSEBUTTONUP:
+            dragging = False
 
     now = time.time()
     dt = max(now - last, 1e-3)
     last = now
     fps = 0.9 * fps + 0.1 / dt
+    frame_times.append(dt * 1e3)
+    del frame_times[:-240]
     t = now - t0
 
     if resize_test and not tested and t > 1.0:
@@ -286,6 +328,7 @@ while running:
         draw_mandel(t)
     elif mode == "shell" and dirty:
         draw_shell()
+    draw_chart()
 
     frames += 1
     if limit and t >= limit:
