@@ -124,6 +124,9 @@ void main() {
             } else if (op == 27) {
                 sp -= 1;
                 st[sp - 1] = (st[sp - 1] == st[sp]) ? 1.0 : 0.0;
+            } else if (op == 28) {
+                sp -= 1;
+                if (i < pc.tensor_n) tensor[i] = st[sp];
             }
         }
     }

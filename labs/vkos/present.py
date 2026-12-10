@@ -115,6 +115,22 @@ def new_term(width, height, old=None):
 fs = VKFS()
 slots = Slots()
 ring = Ring()
+PI_SRC = '''
+PUSHX
+PUSHI 0.5
+SUB
+DUP
+MUL
+PUSHY
+PUSHI 0.5
+SUB
+DUP
+MUL
+ADD
+PUSHI 0.25
+LT
+TOUT
+'''
 shader_mod = None
 _pw, _pc = plasma_program()
 vm_shader = GLSLVM(_pw, _pc)
@@ -413,6 +429,7 @@ def run_command(cmd):
             "  vm            run the built-in per-pixel VM program",
             "  vmrun N       assemble and run bytecode from vkfs",
             "  lang N        compile and run a .vkos program from vkfs",
+            "  pi            monte-carlo pi with the VM as a compute engine",
             "  chol          GPU Cholesky of a 256x256 matrix, shaded",
             "  pagerank      fused PageRank on a 20k-node graph",
             "  pane          toggle the terminal/slot split",
@@ -522,6 +539,16 @@ def run_command(cmd):
         emit("  loaded vkfs" if ok else "  no snapshot")
     elif name == "vm":
         mode = "vm"
+    elif name == "pi":
+        side = 512
+        n = side * side
+        words, consts = assemble_text(PI_SRC)
+        vm = GLSLVM(words, consts)
+        res = vnp.zeros((n,), dtype="float32")
+        dummy = vnp.zeros((1,), dtype="uint32")
+        vm.run(dummy, side, side, 0.0, tensor=res, tensor_n=n)
+        total = float(np.asarray(vnp.sum(res).to_numpy()))
+        emit(f"  pi ~ {4.0 * total / n:.4f}   (grid {side}x{side}, {int(total):,} inside)")
     elif name == "lang":
         target = parts[1] if len(parts) > 1 else "julia.vkos"
         src = read_fs_text(target)

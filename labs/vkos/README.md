@@ -139,6 +139,22 @@ hello from vram
 `cat` wraps across rows and honours newlines. `save`/`load` snapshot the whole
 buffer to `out/vkfs.npz`; the inode table is scanned on the host for `ls`.
 
+## Beyond graphics
+
+The VM is not graphics-specific: lanes are elements and `x`/`y` are just
+normalised lane coordinates. `TOUT` writes per-lane results into a tensor slot,
+and other kernels handle the cross-lane part. `pi` runs a 512×512 grid
+quadrature in the VM, writes 0/1 per lane, sums it with vknumbers and prints:
+
+```
+> pi
+  pi ~ 3.1411   (grid 512x512, 205,857 inside)
+```
+
+What the VM still cannot do on its own: reductions, atomics or shuffles (those
+are separate kernels), dynamic indexing beyond scratch, and pointer-based
+memory. Those are ISA additions, not a different design.
+
 ## The language (`.vkos`)
 
 An infix language compiles to the VM's bytecode: `let`, assignment, `if/else`,

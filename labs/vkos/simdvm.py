@@ -13,14 +13,14 @@ from vknumbers import global_id_x
 HALT, PUSHI, PUSHX, PUSHY, PUSHT, ADD, SUB, MUL, SIN, FRC, DUP, OUT = range(12)
 DIV, COS, ABS, SQRT, PUSHPI = range(12, 17)
 JMP, JZ, JNZ, LOAD, STORE = range(17, 22)
-CALL, RET, TLOAD, LT, GT, EQ = range(22, 28)
+CALL, RET, TLOAD, LT, GT, EQ, TOUT = range(22, 29)
 
 NAMES = {
     "HALT": HALT, "PUSHI": PUSHI, "PUSHX": PUSHX, "PUSHY": PUSHY, "PUSHT": PUSHT,
     "ADD": ADD, "SUB": SUB, "MUL": MUL, "SIN": SIN, "FRC": FRC, "DUP": DUP,
     "OUT": OUT, "DIV": DIV, "COS": COS, "ABS": ABS, "SQRT": SQRT, "PUSHPI": PUSHPI,
     "JMP": JMP, "JZ": JZ, "JNZ": JNZ, "LOAD": LOAD, "STORE": STORE,
-    "CALL": CALL, "RET": RET, "TLOAD": TLOAD, "LT": LT, "GT": GT, "EQ": EQ,
+    "CALL": CALL, "RET": RET, "TLOAD": TLOAD, "LT": LT, "GT": GT, "EQ": EQ, "TOUT": TOUT,
 }
 
 
@@ -391,6 +391,10 @@ def ref_run(words, consts, px, py, tt, budget=512, tensor=None):
         elif op == 27:
             sp -= 1
             s[sp - 1] = 1.0 if s[sp - 1] == s[sp] else 0.0
+        elif op == 28:
+            sp -= 1
+            if tensor is not None and px < len(tensor):
+                tensor[int(px)] = s[sp]
     return out
 
 
