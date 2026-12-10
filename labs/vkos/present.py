@@ -20,7 +20,8 @@ from vkterm import VKTerm, extract
 from vkfs import VKFS
 from slots import Slots
 from ring import Ring
-from simdvm import ShaderVM, assemble_text, plasma_text
+from simdvm import ShaderVM, assemble_text, plasma_text, plasma_program
+from vmglsl import GLSLVM
 
 USE_TERM = os.environ.get("VKOS_TERM") == "1"
 USE_INPUT = USE_TERM
@@ -114,7 +115,8 @@ fs = VKFS()
 slots = Slots()
 ring = Ring()
 shader_mod = None
-vm_shader = ShaderVM()
+_pw, _pc = plasma_program()
+vm_shader = GLSLVM(_pw, _pc)
 edit = {"file": None, "lines": [], "row": 0, "col": 0, "first": 0}
 handle = L.vkn_buf_vk_handle(os_.fb._buf.ptr)
 
@@ -526,9 +528,7 @@ def run_command(cmd):
         else:
             try:
                 words, consts = assemble_text(src)
-                vm_shader = ShaderVM()
-                vm_shader.prog = vnp.array(words)
-                vm_shader.imms = vnp.array(consts)
+                vm_shader = GLSLVM(words, consts)
                 mode = "vm"
             except Exception as exc:
                 emit(f"  assemble failed: {exc}")

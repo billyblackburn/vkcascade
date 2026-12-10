@@ -143,7 +143,12 @@ buffer to `out/vkfs.npz`; the inode table is scanned on the host for `ls`.
 
 `vm` runs a program where **every pixel interprets the same bytecode**. The
 program is an int32 buffer in VRAM; no SPIR-V is compiled per program. Twenty-two opcodes including branches (`JMP/JZ/JNZ`) and scratch memory
-(`LOAD/STORE`, eight floats per pixel). Each thread has its own program counter,
+(`LOAD/STORE`, sixteen floats per pixel). The core is hand-written GLSL
+(`vmglsl.py`): a 16-deep local stack with dynamic indexing, compiled once
+through shaderc and dispatched via `vknumbers.spirv`. Dynamic indexing spills
+the stack to private memory, so the GLSL core runs the plasma at **2.7 ms**
+per 1280×800 frame versus 1.2 ms for the older register-based kernel — the
+trade for a deeper stack and simpler semantics. Each thread has its own program counter,
 so divergent loops are correct — and pay for their divergence. A step budget
 (default 512) stops runaway programs. A NumPy reference interpreter
 (`ref_run`) matches the GPU on a loop whose trip count depends on `x`.
