@@ -132,12 +132,10 @@ buffer to `out/vkfs.npz`; the inode table is scanned on the host for `ls`.
 
 ## Editor
 
-`edit <file>` opens a full-screen editor over the terminal ring: the document
-rows are cells in VRAM, the cursor is a cell flag, and every keystroke rewrites
-only the affected row. Esc writes the file back through vkfs.
-
-While editing, the text also lives in the host-side history list (needed for
-replay after a resize); the display and storage are on the card.
+`edit <file>` opens a full-screen editor over the terminal ring. The text never
+lives in a host string: `edit_key` shifts cells for insert and delete, the
+compositor inverts the cursor cell, and a resize copies the ring device to
+device. Only `Esc` reads the rows back — once, to hand the bytes to vkfs.
 
 ## Tensor slots, dispatch ring, panes, hot reload
 

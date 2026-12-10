@@ -64,7 +64,8 @@ def term_line(cells: "uint32_buf", chars: "int32_buf", n: int, row: int,
 def compose(fb: "uint32_buf", fixed_cells: "uint32_buf", ring: "uint32_buf",
             font: "uint32_buf", pal: "uint32_buf",
             w: int, h: int, scale: int, cw: int,
-            ring_rows: int, head: int, view: int, pw: int):
+            ring_rows: int, head: int, view: int, pw: int,
+            cur_row: int, cur_col: int):
     i = global_id_x()
     if i < w * h:
         gx = i % w
@@ -88,6 +89,8 @@ def compose(fb: "uint32_buf", fixed_cells: "uint32_buf", ring: "uint32_buf",
             if idx >= 0:
                 idx = idx % ring_rows
                 cell = ring[idx * cols + col]
+                if idx == cur_row and col == cur_col:
+                    cell = cell | 65536
         ch = cell & 255
         fg = (cell >> 8) & 15
         bg = (cell >> 12) & 15
@@ -127,6 +130,56 @@ def term_input(cells: "uint32_buf", st: "int32_buf", line: "int32_buf",
                     st[0] = st[0] + 1
             k = k + 1
     cells[row * cols + 2 + st[0]] = cells[row * cols + 2 + st[0]] | 65536
+
+
+@vnp.kernel(local_size=(64, 1, 1))
+def ring_copy(dst: "uint32_buf", dst_cols: int, src: "uint32_buf",
+              src_cols: int, rows: int):
+    i = global_id_x()
+    if i < dst_cols * rows:
+        r = i // dst_cols
+        c = i % dst_cols
+        v = 32
+        if c < src_cols:
+            v = src[r * src_cols + c]
+        dst[i] = v
+
+
+@vnp.kernel(local_size=(1, 1, 1))
+def edit_key(ring: "uint32_buf", st: "int32_buf", key: int, cols: int, rows: int):
+    r = st[0]
+    c = st[1]
+    if key == -1:
+        if c > 0:
+            i1 = c - 1
+            while i1 < cols - 1:
+                ring[r * cols + i1] = ring[r * cols + i1 + 1]
+                i1 = i1 + 1
+            ring[r * cols + cols - 1] = 32
+            c = c - 1
+    elif key == -2:
+        r = (r + 1) % rows
+        c = 0
+    elif key == -3:
+        if c > 0:
+            c = c - 1
+    elif key == -4:
+        if c < cols - 1:
+            c = c + 1
+    elif key == -5:
+        r = (r - 1 + rows) % rows
+    elif key == -6:
+        r = (r + 1) % rows
+    elif key >= 0:
+        if c < cols:
+            i2 = cols - 1
+            while i2 > c:
+                ring[r * cols + i2] = ring[r * cols + i2 - 1]
+                i2 = i2 - 1
+            ring[r * cols + c] = key | (7 << 8)
+            c = c + 1
+    st[0] = r
+    st[1] = c
 
 
 @vnp.kernel(local_size=(1, 1, 1))
@@ -207,6 +260,8 @@ class VKTerm:
         self.pal = vnp.array(PALETTE)
         self.head = 0
         self.view = 0
+        self.cursor = (-1, -1)
+        self.est = vnp.zeros((2,), dtype="int32")
         self.st = vnp.zeros((4,), dtype="int32")
         self.line_buf = vnp.zeros((256,), dtype="int32")
         self._host = _HostBuf(64 * 4)
@@ -225,6 +280,8 @@ class VKTerm:
             self.fixed_cells, self.cols, 0, 0, self.cols, 3, int(fill))
         self.head = 0
         self.view = 0
+        self.cursor = (-1, -1)
+        self.est = vnp.zeros((2,), dtype="int32")
         vnp.flush()
 
     def fixed(self, slot: int, text: str, fg: int = 7, bg: int = BLACK, cursor: int = -1):
@@ -270,6 +327,25 @@ class VKTerm:
         term_line[(self.cols + 63) // 64](self.ring, buf, n, int(row) % RING_ROWS, 0,
                                           self.cols, int(fg), int(bg), -1)
 
+    def copy_from(self, old):
+        rows = RING_ROWS
+        n = self.cols * rows
+        ring_copy[(n + 63) // 64](self.ring, self.cols, old.ring, old.cols, rows)
+        self.head = old.head
+        self.view = old.view
+        vnp.flush()
+
+    def edit(self, key: int):
+        edit_key[1](self.ring, self.est, int(key), self.cols, RING_ROWS)
+
+    def cursor_state(self):
+        st = self.est.to_numpy()
+        return int(st[0]), int(st[1])
+
+    def reset_cursor(self, row: int = 0, col: int = 0):
+        self.est[0] = row
+        self.est[1] = col
+
     def mark_cursor(self, row: int, col: int):
         mark_cursor[1](self.ring, int(row) % RING_ROWS, int(col), self.cols)
 
@@ -300,4 +376,5 @@ class VKTerm:
         n = self.w * self.h
         compose[(n + 63) // 64](fb, self.fixed_cells, self.ring, self.font, self.pal,
                                 self.w, self.h, self.scale, self.cw,
-                                RING_ROWS, self.head, self.view, self.pw)
+                                RING_ROWS, self.head, self.view, self.pw,
+                                self.cursor[0], self.cursor[1])

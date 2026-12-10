@@ -93,9 +93,12 @@ sdl.SDL_SetWindowMinimumSize(win, 640, 400)
 sdl.SDL_StartTextInput(win)
 
 os_ = GPUOS(w=W, h=H, cell=CELL)
-def new_term(width, height):
+def new_term(width, height, old=None):
     t = VKTerm(width, height, scale=2,
                pane_w=int(width * 0.58) if pane_on else width)
+    if old is not None:
+        t.copy_from(old)
+        return t
     for line in history:
         if isinstance(line, tuple):
             fs.cat_into(t, line[1])
@@ -212,30 +215,24 @@ def draw_shell():
 
 
 def edit_open(name):
-    text = read_fs_text(name)
-    if text is None:
+    if fs.find(name) is None:
         return False
     edit["file"] = name
-    edit["lines"] = text.split("\n") or [""]
-    edit["row"] = 0
-    edit["col"] = 0
-    edit["first"] = len(history)
-    for _line in edit["lines"]:
-        history.append(_line)
-        term.append(_line)
+    edit["first"] = term.head
+    fs.cat_into(term, name)
+    edit["n"] = max(1, term.head - edit["first"])
+    term.reset_cursor(0, 0)
+    r, c = term.cursor_state()
+    term.cursor = (edit["first"] + r, c)
     return True
 
 
 def edit_render():
-    first = edit["first"]
-    for i, line in enumerate(edit["lines"]):
-        history[first + i] = line
-        term.write_ring(first + i, line, LGRAY)
-    term.mark_cursor(first + edit["row"], edit["col"])
+    r, c = term.cursor_state()
+    term.cursor = (edit["first"] + r, c)
     term.fixed(0, f" EDIT {edit['file']} ".ljust(term.cols), WHITE, BLUE)
-    term.fixed(1, f" line {edit['row'] + 1}/{len(edit['lines'])}   col {edit['col']}".ljust(term.cols),
-               WHITE, BLUE)
-    term.fixed(2, " esc: save+quit   arrows: move   enter: newline".ljust(term.cols),
+    term.fixed(1, f" line {r + 1}/{edit['n']}   col {c} ".ljust(term.cols), WHITE, BLUE)
+    term.fixed(2, " esc: save+quit   arrows: move   enter: next line".ljust(term.cols),
                LCYAN, BLUE)
     term.composite(os_.fb)
     os_.flush()
@@ -243,11 +240,18 @@ def edit_render():
 
 def edit_save():
     global mode
+    lines = []
+    for i in range(edit["n"]):
+        row = (edit["first"] + i) % 256
+        words = term.ring[row * term.cols:(row + 1) * term.cols].to_numpy()
+        lines.append("".join(chr(int(w) & 255) for w in words).rstrip())
+    text = "\n".join(lines).rstrip("\n")
     fs.rm(edit["file"])
-    ok = fs.write(edit["file"], "\n".join(edit["lines"]))
-    term.head = edit["first"] + len(edit["lines"])
+    ok = fs.write(edit["file"], text)
+    term.head = edit["first"] + edit["n"]
+    term.cursor = (-1, -1)
     mode = "shell"
-    emit(f"  saved {edit['file']} ({len(edit['lines'])} lines)" if ok else "  save failed")
+    emit(f"  saved {edit['file']} ({len(lines)} lines)" if ok else "  save failed")
 
 
 def draw_gram():
@@ -515,7 +519,7 @@ def run_command(cmd):
     elif name == "pane":
         pane_on = not pane_on
         if USE_TERM:
-            term = new_term(W, H)
+            term = new_term(W, H, old=term)
         emit("  pane " + ("on" if pane_on else "off"))
     elif name == "reload":
         try:
@@ -596,7 +600,7 @@ def rebuild(width, height):
         return True
     os_ = GPUOS(w=width, h=height, cell=CELL)
     if USE_TERM:
-        term = new_term(width, height)
+        term = new_term(width, height, old=term)
     handle = L.vkn_buf_vk_handle(os_.fb._buf.ptr)
     W, H = width, height
     if L.vkn_present_recreate(width, height) != 0:
@@ -633,12 +637,11 @@ fps = 60.0
 _edit_test = os.environ.get("VKOS_EDIT")
 if _edit_test and USE_TERM:
     _name, _text = (_edit_test.split(":", 1) + [""])[:2]
+    if fs.find(_name) is None:
+        fs.write(_name, "base")
     if edit_open(_name):
         for _ch in _text:
-            row = edit["row"]
-            c = edit["col"]
-            edit["lines"][row] = edit["lines"][row][:c] + _ch + edit["lines"][row][c:]
-            edit["col"] = c + 1
+            term.edit(ord(_ch))
         edit_save()
 
 if fs.find("shader.py") is None:
@@ -682,33 +685,20 @@ while running:
         elif etype == SDL_KEYDOWN:
             sym = ctypes.cast(event, ctypes.POINTER(ctypes.c_int32))[5]
             if mode == "edit":
-                lines = edit["lines"]
                 if sym == SDLK_ESCAPE:
                     edit_save()
                 elif sym == SDLK_BACKSPACE:
-                    if edit["col"] > 0:
-                        row = edit["row"]
-                        c = edit["col"]
-                        lines[row] = lines[row][: c - 1] + lines[row][c:]
-                        edit["col"] = c - 1
+                    term.edit(-1)
                 elif sym == SDLK_RETURN:
-                    row = edit["row"]
-                    c = edit["col"]
-                    rest = lines[row][c:]
-                    lines[row] = lines[row][:c]
-                    lines.insert(row + 1, rest)
-                    edit["row"] = row + 1
-                    edit["col"] = 0
+                    term.edit(-2)
                 elif sym == 1073741904:
-                    edit["col"] = max(0, edit["col"] - 1)
+                    term.edit(-3)
                 elif sym == 1073741903:
-                    edit["col"] = min(len(lines[edit["row"]]), edit["col"] + 1)
+                    term.edit(-4)
                 elif sym == 1073741905:
-                    edit["row"] = max(0, edit["row"] - 1)
-                    edit["col"] = min(edit["col"], len(lines[edit["row"]]))
+                    term.edit(-5)
                 elif sym == 1073741906:
-                    edit["row"] = min(len(lines) - 1, edit["row"] + 1)
-                    edit["col"] = min(edit["col"], len(lines[edit["row"]]))
+                    term.edit(-6)
             elif sym == SDLK_ESCAPE:
                 if mode != "shell":
                     mode = "shell"
@@ -735,11 +725,7 @@ while running:
             txt = ctypes.string_at(ctypes.addressof(event) + 12, 32).split(b"\0")[0]
             for ch in txt.decode("utf-8", "ignore"):
                 if 32 <= ord(ch) < 127:
-                    row = edit["row"]
-                    c = edit["col"]
-                    lines = edit["lines"]
-                    lines[row] = lines[row][:c] + ch + lines[row][c:]
-                    edit["col"] = c + 1
+                    term.edit(ord(ch))
         elif etype == SDL_TEXTINPUT and mode == "shell":
             txt = ctypes.string_at(ctypes.addressof(event) + 12, 32).split(b"\0")[0]
             if USE_INPUT:
