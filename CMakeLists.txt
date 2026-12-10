@@ -57,6 +57,7 @@ set(VKNUMPY_SOURCES
     cpp/vknumpy_transfer.cpp
     cpp/vknumpy_vk_direct.cpp
     cpp/vknumpy_vma.cpp
+    cpp/vknumpy_present.cpp
     cpp/vknumpy_caps.cpp
     ${VKN_SPV_HEADERS}
 )

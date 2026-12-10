@@ -13,6 +13,7 @@
 #include <cstdint>
 #include <cstring>
 #include <mutex>
+#include <unordered_map>
 #include <string>
 #include <vector>
 
@@ -50,7 +51,11 @@ struct VknVmaHandle {
     VmaAllocator  allocator  = VK_NULL_HANDLE;
     VkBuffer      buffer     = VK_NULL_HANDLE;
     VmaAllocation allocation = VK_NULL_HANDLE;
+    ggml_backend_buffer_t wrapped = nullptr;
 };
+
+std::unordered_map<ggml_backend_buffer_t, VkBuffer> g_wrapped_buffers;
+std::mutex g_wrapped_mutex;
 
 struct AllocCandidate {
     VkMemoryPropertyFlags  required_flags;
@@ -223,6 +228,12 @@ VkBuffer vkn_vma_handle_buffer(void* context) {
     return h ? h->buffer : VK_NULL_HANDLE;
 }
 
+VkBuffer vkn_vma_lookup_buffer(ggml_backend_buffer_t buf) {
+    std::lock_guard<std::mutex> lock(g_wrapped_mutex);
+    auto it = g_wrapped_buffers.find(buf);
+    return it == g_wrapped_buffers.end() ? VK_NULL_HANDLE : it->second;
+}
+
 bool vkn_vma_is_active() {
     std::lock_guard<std::mutex> lock(g_vma.mutex);
     return g_vma.active && g_vma.allocator != VK_NULL_HANDLE;
@@ -369,7 +380,7 @@ ggml_backend_buffer_t vkn_vma_alloc_buffer(size_t alloc_size, std::string& err_o
         ggml_mem_props &= ~static_cast<uint32_t>(VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT);
     }
 
-    auto* handle = new VknVmaHandle{allocator, vk_buf, allocation};
+    auto* handle = new VknVmaHandle{allocator, vk_buf, allocation, nullptr};
     ggml_backend_buffer_t wrapped = ggml_backend_vk_wrap_vma_buffer(
         backend,
         static_cast<void*>(vk_buf),
@@ -384,6 +395,11 @@ ggml_backend_buffer_t vkn_vma_alloc_buffer(size_t alloc_size, std::string& err_o
         vkn_vma_destroy_cb(handle);
         err_out = "ggml_backend_vk_wrap_vma_buffer failed";
         return nullptr;
+    }
+    {
+        std::lock_guard<std::mutex> lock(g_wrapped_mutex);
+        handle->wrapped = wrapped;
+        g_wrapped_buffers[wrapped] = vk_buf;
     }
     return wrapped;
 }

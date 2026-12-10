@@ -317,7 +317,7 @@ void vkn_eval_device_capabilities(const VknRawCapProbe* probe, VknDeviceCapabili
 VknBuffer*  vkn_buf_alloc(size_t nbytes);
 void        vkn_buf_free(VknBuffer* buf);
 size_t      vkn_buf_size(const VknBuffer* buf);
-uint64_t    vkn_buf_vk_handle(const VknBuffer* buf);
+extern "C" uint64_t vkn_buf_vk_handle(const VknBuffer* buf);
 int         vkn_buf_upload(VknBuffer* buf, size_t offset, const void* src, size_t nbytes);
 int         vkn_buf_download(const VknBuffer* buf, size_t offset, void* dst, size_t nbytes);
 int         vkn_buf_copy(const VknBuffer* src, size_t src_off, VknBuffer* dst, size_t dst_off, size_t nbytes);
