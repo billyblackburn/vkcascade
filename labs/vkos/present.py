@@ -15,7 +15,7 @@ import vknumbers as vnp
 from vknumbers import _backend as B
 
 from gpuos import GPUOS, BLACK, BLUE, GREEN, CYAN, LCYAN, LGRAY, DGRAY, LGREEN, WHITE
-from vkterm import VKTerm
+from vkterm import VKTerm, extract
 
 USE_TERM = os.environ.get("VKOS_TERM") == "1"
 USE_INPUT = USE_TERM
@@ -128,6 +128,7 @@ log = ["vkOS 0.1  -  type 'help'", ""]
 cmdline = ""
 dirty = True
 pending_input = []
+overlay = []
 m_cx, m_cy, m_scale = -0.6, 0.0, 0.0035
 dragging = False
 telemetry = False
@@ -161,6 +162,11 @@ def draw_shell():
             term.set_rows(screen[:rows])
         else:
             term.set_rows(screen[:rows], cursor=(rows - 2, 2 + len(cmdline)))
+        for idx, vals, dec in overlay:
+            r = 2 + idx
+            if 0 <= r < rows - 2:
+                for j, v in enumerate(vals):
+                    term.number(r, 11 + j * 9, 8, v, dec, fg=WHITE)
         term.composite(os_.fb)
         os_.flush()
         dirty = False
@@ -248,6 +254,7 @@ def run_command(cmd):
         ]
     elif name == "clear":
         log.clear()
+        overlay.clear()
     elif name == "mandel":
         mode = "mandel"
     elif name == "gram":
@@ -280,10 +287,10 @@ def run_command(cmd):
         gflops = 2.0 * m * k * n / (ms * 1e6)
         log.append(f"  A random {m}x{k}  @  B random {k}x{n}   (seed 0)")
         log.append(f"  {m}x{k} @ {k}x{n}   {ms:7.2f} ms   {gflops:6.0f} GFLOPS")
-        head = c[0, :4].to_numpy()
-        total = float(np.asarray(vnp.sum(c).to_numpy()))
-        log.append("  C[0,:4]  " + "  ".join(f"{v:7.2f}" for v in head))
-        log.append(f"  sum(C)   {total:,.1f}")
+        log.append("  C[0,:4]")
+        overlay.append((len(log) - 1, [extract(c, j) for j in range(4)], 3))
+        log.append("  sum(C)")
+        overlay.append((len(log) - 1, [vnp.sum(c)], 1))
     elif name == "bench":
         ms = bench_matmul()
         log.append(f"  matmul 512x512   {ms:6.2f} ms")

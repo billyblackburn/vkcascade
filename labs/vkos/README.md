@@ -87,6 +87,11 @@ queued as events, `term_input` appends/backspaces characters and moves the
 cursor inside the cells buffer, and Enter sets a ready flag. The host reads back
 only the finished 80-byte command and executes it.
 
+Numbers from device tensors are formatted **on the card**: `term_fmt` writes
+integers and fixed-point floats straight into cells, and `extract` copies a
+single element into its own buffer. `matmul` therefore prints `C[0,:4]` and
+`sum(C)` without reading them back.
+
 The compositor is one dispatch per frame. Command parsing still happens on the
 host — that part is deliberately deferred: a single-lane parser is the slowest,
 hardest-to-debug piece of the plan, and it would not improve the measured costs.

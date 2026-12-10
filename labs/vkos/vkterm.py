@@ -49,18 +49,58 @@ def _font_words():
     return words
 
 
+@vnp.kernel(local_size=(1, 1, 1))
+def term_fmt(cells: "uint32_buf", val: "float32_buf", row: int, col: int,
+             width: int, cols: int, decimals: int, fg: int, bg: int):
+    v = val[0]
+    neg = 0
+    if v < 0.0:
+        neg = 1
+        v = 0.0 - v
+    scale = 1.0
+    d = 0
+    while d < decimals:
+        scale = scale * 10.0
+        d = d + 1
+    iv = int(v)
+    fv = int((v - float(iv)) * scale + 0.5)
+    if fv >= int(scale):
+        iv = iv + 1
+        fv = 0
+    p = col + width - 1
+    if decimals > 0:
+        k = 0
+        while k < decimals:
+            cells[row * cols + p] = 48 + fv % 10 | (fg << 8) | (bg << 12)
+            fv = fv / 10
+            p = p - 1
+            k = k + 1
+        cells[row * cols + p] = 46 | (fg << 8) | (bg << 12)
+        p = p - 1
+    if iv == 0:
+        cells[row * cols + p] = 48 | (fg << 8) | (bg << 12)
+        p = p - 1
+    while iv > 0:
+        cells[row * cols + p] = 48 + iv % 10 | (fg << 8) | (bg << 12)
+        iv = iv / 10
+        p = p - 1
+    if neg == 1:
+        cells[row * cols + p] = 45 | (fg << 8) | (bg << 12)
+        p = p - 1
+    while p >= col:
+        cells[row * cols + p] = 32 | (bg << 12)
+        p = p - 1
+
+
 @vnp.kernel(local_size=(64, 1, 1))
 def term_line(cells: "uint32_buf", chars: "int32_buf", n: int, row: int,
-              cols: int, rows: int, head: int, fg: int, bg: int, cursor: int):
+              start: int, cols: int, rows: int, head: int, fg: int, bg: int, cursor: int):
     i = global_id_x()
-    if i < cols:
-        ch = 32
-        if i < n:
-            ch = chars[i]
-        cell = ch | (fg << 8) | (bg << 12)
-        if i == cursor:
+    if i < n:
+        cell = chars[i] | (fg << 8) | (bg << 12)
+        if i + start == cursor:
             cell = cell | 65536
-        cells[((row + head) % rows) * cols + i] = cell
+        cells[((row + head) % rows) * cols + start + i] = cell
 
 
 @vnp.kernel(local_size=(1, 1, 1))
@@ -123,6 +163,18 @@ def compose(fb: "uint32_buf", cells: "uint32_buf", font: "uint32_buf",
         fb[gy * w + gx] = pal[idx]
 
 
+@vnp.kernel(local_size=(1, 1, 1))
+def pick1(dst: "float32_buf", src: "float32_buf", idx: int):
+    dst[0] = src[idx]
+
+
+def extract(arr, index: int):
+    """Copy one element into its own 1-float buffer (device to device)."""
+    out = vnp.zeros((1,), dtype="float32")
+    pick1[1](out, arr, int(index))
+    return out
+
+
 class VKTerm:
     def __init__(self, w: int, h: int, scale: int = 2):
         self.w, self.h, self.scale = w, h, scale
@@ -131,7 +183,7 @@ class VKTerm:
         self.rows = h // self.cw
         self.cells = vnp.zeros((self.rows * self.cols,), dtype="uint32")
         self.st = vnp.zeros((4,), dtype="int32")
-        self.line = vnp.zeros((256,), dtype="int32")
+        self.line_buf = vnp.zeros((256,), dtype="int32")
         self._host = _HostBuf(64 * 4)
         addr = _L.vkn_buf_host_ptr(self._host.ptr)
         self._host_np = np.ctypeslib.as_array(
@@ -154,7 +206,7 @@ class VKTerm:
         payload[:n] = codes[:n]
         buf = vnp.array(payload)
         term_line[(self.cols + 63) // 64](
-            self.cells, buf, n, int(row), self.cols, self.rows, 0,
+            self.cells, buf, n, int(row), 0, self.cols, self.rows, 0,
             int(fg), int(bg), int(cursor))
 
 
@@ -165,7 +217,7 @@ class VKTerm:
         n = min(len(events), 63)
         self._host_np[0] = n
         self._host_np[1:1 + n] = np.asarray(events[:n], dtype=np.int32)
-        term_input[1](self.cells, self.st, self.line, self.events,
+        term_input[1](self.cells, self.st, self.line_buf, self.events,
                       int(row), self.cols, int(fg), int(bg))
 
     def take_command(self):
@@ -173,9 +225,30 @@ class VKTerm:
             return None
         st = self.st.to_numpy()
         n = int(st[0])
-        text = "".join(chr(c) for c in self.line.to_numpy()[:n])
+        text = "".join(chr(c) for c in self.line_buf.to_numpy()[:n])
         term_reset[1](self.st)
         return text
+
+
+    def number(self, row: int, col: int, width: int, value, decimals: int = 0,
+               fg: int = 7, bg: int = BLACK):
+        if not isinstance(value, vnp.ndarray):
+            value = vnp.array(np.array([float(value)], dtype=np.float32))
+        elif value.ndim == 0:
+            value = value.reshape(1)
+        term_fmt[1](self.cells, value, int(row), int(col), int(width),
+                    self.cols, int(decimals), int(fg), int(bg))
+
+    def at(self, row: int, text: str, col: int = 0, fg: int = 7, bg: int = BLACK):
+        """Write a short string at a column without touching the rest of the row."""
+        codes = np.frombuffer(text.encode("ascii", "replace"), dtype=np.uint8).astype(np.int32)
+        payload = np.zeros((self.cols,), dtype=np.int32)
+        n = min(len(codes), self.cols - col)
+        payload[:n] = codes[:n]
+        buf = vnp.array(payload)
+        term_line[(self.cols + 63) // 64](
+            self.cells, buf, n, int(row), int(col), self.cols, self.rows, 0,
+            int(fg), int(bg), -1)
 
     def set_rows(self, rows, bg: int = BLACK, cursor=None):
         arr = np.full((self.rows * self.cols,), 32 | (bg << 12), dtype=np.uint32)
