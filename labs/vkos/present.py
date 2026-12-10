@@ -16,6 +16,7 @@ from vknumbers import _backend as B
 
 from gpuos import GPUOS, BLACK, BLUE, GREEN, CYAN, LCYAN, LGRAY, DGRAY, LGREEN, WHITE
 from vkterm import VKTerm, extract
+from vkfs import VKFS
 
 USE_TERM = os.environ.get("VKOS_TERM") == "1"
 USE_INPUT = USE_TERM
@@ -91,6 +92,7 @@ sdl.SDL_StartTextInput(win)
 
 os_ = GPUOS(w=W, h=H, cell=CELL)
 term = VKTerm(W, H, scale=2) if USE_TERM else None
+fs = VKFS()
 handle = L.vkn_buf_vk_handle(os_.fb._buf.ptr)
 
 GW = GH = 512
@@ -254,6 +256,10 @@ def run_command(cmd):
             "  fps           current frame rate",
             "  telemetry     toggle the frame-time chart",
             "  reset         reset the mandelbrot view",
+            "  write N T     store text T in vkfs as file N",
+            "  ls            list vkfs",
+            "  cat N         print a vkfs file",
+            "  rm N          delete a vkfs file",
             "  quit          exit",
         ])
     elif name == "clear":
@@ -266,6 +272,36 @@ def run_command(cmd):
         overlay.clear()
     elif name == "mandel":
         mode = "mandel"
+    elif name == "write":
+        if len(parts) < 3:
+            emit("  usage: write <name> <text>")
+        else:
+            ok = fs.write(parts[1], " ".join(parts[2:]))
+            emit(f"  wrote {parts[1]}" if ok else "  vkfs: no free inode or slab full")
+    elif name == "ls":
+        entries = fs.table()
+        if not entries:
+            emit("  (empty)")
+        for e in entries:
+            emit(f"  {e['name']:<24}{e['size']:>7} B")
+    elif name == "cat":
+        if len(parts) < 2:
+            emit("  usage: cat <name>")
+        elif fs.find(parts[1]) is None:
+            emit(f"  no such file: {parts[1]}")
+        elif USE_TERM:
+            fs.cat_into(term, parts[1])
+            history.append(("cat", parts[1]))
+        else:
+            e = fs.find(parts[1])
+            nwords = (e["size"] + 3) // 4
+            raw = fs.fs[e["off"]: e["off"] + nwords].to_numpy().tobytes()[: e["size"]]
+            emit("  " + raw.decode("ascii", "replace"))
+    elif name == "rm":
+        if len(parts) < 2 or not fs.rm(parts[1]):
+            emit(f"  no such file: {parts[1] if len(parts) > 1 else ''}")
+        else:
+            emit(f"  removed {parts[1]}")
     elif name == "gram":
         mode = "gram"
         draw_gram()
@@ -341,7 +377,10 @@ def rebuild(width, height):
     if USE_TERM:
         term = VKTerm(width, height, scale=2)
         for line in history:
-            term.append(line, LGRAY)
+            if isinstance(line, tuple):
+                fs.cat_into(term, line[1])
+            else:
+                term.append(line, LGRAY)
         for idx, vals, dec in overlay:
             for j, v in enumerate(vals):
                 term.number(idx % 256, 11 + j * 9, 8, v, dec, WHITE)

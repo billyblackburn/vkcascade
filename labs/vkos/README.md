@@ -105,6 +105,24 @@ Events land in a **`HOST_VISIBLE | HOST_COHERENT` ring** allocated with
 `vkn_buf_alloc_host`; the GPU reads them directly, so there is no per-frame
 upload. The ring is mapped straight into a NumPy view on the host side.
 
+## vkfs (VRAM filesystem)
+
+A 1 MB device buffer holds a 32-entry inode table and a byte slab. Files live
+in VRAM; `cat` copies bytes from the slab straight into terminal cells with a
+kernel, so the content is never read back.
+
+```
+> write notes.txt hello from vram
+> ls
+  notes.txt                 15 B
+> cat notes.txt
+hello from vram
+> rm notes.txt
+```
+
+Limits: single-line text files (cat truncates at the first newline), no
+save/load snapshot yet, and the inode table is scanned on the host for `ls`.
+
 ## What runs where
 
 - **GPU:** framebuffer, glyph atlas, palette, console state, the Mandelbrot,
