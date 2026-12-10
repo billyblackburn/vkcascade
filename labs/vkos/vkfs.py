@@ -71,20 +71,27 @@ def fs_rm(fs: "uint32_buf", idx: int):
 
 
 @vnp.kernel(local_size=(1, 1, 1))
-def fs_cat(fs: "uint32_buf", ring: "uint32_buf", row: int, ring_rows: int,
-           cols: int, off: int, nbytes: int, fg: int, bg: int):
+def fs_cat(fs: "uint32_buf", ring: "uint32_buf", row0: int, rows_avail: int,
+           ring_rows: int, cols: int, off: int, nbytes: int,
+           fg: int, bg: int, used: "int32_buf"):
     i = 0
+    r = 0
     c = 0
     while i < nbytes:
-        word = fs[off + i // 4]
-        ch = (word >> ((i % 4) * 8)) & 255
-        if ch == 10:
-            c = cols
-        else:
-            if c < cols:
-                ring[row * cols + c] = ch | (fg << 8) | (bg << 12)
+        if r < rows_avail:
+            word = fs[off + i // 4]
+            ch = (word >> ((i % 4) * 8)) & 255
+            if ch == 10:
+                r = r + 1
+                c = 0
+            else:
+                ring[((row0 + r) % ring_rows) * cols + c] = ch | (fg << 8) | (bg << 12)
                 c = c + 1
+                if c >= cols:
+                    c = 0
+                    r = r + 1
         i = i + 1
+    used[0] = r + 1
 
 
 class VKFS:
@@ -142,9 +149,26 @@ class VKFS:
         entry = self.find(name)
         if not entry:
             return False
+        used = vnp.zeros((1,), dtype="int32")
         row = term.head % 256
-        fs_cat[1](self.fs, term.ring, row, 256, term.cols,
-                  entry["off"], entry["size"], 7, 0)
+        fs_cat[1](self.fs, term.ring, row, term.rows - 1, 256, term.cols,
+                  entry["off"], entry["size"], 7, 0, used)
         vnp.flush()
-        term.head += 1
+        term.head += max(1, int(used.to_numpy()[0]))
+        return True
+
+    def save(self, path: str) -> None:
+        np.savez(path, fs=self.fs.to_numpy(), cursor=self.cursor.to_numpy())
+
+    def load(self, path: str) -> bool:
+        try:
+            data = np.load(path)
+        except OSError:
+            return False
+        words = data["fs"]
+        if words.size != FS_WORDS:
+            return False
+        self.fs = vnp.array(words.astype(np.uint32))
+        self.cursor = vnp.array(data["cursor"].astype(np.int32))
+        vnp.flush()
         return True

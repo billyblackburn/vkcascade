@@ -284,6 +284,38 @@ def fill(fb: "uint32_buf", w: int, h: int, phase: int):
 """
 
 
+def read_fs_text(name: str):
+    e = fs.find(name)
+    if e is None:
+        return None
+    nwords = (e["size"] + 3) // 4
+    raw = fs.fs[e["off"]: e["off"] + nwords].to_numpy().tobytes()[: e["size"]]
+    return raw.decode("ascii", "replace")
+
+
+def _compile_fs(name: str):
+    global shader_mod, mode
+    import importlib.util
+    src = read_fs_text(name)
+    if src is None:
+        raise FileNotFoundError(name)
+    seed = int(time.time()) % 97
+    src = src.replace("__SEED__", str(seed))
+    path = f"/tmp/vkos_compiled_{seed}.py"
+    with open(path, "w", encoding="utf-8") as fh:
+        fh.write(src)
+    spec = importlib.util.spec_from_file_location(f"vkos_compiled_{seed}", path)
+    mod = importlib.util.module_from_spec(spec)
+    t0 = time.perf_counter()
+    spec.loader.exec_module(mod)
+    ms = (time.perf_counter() - t0) * 1e3
+    shader_mod = mod
+    mode = "shader"
+    mod.fill[(W * H + 63) // 64](os_.fb, W, H, 0)
+    os_.flush()
+    return ms
+
+
 def _reload_shader():
     global shader_mod, mode
     import importlib.util
@@ -336,6 +368,9 @@ def run_command(cmd):
             "  enqueue NAME  queue an inspect request from the GPU",
             "  reload        hot-compile a shader and run it",
             "  pane          toggle the terminal/slot split",
+            "  append N T    append a line of text to a vkfs file",
+            "  compile N     compile a kernel source file from vkfs",
+            "  save / load   snapshot or restore vkfs",
             "  quit          exit",
         ])
     elif name == "clear":
@@ -408,6 +443,27 @@ def run_command(cmd):
             idx = next(k for k, v in slots.items.items() if v is e)
             ring.push(1, 1, idx)
             emit(f"  queued inspect {parts[1]} from the GPU")
+    elif name == "append":
+        if len(parts) < 3:
+            emit("  usage: append <file> <text>")
+        else:
+            old = read_fs_text(parts[1]) or ""
+            fs.rm(parts[1])
+            ok = fs.write(parts[1], (old + "\n" + " ".join(parts[2:])).strip("\n"))
+            emit(f"  appended to {parts[1]}" if ok else "  append failed")
+    elif name == "compile":
+        target = parts[1] if len(parts) > 1 else "shader.py"
+        try:
+            ms = _compile_fs(target)
+            emit(f"  compiled {target} from VRAM in {ms:.1f} ms")
+        except Exception as exc:
+            emit(f"  compile failed: {exc}")
+    elif name == "save":
+        fs.save("/home/deck/.cache/vk/work/vkcascade/labs/vkos/out/vkfs.npz")
+        emit("  saved vkfs")
+    elif name == "load":
+        ok = fs.load("/home/deck/.cache/vk/work/vkcascade/labs/vkos/out/vkfs.npz")
+        emit("  loaded vkfs" if ok else "  no snapshot")
     elif name == "pane":
         pane_on = not pane_on
         if USE_TERM:
@@ -525,6 +581,9 @@ frames = 0
 t0 = time.time()
 last = t0
 fps = 60.0
+
+if fs.find("shader.py") is None:
+    fs.write("shader.py", SHADER_SRC)
 
 if USE_TERM:
     for line in log:

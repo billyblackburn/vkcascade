@@ -126,8 +126,8 @@ hello from vram
 > rm notes.txt
 ```
 
-Limits: single-line text files (cat truncates at the first newline), no
-save/load snapshot yet, and the inode table is scanned on the host for `ls`.
+`cat` wraps across rows and honours newlines. `save`/`load` snapshot the whole
+buffer to `out/vkfs.npz`; the inode table is scanned on the host for `ls`.
 
 ## Tensor slots, dispatch ring, panes, hot reload
 
@@ -139,9 +139,10 @@ save/load snapshot yet, and the inode table is scanned on the host for `ls`.
   host remains the submitter.
 - **Panes** — `pane` narrows the terminal to 58% and draws a live slot heatmap
   in the remaining area; the compositor only writes the left pane.
-- **Path A (partial)** — `reload` writes a kernel, compiles it to SPIR-V at
-  runtime and swaps it in. The VRAM editor that would author the source is
-  still open.
+- **Path A** — a `shader.py` kernel source lives in vkfs and is seeded at
+  startup. `append shader.py ...` edits it line by line, `compile shader.py`
+  reads it **from VRAM**, compiles to SPIR-V on the host and swaps the pipeline.
+  There is no full-screen editor yet; editing is line-oriented.
 
 ## What runs where
 
