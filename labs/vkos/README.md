@@ -68,6 +68,22 @@ share an extent. `VKOS_SECONDS=n` runs for n seconds and prints the frame rate.
 The `g` view never reads the matrix back: `vnp.min`/`vnp.max` return device
 scalars, and `shade_scaled` maps the matrix into the framebuffer on the card.
 
+## VRAM text mode (`VKOS_TERM=1`)
+
+Instead of blitting glyphs per string, the shell composes one `uint32` per
+character cell (glyph, fg, bg, cursor flag) and a single-pass compositor turns
+cells + a 1 KB bit-packed font into pixels. Measured with `term_bench.py`:
+
+| | |
+|---|---|
+| full redraw, per-row glyph blits | 8.34 ms |
+| full redraw, cells + compositor | **0.91 ms** (9.2×) |
+| compositor 1280×800 | 0.57 ms |
+| pixel scroll vs one cell row | 0.31 ms vs 0.20 ms |
+
+The compositor is one dispatch per frame; text composition (strings to cells)
+still happens on the host, which keeps the shell debuggable.
+
 ## What runs where
 
 - **GPU:** framebuffer, glyph atlas, palette, console state, the Mandelbrot,

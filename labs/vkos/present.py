@@ -15,6 +15,9 @@ import vknumbers as vnp
 from vknumbers import _backend as B
 
 from gpuos import GPUOS, BLACK, BLUE, GREEN, CYAN, LCYAN, LGRAY, DGRAY, LGREEN, WHITE
+from vkterm import VKTerm
+
+USE_TERM = os.environ.get("VKOS_TERM") == "1"
 
 CELL, BAR, FOOT = 16, 40, 32
 
@@ -85,6 +88,7 @@ sdl.SDL_SetWindowMinimumSize(win, 640, 400)
 sdl.SDL_StartTextInput(win)
 
 os_ = GPUOS(w=W, h=H, cell=CELL)
+term = VKTerm(W, H, scale=2) if USE_TERM else None
 handle = L.vkn_buf_vk_handle(os_.fb._buf.ptr)
 
 GW = GH = 512
@@ -141,6 +145,21 @@ def chrome(title, footer, right=""):
 
 def draw_shell():
     global dirty
+    if USE_TERM:
+        rows = term.rows
+        screen = [(" vkOS 0.1   GPU SHELL  |  CELLS IN VRAM".ljust(term.cols), WHITE, BLUE)]
+        screen.append(("", LGRAY, BLACK))
+        for line in log[-(rows - 6):]:
+            screen.append((line, LGRAY, BLACK))
+        while len(screen) < rows - 2:
+            screen.append(("", LGRAY, BLACK))
+        screen.append(("> " + cmdline, WHITE, BLACK))
+        screen.append(("enter: run   esc: visual   type quit".ljust(term.cols), WHITE, BLUE))
+        term.set_rows(screen[:rows], cursor=(rows - 2, 2 + len(cmdline)))
+        term.composite(os_.fb)
+        os_.flush()
+        dirty = False
+        return
     os_.clear(BLACK)
     chrome("GPU SHELL  |  ZERO-COPY FRAMES", "enter: run   esc: visual   type quit")
     os_.row = 3
@@ -258,10 +277,12 @@ def run_command(cmd):
 
 
 def rebuild(width, height):
-    global os_, handle, W, H, dirty
+    global os_, term, handle, W, H, dirty
     if width == W and height == H:
         return True
     os_ = GPUOS(w=width, h=height, cell=CELL)
+    if USE_TERM:
+        term = VKTerm(width, height, scale=2)
     handle = L.vkn_buf_vk_handle(os_.fb._buf.ptr)
     W, H = width, height
     if L.vkn_present_recreate(width, height) != 0:
