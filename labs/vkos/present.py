@@ -132,7 +132,7 @@ def chrome(title, footer, right=""):
 def draw_shell():
     global dirty
     os_.clear(BLACK)
-    chrome("GPU SHELL  |  ZERO-COPY FRAMES", "enter: run   esc: visual   q: quit")
+    chrome("GPU SHELL  |  ZERO-COPY FRAMES", "enter: run   esc: visual   type quit")
     os_.row = 3
     for line in log[-(os_.rows - 7):]:
         os_.put(line)
