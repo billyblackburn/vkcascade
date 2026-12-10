@@ -10,10 +10,10 @@ import re
 from simdvm import (
     PUSHI, PUSHX, PUSHY, PUSHT, ADD, SUB, MUL, DIV, SIN, COS, ABS, SQRT, FRC,
     DUP, OUT, JMP, JZ, LOAD, STORE, LT, GT, EQ, TLOAD, TOUT, CALL, RET,
-    MIN, MAX, CLAMP, MIX, assemble,
+    MIN, MAX, CLAMP, MIX, LOADD, STORED, assemble,
 )
 
-_TOKEN = re.compile(r"\s*(?:(\d+\.?\d*)|([A-Za-z_][A-Za-z0-9_]*)|(==|<=|>=|[+\-*/(){};,=<>]))")
+_TOKEN = re.compile(r"\s*(?:(\d+\.?\d*)|([A-Za-z_][A-Za-z0-9_]*)|(==|<=|>=|[+\-*/(){};,=\[\]<>]))")
 
 
 def tokenize(src: str):
@@ -78,6 +78,12 @@ class Parser:
         if tok == ("id", "let"):
             self.take()
             name = self.take()[1]
+            if self.peek() == ("op", "["):
+                self.take()
+                size = int(self.take()[1])
+                self.expect("]")
+                self.expect(";")
+                return ("letarr", name, size)
             self.expect("=")
             value = self.expr()
             self.expect(";")
@@ -129,6 +135,15 @@ class Parser:
                     params.append(self.take()[1])
             self.expect(")")
             return ("fn", name, params, self.block())
+        if tok[0] == "id" and self.t[self.i + 1][1] == "[":
+            name = self.take()[1]
+            self.take()
+            index = self.expr()
+            self.expect("]")
+            self.expect("=")
+            value = self.expr()
+            self.expect(";")
+            return ("setidx", name, index, value)
         if tok[0] == "id" and self.t[self.i + 1][1] == "=":
             name = self.take()[1]
             self.take()
@@ -183,6 +198,11 @@ class Parser:
                         args.append(self.expr())
                 self.expect(")")
                 return ("call", name, args)
+            if self.peek() == ("op", "["):
+                self.take()
+                index = self.expr()
+                self.expect("]")
+                return ("index", name, index)
             return ("var", name)
         if tok == ("op", "("):
             node = self.expr()
@@ -198,6 +218,7 @@ class Compiler:
         self.slots = {}
         self.nslots = 0
         self.prefix = ""
+        self.arrays = {}
         self.fn_labels = {}
         self.fn_calls = []
 
@@ -208,6 +229,13 @@ class Compiler:
     def pushi(self, value):
         self.consts.append(float(value))
         self.emit(PUSHI, len(self.consts) - 1)
+
+    def alloc(self, count):
+        base = self.nslots
+        if base + count > 16:
+            raise SyntaxError("out of scratch slots")
+        self.nslots += count
+        return base
 
     def slot(self, name):
         name = self.prefix + name
@@ -222,6 +250,12 @@ class Compiler:
         kind = node[0]
         if kind == "num":
             self.pushi(node[1])
+        elif kind == "index":
+            base, size = self.arrays[node[1]]
+            self.pushi(base)
+            self.expr(node[2])
+            self.emit(ADD)
+            self.emit(LOADD)
         elif kind == "var":
             name = node[1]
             if name == "x":
@@ -281,6 +315,15 @@ class Compiler:
         if kind == "let":
             self.expr(node[2])
             self.emit(STORE, self.slot(node[1]))
+        elif kind == "letarr":
+            self.arrays[node[1]] = (self.alloc(node[2]), node[2])
+        elif kind == "setidx":
+            base, _size = self.arrays[node[1]]
+            self.pushi(base)
+            self.expr(node[2])
+            self.emit(ADD)
+            self.expr(node[3])
+            self.emit(STORED)
         elif kind == "assign":
             self.expr(node[2])
             self.emit(STORE, self.slot(node[1]))

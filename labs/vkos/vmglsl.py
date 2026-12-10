@@ -108,6 +108,7 @@ void main() {
                 scratch[i * 16 + a] = st[sp];
             } else if (op == 22) {
                 if (rsp < 8) { rs[rsp] = ip; rsp += 1; ip = a; }
+                else { run = 0; }
             } else if (op == 23) {
                 if (rsp > 0) { rsp -= 1; ip = rs[rsp]; }
             } else if (op == 24) {
@@ -141,6 +142,19 @@ void main() {
             } else if (op == 32) {
                 sp -= 2;
                 st[sp - 1] = mix(st[sp - 1], st[sp], st[sp + 1]);
+            } else if (op == 33) {
+                sp -= 1;
+                int li = int(st[sp]);
+                float lv = 0.0;
+                if (li >= 0 && li < 16) lv = scratch[i * 16 + li];
+                st[sp] = lv;
+                sp += 1;
+            } else if (op == 34) {
+                sp -= 1;
+                float sv = st[sp];
+                sp -= 1;
+                int si = int(st[sp]);
+                if (si >= 0 && si < 16) scratch[i * 16 + si] = sv;
             }
         }
     }

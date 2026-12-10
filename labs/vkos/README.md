@@ -168,8 +168,9 @@ fn wave(a) { return sin(a) * 0.5; }
 out clamp(wave(x * 12.0 + t), -0.4, 0.4) + 0.5;
 ```
 
-`store expr;` writes each lane's value into a results tensor; the host reduces
-it with vknumbers. Summing `x * 2` over 512×256 lanes gives 130,816, exactly
+Eight return addresses are allowed; a ninth call halts the lane rather than
+corrupting the stack. `store expr;` writes each lane's value into a results
+tensor; the host reduces it with vknumbers. Summing `x * 2` over 512×256 lanes gives 130,816, exactly
 `height × (width - 1)`.
 
 ```

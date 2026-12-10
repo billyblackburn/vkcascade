@@ -742,6 +742,14 @@ if fs.find("shader.py") is None:
     fs.write("shader.py", SHADER_SRC)
 if fs.find("plasma.vm") is None:
     fs.write("plasma.vm", plasma_text())
+if fs.find("array.vkos") is None:
+    fs.write("array.vkos", """let tab[4];
+tab[0] = 0.1;
+tab[1] = 0.4;
+tab[2] = 0.7;
+tab[3] = 0.95;
+out tab[x * 3.999];
+""")
 if fs.find("store.vkos") is None:
     fs.write("store.vkos", """# write one value per lane; the host reduces the results
 store x * 2.0;

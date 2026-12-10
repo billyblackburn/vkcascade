@@ -15,13 +15,14 @@ DIV, COS, ABS, SQRT, PUSHPI = range(12, 17)
 JMP, JZ, JNZ, LOAD, STORE = range(17, 22)
 CALL, RET, TLOAD, LT, GT, EQ, TOUT = range(22, 29)
 MIN, MAX, CLAMP, MIX = range(29, 33)
+LOADD, STORED = range(33, 35)
 
 NAMES = {
     "HALT": HALT, "PUSHI": PUSHI, "PUSHX": PUSHX, "PUSHY": PUSHY, "PUSHT": PUSHT,
     "ADD": ADD, "SUB": SUB, "MUL": MUL, "SIN": SIN, "FRC": FRC, "DUP": DUP,
     "OUT": OUT, "DIV": DIV, "COS": COS, "ABS": ABS, "SQRT": SQRT, "PUSHPI": PUSHPI,
     "JMP": JMP, "JZ": JZ, "JNZ": JNZ, "LOAD": LOAD, "STORE": STORE,
-    "CALL": CALL, "RET": RET, "TLOAD": TLOAD, "LT": LT, "GT": GT, "EQ": EQ, "TOUT": TOUT, "MIN": MIN, "MAX": MAX, "CLAMP": CLAMP, "MIX": MIX,
+    "CALL": CALL, "RET": RET, "TLOAD": TLOAD, "LT": LT, "GT": GT, "EQ": EQ, "TOUT": TOUT, "MIN": MIN, "MAX": MAX, "CLAMP": CLAMP, "MIX": MIX, "LOADD": LOADD, "STORED": STORED,
 }
 
 
@@ -314,7 +315,7 @@ def ref_run(words, consts, px, py, tt, budget=512, tensor=None):
     sp = 0
     ip = 0
     steps = 0
-    mem = [0.0] * 8
+    mem = [0.0] * 16
     rs = []
     out = 0.0
     while steps < budget:
@@ -370,6 +371,8 @@ def ref_run(words, consts, px, py, tt, budget=512, tensor=None):
             sp -= 1
             mem[a] = s[sp]
         elif op == 22:
+            if len(rs) >= 8:
+                break
             rs.append(ip)
             ip = a
         elif op == 23:
@@ -408,6 +411,18 @@ def ref_run(words, consts, px, py, tt, budget=512, tensor=None):
         elif op == 32:
             sp -= 2
             s[sp - 1] = s[sp - 1] * (1.0 - s[sp + 1]) + s[sp] * s[sp + 1]
+        elif op == 33:
+            sp -= 1
+            li = int(s[sp])
+            s[sp] = mem[li] if 0 <= li < 16 else 0.0
+            sp += 1
+        elif op == 34:
+            sp -= 1
+            sv = s[sp]
+            sp -= 1
+            si = int(s[sp])
+            if 0 <= si < 16:
+                mem[si] = sv
     return out
 
 
