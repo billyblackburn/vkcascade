@@ -26,6 +26,18 @@ Hands-on GPU computing on the hardware you already own—from a Steam Deck or la
 pip install --pre "vkops[all]"
 ```
 
+The distribution is `vkops`; the functionality lives in subpackages, imported by
+their own names:
+
+```python
+import vknumbers as vnp     # arrays, kernels, linalg
+import vkgfx                # GPU raster
+
+import vkops
+vkops.__version__           # e.g. "0.1.0a4"
+vkops.numbers is vnp        # True — subpackages load lazily
+```
+
 [Other install options (`uv`, `conda`/`micromamba`, `pixi`, Linux Vulkan deps, Google Colab) →](https://billyblackburn.github.io/vkops/guides/getting-started/#install)
 
 ---

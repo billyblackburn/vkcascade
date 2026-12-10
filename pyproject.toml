@@ -51,6 +51,7 @@ cmake.build-type = "Release"
 ninja.make-fallback = false
 install.components = ["vkops"]
 wheel.packages = [
+    "packages/vkops",
     "packages/vknumbers",
     "packages/vkdataframes",
     "packages/vksparse",
