@@ -1,5 +1,9 @@
 # vkos — a console that lives in VRAM
 
+A VRAM-first hobby console: text cells, a glyph font, a ring of history, a
+filesystem, and a per-pixel bytecode machine all live on the card. Built on
+Vulkan compute through vkops — no graphics pipeline, no CUDA.
+
 The fun end of vkops: a 1280×800, 16-colour console where every pixel is a
 Vulkan compute dispatch. Not a product, and not an OS in the TempleOS sense —
 a demonstration that a framebuffer, a glyph atlas and a bytecode interpreter
@@ -15,6 +19,11 @@ can all live on the card.
 | `present.py` | Native window on a real Vulkan swapchain — copies the framebuffer straight into the swapchain image |
 | `sdl_window.py` | Fallback window: SDL texture upload (one copy, no swapchain) |
 | `stream.py` | Localhost MJPEG server, for viewing in a browser |
+| `vkterm.py` | Cells, 1 KB font, ring scrollback, device line editor |
+| `vkfs.py` | VRAM filesystem: 32 inodes, 1 MB slab, device-side cat |
+| `slots.py` | Named tensor slots with a device-side table |
+| `ring.py` | Host-visible dispatch ring the GPU writes into |
+| `simdvm.py` | Path B: a per-pixel bytecode VM running in one kernel |
 
 ## Run
 
