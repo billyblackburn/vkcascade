@@ -51,7 +51,7 @@ T dproc(const char* name) {
     return reinterpret_cast<T>(vkGetDeviceProcAddr(vkn_ctx_device(), name));
 }
 
-bool create_swapchain(uint32_t width, uint32_t height) {
+bool create_swapchain(uint32_t width, uint32_t height, VkSwapchainKHR old) {
     VkPhysicalDevice phys = vkn_ctx_physical_device();
     VkDevice         dev  = vkn_ctx_device();
 
@@ -114,7 +114,7 @@ bool create_swapchain(uint32_t width, uint32_t height) {
     ci.compositeAlpha   = alpha;
     ci.presentMode      = VK_PRESENT_MODE_FIFO_KHR;
     ci.clipped          = VK_TRUE;
-    ci.oldSwapchain     = VK_NULL_HANDLE;
+    ci.oldSwapchain     = old;
     r = g.CreateSwapchainKHR(dev, &ci, nullptr, &g.swapchain);
     if (r != VK_SUCCESS) return false;
 
@@ -186,7 +186,7 @@ int vkn_present_init(uint64_t surface, uint32_t width, uint32_t height) {
     }
     if (!g.queue) return fail("no present queue");
 
-    if (!create_swapchain(width, height)) return fail("swapchain creation failed (no RGBA8 surface format?)");
+    if (!create_swapchain(width, height, VK_NULL_HANDLE)) return fail("swapchain creation failed (no RGBA8 surface format?)");
 
     VkCommandPoolCreateInfo pci{};
     pci.sType            = VK_STRUCTURE_TYPE_COMMAND_POOL_CREATE_INFO;
@@ -214,6 +214,19 @@ int vkn_present_init(uint64_t surface, uint32_t width, uint32_t height) {
     VkResult fr = vkCreateFence(dev, &fi, nullptr, &g.fence);
     if (fr != VK_SUCCESS) return fail("fence");
     vkn_ctx_device_wait_idle();
+    return 0;
+}
+
+int vkn_present_recreate(uint32_t width, uint32_t height) {
+    if (g.swapchain == VK_NULL_HANDLE) return fail("presenter not initialised");
+    VkSwapchainKHR old = g.swapchain;
+    g.swapchain = VK_NULL_HANDLE;
+    vkn_ctx_device_wait_idle();
+    if (!create_swapchain(width, height, old)) {
+        g.swapchain = old;
+        return fail("swapchain recreation failed");
+    }
+    if (g.DestroySwapchainKHR) g.DestroySwapchainKHR(vkn_ctx_device(), old, nullptr);
     return 0;
 }
 
@@ -289,6 +302,7 @@ int vkn_present_frame(uint64_t vkbuffer) {
     r = g.QueuePresentKHR(g.queue, &pi);
     if (r == VK_ERROR_OUT_OF_DATE_KHR) return 1;
     if (r != VK_SUCCESS && r != VK_SUBOPTIMAL_KHR) return fail("present failed");
+    if (r == VK_SUBOPTIMAL_KHR) return 1;
 
     vkWaitForFences(dev, 1, &g.fence, VK_TRUE, UINT64_MAX);
     return 0;

@@ -24,6 +24,8 @@ L.vkn_present_init.argtypes = [ctypes.c_uint64, ctypes.c_uint32, ctypes.c_uint32
 L.vkn_present_init.restype = ctypes.c_int
 L.vkn_present_frame.argtypes = [ctypes.c_uint64]
 L.vkn_present_frame.restype = ctypes.c_int
+L.vkn_present_recreate.argtypes = [ctypes.c_uint32, ctypes.c_uint32]
+L.vkn_present_recreate.restype = ctypes.c_int
 L.vkn_present_shutdown.restype = None
 L.vkn_present_format.restype = ctypes.c_uint32
 L.vkn_present_error.restype = ctypes.c_char_p
@@ -38,6 +40,8 @@ sdl.SDL_CreateWindow.argtypes = [ctypes.c_char_p, ctypes.c_int, ctypes.c_int,
 sdl.SDL_Vulkan_CreateSurface.argtypes = [ctypes.c_void_p, ctypes.c_uint64,
                                          ctypes.POINTER(ctypes.c_uint64)]
 sdl.SDL_Vulkan_CreateSurface.restype = ctypes.c_int
+sdl.SDL_GetWindowSize.argtypes = [ctypes.c_void_p, ctypes.POINTER(ctypes.c_int),
+                                  ctypes.POINTER(ctypes.c_int)]
 
 sdl.SDL_Init(SDL_INIT_VIDEO)
 win = sdl.SDL_CreateWindow(b"vkOS - swapchain", SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED,
@@ -95,6 +99,12 @@ while running:
     os_.flush()
 
     rc = L.vkn_present_frame(handle)
+    if rc == 1:
+        w = ctypes.c_int()
+        hgt = ctypes.c_int()
+        sdl.SDL_GetWindowSize(win, ctypes.byref(w), ctypes.byref(hgt))
+        if L.vkn_present_recreate(w.value, hgt.value) == 0:
+            rc = L.vkn_present_frame(handle)
     if rc != 0:
         print("present:", rc, L.vkn_present_error().decode())
         break
