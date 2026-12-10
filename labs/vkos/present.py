@@ -19,6 +19,7 @@ from vkterm import VKTerm, extract
 from vkfs import VKFS
 from slots import Slots
 from ring import Ring
+from simdvm import ShaderVM
 
 USE_TERM = os.environ.get("VKOS_TERM") == "1"
 USE_INPUT = USE_TERM
@@ -112,6 +113,7 @@ fs = VKFS()
 slots = Slots()
 ring = Ring()
 shader_mod = None
+vm_shader = ShaderVM()
 edit = {"file": None, "lines": [], "row": 0, "col": 0, "first": 0}
 handle = L.vkn_buf_vk_handle(os_.fb._buf.ptr)
 
@@ -404,6 +406,7 @@ def run_command(cmd):
             "  inspect NAME  view a slot full screen",
             "  enqueue NAME  queue an inspect request from the GPU",
             "  reload        hot-compile a shader and run it",
+            "  vm            run the per-pixel bytecode VM",
             "  pane          toggle the terminal/slot split",
             "  append N T    append a line of text to a vkfs file",
             "  compile N     compile a kernel source file from vkfs",
@@ -509,6 +512,8 @@ def run_command(cmd):
     elif name == "load":
         ok = fs.load("/home/deck/.cache/vk/work/vkcascade/labs/vkos/out/vkfs.npz")
         emit("  loaded vkfs" if ok else "  no snapshot")
+    elif name == "vm":
+        mode = "vm"
     elif name == "pane":
         pane_on = not pane_on
         if USE_TERM:
@@ -771,6 +776,9 @@ while running:
         draw_mandel(t)
     elif mode == "shader" and shader_mod is not None:
         shader_mod.fill[(W * H + 63) // 64](os_.fb, W, H, int(t * 4) % 16)
+        os_.flush()
+    elif mode == "vm" and vm_shader is not None:
+        vm_shader.run(os_.fb, W, H, t)
         os_.flush()
     elif mode == "shell" and (USE_TERM or dirty):
         draw_shell()

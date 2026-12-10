@@ -15,7 +15,7 @@ HALT, PUSHI, PUSHX, PUSHY, PUSHT, ADD, SUB, MUL, SIN, FRC, DUP, OUT = range(12)
 
 @vnp.kernel(local_size=(64, 1, 1))
 def vm_run(fb: "uint32_buf", prog: "int32_buf", imms: "float32_buf",
-           w: int, h: int, t: float, n: int):
+           w: int, h: int, tt: float, n: int):
     i = global_id_x()
     if i < n:
         x = float(i % w) / float(w)
@@ -25,24 +25,24 @@ def vm_run(fb: "uint32_buf", prog: "int32_buf", imms: "float32_buf",
         s2 = 0.0
         s3 = 0.0
         sp = 0
-        pc = 0
+        ip = 0
         run = 1
         steps = 0
         while run == 1 and steps < 128:
-            op = prog[pc * 4]
-            a = prog[pc * 4 + 1]
+            op = prog[ip * 4]
+            a = prog[ip * 4 + 1]
             if op == 0:
                 run = 0
             elif op == 1:
-                v = imms[a]
+                v1 = imms[a]
                 if sp == 0:
-                    s0 = v
+                    s0 = v1
                 elif sp == 1:
-                    s1 = v
+                    s1 = v1
                 elif sp == 2:
-                    s2 = v
+                    s2 = v1
                 else:
-                    s3 = v
+                    s3 = v1
                 sp = sp + 1
             elif op == 2:
                 if sp == 0:
@@ -66,37 +66,37 @@ def vm_run(fb: "uint32_buf", prog: "int32_buf", imms: "float32_buf",
                 sp = sp + 1
             elif op == 4:
                 if sp == 0:
-                    s0 = t
+                    s0 = tt
                 elif sp == 1:
-                    s1 = t
+                    s1 = tt
                 elif sp == 2:
-                    s2 = t
+                    s2 = tt
                 else:
-                    s3 = t
+                    s3 = tt
                 sp = sp + 1
             elif op == 5:
                 sp = sp - 1
-                if sp == 0:
+                if sp == 1:
                     s0 = s0 + s1
-                elif sp == 1:
-                    s1 = s1 + s2
                 elif sp == 2:
+                    s1 = s1 + s2
+                elif sp == 3:
                     s2 = s2 + s3
             elif op == 6:
                 sp = sp - 1
-                if sp == 0:
+                if sp == 1:
                     s0 = s0 - s1
-                elif sp == 1:
-                    s1 = s1 - s2
                 elif sp == 2:
+                    s1 = s1 - s2
+                elif sp == 3:
                     s2 = s2 - s3
             elif op == 7:
                 sp = sp - 1
-                if sp == 0:
+                if sp == 1:
                     s0 = s0 * s1
-                elif sp == 1:
-                    s1 = s1 * s2
                 elif sp == 2:
+                    s1 = s1 * s2
+                elif sp == 3:
                     s2 = s2 * s3
             elif op == 8:
                 if sp == 1:
@@ -117,41 +117,41 @@ def vm_run(fb: "uint32_buf", prog: "int32_buf", imms: "float32_buf",
                 elif sp == 4:
                     s3 = s3 - floor(s3)
             elif op == 10:
-                v = s0
+                vd = s0
                 if sp == 1:
-                    v = s0
+                    vd = s0
                 elif sp == 2:
-                    v = s1
+                    vd = s1
                 elif sp == 3:
-                    v = s2
+                    vd = s2
                 elif sp == 4:
-                    v = s3
+                    vd = s3
                 if sp == 0:
-                    s0 = v
+                    s0 = vd
                 elif sp == 1:
-                    s1 = v
+                    s1 = vd
                 elif sp == 2:
-                    s2 = v
+                    s2 = vd
                 else:
-                    s3 = v
+                    s3 = vd
                 sp = sp + 1
             elif op == 11:
-                v = s0
+                vo = s0
                 if sp == 1:
-                    v = s0
+                    vo = s0
                 elif sp == 2:
-                    v = s1
+                    vo = s1
                 elif sp == 3:
-                    v = s2
+                    vo = s2
                 elif sp == 4:
-                    v = s3
-                rr = 0.5 + 0.5 * cos(6.28318 * (v + 0.0))
-                gg = 0.5 + 0.5 * cos(6.28318 * (v + 0.33))
-                bb = 0.5 + 0.5 * cos(6.28318 * (v + 0.67))
+                    vo = s3
+                rr = 0.5 + 0.5 * cos(6.28318 * (vo + 0.0))
+                gg = 0.5 + 0.5 * cos(6.28318 * (vo + 0.33))
+                bb = 0.5 + 0.5 * cos(6.28318 * (vo + 0.67))
                 fb[i] = ((uint32(255) << 24) | (uint32(int(bb * 255.0)) << 16) |
                          (uint32(int(gg * 255.0)) << 8) | uint32(int(rr * 255.0)))
                 run = 0
-            pc = pc + 1
+            ip = ip + 1
             steps = steps + 1
 
 

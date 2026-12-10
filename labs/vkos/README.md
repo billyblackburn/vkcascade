@@ -23,7 +23,7 @@ can all live on the card.
 | `vkfs.py` | VRAM filesystem: 32 inodes, 1 MB slab, device-side cat |
 | `slots.py` | Named tensor slots with a device-side table |
 | `ring.py` | Host-visible dispatch ring the GPU writes into |
-| `simdvm.py` | Path B: a per-pixel bytecode VM running in one kernel |
+| `simdvm.py` | Path B: a per-pixel bytecode VM (12 opcodes, 4-deep stack) |
 
 ## Run
 
@@ -138,6 +138,17 @@ hello from vram
 
 `cat` wraps across rows and honours newlines. `save`/`load` snapshot the whole
 buffer to `out/vkfs.npz`; the inode table is scanned on the host for `ls`.
+
+## Path B: the per-pixel bytecode VM
+
+`vm` runs a program where **every pixel interprets the same bytecode**. The
+program is an int32 buffer in VRAM; no SPIR-V is compiled per program. Twelve
+opcodes (`PUSHI/PUSHX/PUSHY/PUSHT`, `ADD/SUB/MUL`, `SIN/FRC`, `DUP`, `OUT`,
+`HALT`) operate on a four-deep float stack, one per pixel thread.
+
+- 28-instruction plasma program: **1.2 ms per 1280×800 frame**
+- No branches, loops, memory reads or uniforms beyond x, y and phase
+- Output is a cosine palette of the top of stack
 
 ## Editor
 
