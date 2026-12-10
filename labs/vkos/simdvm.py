@@ -11,6 +11,13 @@ import vknumbers as vnp
 from vknumbers import global_id_x
 
 HALT, PUSHI, PUSHX, PUSHY, PUSHT, ADD, SUB, MUL, SIN, FRC, DUP, OUT = range(12)
+DIV, COS, ABS, SQRT, PUSHPI = range(12, 17)
+
+NAMES = {
+    "HALT": HALT, "PUSHI": PUSHI, "PUSHX": PUSHX, "PUSHY": PUSHY, "PUSHT": PUSHT,
+    "ADD": ADD, "SUB": SUB, "MUL": MUL, "SIN": SIN, "FRC": FRC, "DUP": DUP,
+    "OUT": OUT, "DIV": DIV, "COS": COS, "ABS": ABS, "SQRT": SQRT, "PUSHPI": PUSHPI,
+}
 
 
 @vnp.kernel(local_size=(64, 1, 1))
@@ -135,6 +142,51 @@ def vm_run(fb: "uint32_buf", prog: "int32_buf", imms: "float32_buf",
                 else:
                     s3 = vd
                 sp = sp + 1
+            elif op == 12:
+                sp = sp - 1
+                if sp == 1:
+                    s0 = s0 / s1
+                elif sp == 2:
+                    s1 = s1 / s2
+                elif sp == 3:
+                    s2 = s2 / s3
+            elif op == 13:
+                if sp == 1:
+                    s0 = cos(s0)
+                elif sp == 2:
+                    s1 = cos(s1)
+                elif sp == 3:
+                    s2 = cos(s2)
+                elif sp == 4:
+                    s3 = cos(s3)
+            elif op == 14:
+                if sp == 1:
+                    s0 = abs(s0)
+                elif sp == 2:
+                    s1 = abs(s1)
+                elif sp == 3:
+                    s2 = abs(s2)
+                elif sp == 4:
+                    s3 = abs(s3)
+            elif op == 15:
+                if sp == 1:
+                    s0 = sqrt(s0)
+                elif sp == 2:
+                    s1 = sqrt(s1)
+                elif sp == 3:
+                    s2 = sqrt(s2)
+                elif sp == 4:
+                    s3 = sqrt(s3)
+            elif op == 16:
+                if sp == 0:
+                    s0 = 3.14159265
+                elif sp == 1:
+                    s1 = 3.14159265
+                elif sp == 2:
+                    s2 = 3.14159265
+                else:
+                    s3 = 3.14159265
+                sp = sp + 1
             elif op == 11:
                 vo = s0
                 if sp == 1:
@@ -160,6 +212,44 @@ def assemble(program, imms):
     for op, a in program:
         words += [op, a, 0, 0]
     return np.array(words, dtype=np.int32), np.array(imms, dtype=np.float32)
+
+
+def assemble_text(text):
+    prog = []
+    imms = []
+    for line in text.splitlines():
+        line = line.split("#")[0].strip()
+        if not line:
+            continue
+        parts = line.split()
+        op = NAMES[parts[0].upper()]
+        a = 0
+        if op == PUSHI:
+            imms.append(float(parts[1]))
+            a = len(imms) - 1
+        prog.append((op, a))
+    return assemble(prog, imms)
+
+
+def plasma_text():
+    return """# plasma
+PUSHX
+PUSHI 18.0
+MUL
+PUSHT
+ADD
+SIN
+PUSHY
+PUSHI 14.0
+MUL
+PUSHT
+SUB
+SIN
+ADD
+PUSHI 0.5
+MUL
+OUT
+"""
 
 
 def plasma_program():

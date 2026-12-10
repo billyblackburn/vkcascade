@@ -10,6 +10,7 @@ import sys
 import time
 
 import numpy as np
+import vkgraph
 
 import vknumbers as vnp
 from vknumbers import _backend as B
@@ -19,7 +20,7 @@ from vkterm import VKTerm, extract
 from vkfs import VKFS
 from slots import Slots
 from ring import Ring
-from simdvm import ShaderVM
+from simdvm import ShaderVM, assemble_text, plasma_text
 
 USE_TERM = os.environ.get("VKOS_TERM") == "1"
 USE_INPUT = USE_TERM
@@ -251,7 +252,7 @@ def edit_save():
 
 def draw_gram():
     os_.shade(GRAM, 0, BAR, W, H - BAR - FOOT, GW, GH)
-    chrome(f"MATMUL {GLABEL}  |  SHADED FROM VRAM",
+    chrome(f"{GLABEL}  |  SHADED FROM VRAM",
            "esc: shell   m: mandelbrot", "no readback")
     os_.flush()
 
@@ -375,7 +376,7 @@ def _reload_shader():
 
 
 def run_command(cmd):
-    global mode, running, dirty, log, telemetry, m_cx, m_cy, m_scale, GRAM, GW, GH, GLABEL, pane_on, term
+    global mode, running, dirty, log, telemetry, m_cx, m_cy, m_scale, GRAM, GW, GH, GLABEL, pane_on, term, vm_shader
     cmd = cmd.strip()
     if not cmd:
         return
@@ -406,7 +407,10 @@ def run_command(cmd):
             "  inspect NAME  view a slot full screen",
             "  enqueue NAME  queue an inspect request from the GPU",
             "  reload        hot-compile a shader and run it",
-            "  vm            run the per-pixel bytecode VM",
+            "  vm            run the built-in per-pixel VM program",
+            "  vmrun N       assemble and run bytecode from vkfs",
+            "  chol          GPU Cholesky of a 256x256 matrix, shaded",
+            "  pagerank      fused PageRank on a 20k-node graph",
             "  pane          toggle the terminal/slot split",
             "  append N T    append a line of text to a vkfs file",
             "  compile N     compile a kernel source file from vkfs",
@@ -514,6 +518,45 @@ def run_command(cmd):
         emit("  loaded vkfs" if ok else "  no snapshot")
     elif name == "vm":
         mode = "vm"
+    elif name == "vmrun":
+        target = parts[1] if len(parts) > 1 else "plasma.vm"
+        src = read_fs_text(target)
+        if src is None:
+            emit(f"  no such file: {target}")
+        else:
+            try:
+                words, consts = assemble_text(src)
+                vm_shader = ShaderVM()
+                vm_shader.prog = vnp.array(words)
+                vm_shader.imms = vnp.array(consts)
+                mode = "vm"
+            except Exception as exc:
+                emit(f"  assemble failed: {exc}")
+    elif name == "chol":
+        n = 256
+        rng = np.random.default_rng(0)
+        B = rng.standard_normal((n, n)).astype(np.float32)
+        A = (B @ B.T + np.eye(n, dtype=np.float32) * n).astype(np.float32)
+        a = vnp.array(A)
+        t0c = time.perf_counter()
+        L = vnp.linalg.cholesky(a)
+        vnp.flush()
+        ms = (time.perf_counter() - t0c) * 1e3
+        GRAM, GW, GH = L, n, n
+        GLABEL = "cholesky 256"
+        mode = "gram"
+        draw_gram()
+        emit(f"  cholesky 256x256: {ms:.2f} ms")
+    elif name == "pagerank":
+        n = 20000
+        edges = [(i, (i + 1) % n) for i in range(n)]
+        edges += [(i, (i * 7 + 3) % n) for i in range(n)]
+        g = vkgraph.Graph(n, edges, directed=True)
+        t0p = time.perf_counter()
+        ranks = g.pagerank()
+        vnp.flush()
+        ms = (time.perf_counter() - t0p) * 1e3
+        emit(f"  pagerank {n} nodes: {ms:.1f} ms")
     elif name == "pane":
         pane_on = not pane_on
         if USE_TERM:
@@ -644,6 +687,8 @@ if _edit_test and USE_TERM:
 
 if fs.find("shader.py") is None:
     fs.write("shader.py", SHADER_SRC)
+if fs.find("plasma.vm") is None:
+    fs.write("plasma.vm", plasma_text())
 
 if USE_TERM:
     for line in log:

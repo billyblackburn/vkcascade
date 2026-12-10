@@ -142,13 +142,30 @@ buffer to `out/vkfs.npz`; the inode table is scanned on the host for `ls`.
 ## Path B: the per-pixel bytecode VM
 
 `vm` runs a program where **every pixel interprets the same bytecode**. The
-program is an int32 buffer in VRAM; no SPIR-V is compiled per program. Twelve
-opcodes (`PUSHI/PUSHX/PUSHY/PUSHT`, `ADD/SUB/MUL`, `SIN/FRC`, `DUP`, `OUT`,
-`HALT`) operate on a four-deep float stack, one per pixel thread.
+program is an int32 buffer in VRAM; no SPIR-V is compiled per program. Seventeen opcodes (`PUSHI/PUSHX/PUSHY/PUSHT`, `ADD/SUB/MUL/DIV`, `SIN/COS`,
+`ABS/SQRT/FRC`, `DUP`, `OUT`, `HALT`) operate on a four-deep float stack, one
+per pixel thread. Programs are text in vkfs (`plasma.vm`), assembled on load:
+
+```
+> vmrun plasma.vm
+```
 
 - 28-instruction plasma program: **1.2 ms per 1280×800 frame**
 - No branches, loops, memory reads or uniforms beyond x, y and phase
 - Output is a cosine palette of the top of stack
+
+## Repo kernels in the shell
+
+| Command | What runs |
+|---|---|
+| `matmul M K N` | vknumbers matmul |
+| `chol` | vknumbers.linalg Cholesky, 256×256, shaded |
+| `pagerank` | vkgraph fused PageRank, 20k nodes |
+| `sum` | 4M-element reduction |
+| `vmrun FILE` | the per-pixel bytecode VM |
+
+Measured in-OS: Cholesky 256² renders its factor; PageRank on 20k nodes takes
+~22 ms.
 
 ## Editor
 
