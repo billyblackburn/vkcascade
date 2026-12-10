@@ -14,13 +14,14 @@ HALT, PUSHI, PUSHX, PUSHY, PUSHT, ADD, SUB, MUL, SIN, FRC, DUP, OUT = range(12)
 DIV, COS, ABS, SQRT, PUSHPI = range(12, 17)
 JMP, JZ, JNZ, LOAD, STORE = range(17, 22)
 CALL, RET, TLOAD, LT, GT, EQ, TOUT = range(22, 29)
+MIN, MAX, CLAMP, MIX = range(29, 33)
 
 NAMES = {
     "HALT": HALT, "PUSHI": PUSHI, "PUSHX": PUSHX, "PUSHY": PUSHY, "PUSHT": PUSHT,
     "ADD": ADD, "SUB": SUB, "MUL": MUL, "SIN": SIN, "FRC": FRC, "DUP": DUP,
     "OUT": OUT, "DIV": DIV, "COS": COS, "ABS": ABS, "SQRT": SQRT, "PUSHPI": PUSHPI,
     "JMP": JMP, "JZ": JZ, "JNZ": JNZ, "LOAD": LOAD, "STORE": STORE,
-    "CALL": CALL, "RET": RET, "TLOAD": TLOAD, "LT": LT, "GT": GT, "EQ": EQ, "TOUT": TOUT,
+    "CALL": CALL, "RET": RET, "TLOAD": TLOAD, "LT": LT, "GT": GT, "EQ": EQ, "TOUT": TOUT, "MIN": MIN, "MAX": MAX, "CLAMP": CLAMP, "MIX": MIX,
 }
 
 
@@ -395,6 +396,18 @@ def ref_run(words, consts, px, py, tt, budget=512, tensor=None):
             sp -= 1
             if tensor is not None and px < len(tensor):
                 tensor[int(px)] = s[sp]
+        elif op == 29:
+            sp -= 1
+            s[sp - 1] = min(s[sp - 1], s[sp])
+        elif op == 30:
+            sp -= 1
+            s[sp - 1] = max(s[sp - 1], s[sp])
+        elif op == 31:
+            sp -= 2
+            s[sp - 1] = max(s[sp], min(s[sp + 1], s[sp - 1]))
+        elif op == 32:
+            sp -= 2
+            s[sp - 1] = s[sp - 1] * (1.0 - s[sp + 1]) + s[sp] * s[sp + 1]
     return out
 
 

@@ -22,6 +22,7 @@ layout(set = 0, binding = 1) buffer PROG { int prog[]; };
 layout(set = 0, binding = 2) buffer IMMS { float imms[]; };
 layout(set = 0, binding = 3) buffer SCRATCH { float scratch[]; };
 layout(set = 0, binding = 4) buffer TENSOR { float tensor[]; };
+layout(set = 0, binding = 5) buffer RESULTS { float results[]; };
 
 layout(push_constant) uniform PC {
     int w;
@@ -30,6 +31,7 @@ layout(push_constant) uniform PC {
     int n;
     int budget;
     int tensor_n;
+    int results_n;
 } pc;
 
 void main() {
@@ -126,7 +128,19 @@ void main() {
                 st[sp - 1] = (st[sp - 1] == st[sp]) ? 1.0 : 0.0;
             } else if (op == 28) {
                 sp -= 1;
-                if (i < pc.tensor_n) tensor[i] = st[sp];
+                if (i < pc.results_n) results[i] = st[sp];
+            } else if (op == 29) {
+                sp -= 1;
+                st[sp - 1] = min(st[sp - 1], st[sp]);
+            } else if (op == 30) {
+                sp -= 1;
+                st[sp - 1] = max(st[sp - 1], st[sp]);
+            } else if (op == 31) {
+                sp -= 2;
+                st[sp - 1] = clamp(st[sp - 1], st[sp], st[sp + 1]);
+            } else if (op == 32) {
+                sp -= 2;
+                st[sp - 1] = mix(st[sp - 1], st[sp], st[sp + 1]);
             }
         }
     }
@@ -148,7 +162,7 @@ class GLSLVM:
         self._zero = None
 
     def run(self, fb, w: int, h: int, t: float, budget: int = 512,
-            tensor=None, tensor_n: int = 0):
+            tensor=None, tensor_n: int = 0, results=None, results_n: int = 0):
         n = w * h
         if self.scratch is None or self.scratch.size != n * 16:
             self.scratch = vnp.zeros((n * 16,), dtype="float32")
@@ -157,6 +171,12 @@ class GLSLVM:
                 self._zero = vnp.zeros((1,), dtype="float32")
             tensor = self._zero
             tensor_n = 0
-        push = struct.pack("<iifiii", w, h, float(t), n, int(budget), int(tensor_n))
-        self.kernel.dispatch(fb, self.prog, self.imms, self.scratch, tensor,
+        if results is None:
+            if self._zero is None:
+                self._zero = vnp.zeros((1,), dtype="float32")
+            results = self._zero
+            results_n = 0
+        push = struct.pack("<iifiiii", w, h, float(t), n, int(budget),
+                           int(tensor_n), int(results_n))
+        self.kernel.dispatch(fb, self.prog, self.imms, self.scratch, tensor, results,
                              grid=(n + 63) // 64, push_constants=push)

@@ -158,9 +158,19 @@ memory. Those are ISA additions, not a different design.
 ## The language (`.vkos`)
 
 An infix language compiles to the VM's bytecode: `let`, assignment, `if/else`
-(including `else if`), `while`, `sin/cos/abs/sqrt/fract`, `tensor(i)` to read
+(including `else if`), `while`, `fn` definitions with `return`, `store`, the
+stdlib (`sin/cos/abs/sqrt/fract`, `min/max/clamp/mix`), and `tensor(i)` to read
 the active slot, with `x`, `y`, `t` as built-ins. Variables live in per-pixel
-scratch.
+scratch; `fn` calls use the VM's `CALL`/`RET` and get their own slot prefix.
+
+```
+fn wave(a) { return sin(a) * 0.5; }
+out clamp(wave(x * 12.0 + t), -0.4, 0.4) + 0.5;
+```
+
+`store expr;` writes each lane's value into a results tensor; the host reduces
+it with vknumbers. Summing `x * 2` over 512×256 lanes gives 130,816, exactly
+`height × (width - 1)`.
 
 ```
 # Julia orbit trap, in vkos

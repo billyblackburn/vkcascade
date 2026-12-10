@@ -134,6 +134,7 @@ TOUT
 shader_mod = None
 _pw, _pc = plasma_program()
 vm_shader = GLSLVM(_pw, _pc)
+vm_results = None
 edit = {"file": None, "lines": [], "row": 0, "col": 0, "first": 0}
 handle = L.vkn_buf_vk_handle(os_.fb._buf.ptr)
 
@@ -395,7 +396,7 @@ def _reload_shader():
 
 
 def run_command(cmd):
-    global mode, running, dirty, log, telemetry, m_cx, m_cy, m_scale, GRAM, GW, GH, GLABEL, pane_on, term, vm_shader
+    global mode, running, dirty, log, telemetry, m_cx, m_cy, m_scale, GRAM, GW, GH, GLABEL, pane_on, term, vm_shader, vm_results
     cmd = cmd.strip()
     if not cmd:
         return
@@ -559,6 +560,17 @@ def run_command(cmd):
                 words, consts = compile_source(src)
                 vm_shader = GLSLVM(words, consts)
                 mode = "vm"
+                if any(int(words[k]) == 28 for k in range(0, len(words), 4)):
+                    n = W * H
+                    vm_results = vnp.zeros((n,), dtype="float32")
+                    dummy = vnp.zeros((1,), dtype="uint32")
+                    vm_shader.run(dummy, W, H, 0.0, tensor=GRAM, tensor_n=GW * GH,
+                                  results=vm_results, results_n=n)
+                    vnp.flush()
+                    total = float(np.asarray(vnp.sum(vm_results).to_numpy()))
+                    emit(f"  store: sum {total:,.1f} over {n:,} lanes")
+                else:
+                    vm_results = None
             except Exception as exc:
                 emit(f"  compile failed: {exc}")
     elif name == "vmrun":
@@ -730,6 +742,11 @@ if fs.find("shader.py") is None:
     fs.write("shader.py", SHADER_SRC)
 if fs.find("plasma.vm") is None:
     fs.write("plasma.vm", plasma_text())
+if fs.find("store.vkos") is None:
+    fs.write("store.vkos", """# write one value per lane; the host reduces the results
+store x * 2.0;
+out x;
+""")
 if fs.find("gram.vkos") is None:
     fs.write("gram.vkos", """# sample the tensor slot, with an else-if chain
 let v = tensor(x * 200000.0);
@@ -920,7 +937,8 @@ while running:
         shader_mod.fill[(W * H + 63) // 64](os_.fb, W, H, int(t * 4) % 16)
         os_.flush()
     elif mode == "vm" and vm_shader is not None:
-        vm_shader.run(os_.fb, W, H, t, tensor=GRAM, tensor_n=GW * GH)
+        vm_shader.run(os_.fb, W, H, t, tensor=GRAM, tensor_n=GW * GH,
+                      results=vm_results, results_n=(W * H if vm_results is not None else 0))
         os_.flush()
     elif mode == "shell" and (USE_TERM or dirty):
         draw_shell()

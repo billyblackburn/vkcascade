@@ -9,7 +9,8 @@ import re
 
 from simdvm import (
     PUSHI, PUSHX, PUSHY, PUSHT, ADD, SUB, MUL, DIV, SIN, COS, ABS, SQRT, FRC,
-    DUP, OUT, JMP, JZ, LOAD, STORE, LT, GT, EQ, TLOAD, assemble,
+    DUP, OUT, JMP, JZ, LOAD, STORE, LT, GT, EQ, TLOAD, TOUT, CALL, RET,
+    MIN, MAX, CLAMP, MIX, assemble,
 )
 
 _TOKEN = re.compile(r"\s*(?:(\d+\.?\d*)|([A-Za-z_][A-Za-z0-9_]*)|(==|<=|>=|[+\-*/(){};,=<>]))")
@@ -106,6 +107,28 @@ class Parser:
             value = self.expr()
             self.expect(";")
             return ("out", value)
+        if tok == ("id", "store"):
+            self.take()
+            value = self.expr()
+            self.expect(";")
+            return ("store", value)
+        if tok == ("id", "return"):
+            self.take()
+            value = self.expr()
+            self.expect(";")
+            return ("return", value)
+        if tok == ("id", "fn"):
+            self.take()
+            name = self.take()[1]
+            self.expect("(")
+            params = []
+            if self.peek()[1] != ")":
+                params.append(self.take()[1])
+                while self.peek() == ("op", ","):
+                    self.take()
+                    params.append(self.take()[1])
+            self.expect(")")
+            return ("fn", name, params, self.block())
         if tok[0] == "id" and self.t[self.i + 1][1] == "=":
             name = self.take()[1]
             self.take()
@@ -174,6 +197,9 @@ class Compiler:
         self.consts = []
         self.slots = {}
         self.nslots = 0
+        self.prefix = ""
+        self.fn_labels = {}
+        self.fn_calls = []
 
     def emit(self, op, a=0):
         self.code.append([op, a])
@@ -184,6 +210,7 @@ class Compiler:
         self.emit(PUSHI, len(self.consts) - 1)
 
     def slot(self, name):
+        name = self.prefix + name
         if name not in self.slots:
             if self.nslots >= 16:
                 raise SyntaxError("out of variable slots")
@@ -219,16 +246,29 @@ class Compiler:
             self.emit(SUB)
         elif kind == "call":
             name, args = node[1], node[2]
-            if len(args) != 1:
-                raise SyntaxError(f"{name} takes one argument")
-            self.expr(args[0])
-            if name == "tensor":
+            unary = {"sin": SIN, "cos": COS, "abs": ABS, "sqrt": SQRT, "fract": FRC}
+            binary = {"min": MIN, "max": MAX}
+            ternary = {"clamp": CLAMP, "mix": MIX}
+            if name == "tensor" and len(args) == 1:
+                self.expr(args[0])
                 self.emit(TLOAD)
-                return
-            op = {"sin": SIN, "cos": COS, "abs": ABS, "sqrt": SQRT, "fract": FRC}.get(name)
-            if op is None:
-                raise SyntaxError(f"unknown function {name}")
-            self.emit(op)
+            elif name in unary and len(args) == 1:
+                self.expr(args[0])
+                self.emit(unary[name])
+            elif name in binary and len(args) == 2:
+                self.expr(args[0])
+                self.expr(args[1])
+                self.emit(binary[name])
+            elif name in ternary and len(args) == 3:
+                self.expr(args[0])
+                self.expr(args[1])
+                self.expr(args[2])
+                self.emit(ternary[name])
+            else:
+                for arg in args:
+                    self.expr(arg)
+                self.emit(CALL, 0)
+                self.fn_calls.append((len(self.code) - 1, name))
         else:
             raise SyntaxError(f"bad expression {kind}")
 
@@ -249,6 +289,12 @@ class Compiler:
             self.emit(OUT)
         elif kind == "expr":
             self.expr(node[1])
+        elif kind == "store":
+            self.expr(node[1])
+            self.emit(TOUT)
+        elif kind == "return":
+            self.expr(node[1])
+            self.emit(RET)
         elif kind == "if":
             self.expr(node[1])
             jz = self.emit(JZ, 0)
@@ -273,10 +319,25 @@ class Compiler:
 
 def compile_source(src: str):
     stmts = Parser(tokenize(src)).program()
+    fns = [s for s in stmts if s[0] == "fn"]
+    main = [s for s in stmts if s[0] != "fn"]
     comp = Compiler()
-    comp.block(stmts)
+    comp.block(main)
     if not any(op == OUT for op, _ in comp.code):
         comp.emit(OUT)
+    for _kind, name, params, body in fns:
+        comp.fn_labels[name] = len(comp.code)
+        comp.prefix = name + "."
+        for param in reversed(params):
+            comp.emit(STORE, comp.slot(param))
+        comp.block(body)
+        comp.pushi(0.0)
+        comp.emit(RET)
+        comp.prefix = ""
+    for idx, name in comp.fn_calls:
+        if name not in comp.fn_labels:
+            raise SyntaxError(f"unknown function {name}")
+        comp.code[idx][1] = comp.fn_labels[name]
     return assemble([(op, a) for op, a in comp.code], comp.consts)
 
 
