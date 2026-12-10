@@ -9,7 +9,7 @@ import re
 
 from simdvm import (
     PUSHI, PUSHX, PUSHY, PUSHT, ADD, SUB, MUL, DIV, SIN, COS, ABS, SQRT, FRC,
-    DUP, OUT, JMP, JZ, LOAD, STORE, LT, GT, EQ, assemble,
+    DUP, OUT, JMP, JZ, LOAD, STORE, LT, GT, EQ, TLOAD, assemble,
 )
 
 _TOKEN = re.compile(r"\s*(?:(\d+\.?\d*)|([A-Za-z_][A-Za-z0-9_]*)|(==|<=|>=|[+\-*/(){};,=<>]))")
@@ -90,7 +90,10 @@ class Parser:
             other = None
             if self.peek() == ("id", "else"):
                 self.take()
-                other = self.block()
+                if self.peek() == ("id", "if"):
+                    other = [self.statement()]
+                else:
+                    other = self.block()
             return ("if", cond, then, other)
         if tok == ("id", "while"):
             self.take()
@@ -219,6 +222,9 @@ class Compiler:
             if len(args) != 1:
                 raise SyntaxError(f"{name} takes one argument")
             self.expr(args[0])
+            if name == "tensor":
+                self.emit(TLOAD)
+                return
             op = {"sin": SIN, "cos": COS, "abs": ABS, "sqrt": SQRT, "fract": FRC}.get(name)
             if op is None:
                 raise SyntaxError(f"unknown function {name}")

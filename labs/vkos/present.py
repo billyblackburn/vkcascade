@@ -730,6 +730,17 @@ if fs.find("shader.py") is None:
     fs.write("shader.py", SHADER_SRC)
 if fs.find("plasma.vm") is None:
     fs.write("plasma.vm", plasma_text())
+if fs.find("gram.vkos") is None:
+    fs.write("gram.vkos", """# sample the tensor slot, with an else-if chain
+let v = tensor(x * 200000.0);
+if (v > 100.0) {
+  out 1.0;
+} else if (v > 10.0) {
+  out 0.66;
+} else {
+  out 0.25 + y * 0.5;
+}
+""")
 if fs.find("julia.vkos") is None:
     fs.write("julia.vkos", """# Julia orbit trap, in vkos
 let cx = -0.8;

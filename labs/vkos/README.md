@@ -157,9 +157,10 @@ memory. Those are ISA additions, not a different design.
 
 ## The language (`.vkos`)
 
-An infix language compiles to the VM's bytecode: `let`, assignment, `if/else`,
-`while`, `sin/cos/abs/sqrt/fract`, with `x`, `y`, `t` as built-ins. Variables
-live in per-pixel scratch.
+An infix language compiles to the VM's bytecode: `let`, assignment, `if/else`
+(including `else if`), `while`, `sin/cos/abs/sqrt/fract`, `tensor(i)` to read
+the active slot, with `x`, `y`, `t` as built-ins. Variables live in per-pixel
+scratch.
 
 ```
 # Julia orbit trap, in vkos
@@ -184,6 +185,15 @@ out i * 0.02 + zx * 0.1;
 
 ```
 > lang julia.vkos
+```
+
+`gram.vkos` shows the data-reading side:
+
+```
+let v = tensor(x * 200000.0);
+if (v > 100.0) { out 1.0; }
+else if (v > 10.0) { out 0.66; }
+else { out 0.25 + y * 0.5; }
 ```
 
 That program is 69 bytecode instructions and runs at ~28 fps at 1280×800;
