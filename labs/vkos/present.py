@@ -2,7 +2,10 @@
 import ctypes
 import math
 import os
+import sys
 import time
+
+import numpy as np
 
 import vknumbers as vnp
 from vknumbers import _backend as B
@@ -56,6 +59,7 @@ os_.text_at("vkOS 0.1", 1, 1, WHITE, BLUE)
 os_.text_at("VULKAN SWAPCHAIN", os_.cols - 17, 1, LCYAN, BLUE)
 os_.flush()
 
+cols = os_.cols
 inst = L.vkn_present_instance()
 surface = ctypes.c_uint64(0)
 ok = sdl.SDL_Vulkan_CreateSurface(win, inst, ctypes.byref(surface))
@@ -70,8 +74,33 @@ print("swapchain format:", hex(L.vkn_present_format()))
 
 handle = L.vkn_buf_vk_handle(os_.fb._buf.ptr)
 
+SDL_KEYDOWN = 0x300
+SDLK_ESCAPE, SDLK_Q, SDLK_M, SDLK_G = 27, 113, 109, 103
+
+mode = "gram" if "--gram" in sys.argv else "mandel"
+N_GRAM = 512
+
+
+def draw_gram():
+    freq = np.linspace(1.0, 40.0, N_GRAM, dtype=np.float32)
+    t = np.linspace(0.0, 2.0 * np.pi, N_GRAM, dtype=np.float32)
+    a = vnp.array(np.sin(np.outer(freq, t)).astype(np.float32))
+    g = a @ a.T
+    vnp.flush()
+    os_.shade(g, 0, BAR, W, H - BAR - FOOT, N_GRAM, N_GRAM)
+    os_.rect(0, 0, W, BAR, BLUE)
+    os_.text_at("vkOS 0.1", 1, 1, WHITE, BLUE)
+    os_.text_at("VKOPS MATMUL 512x512  |  SHADED FROM VRAM", 30, 1, LCYAN, BLUE)
+    os_.rect(0, H - FOOT, W, FOOT, BLUE)
+    os_.text_at("g: gram   m: mandelbrot   q: quit", 1, os_.rows - 2, WHITE, BLUE)
+    os_.text_at("no readback", cols - 12, os_.rows - 2, LCYAN, BLUE)
+    os_.flush()
+
+
 event = ctypes.create_string_buffer(64)
 running = True
+if mode == "gram":
+    draw_gram()
 t0 = time.time()
 last = t0
 fps = 60.0
@@ -79,8 +108,18 @@ cols = os_.cols
 
 while running:
     while sdl.SDL_PollEvent(event):
-        if ctypes.cast(event, ctypes.POINTER(ctypes.c_uint32))[0] == SDL_QUIT:
+        etype = ctypes.cast(event, ctypes.POINTER(ctypes.c_uint32))[0]
+        if etype == SDL_QUIT:
             running = False
+        elif etype == SDL_KEYDOWN:
+            sym = ctypes.cast(event, ctypes.POINTER(ctypes.c_int32))[5]
+            if sym in (SDLK_ESCAPE, SDLK_Q):
+                running = False
+            elif sym == SDLK_G:
+                mode = "gram"
+                draw_gram()
+            elif sym == SDLK_M:
+                mode = "mandel"
 
     now = time.time()
     dt = max(now - last, 1e-3)
@@ -88,15 +127,16 @@ while running:
     fps = 0.9 * fps + 0.1 / dt
     t = now - t0
 
-    scale = 0.0035 * math.exp(-1.1 * (0.5 + 0.5 * math.sin(t * 0.25)))
-    os_.mandelbrot(-0.6, 0.0, scale, iters=260, shift=int(t * 10) % 16)
-
-    os_.rect(0, 0, W, BAR, BLUE)
-    os_.text_at("vkOS 0.1", 1, 1, WHITE, BLUE)
-    os_.text_at("MANDELBROT  |  ZERO-COPY PRESENT", 30, 1, LCYAN, BLUE)
-    os_.rect(0, H - FOOT, W, FOOT, BLUE)
-    os_.text_at(f"live  {fps:4.1f} fps   scale {scale:.6f}   no readback", 1, os_.rows - 2, LCYAN, BLUE)
-    os_.flush()
+    if mode == "mandel":
+        scale = 0.0035 * math.exp(-1.1 * (0.5 + 0.5 * math.sin(t * 0.25)))
+        os_.mandelbrot(-0.6, 0.0, scale, iters=260, shift=int(t * 10) % 16)
+        os_.rect(0, 0, W, BAR, BLUE)
+        os_.text_at("vkOS 0.1", 1, 1, WHITE, BLUE)
+        os_.text_at("MANDELBROT  |  ZERO-COPY PRESENT", 30, 1, LCYAN, BLUE)
+        os_.rect(0, H - FOOT, W, FOOT, BLUE)
+        os_.text_at(f"live  {fps:4.1f} fps   g: matmul   q: quit", 1, os_.rows - 2, LCYAN, BLUE)
+        os_.text_at("no readback", cols - 12, os_.rows - 2, LCYAN, BLUE)
+        os_.flush()
 
     rc = L.vkn_present_frame(handle)
     if rc == 1:

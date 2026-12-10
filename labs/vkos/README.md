@@ -35,6 +35,17 @@ PYTHONPATH=packages:labs/vkos pixi run python labs/vkos/sdl_window.py
 PYTHONPATH=packages:labs/vkos pixi run python labs/vkos/stream.py   # http://127.0.0.1:8765/
 ```
 
+## Controls (`present.py`)
+
+| Key | Action |
+|---|---|
+| `m` | Mandelbrot, animated |
+| `g` | Run a 512×512 vkops matmul and shade the result straight from VRAM |
+| `q` / Esc | Quit |
+
+The `g` view never reads the matrix back: `vnp.min`/`vnp.max` return device
+scalars, and `shade_scaled` maps the matrix into the framebuffer on the card.
+
 ## What runs where
 
 - **GPU:** framebuffer, glyph atlas, palette, console state, the Mandelbrot,

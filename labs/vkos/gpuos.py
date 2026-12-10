@@ -177,6 +177,39 @@ def plot_line(fb: "uint32_buf", data: "float32_buf", n: int,
             yy = yy + 1
 
 
+@vnp.kernel(local_size=(64, 1, 1))
+def shade_scaled(fb: "uint32_buf", data: "float32_buf",
+                 lo: "float32_buf", hi: "float32_buf",
+                 gw: int, gh: int, w: int, h: int,
+                 x0: int, y0: int, stride: int):
+    i = global_id_x()
+    if i < w * h:
+        px = i % w
+        py = i // w
+        sx = px * gw // w
+        sy = py * gh // h
+        v = (data[sy * gw + sx] - lo[0]) / (hi[0] - lo[0] + 1e-9)
+        if v < 0.0:
+            v = 0.0
+        if v > 1.0:
+            v = 1.0
+        r = 0.0
+        g = 0.0
+        b = 0.0
+        if v < 0.5:
+            t1 = v * 2.0
+            r = 0.05 + t1 * 0.55
+            g = 0.02 + t1 * 0.10
+            b = 0.15 + t1 * 0.35
+        else:
+            t2 = (v - 0.5) * 2.0
+            r = 0.60 + t2 * 0.40
+            g = 0.12 + t2 * 0.78
+            b = 0.50 - t2 * 0.30
+        col = uint32(int(r * 255.0)) | (uint32(int(g * 255.0)) << 8) | (uint32(int(b * 255.0)) << 16) | 0xFF000000
+        fb[(y0 + py) * stride + x0 + px] = col
+
+
 class GPUOS:
     """A 16-colour console whose pixels and glyphs live on the GPU."""
 
@@ -269,6 +302,15 @@ class GPUOS:
     def type(self, s: str, fg: int | None = None):
         self.text_at(s, self.col, self.row, self.fg if fg is None else fg)
         self.col += len(s)
+        self.flush()
+
+
+    def shade(self, data, x: int, y: int, w: int, h: int, gw: int, gh: int):
+        """Colour a device matrix into the framebuffer; min/max stay on device."""
+        lo = vnp.min(data).reshape(1)
+        hi = vnp.max(data).reshape(1)
+        shade_scaled[(w * h + 63) // 64](
+            self.fb, data, lo, hi, gw, gh, w, h, int(x), int(y), self.w)
         self.flush()
 
     # -- screen capture --------------------------------------------
