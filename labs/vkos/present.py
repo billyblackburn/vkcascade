@@ -1,8 +1,7 @@
-"""vkOS on a real Vulkan swapchain: no readback, no texture upload.
+"""vkOS on a real Vulkan swapchain, with an interactive GPU shell.
 
-The window is resizable: a size change rebuilds the console at the new pixel
-size and recreates the swapchain to match, so the framebuffer and the image
-stay the same extent.
+Typed commands run on the host and draw through the same compute kernels; the
+frames never leave the card. Resizing rebuilds the console and the swapchain.
 """
 import ctypes
 import math
@@ -15,7 +14,7 @@ import numpy as np
 import vknumbers as vnp
 from vknumbers import _backend as B
 
-from gpuos import GPUOS, BLUE, LCYAN, WHITE
+from gpuos import GPUOS, BLACK, BLUE, GREEN, CYAN, LCYAN, LGRAY, WHITE
 
 CELL, BAR, FOOT = 16, 40, 32
 
@@ -29,8 +28,8 @@ SDL_WINDOWEVENT = 0x200
 SDL_WINDOWEVENT_RESIZED = 5
 SDL_WINDOWEVENT_SIZE_CHANGED = 6
 SDL_KEYDOWN = 0x300
-SDLK_ESCAPE, SDLK_Q, SDLK_M, SDLK_G = 27, 113, 109, 103
-SDLK_F = 102
+SDL_TEXTINPUT = 0x303
+SDLK_ESCAPE, SDLK_RETURN, SDLK_BACKSPACE = 27, 13, 8
 
 L = B.lib()
 L.vkn_present_instance.restype = ctypes.c_uint64
@@ -60,6 +59,7 @@ sdl.SDL_Vulkan_GetDrawableSize.argtypes = [ctypes.c_void_p,
                                            ctypes.POINTER(ctypes.c_int)]
 sdl.SDL_SetWindowMinimumSize.argtypes = [ctypes.c_void_p, ctypes.c_int, ctypes.c_int]
 sdl.SDL_SetWindowSize.argtypes = [ctypes.c_void_p, ctypes.c_int, ctypes.c_int]
+sdl.SDL_StartTextInput.argtypes = [ctypes.c_void_p]
 sdl.SDL_DestroyWindow.argtypes = [ctypes.c_void_p]
 sdl.SDL_Quit.argtypes = []
 
@@ -68,21 +68,21 @@ def drawable_size():
     w = ctypes.c_int()
     h = ctypes.c_int()
     sdl.SDL_Vulkan_GetDrawableSize(win, ctypes.byref(w), ctypes.byref(h))
-    return max(320, w.value), max(240, h.value)
+    return max(640, w.value), max(400, h.value)
 
 
 sdl.SDL_Init(SDL_INIT_VIDEO)
 W, H = 1280, 800
-win = sdl.SDL_CreateWindow(b"vkOS - swapchain", SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED,
+win = sdl.SDL_CreateWindow(b"vkOS - shell", SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED,
                            W, H, SDL_WINDOW_SHOWN | SDL_WINDOW_RESIZABLE | SDL_WINDOW_VULKAN)
 if not win:
     raise SystemExit("SDL_CreateWindow failed")
 sdl.SDL_SetWindowMinimumSize(win, 640, 400)
+sdl.SDL_StartTextInput(win)
 
 os_ = GPUOS(w=W, h=H, cell=CELL)
 handle = L.vkn_buf_vk_handle(os_.fb._buf.ptr)
 
-# one structured matrix, computed once on the card
 N_GRAM = 512
 _freq = np.linspace(1.0, 40.0, N_GRAM, dtype=np.float32)
 _t = np.linspace(0.0, 2.0 * np.pi, N_GRAM, dtype=np.float32)
@@ -90,7 +90,33 @@ _a = vnp.array(np.sin(np.outer(_freq, _t)).astype(np.float32))
 GRAM = _a @ _a.T
 vnp.flush()
 
-mode = "gram" if "--gram" in sys.argv else "mandel"
+_bufs = {}
+
+
+def bench_matmul(n=512):
+    if "a" not in _bufs:
+        rng = np.random.default_rng(0)
+        _bufs["a"] = vnp.array(rng.standard_normal((n, n)).astype(np.float32))
+        _bufs["b"] = vnp.array(rng.standard_normal((n, n)).astype(np.float32))
+    t0 = time.perf_counter()
+    _bufs["c"] = _bufs["a"] @ _bufs["b"]
+    vnp.flush()
+    return (time.perf_counter() - t0) * 1e3
+
+
+def bench_sum(n=4_000_000):
+    if "x" not in _bufs:
+        _bufs["x"] = vnp.ones((n,), dtype="float32")
+    t0 = time.perf_counter()
+    _bufs["s"] = vnp.sum(_bufs["x"])
+    vnp.flush()
+    return (time.perf_counter() - t0) * 1e3
+
+
+mode = "gram" if "--gram" in sys.argv else "shell"
+log = ["vkOS 0.1  -  type 'help'", ""]
+cmdline = ""
+dirty = True
 
 
 def chrome(title, footer, right=""):
@@ -103,24 +129,76 @@ def chrome(title, footer, right=""):
         os_.text_at(right, os_.cols - len(right) - 1, os_.rows - 2, LCYAN, BLUE)
 
 
+def draw_shell():
+    global dirty
+    os_.clear(BLACK)
+    chrome("GPU SHELL  |  ZERO-COPY FRAMES", "enter: run   esc: visual   q: quit")
+    os_.row = 3
+    for line in log[-(os_.rows - 7):]:
+        os_.put(line)
+    os_.text_at("> " + cmdline, 0, os_.row, WHITE, BLACK)
+    os_.flush()
+    dirty = False
+
+
 def draw_gram():
     os_.shade(GRAM, 0, BAR, W, H - BAR - FOOT, N_GRAM, N_GRAM)
     chrome("VKOPS MATMUL 512x512  |  SHADED FROM VRAM",
-           "g: gram   m: mandelbrot   q: quit", "no readback")
+           "esc: shell   m: mandelbrot", "no readback")
     os_.flush()
 
 
 def draw_mandel(t):
     scale = 0.0035 * math.exp(-1.1 * (0.5 + 0.5 * math.sin(t * 0.25)))
     os_.mandelbrot(-0.6, 0.0, scale, iters=260, shift=int(t * 10) % 16)
-    chrome("MANDELBROT  |  ZERO-COPY PRESENT",
-           "m: mandelbrot   g: matmul   q: quit", "no readback")
+    chrome("MANDELBROT  |  ZERO-COPY PRESENT", "esc: shell   g: matmul", "no readback")
     os_.flush()
 
 
+def run_command(cmd):
+    global mode, running, dirty, log
+    cmd = cmd.strip()
+    if not cmd:
+        return
+    log.append("> " + cmd)
+    parts = cmd.split()
+    name = parts[0].lower()
+    if name == "help":
+        log += [
+            "  help          this list",
+            "  clear         clear the screen",
+            "  mandel        animated mandelbrot",
+            "  gram          512x512 vkops matmul, shaded on the card",
+            "  bench         time a 512x512 matmul",
+            "  sum           time a 4M-element reduction",
+            "  fps           current frame rate",
+            "  quit          exit",
+        ]
+    elif name == "clear":
+        log.clear()
+    elif name == "mandel":
+        mode = "mandel"
+    elif name == "gram":
+        mode = "gram"
+        draw_gram()
+        return
+    elif name == "bench":
+        ms = bench_matmul()
+        log.append(f"  matmul 512x512   {ms:6.2f} ms")
+    elif name == "sum":
+        ms = bench_sum()
+        log.append(f"  sum 4M f32       {ms:6.2f} ms")
+    elif name == "fps":
+        log.append(f"  {fps:5.1f} fps")
+    elif name in ("quit", "exit"):
+        running = False
+    else:
+        log.append(f"  unknown command: {name}")
+    dirty = True
+
+
 def rebuild(width, height):
-    """Reallocate the console at the new pixel size and recreate the swapchain."""
-    global os_, handle, W, H
+    global os_, handle, W, H, dirty
     if width == W and height == H:
         return True
     os_ = GPUOS(w=width, h=height, cell=CELL)
@@ -129,9 +207,10 @@ def rebuild(width, height):
     if L.vkn_present_recreate(width, height) != 0:
         print("recreate failed:", L.vkn_present_error().decode(), flush=True)
         return False
+    dirty = True
     if mode == "gram":
         draw_gram()
-    else:
+    elif mode == "mandel":
         draw_mandel(time.time() - t0)
     return True
 
@@ -156,8 +235,13 @@ t0 = time.time()
 last = t0
 fps = 60.0
 
+for cmd in filter(None, os.environ.get("VKOS_CMD", "").split(";")):
+    run_command(cmd)
+
 if mode == "gram":
     draw_gram()
+else:
+    draw_shell()
 
 while running:
     while sdl.SDL_PollEvent(event):
@@ -171,13 +255,22 @@ while running:
                 rebuild(w, h)
         elif etype == SDL_KEYDOWN:
             sym = ctypes.cast(event, ctypes.POINTER(ctypes.c_int32))[5]
-            if sym in (SDLK_ESCAPE, SDLK_Q):
-                running = False
-            elif sym == SDLK_G:
-                mode = "gram"
-                draw_gram()
-            elif sym == SDLK_M:
-                mode = "mandel"
+            if sym == SDLK_ESCAPE:
+                if mode != "shell":
+                    mode = "shell"
+                    dirty = True
+            elif mode == "shell":
+                if sym == SDLK_RETURN:
+                    run_command(cmdline)
+                    cmdline = ""
+                    dirty = True
+                elif sym == SDLK_BACKSPACE:
+                    cmdline = cmdline[:-1]
+                    dirty = True
+        elif etype == SDL_TEXTINPUT and mode == "shell":
+            txt = ctypes.string_at(ctypes.addressof(event) + 12, 32).split(b"\0")[0]
+            cmdline += txt.decode("utf-8", "ignore")
+            dirty = True
 
     now = time.time()
     dt = max(now - last, 1e-3)
@@ -191,8 +284,8 @@ while running:
 
     if mode == "mandel":
         draw_mandel(t)
-    elif frames == 0:
-        draw_gram()
+    elif mode == "shell" and dirty:
+        draw_shell()
 
     frames += 1
     if limit and t >= limit:
@@ -207,12 +300,17 @@ while running:
         print("present:", rc, L.vkn_present_error().decode(), flush=True)
         break
 
+snap = os.environ.get("VKOS_SNAPSHOT")
+if snap:
+    os_.save(snap)
+    print("snapshot:", snap, flush=True)
+
 elapsed = time.time() - t0
 print(f"frames {frames} in {elapsed:.1f}s = {frames / max(elapsed, 1e-3):.1f} fps", flush=True)
 
 L.vkn_present_shutdown()
-sdl.SDL_DestroyWindow(win)          # destroys the Wayland surface
-del os_                             # free buffers before the device
+sdl.SDL_DestroyWindow(win)
+del os_
 import gc; gc.collect()
-L.vkn_shutdown()                    # device + instance, while the display lives
+L.vkn_shutdown()
 sdl.SDL_Quit()

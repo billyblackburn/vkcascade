@@ -35,13 +35,25 @@ PYTHONPATH=packages:labs/vkos pixi run python labs/vkos/sdl_window.py
 PYTHONPATH=packages:labs/vkos pixi run python labs/vkos/stream.py   # http://127.0.0.1:8765/
 ```
 
-## Controls (`present.py`)
+## The shell (`present.py`)
 
-| Key | Action |
+`present.py` opens on a GPU shell. Type a command, press Enter; Esc returns from
+a visual mode.
+
+| Command | Action |
 |---|---|
-| `m` | Mandelbrot, animated |
-| `g` | Run a 512×512 vkops matmul and shade the result straight from VRAM |
-| `q` / Esc | Quit |
+| `help` | List commands |
+| `clear` | Clear the screen |
+| `mandel` | Animated Mandelbrot |
+| `gram` | 512×512 vkops matmul, shaded straight from VRAM |
+| `bench` | Time a 512×512 matmul |
+| `sum` | Time a 4M-element reduction |
+| `fps` | Current frame rate |
+| `quit` | Exit |
+
+Environment: `VKOS_SECONDS=n` runs for n seconds and prints the frame rate;
+`VKOS_CMD="bench;fps"` runs commands at startup; `VKOS_SNAPSHOT=path.png` saves
+the last frame; `--gram` opens in the matrix view.
 
 The window is resizable: a size change reallocates the console at the new
 pixel size and recreates the swapchain, so the framebuffer and the image always
