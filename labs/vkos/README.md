@@ -60,6 +60,7 @@ a visual mode.
 | `enqueue NAME` | Queue an inspect request from the GPU |
 | `reload` | Hot-compile a generated shader and swap it in |
 | `pane` | Split the terminal with a live slot view |
+| `edit NAME` | Full-screen editor; arrows, Enter, Backspace, Esc saves |
 | `quit` | Exit |
 
 In the Mandelbrot view: **wheel** zooms, **drag** pans, **Esc** returns.
@@ -128,6 +129,15 @@ hello from vram
 
 `cat` wraps across rows and honours newlines. `save`/`load` snapshot the whole
 buffer to `out/vkfs.npz`; the inode table is scanned on the host for `ls`.
+
+## Editor
+
+`edit <file>` opens a full-screen editor over the terminal ring: the document
+rows are cells in VRAM, the cursor is a cell flag, and every keystroke rewrites
+only the affected row. Esc writes the file back through vkfs.
+
+While editing, the text also lives in the host-side history list (needed for
+replay after a resize); the display and storage are on the card.
 
 ## Tensor slots, dispatch ring, panes, hot reload
 

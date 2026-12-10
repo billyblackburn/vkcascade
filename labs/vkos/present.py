@@ -109,6 +109,7 @@ fs = VKFS()
 slots = Slots()
 ring = Ring()
 shader_mod = None
+edit = {"file": None, "lines": [], "row": 0, "col": 0, "first": 0}
 handle = L.vkn_buf_vk_handle(os_.fb._buf.ptr)
 
 GW = GH = 512
@@ -208,6 +209,45 @@ def draw_shell():
     os_.text_at("> " + cmdline, 0, os_.row, WHITE, BLACK)
     os_.flush()
     dirty = False
+
+
+def edit_open(name):
+    text = read_fs_text(name)
+    if text is None:
+        return False
+    edit["file"] = name
+    edit["lines"] = text.split("\n") or [""]
+    edit["row"] = 0
+    edit["col"] = 0
+    edit["first"] = len(history)
+    for _line in edit["lines"]:
+        history.append(_line)
+        term.append(_line)
+    return True
+
+
+def edit_render():
+    first = edit["first"]
+    for i, line in enumerate(edit["lines"]):
+        history[first + i] = line
+        term.write_ring(first + i, line, LGRAY)
+    term.mark_cursor(first + edit["row"], edit["col"])
+    term.fixed(0, f" EDIT {edit['file']} ".ljust(term.cols), WHITE, BLUE)
+    term.fixed(1, f" line {edit['row'] + 1}/{len(edit['lines'])}   col {edit['col']}".ljust(term.cols),
+               WHITE, BLUE)
+    term.fixed(2, " esc: save+quit   arrows: move   enter: newline".ljust(term.cols),
+               LCYAN, BLUE)
+    term.composite(os_.fb)
+    os_.flush()
+
+
+def edit_save():
+    global mode
+    fs.rm(edit["file"])
+    ok = fs.write(edit["file"], "\n".join(edit["lines"]))
+    term.head = edit["first"] + len(edit["lines"])
+    mode = "shell"
+    emit(f"  saved {edit['file']} ({len(edit['lines'])} lines)" if ok else "  save failed")
 
 
 def draw_gram():
@@ -371,6 +411,7 @@ def run_command(cmd):
             "  append N T    append a line of text to a vkfs file",
             "  compile N     compile a kernel source file from vkfs",
             "  save / load   snapshot or restore vkfs",
+            "  edit N        full-screen editor (esc saves)",
             "  quit          exit",
         ])
     elif name == "clear":
@@ -451,6 +492,13 @@ def run_command(cmd):
             fs.rm(parts[1])
             ok = fs.write(parts[1], (old + "\n" + " ".join(parts[2:])).strip("\n"))
             emit(f"  appended to {parts[1]}" if ok else "  append failed")
+    elif name == "edit":
+        if len(parts) < 2:
+            emit("  usage: edit <file>")
+        elif USE_TERM and edit_open(parts[1]):
+            mode = "edit"
+        else:
+            emit(f"  cannot edit: {parts[1]}")
     elif name == "compile":
         target = parts[1] if len(parts) > 1 else "shader.py"
         try:
@@ -582,6 +630,17 @@ t0 = time.time()
 last = t0
 fps = 60.0
 
+_edit_test = os.environ.get("VKOS_EDIT")
+if _edit_test and USE_TERM:
+    _name, _text = (_edit_test.split(":", 1) + [""])[:2]
+    if edit_open(_name):
+        for _ch in _text:
+            row = edit["row"]
+            c = edit["col"]
+            edit["lines"][row] = edit["lines"][row][:c] + _ch + edit["lines"][row][c:]
+            edit["col"] = c + 1
+        edit_save()
+
 if fs.find("shader.py") is None:
     fs.write("shader.py", SHADER_SRC)
 
@@ -622,7 +681,35 @@ while running:
                 rebuild(w, h)
         elif etype == SDL_KEYDOWN:
             sym = ctypes.cast(event, ctypes.POINTER(ctypes.c_int32))[5]
-            if sym == SDLK_ESCAPE:
+            if mode == "edit":
+                lines = edit["lines"]
+                if sym == SDLK_ESCAPE:
+                    edit_save()
+                elif sym == SDLK_BACKSPACE:
+                    if edit["col"] > 0:
+                        row = edit["row"]
+                        c = edit["col"]
+                        lines[row] = lines[row][: c - 1] + lines[row][c:]
+                        edit["col"] = c - 1
+                elif sym == SDLK_RETURN:
+                    row = edit["row"]
+                    c = edit["col"]
+                    rest = lines[row][c:]
+                    lines[row] = lines[row][:c]
+                    lines.insert(row + 1, rest)
+                    edit["row"] = row + 1
+                    edit["col"] = 0
+                elif sym == 1073741904:
+                    edit["col"] = max(0, edit["col"] - 1)
+                elif sym == 1073741903:
+                    edit["col"] = min(len(lines[edit["row"]]), edit["col"] + 1)
+                elif sym == 1073741905:
+                    edit["row"] = max(0, edit["row"] - 1)
+                    edit["col"] = min(edit["col"], len(lines[edit["row"]]))
+                elif sym == 1073741906:
+                    edit["row"] = min(len(lines) - 1, edit["row"] + 1)
+                    edit["col"] = min(edit["col"], len(lines[edit["row"]]))
+            elif sym == SDLK_ESCAPE:
                 if mode != "shell":
                     mode = "shell"
                     dirty = True
@@ -644,6 +731,15 @@ while running:
                     else:
                         cmdline = cmdline[:-1]
                         dirty = True
+        elif etype == SDL_TEXTINPUT and mode == "edit":
+            txt = ctypes.string_at(ctypes.addressof(event) + 12, 32).split(b"\0")[0]
+            for ch in txt.decode("utf-8", "ignore"):
+                if 32 <= ord(ch) < 127:
+                    row = edit["row"]
+                    c = edit["col"]
+                    lines = edit["lines"]
+                    lines[row] = lines[row][:c] + ch + lines[row][c:]
+                    edit["col"] = c + 1
         elif etype == SDL_TEXTINPUT and mode == "shell":
             txt = ctypes.string_at(ctypes.addressof(event) + 12, 32).split(b"\0")[0]
             if USE_INPUT:
@@ -690,7 +786,9 @@ while running:
             e = slots.items[a]
             _inspect(e["name"], e["arr"], e["rows"], e["cols"])
 
-    if mode == "mandel":
+    if mode == "edit":
+        edit_render()
+    elif mode == "mandel":
         draw_mandel(t)
     elif mode == "shader" and shader_mod is not None:
         shader_mod.fill[(W * H + 63) // 64](os_.fb, W, H, int(t * 4) % 16)

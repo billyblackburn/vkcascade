@@ -130,6 +130,11 @@ def term_input(cells: "uint32_buf", st: "int32_buf", line: "int32_buf",
 
 
 @vnp.kernel(local_size=(1, 1, 1))
+def mark_cursor(ring: "uint32_buf", row: int, col: int, cols: int):
+    ring[row * cols + col] = ring[row * cols + col] | 65536
+
+
+@vnp.kernel(local_size=(1, 1, 1))
 def term_reset(st: "int32_buf"):
     st[0] = 0
     st[2] = 0
@@ -255,6 +260,18 @@ class VKTerm:
             value = value.reshape(1)
         term_fmt[1](self.ring, value, int(row), int(col), int(width),
                     self.cols, int(decimals), int(fg), int(bg))
+
+    def write_ring(self, row: int, text: str, fg: int = 7, bg: int = BLACK):
+        codes = np.frombuffer(text.encode("ascii", "replace"), dtype=np.uint8).astype(np.int32)
+        payload = np.zeros((self.cols,), dtype=np.int32)
+        n = min(len(codes), self.cols)
+        payload[:n] = codes[:n]
+        buf = vnp.array(payload)
+        term_line[(self.cols + 63) // 64](self.ring, buf, n, int(row) % RING_ROWS, 0,
+                                          self.cols, int(fg), int(bg), -1)
+
+    def mark_cursor(self, row: int, col: int):
+        mark_cursor[1](self.ring, int(row) % RING_ROWS, int(col), self.cols)
 
     def page(self, delta: int):
         max_back = max(0, self.head - (self.rows - 3))
