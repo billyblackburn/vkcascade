@@ -57,11 +57,13 @@ compute dispatch, but the control loop is still Python.
 | MJPEG stream | ~75 fps render, ~60 fps delivery |
 | Swapchain present | no readback, no texture upload |
 
-## Known issue
+## Teardown order
 
-Process teardown after a swapchain run trips a glibc mutex assertion in the
-runtime's atexit path. `present.py` calls `vkn_present_shutdown()` and then
-`os._exit(0)`; the underlying ordering bug is still open.
+Destroy the window (and its Wayland surface), free the buffers, shut the
+Vulkan device down, and only then call `SDL_Quit()`. Closing the display first
+leaves Mesa with a dead Wayland connection during device teardown and trips a
+glibc thread-priority assertion. `present.py` and `sdl_window.py` follow that
+order; no `os._exit` is needed.
 
 Font: [font8x8](https://github.com/dhepper/font8x8) by Daniel Hepper (public
 domain), based on the IBM VGA 8×8 set.

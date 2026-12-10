@@ -6,6 +6,8 @@ import time
 
 import numpy as np
 
+from vknumbers import _backend as B
+
 from gpuos import GPUOS, BLUE, LCYAN, WHITE
 
 W, H, CELL, BAR, FOOT = 1280, 800, 16, 40, 32
@@ -94,4 +96,9 @@ while running:
     sdl.SDL_RenderPresent(ren)
 
 sdl.SDL_DestroyWindow(win)
+del os_
+import gc; gc.collect()
+L = B.lib()
+L.vkn_shutdown.restype = None
+L.vkn_shutdown()
 sdl.SDL_Quit()

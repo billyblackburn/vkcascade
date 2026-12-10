@@ -100,6 +100,9 @@ while running:
         break
 
 L.vkn_present_shutdown()
-sdl.SDL_DestroyWindow(win)
+sdl.SDL_DestroyWindow(win)          # destroys the Wayland surface
+del os_                             # free buffers before the device
+import gc; gc.collect()
+L.vkn_shutdown.restype = None
+L.vkn_shutdown()                    # device + instance, while the display lives
 sdl.SDL_Quit()
-os._exit(0)
