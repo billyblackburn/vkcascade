@@ -45,7 +45,8 @@ a visual mode.
 | `help` | List commands |
 | `clear` | Clear the screen |
 | `mandel` | Animated Mandelbrot |
-| `gram` | 512×512 vkops matmul, shaded straight from VRAM |
+| `matmul M K N` | Arbitrary vkops matmul (default 512×512), timed |
+| `gram` | Show the last matmul, shaded straight from VRAM |
 | `bench` | Time a 512×512 matmul |
 | `sum` | Time a 4M-element reduction |
 | `fps` | Current frame rate |

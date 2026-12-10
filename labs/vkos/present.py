@@ -87,9 +87,10 @@ sdl.SDL_StartTextInput(win)
 os_ = GPUOS(w=W, h=H, cell=CELL)
 handle = L.vkn_buf_vk_handle(os_.fb._buf.ptr)
 
-N_GRAM = 512
-_freq = np.linspace(1.0, 40.0, N_GRAM, dtype=np.float32)
-_t = np.linspace(0.0, 2.0 * np.pi, N_GRAM, dtype=np.float32)
+GW = GH = 512
+GLABEL = "512x512"
+_freq = np.linspace(1.0, 40.0, GW, dtype=np.float32)
+_t = np.linspace(0.0, 2.0 * np.pi, GW, dtype=np.float32)
 _a = vnp.array(np.sin(np.outer(_freq, _t)).astype(np.float32))
 GRAM = _a @ _a.T
 vnp.flush()
@@ -131,7 +132,7 @@ frame_times = []
 def chrome(title, footer, right=""):
     os_.rect(0, 0, W, BAR, BLUE)
     os_.text_at("vkOS 0.1", 1, 1, WHITE, BLUE)
-    os_.text_at(title, 30, 1, LCYAN, BLUE)
+    os_.text_at(title, 12, 1, LCYAN, BLUE)
     os_.rect(0, H - FOOT, W, FOOT, BLUE)
     os_.text_at(footer, 1, os_.rows - 2, WHITE, BLUE)
     if right:
@@ -151,8 +152,8 @@ def draw_shell():
 
 
 def draw_gram():
-    os_.shade(GRAM, 0, BAR, W, H - BAR - FOOT, N_GRAM, N_GRAM)
-    chrome("VKOPS MATMUL 512x512  |  SHADED FROM VRAM",
+    os_.shade(GRAM, 0, BAR, W, H - BAR - FOOT, GW, GH)
+    chrome(f"MATMUL {GLABEL}  |  SHADED FROM VRAM",
            "esc: shell   m: mandelbrot", "no readback")
     os_.flush()
 
@@ -176,7 +177,7 @@ def draw_chart():
 
 
 def run_command(cmd):
-    global mode, running, dirty, log, telemetry, m_cx, m_cy, m_scale
+    global mode, running, dirty, log, telemetry, m_cx, m_cy, m_scale, GRAM, GW, GH, GLABEL
     cmd = cmd.strip()
     if not cmd:
         return
@@ -188,7 +189,8 @@ def run_command(cmd):
             "  help          this list",
             "  clear         clear the screen",
             "  mandel        animated mandelbrot",
-            "  gram          512x512 vkops matmul, shaded on the card",
+            "  matmul M K N  arbitrary vkops matmul (default 512x512)",
+            "  gram          show the last matmul, shaded on the card",
             "  bench         time a 512x512 matmul",
             "  sum           time a 4M-element reduction",
             "  fps           current frame rate",
@@ -204,6 +206,25 @@ def run_command(cmd):
         mode = "gram"
         draw_gram()
         return
+    elif name == "matmul":
+        dims = [int(x) for x in parts[1:] if x.isdigit()]
+        m = dims[0] if dims else 512
+        k = dims[1] if len(dims) > 1 else m
+        n = dims[2] if len(dims) > 2 else k
+        m = max(16, min(4096, m))
+        k = max(16, min(4096, k))
+        n = max(16, min(4096, n))
+        rng = np.random.default_rng(0)
+        a = vnp.array(rng.standard_normal((m, k)).astype(np.float32))
+        b = vnp.array(rng.standard_normal((k, n)).astype(np.float32))
+        t0m = time.perf_counter()
+        c = a @ b
+        vnp.flush()
+        ms = (time.perf_counter() - t0m) * 1e3
+        GRAM, GW, GH = c, n, m
+        GLABEL = f"{m}x{k} @ {k}x{n}"
+        gflops = 2.0 * m * k * n / (ms * 1e6)
+        log.append(f"  {m}x{k} @ {k}x{n}   {ms:7.2f} ms   {gflops:6.0f} GFLOPS")
     elif name == "bench":
         ms = bench_matmul()
         log.append(f"  matmul 512x512   {ms:6.2f} ms")
