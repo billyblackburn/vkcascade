@@ -64,17 +64,19 @@ def term_line(cells: "uint32_buf", chars: "int32_buf", n: int, row: int,
 def compose(fb: "uint32_buf", fixed_cells: "uint32_buf", ring: "uint32_buf",
             font: "uint32_buf", pal: "uint32_buf",
             w: int, h: int, scale: int, cw: int,
-            ring_rows: int, head: int, view: int):
+            ring_rows: int, head: int, view: int, pw: int):
     i = global_id_x()
     if i < w * h:
         gx = i % w
         gy = i // w
-        cols = w // cw
+        cols = pw // cw
         rows = h // cw
         col = gx // cw
         row = gy // cw
         cell = 32
-        if row == 0:
+        if gx >= pw:
+            cell = 32
+        elif row == 0:
             cell = fixed_cells[col]
         elif row == rows - 2:
             cell = fixed_cells[cols + col]
@@ -188,10 +190,11 @@ def extract(arr, index: int):
 
 
 class VKTerm:
-    def __init__(self, w: int, h: int, scale: int = 2):
+    def __init__(self, w: int, h: int, scale: int = 2, pane_w: int | None = None):
         self.w, self.h, self.scale = w, h, scale
         self.cw = 8 * scale
-        self.cols = w // self.cw
+        self.pw = int(pane_w or w)
+        self.cols = self.pw // self.cw
         self.rows = h // self.cw
         self.fixed_cells = vnp.zeros((3 * self.cols,), dtype="uint32")
         self.ring = vnp.zeros((RING_ROWS * self.cols,), dtype="uint32")
@@ -243,6 +246,9 @@ class VKTerm:
 
     def number(self, row: int, col: int, width: int, value, decimals: int = 0,
                fg: int = 7, bg: int = BLACK):
+        if col >= self.cols:
+            return
+        width = min(width, self.cols - col)
         if not isinstance(value, vnp.ndarray):
             value = vnp.array(np.array([float(value)], dtype=np.float32))
         elif value.ndim == 0:
@@ -277,4 +283,4 @@ class VKTerm:
         n = self.w * self.h
         compose[(n + 63) // 64](fb, self.fixed_cells, self.ring, self.font, self.pal,
                                 self.w, self.h, self.scale, self.cw,
-                                RING_ROWS, self.head, self.view)
+                                RING_ROWS, self.head, self.view, self.pw)

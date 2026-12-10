@@ -17,6 +17,8 @@ from vknumbers import _backend as B
 from gpuos import GPUOS, BLACK, BLUE, GREEN, CYAN, LCYAN, LGRAY, DGRAY, LGREEN, WHITE
 from vkterm import VKTerm, extract
 from vkfs import VKFS
+from slots import Slots
+from ring import Ring
 
 USE_TERM = os.environ.get("VKOS_TERM") == "1"
 USE_INPUT = USE_TERM
@@ -91,8 +93,22 @@ sdl.SDL_SetWindowMinimumSize(win, 640, 400)
 sdl.SDL_StartTextInput(win)
 
 os_ = GPUOS(w=W, h=H, cell=CELL)
-term = VKTerm(W, H, scale=2) if USE_TERM else None
+def new_term(width, height):
+    t = VKTerm(width, height, scale=2,
+               pane_w=int(width * 0.58) if pane_on else width)
+    for line in history:
+        if isinstance(line, tuple):
+            fs.cat_into(t, line[1])
+        else:
+            t.append(line, LGRAY)
+    for idx, vals, dec in overlay:
+        for j, v in enumerate(vals):
+            t.number(idx % 256, 11 + j * 9, 8, v, dec, WHITE)
+    return t
 fs = VKFS()
+slots = Slots()
+ring = Ring()
+shader_mod = None
 handle = L.vkn_buf_vk_handle(os_.fb._buf.ptr)
 
 GW = GH = 512
@@ -132,7 +148,11 @@ cmdline = ""
 dirty = True
 pending_input = []
 history = []
+pane_on = os.environ.get("VKOS_PANE") == "1"
 overlay = []
+
+if USE_TERM:
+    term = new_term(W, H)
 m_cx, m_cy, m_scale = -0.6, 0.0, 0.0035
 dragging = False
 telemetry = False
@@ -174,6 +194,9 @@ def draw_shell():
         term.fixed(2, "enter: run   esc: visual   pgup/pgdn: history".ljust(term.cols),
                    WHITE, BLUE)
         term.composite(os_.fb)
+        if pane_on:
+            os_.rect(term.pw, 0, 1, H, DGRAY)
+            os_.shade(GRAM, term.pw + 1, 0, W - term.pw - 1, H, GW, GH)
         os_.flush()
         dirty = False
         return
@@ -233,8 +256,55 @@ HELP = {
 }
 
 
+
+def _inspect(name, arr, rows, cols):
+    global GRAM, GW, GH, GLABEL, mode
+    GRAM, GW, GH, GLABEL = arr, cols, rows, name
+    mode = "gram"
+    draw_gram()
+
+
+SHADER_SRC = """import vknumbers as vnp
+from vknumbers import global_id_x
+@vnp.kernel(local_size=(64, 1, 1))
+def fill(fb: "uint32_buf", w: int, h: int, phase: int):
+    i = global_id_x()
+    if i < w * h:
+        x = i % w
+        y = i // w
+        v = ((x >> 4) + (y >> 4) + phase + __SEED__) & 3
+        c = (uint32(255) << 24) | (uint32(16) << 16) | (uint32(16) << 8) | uint32(16)
+        if v == 0:
+            c = (uint32(255) << 24) | (uint32(48) << 16) | (uint32(16) << 8) | uint32(64)
+        elif v == 1:
+            c = (uint32(255) << 24) | (uint32(64) << 16) | (uint32(48) << 8) | uint32(16)
+        elif v == 2:
+            c = (uint32(255) << 24) | (uint32(16) << 16) | (uint32(32) << 8) | uint32(48)
+        fb[i] = c
+"""
+
+
+def _reload_shader():
+    global shader_mod, mode
+    import importlib.util
+    seed = int(time.time()) % 97
+    path = f"/tmp/vkos_shader_{seed}.py"
+    with open(path, "w", encoding="utf-8") as fh:
+        fh.write(SHADER_SRC.replace("__SEED__", str(seed)))
+    spec = importlib.util.spec_from_file_location(f"vkos_shader_{seed}", path)
+    mod = importlib.util.module_from_spec(spec)
+    t0 = time.perf_counter()
+    spec.loader.exec_module(mod)
+    ms = (time.perf_counter() - t0) * 1e3
+    shader_mod = mod
+    mode = "shader"
+    mod.fill[(W * H + 63) // 64](os_.fb, W, H, 0)
+    os_.flush()
+    return ms
+
+
 def run_command(cmd):
-    global mode, running, dirty, log, telemetry, m_cx, m_cy, m_scale, GRAM, GW, GH, GLABEL
+    global mode, running, dirty, log, telemetry, m_cx, m_cy, m_scale, GRAM, GW, GH, GLABEL, pane_on, term
     cmd = cmd.strip()
     if not cmd:
         return
@@ -260,6 +330,12 @@ def run_command(cmd):
             "  ls            list vkfs",
             "  cat N         print a vkfs file",
             "  rm N          delete a vkfs file",
+            "  slot NAME     register the last matmul as NAME",
+            "  slots         list tensor slots",
+            "  inspect NAME  view a slot full screen",
+            "  enqueue NAME  queue an inspect request from the GPU",
+            "  reload        hot-compile a shader and run it",
+            "  pane          toggle the terminal/slot split",
             "  quit          exit",
         ])
     elif name == "clear":
@@ -302,6 +378,47 @@ def run_command(cmd):
             emit(f"  no such file: {parts[1] if len(parts) > 1 else ''}")
         else:
             emit(f"  removed {parts[1]}")
+    elif name == "slot":
+        if len(parts) < 2:
+            emit("  usage: slot <name>")
+        elif not slots.add(parts[1], GRAM):
+            emit("  no free slot")
+        else:
+            emit(f"  registered {parts[1]}  {GW}x{GH}")
+    elif name == "slots":
+        rows = slots.table()
+        if not rows:
+            emit("  (no slots)")
+        for e in rows:
+            emit(f"  [{e['idx']}] {e['name']:<16}{e['cols']}x{e['rows']}")
+    elif name == "inspect":
+        if len(parts) < 2:
+            emit("  usage: inspect <name>")
+        else:
+            entry = slots.get(parts[1])
+            if entry is None:
+                emit(f"  no such slot: {parts[1]}")
+            else:
+                _inspect(entry["name"], entry["arr"], entry["rows"], entry["cols"])
+    elif name == "enqueue":
+        if len(parts) < 2 or slots.get(parts[1]) is None:
+            emit("  usage: enqueue <slot>")
+        else:
+            e = slots.get(parts[1])
+            idx = next(k for k, v in slots.items.items() if v is e)
+            ring.push(1, 1, idx)
+            emit(f"  queued inspect {parts[1]} from the GPU")
+    elif name == "pane":
+        pane_on = not pane_on
+        if USE_TERM:
+            term = new_term(W, H)
+        emit("  pane " + ("on" if pane_on else "off"))
+    elif name == "reload":
+        try:
+            ms = _reload_shader()
+            emit(f"  compiled + swapped shader in {ms:.1f} ms")
+        except Exception as exc:
+            emit(f"  shader compile failed: {exc}")
     elif name == "gram":
         mode = "gram"
         draw_gram()
@@ -375,15 +492,7 @@ def rebuild(width, height):
         return True
     os_ = GPUOS(w=width, h=height, cell=CELL)
     if USE_TERM:
-        term = VKTerm(width, height, scale=2)
-        for line in history:
-            if isinstance(line, tuple):
-                fs.cat_into(term, line[1])
-            else:
-                term.append(line, LGRAY)
-        for idx, vals, dec in overlay:
-            for j, v in enumerate(vals):
-                term.number(idx % 256, 11 + j * 9, 8, v, dec, WHITE)
+        term = new_term(width, height)
     handle = L.vkn_buf_vk_handle(os_.fb._buf.ptr)
     W, H = width, height
     if L.vkn_present_recreate(width, height) != 0:
@@ -516,8 +625,17 @@ while running:
         sdl.SDL_SetWindowSize(win, 1000, 600)
         tested = True
 
+    reqs = ring.drain()
+    for pkg, fn, a, _b in reqs:
+        if pkg == 1 and fn == 1 and a in slots.items:
+            e = slots.items[a]
+            _inspect(e["name"], e["arr"], e["rows"], e["cols"])
+
     if mode == "mandel":
         draw_mandel(t)
+    elif mode == "shader" and shader_mod is not None:
+        shader_mod.fill[(W * H + 63) // 64](os_.fb, W, H, int(t * 4) % 16)
+        os_.flush()
     elif mode == "shell" and (USE_TERM or dirty):
         draw_shell()
     draw_chart()

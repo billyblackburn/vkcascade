@@ -54,6 +54,12 @@ a visual mode.
 | `fps` | Current frame rate |
 | `telemetry` | Toggle the frame-time chart |
 | `reset` | Reset the Mandelbrot view |
+| `slot NAME` | Register the last matmul as a named tensor slot |
+| `slots` | List tensor slots |
+| `inspect NAME` | Show a slot full screen |
+| `enqueue NAME` | Queue an inspect request from the GPU |
+| `reload` | Hot-compile a generated shader and swap it in |
+| `pane` | Split the terminal with a live slot view |
 | `quit` | Exit |
 
 In the Mandelbrot view: **wheel** zooms, **drag** pans, **Esc** returns.
@@ -122,6 +128,20 @@ hello from vram
 
 Limits: single-line text files (cat truncates at the first newline), no
 save/load snapshot yet, and the inode table is scanned on the host for `ls`.
+
+## Tensor slots, dispatch ring, panes, hot reload
+
+- **TensorSlot** — a named registry with a device-side table (name, kind,
+  shape). `slot demo` captures the last matmul; `inspect demo` shades it.
+- **Dispatch ring** — a `HOST_VISIBLE` ring the GPU writes into. `enqueue demo`
+  has a kernel push `{pkg, fn, slot}`; the host drains it and dispatches the
+  matching pre-compiled pipeline. The GPU cannot submit work itself, so the
+  host remains the submitter.
+- **Panes** — `pane` narrows the terminal to 58% and draws a live slot heatmap
+  in the remaining area; the compositor only writes the left pane.
+- **Path A (partial)** — `reload` writes a kernel, compiles it to SPIR-V at
+  runtime and swaps it in. The VRAM editor that would author the source is
+  still open.
 
 ## What runs where
 
