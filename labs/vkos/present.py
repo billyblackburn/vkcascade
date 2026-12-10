@@ -34,6 +34,7 @@ SDL_WINDOWEVENT_SIZE_CHANGED = 6
 SDL_KEYDOWN = 0x300
 SDL_TEXTINPUT = 0x303
 SDLK_ESCAPE, SDLK_RETURN, SDLK_BACKSPACE = 27, 13, 8
+SDLK_PAGEUP, SDLK_PAGEDOWN = 0x4000004B, 0x4000004E
 SDL_MOUSEMOTION = 0x400
 SDL_MOUSEBUTTONDOWN = 0x401
 SDL_MOUSEBUTTONUP = 0x402
@@ -128,6 +129,7 @@ log = ["vkOS 0.1  -  type 'help'", ""]
 cmdline = ""
 dirty = True
 pending_input = []
+history = []
 overlay = []
 m_cx, m_cy, m_scale = -0.6, 0.0, 0.0035
 dragging = False
@@ -146,27 +148,29 @@ def chrome(title, footer, right=""):
         os_.text_at(right, os_.cols - len(right) - 1, os_.rows - 2, LCYAN, BLUE)
 
 
+def emit(text: str, fg: int = LGRAY):
+    history.append(text)
+    del history[:-512]
+    if USE_TERM:
+        return term.append(text, fg)
+    log.append(text)
+    return len(log) - 1
+
+
+def emit_lines(lines):
+    for line in lines:
+        emit(line)
+
+
 def draw_shell():
     global dirty
     if USE_TERM:
-        rows = term.rows
-        screen = [(" vkOS 0.1   GPU SHELL  |  CELLS IN VRAM".ljust(term.cols), WHITE, BLUE)]
-        screen.append(("", LGRAY, BLACK))
-        for line in log[-(rows - 6):]:
-            screen.append((line, LGRAY, BLACK))
-        while len(screen) < rows - 2:
-            screen.append(("", LGRAY, BLACK))
-        screen.append(("> " + ("" if USE_INPUT else cmdline), WHITE, BLACK))
-        screen.append(("enter: run   esc: visual   type quit".ljust(term.cols), WHITE, BLUE))
-        if USE_INPUT:
-            term.set_rows(screen[:rows])
-        else:
-            term.set_rows(screen[:rows], cursor=(rows - 2, 2 + len(cmdline)))
-        for idx, vals, dec in overlay:
-            r = 2 + idx
-            if 0 <= r < rows - 2:
-                for j, v in enumerate(vals):
-                    term.number(r, 11 + j * 9, 8, v, dec, fg=WHITE)
+        term.fixed(0, " vkOS 0.1   GPU SHELL  |  RING SCROLLBACK".ljust(term.cols),
+                   WHITE, BLUE)
+        term.fixed(1, "> " + ("" if USE_INPUT else cmdline), WHITE, BLACK,
+                   cursor=(-1 if USE_INPUT else 2 + len(cmdline)))
+        term.fixed(2, "enter: run   esc: visual   pgup/pgdn: history".ljust(term.cols),
+                   WHITE, BLUE)
         term.composite(os_.fb)
         os_.flush()
         dirty = False
@@ -232,13 +236,13 @@ def run_command(cmd):
     cmd = cmd.strip()
     if not cmd:
         return
-    log.append("> " + cmd)
+    emit("> " + cmd)
     parts = cmd.split()
     name = parts[0].lower()
     if name == "help" and len(parts) > 1 and parts[1].lower() in HELP:
-        log += ["  " + line for line in HELP[parts[1].lower()]]
+        emit_lines(["  " + line for line in HELP[parts[1].lower()]])
     elif name == "help":
-        log += [
+        emit_lines([
             "  help          this list",
             "  clear         clear the screen",
             "  mandel        animated mandelbrot",
@@ -251,9 +255,14 @@ def run_command(cmd):
             "  telemetry     toggle the frame-time chart",
             "  reset         reset the mandelbrot view",
             "  quit          exit",
-        ]
+        ])
     elif name == "clear":
         log.clear()
+        history.clear()
+        overlay.clear()
+        if USE_TERM:
+            term.clear()
+            emit("vkOS 0.1  -  type 'help'")
         overlay.clear()
     elif name == "mandel":
         mode = "mandel"
@@ -265,8 +274,8 @@ def run_command(cmd):
         a = vnp.array(np.array([[1.0, 2.0], [3.0, 4.0]], dtype=np.float32))
         b = vnp.array(np.array([[5.0, 6.0], [7.0, 8.0]], dtype=np.float32))
         c = (a @ b).to_numpy()
-        log.append("  A=[[1,2],[3,4]]   B=[[5,6],[7,8]]")
-        log.append(f"  A@B=[[{c[0,0]:.0f}, {c[0,1]:.0f}], [{c[1,0]:.0f}, {c[1,1]:.0f}]]")
+        emit("  A=[[1,2],[3,4]]   B=[[5,6],[7,8]]")
+        emit(f"  A@B=[[{c[0,0]:.0f}, {c[0,1]:.0f}], [{c[1,0]:.0f}, {c[1,1]:.0f}]]")
     elif name == "matmul":
         dims = [int(x) for x in parts[1:] if x.isdigit()]
         m = dims[0] if dims else 512
@@ -286,11 +295,23 @@ def run_command(cmd):
         GLABEL = f"{m}x{k} @ {k}x{n}"
         gflops = 2.0 * m * k * n / (ms * 1e6)
         log.append(f"  A random {m}x{k}  @  B random {k}x{n}   (seed 0)")
-        log.append(f"  {m}x{k} @ {k}x{n}   {ms:7.2f} ms   {gflops:6.0f} GFLOPS")
-        log.append("  C[0,:4]")
-        overlay.append((len(log) - 1, [extract(c, j) for j in range(4)], 3))
-        log.append("  sum(C)")
-        overlay.append((len(log) - 1, [vnp.sum(c)], 1))
+        emit(f"  {m}x{k} @ {k}x{n}   {ms:7.2f} ms   {gflops:6.0f} GFLOPS")
+        i1 = len(history)
+        r1 = emit("  C[0,:4]")
+        r2 = emit("  sum(C)")
+        if USE_TERM:
+            vals = [extract(c, j) for j in range(4)]
+            total = vnp.sum(c)
+            for j, v in enumerate(vals):
+                term.number(r1, 11 + j * 9, 8, v, 3, WHITE)
+            term.number(r2, 11, 9, total, 1, WHITE)
+            overlay.append((i1, vals, 3))
+            overlay.append((i1 + 1, [total], 1))
+        else:
+            head_vals = c[0, :4].to_numpy()
+            total = float(np.asarray(vnp.sum(c).to_numpy()))
+            log.append("  C[0,:4]  " + "  ".join(f"{v:7.2f}" for v in head_vals))
+            log.append(f"  sum(C)   {total:,.1f}")
     elif name == "bench":
         ms = bench_matmul()
         log.append(f"  matmul 512x512   {ms:6.2f} ms")
@@ -298,13 +319,13 @@ def run_command(cmd):
         ms = bench_sum()
         log.append(f"  sum 4M f32       {ms:6.2f} ms")
     elif name == "fps":
-        log.append(f"  {fps:5.1f} fps")
+        emit(f"  {fps:5.1f} fps")
     elif name == "telemetry":
         telemetry = not telemetry
-        log.append("  telemetry " + ("on" if telemetry else "off"))
+        emit("  telemetry " + ("on" if telemetry else "off"))
     elif name == "reset":
         m_cx, m_cy, m_scale = -0.6, 0.0, 0.0035
-        log.append("  view reset")
+        emit("  view reset")
     elif name in ("quit", "exit"):
         running = False
     else:
@@ -319,6 +340,11 @@ def rebuild(width, height):
     os_ = GPUOS(w=width, h=height, cell=CELL)
     if USE_TERM:
         term = VKTerm(width, height, scale=2)
+        for line in history:
+            term.append(line, LGRAY)
+        for idx, vals, dec in overlay:
+            for j, v in enumerate(vals):
+                term.number(idx % 256, 11 + j * 9, 8, v, dec, WHITE)
     handle = L.vkn_buf_vk_handle(os_.fb._buf.ptr)
     W, H = width, height
     if L.vkn_present_recreate(width, height) != 0:
@@ -352,8 +378,18 @@ t0 = time.time()
 last = t0
 fps = 60.0
 
+if USE_TERM:
+    for line in log:
+        history.append(line)
+        term.append(line, LGRAY)
+
 for cmd in filter(None, os.environ.get("VKOS_CMD", "").split(";")):
     run_command(cmd)
+
+if USE_TERM:
+    _scroll = int(os.environ.get("VKOS_SCROLL", "0") or 0)
+    if _scroll:
+        term.page(_scroll)
 
 for line in filter(None, os.environ.get("VKOS_TYPE", "").split(";")):
     if USE_INPUT:
@@ -384,7 +420,11 @@ while running:
                     mode = "shell"
                     dirty = True
             elif mode == "shell":
-                if sym == SDLK_RETURN:
+                if USE_TERM and sym == SDLK_PAGEUP:
+                    term.page(1)
+                elif USE_TERM and sym == SDLK_PAGEDOWN:
+                    term.page(-1)
+                elif sym == SDLK_RETURN:
                     if USE_INPUT:
                         pending_input.append(-2)
                     else:
@@ -439,7 +479,7 @@ while running:
 
     if mode == "mandel":
         draw_mandel(t)
-    elif mode == "shell" and dirty:
+    elif mode == "shell" and (USE_TERM or dirty):
         draw_shell()
     draw_chart()
 

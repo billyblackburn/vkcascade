@@ -57,6 +57,7 @@ a visual mode.
 | `quit` | Exit |
 
 In the Mandelbrot view: **wheel** zooms, **drag** pans, **Esc** returns.
+In the shell: **PageUp/PageDown** scroll history; `VKOS_SCROLL=n` scripts it.
 
 Environment: `VKOS_SECONDS=n` runs for n seconds and prints the frame rate;
 `VKOS_CMD="bench;fps"` runs commands at startup; `VKOS_SNAPSHOT=path.png` saves
@@ -81,6 +82,10 @@ cells + a 1 KB bit-packed font into pixels. Measured with `term_bench.py`:
 | full redraw, cells + compositor | **0.91 ms** (9.2×) |
 | compositor 1280×800 | 0.57 ms |
 | pixel scroll vs one cell row | 0.31 ms vs 0.20 ms |
+
+History lives in a **256-row cell ring**; the title, prompt and footer are fixed
+rows, and the compositor maps the three regions in one pass. `PageUp`/`PageDown`
+move the view without touching a pixel of text.
 
 With `VKOS_TERM=1` the **line editor also runs on the card**: SDL keystrokes are
 queued as events, `term_input` appends/backspaces characters and moves the
