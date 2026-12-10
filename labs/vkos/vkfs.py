@@ -66,6 +66,47 @@ def fs_write(fs: "uint32_buf", cursor: "int32_buf", name: "int32_buf",
 
 
 @vnp.kernel(local_size=(1, 1, 1))
+def fs_save_cells(fs: "uint32_buf", cursor: "int32_buf", ring: "uint32_buf",
+                  idx: int, first: int, nlines: int, cols: int, ring_rows: int):
+    off = cursor[0]
+    max_words = (nlines * cols + 3) // 4
+    i = 0
+    while i < max_words:
+        fs[off + i] = 0
+        i = i + 1
+    pos = 0
+    r = 0
+    while r < nlines:
+        row = (first + r) % ring_rows
+        last = cols - 1
+        keep = 1
+        while last >= 0 and keep == 1:
+            ch = ring[row * cols + last] & 255
+            if ch != 32:
+                keep = 0
+            else:
+                last = last - 1
+        c = 0
+        while c <= last:
+            ch2 = ring[row * cols + c] & 255
+            w = off + (pos >> 2)
+            sh = (pos & 3) * 8
+            fs[w] = fs[w] | (uint32(ch2) << sh)
+            pos = pos + 1
+            c = c + 1
+        if r < nlines - 1:
+            w2 = off + (pos >> 2)
+            sh2 = (pos & 3) * 8
+            fs[w2] = fs[w2] | (uint32(10) << sh2)
+            pos = pos + 1
+        r = r + 1
+    base = idx * 12
+    fs[base + 1] = pos
+    fs[base + 2] = off
+    cursor[0] = off + (pos + 3) // 4
+
+
+@vnp.kernel(local_size=(1, 1, 1))
 def fs_rm(fs: "uint32_buf", idx: int):
     fs[idx * 12] = 0
 
@@ -136,6 +177,15 @@ class VKFS:
         if not ok:
             self.cursor[0] = SLAB_WORD
         return ok
+
+    def save_cells(self, term, name: str, first: int, nlines: int) -> bool:
+        entry = self.find(name)
+        if not entry:
+            return False
+        fs_save_cells[1](self.fs, self.cursor, term.ring, entry["idx"], int(first),
+                         int(nlines), term.cols, 256)
+        vnp.flush()
+        return True
 
     def rm(self, name: str) -> bool:
         entry = self.find(name)

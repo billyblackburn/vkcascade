@@ -240,18 +240,11 @@ def edit_render():
 
 def edit_save():
     global mode
-    lines = []
-    for i in range(edit["n"]):
-        row = (edit["first"] + i) % 256
-        words = term.ring[row * term.cols:(row + 1) * term.cols].to_numpy()
-        lines.append("".join(chr(int(w) & 255) for w in words).rstrip())
-    text = "\n".join(lines).rstrip("\n")
-    fs.rm(edit["file"])
-    ok = fs.write(edit["file"], text)
+    ok = fs.save_cells(term, edit["file"], edit["first"], edit["n"])
     term.head = edit["first"] + edit["n"]
     term.cursor = (-1, -1)
     mode = "shell"
-    emit(f"  saved {edit['file']} ({len(lines)} lines)" if ok else "  save failed")
+    emit(f"  saved {edit['file']}" if ok else "  save failed")
 
 
 def draw_gram():
