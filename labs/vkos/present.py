@@ -18,6 +18,7 @@ from gpuos import GPUOS, BLACK, BLUE, GREEN, CYAN, LCYAN, LGRAY, DGRAY, LGREEN, 
 from vkterm import VKTerm
 
 USE_TERM = os.environ.get("VKOS_TERM") == "1"
+USE_INPUT = USE_TERM
 
 CELL, BAR, FOOT = 16, 40, 32
 
@@ -126,6 +127,7 @@ mode = "gram" if "--gram" in sys.argv else "shell"
 log = ["vkOS 0.1  -  type 'help'", ""]
 cmdline = ""
 dirty = True
+pending_input = []
 m_cx, m_cy, m_scale = -0.6, 0.0, 0.0035
 dragging = False
 telemetry = False
@@ -153,9 +155,12 @@ def draw_shell():
             screen.append((line, LGRAY, BLACK))
         while len(screen) < rows - 2:
             screen.append(("", LGRAY, BLACK))
-        screen.append(("> " + cmdline, WHITE, BLACK))
+        screen.append(("> " + ("" if USE_INPUT else cmdline), WHITE, BLACK))
         screen.append(("enter: run   esc: visual   type quit".ljust(term.cols), WHITE, BLUE))
-        term.set_rows(screen[:rows], cursor=(rows - 2, 2 + len(cmdline)))
+        if USE_INPUT:
+            term.set_rows(screen[:rows])
+        else:
+            term.set_rows(screen[:rows], cursor=(rows - 2, 2 + len(cmdline)))
         term.composite(os_.fb)
         os_.flush()
         dirty = False
@@ -319,6 +324,13 @@ fps = 60.0
 for cmd in filter(None, os.environ.get("VKOS_CMD", "").split(";")):
     run_command(cmd)
 
+for line in filter(None, os.environ.get("VKOS_TYPE", "").split(";")):
+    if USE_INPUT:
+        term.feed([ord(c) for c in line] + [-2], term.rows - 2)
+        typed = term.take_command()
+        if typed:
+            run_command(typed)
+
 if mode == "gram":
     draw_gram()
 else:
@@ -342,16 +354,25 @@ while running:
                     dirty = True
             elif mode == "shell":
                 if sym == SDLK_RETURN:
-                    run_command(cmdline)
-                    cmdline = ""
-                    dirty = True
+                    if USE_INPUT:
+                        pending_input.append(-2)
+                    else:
+                        run_command(cmdline)
+                        cmdline = ""
+                        dirty = True
                 elif sym == SDLK_BACKSPACE:
-                    cmdline = cmdline[:-1]
-                    dirty = True
+                    if USE_INPUT:
+                        pending_input.append(-1)
+                    else:
+                        cmdline = cmdline[:-1]
+                        dirty = True
         elif etype == SDL_TEXTINPUT and mode == "shell":
             txt = ctypes.string_at(ctypes.addressof(event) + 12, 32).split(b"\0")[0]
-            cmdline += txt.decode("utf-8", "ignore")
-            dirty = True
+            if USE_INPUT:
+                pending_input.extend(ord(c) for c in txt.decode("utf-8", "ignore") if 32 <= ord(c) < 127)
+            else:
+                cmdline += txt.decode("utf-8", "ignore")
+                dirty = True
         elif etype == SDL_MOUSEWHEEL and mode == "mandel":
             wy = ctypes.cast(event, ctypes.POINTER(ctypes.c_int32))[5]
             m_scale = max(1e-9, min(0.02, m_scale * (0.85 ** wy)))
@@ -372,6 +393,14 @@ while running:
     frame_times.append(dt * 1e3)
     del frame_times[:-240]
     t = now - t0
+
+    if USE_INPUT and pending_input:
+        term.feed(pending_input, term.rows - 2)
+        cmd = term.take_command()
+        if cmd is not None:
+            run_command(cmd)
+            dirty = True
+        pending_input.clear()
 
     if resize_test and not tested and t > 1.0:
         sdl.SDL_SetWindowSize(win, 1000, 600)

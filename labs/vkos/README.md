@@ -81,8 +81,17 @@ cells + a 1 KB bit-packed font into pixels. Measured with `term_bench.py`:
 | compositor 1280×800 | 0.57 ms |
 | pixel scroll vs one cell row | 0.31 ms vs 0.20 ms |
 
-The compositor is one dispatch per frame; text composition (strings to cells)
-still happens on the host, which keeps the shell debuggable.
+With `VKOS_TERM=1` the **line editor also runs on the card**: SDL keystrokes are
+queued as events, `term_input` appends/backspaces characters and moves the
+cursor inside the cells buffer, and Enter sets a ready flag. The host reads back
+only the finished 80-byte command and executes it.
+
+The compositor is one dispatch per frame. Command parsing still happens on the
+host — that part is deliberately deferred: a single-lane parser is the slowest,
+hardest-to-debug piece of the plan, and it would not improve the measured costs.
+
+Events are uploaded per frame (a few dozen bytes) because vknumbers does not
+yet expose a `HOST_VISIBLE` allocation; the display state itself stays in VRAM.
 
 ## What runs where
 

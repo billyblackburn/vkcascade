@@ -46,6 +46,36 @@ def term_line(cells: "uint32_buf", chars: "int32_buf", n: int, row: int,
         cells[((row + head) % rows) * cols + i] = cell
 
 
+@vnp.kernel(local_size=(1, 1, 1))
+def term_input(cells: "uint32_buf", st: "int32_buf", line: "int32_buf",
+               events: "int32_buf", row: int, cols: int, fg: int, bg: int):
+    n = events[0]
+    k = 0
+    while k < n:
+        e = events[1 + k]
+        if e == -2:
+            st[2] = 1
+            k = n
+        else:
+            if e == -1:
+                if st[0] > 0:
+                    st[0] = st[0] - 1
+                    cells[row * cols + 2 + st[0]] = 32 | (fg << 8) | (bg << 12)
+            else:
+                if st[0] < cols - 3:
+                    line[st[0]] = e
+                    cells[row * cols + 2 + st[0]] = e | (fg << 8) | (bg << 12)
+                    st[0] = st[0] + 1
+            k = k + 1
+    cells[row * cols + 2 + st[0]] = cells[row * cols + 2 + st[0]] | 65536
+
+
+@vnp.kernel(local_size=(1, 1, 1))
+def term_reset(st: "int32_buf"):
+    st[0] = 0
+    st[2] = 0
+
+
 @vnp.kernel(local_size=(64, 1, 1))
 def compose(fb: "uint32_buf", cells: "uint32_buf", font: "uint32_buf",
             pal: "uint32_buf", w: int, h: int, scale: int, cw: int):
@@ -83,6 +113,9 @@ class VKTerm:
         self.cols = w // self.cw
         self.rows = h // self.cw
         self.cells = vnp.zeros((self.rows * self.cols,), dtype="uint32")
+        self.st = vnp.zeros((4,), dtype="int32")
+        self.line = vnp.zeros((256,), dtype="int32")
+        self.events = vnp.zeros((64,), dtype="int32")
         self.font = vnp.array(_font_words())
         self.pal = vnp.array(PALETTE)
         self.clear()
@@ -102,6 +135,28 @@ class VKTerm:
         term_line[(self.cols + 63) // 64](
             self.cells, buf, n, int(row), self.cols, self.rows, 0,
             int(fg), int(bg), int(cursor))
+
+
+    def feed(self, events, row: int, fg: int = 7, bg: int = BLACK):
+        """Queue keystrokes for the GPU line editor. -1 backspace, -2 enter."""
+        if not events:
+            return
+        payload = np.zeros((64,), dtype=np.int32)
+        n = min(len(events), 63)
+        payload[0] = n
+        payload[1:1 + n] = events[:n]
+        self.events = vnp.array(payload)
+        term_input[1](self.cells, self.st, self.line, self.events,
+                      int(row), self.cols, int(fg), int(bg))
+
+    def take_command(self):
+        if int(self.st.to_numpy()[2]) == 0:
+            return None
+        st = self.st.to_numpy()
+        n = int(st[0])
+        text = "".join(chr(c) for c in self.line.to_numpy()[:n])
+        term_reset[1](self.st)
+        return text
 
     def set_rows(self, rows, bg: int = BLACK, cursor=None):
         arr = np.full((self.rows * self.cols,), 32 | (bg << 12), dtype=np.uint32)
