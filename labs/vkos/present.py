@@ -22,6 +22,7 @@ from slots import Slots
 from ring import Ring
 from simdvm import ShaderVM, assemble_text, plasma_text, plasma_program
 from vmglsl import GLSLVM
+from lang import compile_source
 
 USE_TERM = os.environ.get("VKOS_TERM") == "1"
 USE_INPUT = USE_TERM
@@ -411,6 +412,7 @@ def run_command(cmd):
             "  reload        hot-compile a shader and run it",
             "  vm            run the built-in per-pixel VM program",
             "  vmrun N       assemble and run bytecode from vkfs",
+            "  lang N        compile and run a .vkos program from vkfs",
             "  chol          GPU Cholesky of a 256x256 matrix, shaded",
             "  pagerank      fused PageRank on a 20k-node graph",
             "  pane          toggle the terminal/slot split",
@@ -520,6 +522,18 @@ def run_command(cmd):
         emit("  loaded vkfs" if ok else "  no snapshot")
     elif name == "vm":
         mode = "vm"
+    elif name == "lang":
+        target = parts[1] if len(parts) > 1 else "julia.vkos"
+        src = read_fs_text(target)
+        if src is None:
+            emit(f"  no such file: {target}")
+        else:
+            try:
+                words, consts = compile_source(src)
+                vm_shader = GLSLVM(words, consts)
+                mode = "vm"
+            except Exception as exc:
+                emit(f"  compile failed: {exc}")
     elif name == "vmrun":
         target = parts[1] if len(parts) > 1 else "plasma.vm"
         src = read_fs_text(target)
@@ -689,6 +703,26 @@ if fs.find("shader.py") is None:
     fs.write("shader.py", SHADER_SRC)
 if fs.find("plasma.vm") is None:
     fs.write("plasma.vm", plasma_text())
+if fs.find("julia.vkos") is None:
+    fs.write("julia.vkos", """# Julia orbit trap, in vkos
+let cx = -0.8;
+let cy = 0.156;
+let zx = x * 3.0 - 1.5;
+let zy = y * 3.0 - 1.5;
+let i = 0.0;
+
+while (i < 64.0) {
+  let xt = zx * zx - zy * zy + cx;
+  zy = 2.0 * zx * zy + cy;
+  zx = xt;
+  i = i + 1.0;
+  if (zx * zx + zy * zy > 4.0) {
+    i = 64.0;
+  }
+}
+
+out i * 0.02 + zx * 0.1;
+""")
 if fs.find("tensor.vm") is None:
     fs.write("tensor.vm", """PUSHX
 PUSHI 200000.0

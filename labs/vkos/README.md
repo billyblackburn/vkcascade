@@ -139,6 +139,41 @@ hello from vram
 `cat` wraps across rows and honours newlines. `save`/`load` snapshot the whole
 buffer to `out/vkfs.npz`; the inode table is scanned on the host for `ls`.
 
+## The language (`.vkos`)
+
+An infix language compiles to the VM's bytecode: `let`, assignment, `if/else`,
+`while`, `sin/cos/abs/sqrt/fract`, with `x`, `y`, `t` as built-ins. Variables
+live in per-pixel scratch.
+
+```
+# Julia orbit trap, in vkos
+let cx = -0.8;
+let cy = 0.156;
+let zx = x * 3.0 - 1.5;
+let zy = y * 3.0 - 1.5;
+let i = 0.0;
+
+while (i < 64.0) {
+  let xt = zx * zx - zy * zy + cx;
+  zy = 2.0 * zx * zy + cy;
+  zx = xt;
+  i = i + 1.0;
+  if (zx * zx + zy * zy > 4.0) {
+    i = 64.0;
+  }
+}
+
+out i * 0.02 + zx * 0.1;
+```
+
+```
+> lang julia.vkos
+```
+
+That program is 69 bytecode instructions and runs at ~28 fps at 1280×800;
+the lighter plasma holds 60. `plasma.vm`, `loop.vm`, `tensor.vm` and
+`julia.vkos` are seeded in vkfs.
+
 ## Path B: the per-pixel bytecode VM
 
 `vm` runs a program where **every pixel interprets the same bytecode**. The
