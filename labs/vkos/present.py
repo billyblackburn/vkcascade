@@ -190,7 +190,8 @@ def run_command(cmd):
             "  clear         clear the screen",
             "  mandel        animated mandelbrot",
             "  matmul M K N  arbitrary vkops matmul (default 512x512)",
-            "  gram          show the last matmul, shaded on the card",
+            "  dot           a fixed 2x2 example with a readable answer",
+            "  gram          heatmap of the last result (dark=min, bright=max)",
             "  bench         time a 512x512 matmul",
             "  sum           time a 4M-element reduction",
             "  fps           current frame rate",
@@ -206,14 +207,20 @@ def run_command(cmd):
         mode = "gram"
         draw_gram()
         return
+    elif name == "dot":
+        a = vnp.array(np.array([[1.0, 2.0], [3.0, 4.0]], dtype=np.float32))
+        b = vnp.array(np.array([[5.0, 6.0], [7.0, 8.0]], dtype=np.float32))
+        c = (a @ b).to_numpy()
+        log.append("  A=[[1,2],[3,4]]   B=[[5,6],[7,8]]")
+        log.append(f"  A@B=[[{c[0,0]:.0f}, {c[0,1]:.0f}], [{c[1,0]:.0f}, {c[1,1]:.0f}]]")
     elif name == "matmul":
         dims = [int(x) for x in parts[1:] if x.isdigit()]
         m = dims[0] if dims else 512
         k = dims[1] if len(dims) > 1 else m
         n = dims[2] if len(dims) > 2 else k
-        m = max(16, min(4096, m))
-        k = max(16, min(4096, k))
-        n = max(16, min(4096, n))
+        m = max(2, min(4096, m))
+        k = max(2, min(4096, k))
+        n = max(2, min(4096, n))
         rng = np.random.default_rng(0)
         a = vnp.array(rng.standard_normal((m, k)).astype(np.float32))
         b = vnp.array(rng.standard_normal((k, n)).astype(np.float32))
@@ -225,6 +232,10 @@ def run_command(cmd):
         GLABEL = f"{m}x{k} @ {k}x{n}"
         gflops = 2.0 * m * k * n / (ms * 1e6)
         log.append(f"  {m}x{k} @ {k}x{n}   {ms:7.2f} ms   {gflops:6.0f} GFLOPS")
+        head = c[0, :4].to_numpy()
+        total = float(np.asarray(vnp.sum(c).to_numpy()))
+        log.append("  C[0,:4]  " + "  ".join(f"{v:7.2f}" for v in head))
+        log.append(f"  sum(C)   {total:,.1f}")
     elif name == "bench":
         ms = bench_matmul()
         log.append(f"  matmul 512x512   {ms:6.2f} ms")

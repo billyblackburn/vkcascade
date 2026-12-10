@@ -45,8 +45,9 @@ a visual mode.
 | `help` | List commands |
 | `clear` | Clear the screen |
 | `mandel` | Animated Mandelbrot |
-| `matmul M K N` | Arbitrary vkops matmul (default 512×512), timed |
-| `gram` | Show the last matmul, shaded straight from VRAM |
+| `matmul M K N` | Arbitrary vkops matmul (default 512×512), timed, with `C[0,:4]` and `sum(C)` |
+| `dot` | Fixed 2×2 example: `[[1,2],[3,4]] @ [[5,6],[7,8]]` |
+| `gram` | Heatmap of the last result (dark = min, bright = max) |
 | `bench` | Time a 512×512 matmul |
 | `sum` | Time a 4M-element reduction |
 | `fps` | Current frame rate |
