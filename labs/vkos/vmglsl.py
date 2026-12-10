@@ -21,6 +21,7 @@ layout(set = 0, binding = 0) buffer FB { uint fb[]; };
 layout(set = 0, binding = 1) buffer PROG { int prog[]; };
 layout(set = 0, binding = 2) buffer IMMS { float imms[]; };
 layout(set = 0, binding = 3) buffer SCRATCH { float scratch[]; };
+layout(set = 0, binding = 4) buffer TENSOR { float tensor[]; };
 
 layout(push_constant) uniform PC {
     int w;
@@ -28,6 +29,7 @@ layout(push_constant) uniform PC {
     float t;
     int n;
     int budget;
+    int tensor_n;
 } pc;
 
 void main() {
@@ -39,6 +41,9 @@ void main() {
         int ip = 0;
         int steps = 0;
         int run = 1;
+        int rs[8];
+        for (int k2 = 0; k2 < 8; k2++) rs[k2] = 0;
+        int rsp = 0;
         float x = float(i % pc.w) / float(pc.w);
         float y = float(i / pc.w) / float(pc.h);
         while (run == 1 && steps < pc.budget) {
@@ -99,6 +104,26 @@ void main() {
             } else if (op == 21) {
                 sp -= 1;
                 scratch[i * 16 + a] = st[sp];
+            } else if (op == 22) {
+                if (rsp < 8) { rs[rsp] = ip; rsp += 1; ip = a; }
+            } else if (op == 23) {
+                if (rsp > 0) { rsp -= 1; ip = rs[rsp]; }
+            } else if (op == 24) {
+                sp -= 1;
+                int ti = int(st[sp]);
+                float tv = 0.0;
+                if (ti >= 0 && ti < pc.tensor_n) tv = tensor[ti];
+                st[sp] = tv;
+                sp += 1;
+            } else if (op == 25) {
+                sp -= 1;
+                st[sp - 1] = (st[sp - 1] < st[sp]) ? 1.0 : 0.0;
+            } else if (op == 26) {
+                sp -= 1;
+                st[sp - 1] = (st[sp - 1] > st[sp]) ? 1.0 : 0.0;
+            } else if (op == 27) {
+                sp -= 1;
+                st[sp - 1] = (st[sp - 1] == st[sp]) ? 1.0 : 0.0;
             }
         }
     }
@@ -117,11 +142,18 @@ class GLSLVM:
         self.prog = vnp.array(np.asarray(words, dtype=np.int32))
         self.imms = vnp.array(np.asarray(consts, dtype=np.float32))
         self.scratch = None
+        self._zero = None
 
-    def run(self, fb, w: int, h: int, t: float, budget: int = 512):
+    def run(self, fb, w: int, h: int, t: float, budget: int = 512,
+            tensor=None, tensor_n: int = 0):
         n = w * h
         if self.scratch is None or self.scratch.size != n * 16:
             self.scratch = vnp.zeros((n * 16,), dtype="float32")
-        push = struct.pack("<iifii", w, h, float(t), n, int(budget))
-        self.kernel.dispatch(fb, self.prog, self.imms, self.scratch,
+        if tensor is None:
+            if self._zero is None:
+                self._zero = vnp.zeros((1,), dtype="float32")
+            tensor = self._zero
+            tensor_n = 0
+        push = struct.pack("<iifiii", w, h, float(t), n, int(budget), int(tensor_n))
+        self.kernel.dispatch(fb, self.prog, self.imms, self.scratch, tensor,
                              grid=(n + 63) // 64, push_constants=push)

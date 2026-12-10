@@ -689,6 +689,13 @@ if fs.find("shader.py") is None:
     fs.write("shader.py", SHADER_SRC)
 if fs.find("plasma.vm") is None:
     fs.write("plasma.vm", plasma_text())
+if fs.find("tensor.vm") is None:
+    fs.write("tensor.vm", """PUSHX
+PUSHI 200000.0
+MUL
+TLOAD
+OUT
+""")
 if fs.find("loop.vm") is None:
     fs.write("loop.vm", """PUSHX
 PUSHI 6.0
@@ -841,7 +848,7 @@ while running:
         shader_mod.fill[(W * H + 63) // 64](os_.fb, W, H, int(t * 4) % 16)
         os_.flush()
     elif mode == "vm" and vm_shader is not None:
-        vm_shader.run(os_.fb, W, H, t)
+        vm_shader.run(os_.fb, W, H, t, tensor=GRAM, tensor_n=GW * GH)
         os_.flush()
     elif mode == "shell" and (USE_TERM or dirty):
         draw_shell()

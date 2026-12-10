@@ -142,8 +142,11 @@ buffer to `out/vkfs.npz`; the inode table is scanned on the host for `ls`.
 ## Path B: the per-pixel bytecode VM
 
 `vm` runs a program where **every pixel interprets the same bytecode**. The
-program is an int32 buffer in VRAM; no SPIR-V is compiled per program. Twenty-two opcodes including branches (`JMP/JZ/JNZ`) and scratch memory
-(`LOAD/STORE`, sixteen floats per pixel). The core is hand-written GLSL
+program is an int32 buffer in VRAM; no SPIR-V is compiled per program. Twenty-eight opcodes including branches (`JMP/JZ/JNZ`), comparisons
+(`LT/GT/EQ`), calls (`CALL/RET` with an eight-deep return stack), scratch
+memory (`LOAD/STORE`, sixteen floats per pixel) and `TLOAD`, which reads the
+current tensor slot. The assembler turns `IF/ELSE/END` into forward jumps, so
+structured programs stay uniform when they can. The core is hand-written GLSL
 (`vmglsl.py`): a 16-deep local stack with dynamic indexing, compiled once
 through shaderc and dispatched via `vknumbers.spirv`. Dynamic indexing spills
 the stack to private memory, so the GLSL core runs the plasma at **2.7 ms**

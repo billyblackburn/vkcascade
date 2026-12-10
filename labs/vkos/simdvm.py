@@ -13,12 +13,14 @@ from vknumbers import global_id_x
 HALT, PUSHI, PUSHX, PUSHY, PUSHT, ADD, SUB, MUL, SIN, FRC, DUP, OUT = range(12)
 DIV, COS, ABS, SQRT, PUSHPI = range(12, 17)
 JMP, JZ, JNZ, LOAD, STORE = range(17, 22)
+CALL, RET, TLOAD, LT, GT, EQ = range(22, 28)
 
 NAMES = {
     "HALT": HALT, "PUSHI": PUSHI, "PUSHX": PUSHX, "PUSHY": PUSHY, "PUSHT": PUSHT,
     "ADD": ADD, "SUB": SUB, "MUL": MUL, "SIN": SIN, "FRC": FRC, "DUP": DUP,
     "OUT": OUT, "DIV": DIV, "COS": COS, "ABS": ABS, "SQRT": SQRT, "PUSHPI": PUSHPI,
     "JMP": JMP, "JZ": JZ, "JNZ": JNZ, "LOAD": LOAD, "STORE": STORE,
+    "CALL": CALL, "RET": RET, "TLOAD": TLOAD, "LT": LT, "GT": GT, "EQ": EQ,
 }
 
 
@@ -272,28 +274,47 @@ def assemble_text(text):
             labels[line[:-1]] = len(body)
             continue
         body.append(line.split())
+
     prog = []
     imms = []
+    stack = []
     for parts in body:
-        op = NAMES[parts[0].upper()]
-        a = 0
-        if op == PUSHI:
-            imms.append(float(parts[1]))
-            a = len(imms) - 1
-        elif op in (JMP, JZ, JNZ):
-            a = labels[parts[1]]
-        elif op in (LOAD, STORE):
-            a = int(parts[1])
-        prog.append((op, a))
-    return assemble(prog, imms)
+        name = parts[0].upper()
+        if name == "IF":
+            stack.append({"if": len(prog), "else": None})
+            prog.append([JZ, 0])
+        elif name == "ELSE":
+            entry = stack[-1]
+            entry["else"] = len(prog)
+            prog.append([JMP, 0])
+            prog[entry["if"]][1] = len(prog)
+        elif name == "END":
+            entry = stack.pop()
+            if entry["else"] is None:
+                prog[entry["if"]][1] = len(prog)
+            else:
+                prog[entry["else"]][1] = len(prog)
+        else:
+            op = NAMES[name]
+            a = 0
+            if op == PUSHI:
+                imms.append(float(parts[1]))
+                a = len(imms) - 1
+            elif op in (JMP, JZ, JNZ, CALL):
+                a = labels[parts[1]]
+            elif op in (LOAD, STORE):
+                a = int(parts[1])
+            prog.append([op, a])
+    return assemble([tuple(x) for x in prog], imms)
 
 
-def ref_run(words, consts, px, py, tt, budget=512):
+def ref_run(words, consts, px, py, tt, budget=512, tensor=None):
     s = [0.0, 0.0, 0.0, 0.0]
     sp = 0
     ip = 0
     steps = 0
     mem = [0.0] * 8
+    rs = []
     out = 0.0
     while steps < budget:
         op, a, _b, _c = words[ip * 4: ip * 4 + 4]
@@ -347,6 +368,29 @@ def ref_run(words, consts, px, py, tt, budget=512):
         elif op == 21:
             sp -= 1
             mem[a] = s[sp]
+        elif op == 22:
+            rs.append(ip)
+            ip = a
+        elif op == 23:
+            if rs:
+                ip = rs.pop()
+        elif op == 24:
+            sp -= 1
+            ti = int(s[sp])
+            tv = 0.0
+            if tensor is not None and 0 <= ti < len(tensor):
+                tv = float(tensor[ti])
+            s[sp] = tv
+            sp += 1
+        elif op == 25:
+            sp -= 1
+            s[sp - 1] = 1.0 if s[sp - 1] < s[sp] else 0.0
+        elif op == 26:
+            sp -= 1
+            s[sp - 1] = 1.0 if s[sp - 1] > s[sp] else 0.0
+        elif op == 27:
+            sp -= 1
+            s[sp - 1] = 1.0 if s[sp - 1] == s[sp] else 0.0
     return out
 
 
