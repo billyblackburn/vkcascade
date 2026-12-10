@@ -43,6 +43,10 @@ PYTHONPATH=packages:labs/vkos pixi run python labs/vkos/stream.py   # http://127
 | `g` | Run a 512×512 vkops matmul and shade the result straight from VRAM |
 | `q` / Esc | Quit |
 
+The window is resizable: a size change reallocates the console at the new
+pixel size and recreates the swapchain, so the framebuffer and the image always
+share an extent. `VKOS_SECONDS=n` runs for n seconds and prints the frame rate.
+
 The `g` view never reads the matrix back: `vnp.min`/`vnp.max` return device
 scalars, and `shade_scaled` maps the matrix into the framebuffer on the card.
 
