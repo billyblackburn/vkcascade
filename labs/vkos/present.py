@@ -200,6 +200,27 @@ def draw_chart():
     os_.plot(data / hi, 8, y0 + 4, W - 16, CHART_H - 8, LGREEN)
 
 
+HELP = {
+    "matmul": [
+        "matmul M K N  multiplies A (MxK) by B (KxN) on the GPU.",
+        "  One number means square: 'matmul 4' is two random 4x4 matrices.",
+        "  Inputs are random (seed 0); the command does not read any file.",
+        "  C[i,j] = sum over k of A[i,k]*B[k,j].",
+        "  Prints: shape, time, C[0,:4] (first row), sum(C).",
+        "  Use 'dot' for a fixed 2x2 example with an exact answer.",
+    ],
+    "dot": [
+        "dot multiplies two fixed 2x2 matrices on the GPU and prints all four",
+        "  entries, so you can check the arithmetic by hand:",
+        "  [[1,2],[3,4]] @ [[5,6],[7,8]] = [[19,22],[43,50]].",
+    ],
+    "gram": [
+        "gram shades the last matmul result as a heatmap (dark = min, bright = max).",
+        "  Random matrices look like noise; a structured matrix shows structure.",
+    ],
+}
+
+
 def run_command(cmd):
     global mode, running, dirty, log, telemetry, m_cx, m_cy, m_scale, GRAM, GW, GH, GLABEL
     cmd = cmd.strip()
@@ -208,13 +229,15 @@ def run_command(cmd):
     log.append("> " + cmd)
     parts = cmd.split()
     name = parts[0].lower()
-    if name == "help":
+    if name == "help" and len(parts) > 1 and parts[1].lower() in HELP:
+        log += ["  " + line for line in HELP[parts[1].lower()]]
+    elif name == "help":
         log += [
             "  help          this list",
             "  clear         clear the screen",
             "  mandel        animated mandelbrot",
-            "  matmul M K N  arbitrary vkops matmul (default 512x512)",
-            "  dot           a fixed 2x2 example with a readable answer",
+            "  matmul M K N  random A(MxK) @ B(KxN) on the GPU; 'help matmul'",
+            "  dot           a fixed 2x2 example with an exact answer",
             "  gram          heatmap of the last result (dark=min, bright=max)",
             "  bench         time a 512x512 matmul",
             "  sum           time a 4M-element reduction",
@@ -255,6 +278,7 @@ def run_command(cmd):
         GRAM, GW, GH = c, n, m
         GLABEL = f"{m}x{k} @ {k}x{n}"
         gflops = 2.0 * m * k * n / (ms * 1e6)
+        log.append(f"  A random {m}x{k}  @  B random {k}x{n}   (seed 0)")
         log.append(f"  {m}x{k} @ {k}x{n}   {ms:7.2f} ms   {gflops:6.0f} GFLOPS")
         head = c[0, :4].to_numpy()
         total = float(np.asarray(vnp.sum(c).to_numpy()))

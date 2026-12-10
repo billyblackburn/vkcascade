@@ -43,6 +43,7 @@ a visual mode.
 | Command | Action |
 |---|---|
 | `help` | List commands |
+| `help <command>` | Explain one command (`help matmul`, `help dot`) |
 | `clear` | Clear the screen |
 | `mandel` | Animated Mandelbrot |
 | `matmul M K N` | Arbitrary vkops matmul (default 512×512), timed, with `C[0,:4]` and `sum(C)` |
