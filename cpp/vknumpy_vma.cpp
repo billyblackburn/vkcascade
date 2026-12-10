@@ -218,6 +218,11 @@ void vkn_vma_shutdown() {
     g_vma.active  = false;
 }
 
+VkBuffer vkn_vma_handle_buffer(void* context) {
+    auto* h = static_cast<VknVmaHandle*>(context);
+    return h ? h->buffer : VK_NULL_HANDLE;
+}
+
 bool vkn_vma_is_active() {
     std::lock_guard<std::mutex> lock(g_vma.mutex);
     return g_vma.active && g_vma.allocator != VK_NULL_HANDLE;

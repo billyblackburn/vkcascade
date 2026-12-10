@@ -5,6 +5,7 @@
 #include "ggml.h"
 #include "ggml-alloc.h"
 #include "ggml-backend.h"
+#include "ggml-backend-impl.h"
 #include "ggml-cpu.h"
 #include "ggml-vulkan.h"
 
@@ -384,6 +385,11 @@ void vkn_buf_free(VknBuffer* buf) {
         return;
     }
     vkn_internal_free_buffer_now(buf);
+}
+
+uint64_t vkn_buf_vk_handle(const VknBuffer* buf) {
+    if (!buf || !buf->buf) return 0;
+    return static_cast<uint64_t>(reinterpret_cast<uintptr_t>(vkn_vma_handle_buffer(buf->buf->context)));
 }
 
 size_t vkn_buf_size(const VknBuffer* buf) {

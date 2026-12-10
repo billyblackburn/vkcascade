@@ -520,6 +520,17 @@ int vkn_ctx_ensure_instance(std::string& err_out) {
         debug_utils = true;
     }
 
+    // Optional WSI: lets a caller create a window surface on this instance.
+    if (has_ext_in_list(inst_exts, VK_KHR_SURFACE_EXTENSION_NAME)) {
+        enabled_inst_exts.push_back(VK_KHR_SURFACE_EXTENSION_NAME);
+        if (has_ext_in_list(inst_exts, "VK_KHR_wayland_surface")) {
+            enabled_inst_exts.push_back("VK_KHR_wayland_surface");
+        }
+        if (has_ext_in_list(inst_exts, "VK_KHR_xlib_surface")) {
+            enabled_inst_exts.push_back("VK_KHR_xlib_surface");
+        }
+    }
+
     VkApplicationInfo app_info{};
     app_info.sType              = VK_STRUCTURE_TYPE_APPLICATION_INFO;
     app_info.pApplicationName   = "vkops";
@@ -1107,6 +1118,7 @@ int vkn_ctx_init_device(uint32_t dev_idx, ggml_backend_t* out_ggml_backend, std:
     const bool adv_maint5          = !use_vk14 && use_vk13 && adv("VK_KHR_maintenance5");
     const bool adv_maint6          = !use_vk14 && adv("VK_KHR_maintenance6");
     const bool adv_gp              = !use_vk14 && adv("VK_KHR_global_priority");
+    const bool adv_swapchain       = adv("VK_KHR_swapchain");
 
     const bool disable_coopmat     = (std::getenv("GGML_VK_DISABLE_COOPMAT") != nullptr);
     const bool disable_coopmat2    = (std::getenv("GGML_VK_DISABLE_COOPMAT2") != nullptr);
@@ -1269,6 +1281,7 @@ int vkn_ctx_init_device(uint32_t dev_idx, ggml_backend_t* out_ggml_backend, std:
     if (adv_ocp) dev_exts.push_back("VK_EXT_shader_ocp_microscaling_types");
     if (adv_idx64) dev_exts.push_back("VK_EXT_shader_64bit_indexing");
     if (adv_wgml) dev_exts.push_back("VK_KHR_workgroup_memory_explicit_layout");
+    if (adv_swapchain) dev_exts.push_back("VK_KHR_swapchain");
 #ifdef VK_KHR_shader_clock
     if (adv_clock && (clock_feats.shaderSubgroupClock || clock_feats.shaderDeviceClock)) {
         dev_exts.push_back("VK_KHR_shader_clock");

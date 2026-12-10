@@ -19,6 +19,7 @@ struct VknVmaStagingBuf {
 bool vkn_vma_init(ggml_backend_t backend);
 void vkn_vma_shutdown();
 bool vkn_vma_is_active();
+VkBuffer vkn_vma_handle_buffer(void* context);
 ggml_backend_buffer_t vkn_vma_alloc_buffer(size_t alloc_size, std::string& err_out);
 bool vkn_vma_alloc_staging(size_t nbytes, VknVmaStagingBuf* out);
 void vkn_vma_free_staging(VknVmaStagingBuf* buf);
