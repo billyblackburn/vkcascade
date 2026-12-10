@@ -689,6 +689,24 @@ if fs.find("shader.py") is None:
     fs.write("shader.py", SHADER_SRC)
 if fs.find("plasma.vm") is None:
     fs.write("plasma.vm", plasma_text())
+if fs.find("loop.vm") is None:
+    fs.write("loop.vm", """PUSHX
+PUSHI 6.0
+MUL
+DUP
+FRC
+SUB
+PUSHI 1.0
+ADD
+loop:
+PUSHI 1.0
+SUB
+DUP
+JNZ loop
+PUSHX
+ADD
+OUT
+""")
 
 if USE_TERM:
     for line in log:

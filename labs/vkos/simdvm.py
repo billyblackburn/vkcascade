@@ -12,17 +12,19 @@ from vknumbers import global_id_x
 
 HALT, PUSHI, PUSHX, PUSHY, PUSHT, ADD, SUB, MUL, SIN, FRC, DUP, OUT = range(12)
 DIV, COS, ABS, SQRT, PUSHPI = range(12, 17)
+JMP, JZ, JNZ, LOAD, STORE = range(17, 22)
 
 NAMES = {
     "HALT": HALT, "PUSHI": PUSHI, "PUSHX": PUSHX, "PUSHY": PUSHY, "PUSHT": PUSHT,
     "ADD": ADD, "SUB": SUB, "MUL": MUL, "SIN": SIN, "FRC": FRC, "DUP": DUP,
     "OUT": OUT, "DIV": DIV, "COS": COS, "ABS": ABS, "SQRT": SQRT, "PUSHPI": PUSHPI,
+    "JMP": JMP, "JZ": JZ, "JNZ": JNZ, "LOAD": LOAD, "STORE": STORE,
 }
 
 
 @vnp.kernel(local_size=(64, 1, 1))
 def vm_run(fb: "uint32_buf", prog: "int32_buf", imms: "float32_buf",
-           w: int, h: int, tt: float, n: int):
+           scratch: "float32_buf", w: int, h: int, tt: float, n: int, budget: int):
     i = global_id_x()
     if i < n:
         x = float(i % w) / float(w)
@@ -35,7 +37,7 @@ def vm_run(fb: "uint32_buf", prog: "int32_buf", imms: "float32_buf",
         ip = 0
         run = 1
         steps = 0
-        while run == 1 and steps < 128:
+        while run == 1 and steps < budget:
             op = prog[ip * 4]
             a = prog[ip * 4 + 1]
             if op == 0:
@@ -187,6 +189,51 @@ def vm_run(fb: "uint32_buf", prog: "int32_buf", imms: "float32_buf",
                 else:
                     s3 = 3.14159265
                 sp = sp + 1
+            elif op == 17:
+                ip = a - 1
+            elif op == 18:
+                sp = sp - 1
+                vj = s0
+                if sp == 1:
+                    vj = s1
+                elif sp == 2:
+                    vj = s2
+                elif sp == 3:
+                    vj = s3
+                if vj == 0.0:
+                    ip = a - 1
+            elif op == 19:
+                sp = sp - 1
+                vn = s0
+                if sp == 1:
+                    vn = s1
+                elif sp == 2:
+                    vn = s2
+                elif sp == 3:
+                    vn = s3
+                if vn != 0.0:
+                    ip = a - 1
+            elif op == 20:
+                vl = scratch[i * 8 + a]
+                if sp == 0:
+                    s0 = vl
+                elif sp == 1:
+                    s1 = vl
+                elif sp == 2:
+                    s2 = vl
+                else:
+                    s3 = vl
+                sp = sp + 1
+            elif op == 21:
+                sp = sp - 1
+                vs = s0
+                if sp == 1:
+                    vs = s1
+                elif sp == 2:
+                    vs = s2
+                elif sp == 3:
+                    vs = s3
+                scratch[i * 8 + a] = vs
             elif op == 11:
                 vo = s0
                 if sp == 1:
@@ -215,20 +262,92 @@ def assemble(program, imms):
 
 
 def assemble_text(text):
-    prog = []
-    imms = []
+    labels = {}
+    body = []
     for line in text.splitlines():
         line = line.split("#")[0].strip()
         if not line:
             continue
-        parts = line.split()
+        if line.endswith(":"):
+            labels[line[:-1]] = len(body)
+            continue
+        body.append(line.split())
+    prog = []
+    imms = []
+    for parts in body:
         op = NAMES[parts[0].upper()]
         a = 0
         if op == PUSHI:
             imms.append(float(parts[1]))
             a = len(imms) - 1
+        elif op in (JMP, JZ, JNZ):
+            a = labels[parts[1]]
+        elif op in (LOAD, STORE):
+            a = int(parts[1])
         prog.append((op, a))
     return assemble(prog, imms)
+
+
+def ref_run(words, consts, px, py, tt, budget=512):
+    s = [0.0, 0.0, 0.0, 0.0]
+    sp = 0
+    ip = 0
+    steps = 0
+    mem = [0.0] * 8
+    out = 0.0
+    while steps < budget:
+        op, a, _b, _c = words[ip * 4: ip * 4 + 4]
+        ip += 1
+        steps += 1
+        if op == 0:
+            break
+        elif op == 1:
+            s[sp] = float(consts[a]); sp += 1
+        elif op == 2:
+            s[sp] = px; sp += 1
+        elif op == 3:
+            s[sp] = py; sp += 1
+        elif op == 4:
+            s[sp] = tt; sp += 1
+        elif op in (5, 6, 7, 12):
+            sp -= 1
+            rhs = s[sp]
+            s[sp - 1] = (s[sp - 1] + rhs if op == 5 else
+                         s[sp - 1] - rhs if op == 6 else
+                         s[sp - 1] * rhs if op == 7 else s[sp - 1] / rhs)
+        elif op == 8:
+            s[sp - 1] = np.sin(s[sp - 1])
+        elif op == 9:
+            s[sp - 1] = s[sp - 1] - np.floor(s[sp - 1])
+        elif op == 10:
+            s[sp] = s[sp - 1]; sp += 1
+        elif op == 11:
+            out = s[sp - 1]
+            break
+        elif op == 13:
+            s[sp - 1] = np.cos(s[sp - 1])
+        elif op == 14:
+            s[sp - 1] = abs(s[sp - 1])
+        elif op == 15:
+            s[sp - 1] = np.sqrt(max(0.0, s[sp - 1]))
+        elif op == 16:
+            s[sp] = 3.14159265; sp += 1
+        elif op == 17:
+            ip = a
+        elif op == 18:
+            sp -= 1
+            if s[sp] == 0.0:
+                ip = a
+        elif op == 19:
+            sp -= 1
+            if s[sp] != 0.0:
+                ip = a
+        elif op == 20:
+            s[sp] = mem[a]; sp += 1
+        elif op == 21:
+            sp -= 1
+            mem[a] = s[sp]
+    return out
 
 
 def plasma_text():
@@ -276,6 +395,11 @@ class ShaderVM:
         self.words, self.consts = words, consts
         self.prog = vnp.array(words)
         self.imms = vnp.array(consts)
+        self.scratch = None
 
-    def run(self, fb, w: int, h: int, t: float):
-        vm_run[(w * h + 63) // 64](fb, self.prog, self.imms, w, h, float(t), w * h)
+    def run(self, fb, w: int, h: int, t: float, budget: int = 512):
+        n = w * h
+        if self.scratch is None or self.scratch.size != n * 8:
+            self.scratch = vnp.zeros((n * 8,), dtype="float32")
+        vm_run[(n + 63) // 64](fb, self.prog, self.imms, self.scratch,
+                               w, h, float(t), n, int(budget))

@@ -142,9 +142,13 @@ buffer to `out/vkfs.npz`; the inode table is scanned on the host for `ls`.
 ## Path B: the per-pixel bytecode VM
 
 `vm` runs a program where **every pixel interprets the same bytecode**. The
-program is an int32 buffer in VRAM; no SPIR-V is compiled per program. Seventeen opcodes (`PUSHI/PUSHX/PUSHY/PUSHT`, `ADD/SUB/MUL/DIV`, `SIN/COS`,
-`ABS/SQRT/FRC`, `DUP`, `OUT`, `HALT`) operate on a four-deep float stack, one
-per pixel thread. Programs are text in vkfs (`plasma.vm`), assembled on load:
+program is an int32 buffer in VRAM; no SPIR-V is compiled per program. Twenty-two opcodes including branches (`JMP/JZ/JNZ`) and scratch memory
+(`LOAD/STORE`, eight floats per pixel). Each thread has its own program counter,
+so divergent loops are correct — and pay for their divergence. A step budget
+(default 512) stops runaway programs. A NumPy reference interpreter
+(`ref_run`) matches the GPU on a loop whose trip count depends on `x`.
+
+Programs are text in vkfs (`plasma.vm`, `loop.vm`), assembled on load:
 
 ```
 > vmrun plasma.vm
