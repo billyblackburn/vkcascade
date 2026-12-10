@@ -6,14 +6,31 @@ so scrolling costs nothing: no pixel rows are ever copied.
 """
 from __future__ import annotations
 
+import ctypes
+
 import numpy as np
 
 import vknumbers as vnp
-from vknumbers import global_id_x
+from vknumbers import _backend as B, global_id_x
+from vknumbers.ndarray import ndarray as VkArray
 
 from gpuos import FONT, PALETTE, BLACK, WHITE, BLUE, fill_rect
 
 CELL_FLAG_CURSOR = 1 << 16
+
+_L = B.lib()
+_L.vkn_buf_alloc_host.argtypes = [ctypes.c_size_t]
+_L.vkn_buf_alloc_host.restype = ctypes.c_void_p
+_L.vkn_buf_host_ptr.argtypes = [ctypes.c_void_p]
+_L.vkn_buf_host_ptr.restype = ctypes.c_uint64
+
+
+class _HostBuf:
+    def __init__(self, nbytes: int):
+        self.ptr = _L.vkn_buf_alloc_host(nbytes)
+        if not self.ptr:
+            raise MemoryError("host-visible allocation failed")
+        self.nbytes = nbytes
 
 
 def _font_words():
@@ -115,7 +132,11 @@ class VKTerm:
         self.cells = vnp.zeros((self.rows * self.cols,), dtype="uint32")
         self.st = vnp.zeros((4,), dtype="int32")
         self.line = vnp.zeros((256,), dtype="int32")
-        self.events = vnp.zeros((64,), dtype="int32")
+        self._host = _HostBuf(64 * 4)
+        addr = _L.vkn_buf_host_ptr(self._host.ptr)
+        self._host_np = np.ctypeslib.as_array(
+            (ctypes.c_int32 * 64).from_address(int(addr)))
+        self.events = VkArray(self._host, (64,), "int32")
         self.font = vnp.array(_font_words())
         self.pal = vnp.array(PALETTE)
         self.clear()
@@ -141,11 +162,9 @@ class VKTerm:
         """Queue keystrokes for the GPU line editor. -1 backspace, -2 enter."""
         if not events:
             return
-        payload = np.zeros((64,), dtype=np.int32)
         n = min(len(events), 63)
-        payload[0] = n
-        payload[1:1 + n] = events[:n]
-        self.events = vnp.array(payload)
+        self._host_np[0] = n
+        self._host_np[1:1 + n] = np.asarray(events[:n], dtype=np.int32)
         term_input[1](self.cells, self.st, self.line, self.events,
                       int(row), self.cols, int(fg), int(bg))
 

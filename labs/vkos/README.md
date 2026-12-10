@@ -90,8 +90,9 @@ The compositor is one dispatch per frame. Command parsing still happens on the
 host — that part is deliberately deferred: a single-lane parser is the slowest,
 hardest-to-debug piece of the plan, and it would not improve the measured costs.
 
-Events are uploaded per frame (a few dozen bytes) because vknumbers does not
-yet expose a `HOST_VISIBLE` allocation; the display state itself stays in VRAM.
+Events land in a **`HOST_VISIBLE | HOST_COHERENT` ring** allocated with
+`vkn_buf_alloc_host`; the GPU reads them directly, so there is no per-frame
+upload. The ring is mapped straight into a NumPy view on the host side.
 
 ## What runs where
 

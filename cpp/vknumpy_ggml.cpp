@@ -387,6 +387,30 @@ void vkn_buf_free(VknBuffer* buf) {
     vkn_internal_free_buffer_now(buf);
 }
 
+extern "C" uint64_t vkn_buf_host_ptr(const VknBuffer* buf) {
+    if (!buf || !buf->buf) return 0;
+    return static_cast<uint64_t>(reinterpret_cast<uintptr_t>(vkn_vma_lookup_host_ptr(buf->buf)));
+}
+
+extern "C" void* vkn_buf_alloc_host(size_t nbytes) {
+    std::lock_guard<std::mutex> lock(g_mutex);
+    if (ensure_init_locked() != 0) return nullptr;
+    size_t alloc_size = nbytes > 0 ? nbytes : 64;
+    std::string vma_err;
+    if (!vkn_vma_is_active()) {
+        set_error("host-visible allocation requires the VMA path");
+        return nullptr;
+    }
+    ggml_backend_buffer_t b = vkn_vma_alloc_buffer(alloc_size, vma_err, true);
+    if (!b) {
+        set_error(vma_err.empty() ? "host-visible allocation failed" : vma_err);
+        return nullptr;
+    }
+    auto* handle = new VknBuffer{b, nbytes};
+    g_live_buffers.insert(handle);
+    return handle;
+}
+
 extern "C" uint64_t vkn_buf_vk_handle(const VknBuffer* buf) {
     if (!buf || !buf->buf) return 0;
     return static_cast<uint64_t>(reinterpret_cast<uintptr_t>(vkn_vma_lookup_buffer(buf->buf)));

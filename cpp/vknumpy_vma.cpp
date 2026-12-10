@@ -55,6 +55,7 @@ struct VknVmaHandle {
 };
 
 std::unordered_map<ggml_backend_buffer_t, VkBuffer> g_wrapped_buffers;
+std::unordered_map<ggml_backend_buffer_t, void*> g_wrapped_host;
 std::mutex g_wrapped_mutex;
 
 struct AllocCandidate {
@@ -228,6 +229,12 @@ VkBuffer vkn_vma_handle_buffer(void* context) {
     return h ? h->buffer : VK_NULL_HANDLE;
 }
 
+void* vkn_vma_lookup_host_ptr(ggml_backend_buffer_t buf) {
+    std::lock_guard<std::mutex> lock(g_wrapped_mutex);
+    auto it = g_wrapped_host.find(buf);
+    return it == g_wrapped_host.end() ? nullptr : it->second;
+}
+
 VkBuffer vkn_vma_lookup_buffer(ggml_backend_buffer_t buf) {
     std::lock_guard<std::mutex> lock(g_wrapped_mutex);
     auto it = g_wrapped_buffers.find(buf);
@@ -239,7 +246,7 @@ bool vkn_vma_is_active() {
     return g_vma.active && g_vma.allocator != VK_NULL_HANDLE;
 }
 
-ggml_backend_buffer_t vkn_vma_alloc_buffer(size_t alloc_size, std::string& err_out) {
+ggml_backend_buffer_t vkn_vma_alloc_buffer(size_t alloc_size, std::string& err_out, bool host_only) {
     VmaAllocator allocator = VK_NULL_HANDLE;
     ggml_backend_t backend = nullptr;
     int uma = 0, rebar = 0, bda = 0, prefer_host = 0, disable_hvv = 0, allow_sysmem = 0;
@@ -289,7 +296,13 @@ ggml_backend_buffer_t vkn_vma_alloc_buffer(size_t alloc_size, std::string& err_o
     }
 
     std::vector<AllocCandidate> candidates;
-    if (prefer_host) {
+    if (host_only) {
+        candidates.push_back({
+            VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT | VK_MEMORY_PROPERTY_HOST_COHERENT_BIT,
+            0,
+            VMA_ALLOCATION_CREATE_MAPPED_BIT
+        });
+    } else if (prefer_host) {
         candidates.push_back({
             VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT | VK_MEMORY_PROPERTY_HOST_COHERENT_BIT,
             VK_MEMORY_PROPERTY_HOST_CACHED_BIT,
@@ -400,6 +413,7 @@ ggml_backend_buffer_t vkn_vma_alloc_buffer(size_t alloc_size, std::string& err_o
         std::lock_guard<std::mutex> lock(g_wrapped_mutex);
         handle->wrapped = wrapped;
         g_wrapped_buffers[wrapped] = vk_buf;
+        g_wrapped_host[wrapped] = alloc_info.pMappedData;
     }
     return wrapped;
 }
