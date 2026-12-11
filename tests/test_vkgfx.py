@@ -171,3 +171,30 @@ def test_one_pixel_line_lands_on_its_own_row():
     wpx = _rgb(wide)
     rows = [r for r in range(16) if (wpx[r, :, 1] > 0).any()]
     assert rows == [7, 8, 9], f"3px stroke should be centred on row 8, got {rows}"
+
+
+def test_line_covers_every_pixel_of_its_span():
+    """Truncating `dx * k / steps` dropped samples: the driver computes the
+    division as a reciprocal multiply, so the value lands just below the exact
+    integer and truncation loses a pixel (sometimes the endpoint itself)."""
+    for end in range(1, 25):
+        c = vkgfx.Canvas(64, 8, bg=0)
+        c.line([(0.0, 4.0), (float(end), 4.0)], 0x00FF00)
+        cols = np.argwhere(_rgb(c)[4, :, 1] > 0).ravel().tolist()
+        assert cols == list(range(end + 1)), f"line of length {end} drew {cols}"
+
+
+def test_diagonal_line_reaches_the_far_corner():
+    c = vkgfx.Canvas(16, 16, bg=0)
+    c.line([(0.0, 0.0), (15.0, 15.0)], 0x00FF00)
+    pts = np.argwhere(_rgb(c)[:, :, 1] > 0)
+    assert len(pts) == 16
+    assert tuple(pts[0]) == (0, 0) and tuple(pts[-1]) == (15, 15)
+
+
+def test_line_is_direction_independent():
+    forward = vkgfx.Canvas(20, 20, bg=0)
+    forward.line([(2.0, 2.0), (17.0, 9.0)], 0x00FF00)
+    backward = vkgfx.Canvas(20, 20, bg=0)
+    backward.line([(17.0, 9.0), (2.0, 2.0)], 0x00FF00)
+    assert np.array_equal(_rgb(forward), _rgb(backward))

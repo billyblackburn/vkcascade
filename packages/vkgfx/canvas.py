@@ -82,29 +82,45 @@ def line_strip(fb: "uint32_buf", stride: int, height: int,
                color: uint32, thick: int):
     i = global_id_x()
     if i < n - 1:
-        x0 = xs[i]
-        y0 = ys[i]
-        dx = xs[i + 1] - x0
-        dy = ys[i + 1] - y0
+        # Rasterise in integer pixels. Interpolating with `k / steps` in float
+        # left holes in the line (two samples landing on one pixel, the next
+        # skipped) and could drop the final endpoint altogether.
+        x0 = int(xs[i] + 0.5)
+        y0 = int(ys[i] + 0.5)
+        x1 = int(xs[i + 1] + 0.5)
+        y1 = int(ys[i + 1] + 0.5)
+        dx = x1 - x0
+        dy = y1 - y0
         ax = dx
-        if ax < 0.0:
+        if ax < 0:
             ax = -ax
         ay = dy
-        if ay < 0.0:
+        if ay < 0:
             ay = -ay
-        steps = int(ax)
+        steps = ax
         if ay > ax:
-            steps = int(ay)
+            steps = ay
         if steps < 1:
             steps = 1
-        # Centre the stroke: a 1px line must land on its own pixel, not half a
-        # pixel up and to the left (which truncation turned into row-1).
-        hoff = (thick - 1) / 2
+        # Centre the stroke: a 1px line must land on its own pixel.
+        hoff = int((thick - 1) / 2)
         k = 0
         while k <= steps:
-            t = k / steps
-            px = int(x0 + dx * t - hoff)
-            py = int(y0 + dy * t - hoff)
+            # Round, do not truncate: the driver turns the division into a
+            # reciprocal multiply, so k/steps lands a hair below the exact
+            # value and truncation drops the sample a pixel short.
+            fx = dx * k / steps
+            if fx < 0.0:
+                fx = fx - 0.5
+            else:
+                fx = fx + 0.5
+            fy = dy * k / steps
+            if fy < 0.0:
+                fy = fy - 0.5
+            else:
+                fy = fy + 0.5
+            px = x0 + int(fx) - hoff
+            py = y0 + int(fy) - hoff
             oy = 0
             while oy < thick:
                 ox = 0
@@ -125,29 +141,41 @@ def line_data(fb: "uint32_buf", stride: int, height: int,
               color: uint32, thick: int):
     i = global_id_x()
     if i < n - 1:
-        x0 = xs[i] * sx + ox
-        y0 = ys[i] * sy + oy
-        dx = xs[i + 1] * sx + ox - x0
-        dy = ys[i + 1] * sy + oy - y0
+        x0 = int(xs[i] * sx + ox + 0.5)
+        y0 = int(ys[i] * sy + oy + 0.5)
+        x1 = int(xs[i + 1] * sx + ox + 0.5)
+        y1 = int(ys[i + 1] * sy + oy + 0.5)
+        dx = x1 - x0
+        dy = y1 - y0
         ax = dx
-        if ax < 0.0:
+        if ax < 0:
             ax = -ax
         ay = dy
-        if ay < 0.0:
+        if ay < 0:
             ay = -ay
-        steps = int(ax)
+        steps = ax
         if ay > ax:
-            steps = int(ay)
+            steps = ay
         if steps < 1:
             steps = 1
-        # Centre the stroke: a 1px line must land on its own pixel, not half a
-        # pixel up and to the left (which truncation turned into row-1).
-        hoff = (thick - 1) / 2
+        hoff = int((thick - 1) / 2)
         k = 0
         while k <= steps:
-            t = k / steps
-            px = int(x0 + dx * t - hoff)
-            py = int(y0 + dy * t - hoff)
+            # Round, do not truncate: the driver turns the division into a
+            # reciprocal multiply, so k/steps lands a hair below the exact
+            # value and truncation drops the sample a pixel short.
+            fx = dx * k / steps
+            if fx < 0.0:
+                fx = fx - 0.5
+            else:
+                fx = fx + 0.5
+            fy = dy * k / steps
+            if fy < 0.0:
+                fy = fy - 0.5
+            else:
+                fy = fy + 0.5
+            px = x0 + int(fx) - hoff
+            py = y0 + int(fy) - hoff
             oy2 = 0
             while oy2 < thick:
                 ox2 = 0
