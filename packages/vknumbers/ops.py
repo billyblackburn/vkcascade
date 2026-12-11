@@ -472,12 +472,15 @@ def _binary_gpu(op_code: int, np_fn: Any, a: Any, b: Any) -> ndarray:
     xa = asarray(a)
     xb = asarray(b)
 
-    # Same-shape contiguous float32 above half a million elements goes to the
-    # direct kernel. Measured on a Deck: direct costs 189 us fixed + 0.295
-    # ns/elem, ggml 114 us + 0.436 ns/elem, so they cross near 530k elements.
-    # Below that ggml wins, above it direct is 12% (1M) to 31% (16M) faster.
+    # Same-shape contiguous float32 goes to the direct kernel when batching (its
+    # cost is recorded, not submitted) or above half a million elements, where it
+    # wins even unbatched. Measured on a Deck: direct 189 us fixed + 0.295 ns/elem,
+    # ggml 114 us + 0.436 ns/elem, crossing near 530k. Inside a batch the direct
+    # kernel costs ~39 us at 4k and ~81 us at 262k, against ~110 and ~221 for ggml.
     from .elementwise import capable as _ew_capable, binary as _ew_binary
-    if xa.size >= _EW_MIN_ELEMENTS and _ew_capable(xa, xb):
+    from ._backend import _BATCH_DEPTH
+    in_batch = getattr(_BATCH_DEPTH, "n", 0) > 0
+    if (in_batch or xa.size >= _EW_MIN_ELEMENTS) and _ew_capable(xa, xb):
         return _ew_binary(_EW_OPCODE[op_code], xa, xb)
 
     dt = _common_float_dtype(xa, xb)
@@ -565,12 +568,15 @@ def _ncnn_binary_gpu(ncnn_op: int, np_fn: Any, a: Any, b: Any) -> ndarray:
     xa = asarray(a)
     xb = asarray(b)
 
-    # Same-shape contiguous float32 above half a million elements goes to the
-    # direct kernel. Measured on a Deck: direct costs 189 us fixed + 0.295
-    # ns/elem, ggml 114 us + 0.436 ns/elem, so they cross near 530k elements.
-    # Below that ggml wins, above it direct is 12% (1M) to 31% (16M) faster.
+    # Same-shape contiguous float32 goes to the direct kernel when batching (its
+    # cost is recorded, not submitted) or above half a million elements, where it
+    # wins even unbatched. Measured on a Deck: direct 189 us fixed + 0.295 ns/elem,
+    # ggml 114 us + 0.436 ns/elem, crossing near 530k. Inside a batch the direct
+    # kernel costs ~39 us at 4k and ~81 us at 262k, against ~110 and ~221 for ggml.
     from .elementwise import capable as _ew_capable, binary as _ew_binary
-    if xa.size >= _EW_MIN_ELEMENTS and _ew_capable(xa, xb):
+    from ._backend import _BATCH_DEPTH
+    in_batch = getattr(_BATCH_DEPTH, "n", 0) > 0
+    if (in_batch or xa.size >= _EW_MIN_ELEMENTS) and _ew_capable(xa, xb):
         return _ew_binary(_EW_OPCODE[op_code], xa, xb)
 
     dt = _common_float_dtype(xa, xb)
@@ -897,12 +903,15 @@ def _compare_gpu(op_code: int, np_fn: Any, a: Any, b: Any) -> ndarray:
     xa = asarray(a)
     xb = asarray(b)
 
-    # Same-shape contiguous float32 above half a million elements goes to the
-    # direct kernel. Measured on a Deck: direct costs 189 us fixed + 0.295
-    # ns/elem, ggml 114 us + 0.436 ns/elem, so they cross near 530k elements.
-    # Below that ggml wins, above it direct is 12% (1M) to 31% (16M) faster.
+    # Same-shape contiguous float32 goes to the direct kernel when batching (its
+    # cost is recorded, not submitted) or above half a million elements, where it
+    # wins even unbatched. Measured on a Deck: direct 189 us fixed + 0.295 ns/elem,
+    # ggml 114 us + 0.436 ns/elem, crossing near 530k. Inside a batch the direct
+    # kernel costs ~39 us at 4k and ~81 us at 262k, against ~110 and ~221 for ggml.
     from .elementwise import capable as _ew_capable, binary as _ew_binary
-    if xa.size >= _EW_MIN_ELEMENTS and _ew_capable(xa, xb):
+    from ._backend import _BATCH_DEPTH
+    in_batch = getattr(_BATCH_DEPTH, "n", 0) > 0
+    if (in_batch or xa.size >= _EW_MIN_ELEMENTS) and _ew_capable(xa, xb):
         return _ew_binary(_EW_OPCODE[op_code], xa, xb)
 
     dt = _common_float_dtype(xa, xb)
