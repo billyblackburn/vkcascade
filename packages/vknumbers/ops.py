@@ -484,10 +484,13 @@ def _binary_gpu(op_code: int, np_fn: Any, a: Any, b: Any) -> ndarray:
         return ndarray._from_numpy(np_fn(xa.to_numpy(), xb.to_numpy()))
 
     from .elementwise import capable as _ew_capable, binary as _ew_binary
-    from ._backend import _BATCH_DEPTH
-    in_batch = getattr(_BATCH_DEPTH, "n", 0) > 0
-    if (in_batch or xa.size >= _EW_MIN_ELEMENTS) and _ew_capable(xa, xb):
+    from ._backend import _BATCH_DEPTH, async_enabled, sync_pending
+    in_batch = getattr(_BATCH_DEPTH, "n", 0) > 0 or async_enabled()
+    if (in_batch or xa.size >= _EW_MIN_ELEMENTS) and op_code in _EW_OPCODE and _ew_capable(xa, xb):
         return _ew_binary(_EW_OPCODE[op_code], xa, xb)
+    if async_enabled():
+        # The fallback paths read device memory directly; settle the batch first.
+        sync_pending()
 
     dt = _common_float_dtype(xa, xb)
     out_shape = _broadcast_shapes(xa.shape, xb.shape)
@@ -586,10 +589,13 @@ def _ncnn_binary_gpu(ncnn_op: int, np_fn: Any, a: Any, b: Any) -> ndarray:
         return ndarray._from_numpy(np_fn(xa.to_numpy(), xb.to_numpy()))
 
     from .elementwise import capable as _ew_capable, binary as _ew_binary
-    from ._backend import _BATCH_DEPTH
-    in_batch = getattr(_BATCH_DEPTH, "n", 0) > 0
-    if (in_batch or xa.size >= _EW_MIN_ELEMENTS) and _ew_capable(xa, xb):
+    from ._backend import _BATCH_DEPTH, async_enabled, sync_pending
+    in_batch = getattr(_BATCH_DEPTH, "n", 0) > 0 or async_enabled()
+    if (in_batch or xa.size >= _EW_MIN_ELEMENTS) and op_code in _EW_OPCODE and _ew_capable(xa, xb):
         return _ew_binary(_EW_OPCODE[op_code], xa, xb)
+    if async_enabled():
+        # The fallback paths read device memory directly; settle the batch first.
+        sync_pending()
 
     dt = _common_float_dtype(xa, xb)
     out_shape = _broadcast_shapes(xa.shape, xb.shape)
@@ -927,10 +933,13 @@ def _compare_gpu(op_code: int, np_fn: Any, a: Any, b: Any) -> ndarray:
         return ndarray._from_numpy(np_fn(xa.to_numpy(), xb.to_numpy()))
 
     from .elementwise import capable as _ew_capable, binary as _ew_binary
-    from ._backend import _BATCH_DEPTH
-    in_batch = getattr(_BATCH_DEPTH, "n", 0) > 0
-    if (in_batch or xa.size >= _EW_MIN_ELEMENTS) and _ew_capable(xa, xb):
+    from ._backend import _BATCH_DEPTH, async_enabled, sync_pending
+    in_batch = getattr(_BATCH_DEPTH, "n", 0) > 0 or async_enabled()
+    if (in_batch or xa.size >= _EW_MIN_ELEMENTS) and op_code in _EW_OPCODE and _ew_capable(xa, xb):
         return _ew_binary(_EW_OPCODE[op_code], xa, xb)
+    if async_enabled():
+        # The fallback paths read device memory directly; settle the batch first.
+        sync_pending()
 
     dt = _common_float_dtype(xa, xb)
     out_shape = _broadcast_shapes(xa.shape, xb.shape)

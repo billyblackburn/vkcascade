@@ -1697,6 +1697,42 @@ def dispatch_spv_indirect_gpu(
     check_rc(rc, "vkn_dispatch_spv_indirect")
 
 
+_ASYNC = {"on": False, "open": False}
+
+
+def async_enabled() -> bool:
+    return _ASYNC["on"]
+
+
+def set_async(on: bool = True) -> None:
+    """Keep a SPIR-V batch open so elementwise work queues instead of waiting.
+
+    Every op currently ends with a fence wait (~67 us on this device). With async
+    on, dispatches are recorded into one command buffer and submitted when
+    something needs the data: a readback, or an op on a path that is not batched.
+    """
+    on = bool(on)
+    if on and not _ASYNC["open"]:
+        lib().vkn_spv_begin_batch()
+        _ASYNC["open"] = True
+    elif not on and _ASYNC["open"]:
+        sync_pending()
+        _ASYNC["open"] = False
+    _ASYNC["on"] = on
+
+
+def sync_pending() -> None:
+    """Submit and wait for anything recorded, then reopen if async is on."""
+    if not _ASYNC["open"]:
+        return
+    rc = lib().vkn_spv_end_batch()
+    check_rc(rc, "vkn_spv_end_batch")
+    if _ASYNC["on"]:
+        lib().vkn_spv_begin_batch()
+    else:
+        _ASYNC["open"] = False
+
+
 def flush() -> None:
     """Submit and synchronize any pending batched SPIR-V GPU dispatches."""
     rc = lib().vkn_spv_flush()

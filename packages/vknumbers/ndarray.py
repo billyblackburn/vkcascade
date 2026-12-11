@@ -165,6 +165,8 @@ class ndarray:
         return ndarray._from_numpy(self.to_numpy())
 
     def to_numpy(self) -> _np.ndarray:
+        from ._backend import sync_pending
+        sync_pending()
         """Download array from Vulkan device memory to a NumPy ndarray."""
         raw = self._buf.download(self._storage_shape, self._dtype, offset=self._offset)
         if self._transposed_last2 and self.ndim >= 2:

@@ -18,6 +18,7 @@
 #include <cstdlib>
 #include <cstring>
 #include <cstdio>
+#include <chrono>
 #include <filesystem>
 #include <fstream>
 #include <iomanip>
@@ -1859,6 +1860,34 @@ uint64_t vkn_buf_device_address(const VknBuffer* buf, size_t offset) {
     return static_cast<uint64_t>(base) + static_cast<uint64_t>(offset);
 }
 
+// Opt-in phase timing for the dispatch path (VKOPS_SPV_PROFILE=1). Aggregated
+// and printed every 200 dispatches so a loop of them reads like a breakdown.
+static const bool g_spv_profile = std::getenv("VKOPS_SPV_PROFILE") != nullptr;
+static uint64_t g_spv_setup_ns = 0, g_spv_record_ns = 0, g_spv_flush_ns = 0;
+static uint64_t g_spv_calls = 0;
+
+static inline uint64_t spv_now_ns() {
+    return static_cast<uint64_t>(std::chrono::duration_cast<std::chrono::nanoseconds>(
+        std::chrono::steady_clock::now().time_since_epoch()).count());
+}
+
+static void spv_profile_account(uint64_t setup_ns, uint64_t record_ns, uint64_t flush_ns) {
+    if (!g_spv_profile) return;
+    g_spv_setup_ns += setup_ns;
+    g_spv_record_ns += record_ns;
+    g_spv_flush_ns += flush_ns;
+    if (++g_spv_calls % 200 == 0) {
+        std::fprintf(stderr,
+            "[spv] %llu dispatches: setup %.1f us, record %.1f us, flush %.1f us, total %.1f us\n",
+            (unsigned long long)g_spv_calls,
+            (double)g_spv_setup_ns / 200.0 / 1000.0,
+            (double)g_spv_record_ns / 200.0 / 1000.0,
+            (double)g_spv_flush_ns / 200.0 / 1000.0,
+            (double)(g_spv_setup_ns + g_spv_record_ns + g_spv_flush_ns) / 200.0 / 1000.0);
+        g_spv_setup_ns = g_spv_record_ns = g_spv_flush_ns = 0;
+    }
+}
+
 static int dispatch_spv_impl(
     const uint32_t*           spv_words,
     size_t                    spv_bytes,
@@ -1935,6 +1964,8 @@ static int dispatch_spv_impl(
         }
     }
 
+    const uint64_t prof_t0 = g_spv_profile ? spv_now_ns() : 0;
+
     ggml_backend_t backend = vkn_internal_get_backend();
     std::lock_guard<std::mutex> lock(g_direct_mutex);
     if (!ensure_direct_locked(backend)) return -1;
@@ -1972,6 +2003,7 @@ static int dispatch_spv_impl(
         it = g_state.dyn_cache.emplace(key, dp).first;
     }
     const DynPipeline& pipe = it->second;
+    const uint64_t prof_t1 = g_spv_profile ? spv_now_ns() : 0;
 
     // Auto-flush: push descriptors and zero-descriptor pipelines remove the 256-set descriptor-pool ceiling
     if (num_bufs == 0 || pipe.use_push_desc) {
@@ -2110,9 +2142,18 @@ static int dispatch_spv_impl(
         vkCmdDispatch(cmd, gx, gy, gz);
     }
     g_state.batch_pending++;
+    const uint64_t prof_t2 = g_spv_profile ? spv_now_ns() : 0;
 
     if (!g_state.batch_mode) {
-        return flush_spv_locked();
+        int rc = flush_spv_locked();
+        if (g_spv_profile) {
+            const uint64_t t3 = spv_now_ns();
+            spv_profile_account(prof_t1 - prof_t0, prof_t2 - prof_t1, t3 - prof_t2);
+        }
+        return rc;
+    }
+    if (g_spv_profile) {
+        spv_profile_account(prof_t1 - prof_t0, prof_t2 - prof_t1, 0);
     }
     return 0;
 }
