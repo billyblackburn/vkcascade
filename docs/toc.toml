@@ -37,6 +37,11 @@ title = "Systems &middot; When the GPU Wins (and When It Doesn't)"
 sources = ["examples/00_systems/gpu_fit.ipynb"]
 
 [[part.chapter]]
+out = "00_backend_advisor.html"
+title = "Systems &middot; Where Does My Work Belong?"
+sources = ["examples/00_systems/backend_advisor.ipynb"]
+
+[[part.chapter]]
 out = "00_vkgfx.html"
 title = "Systems &middot; Charts That Never Leave the Device"
 sources = ["examples/00_systems/vkgfx_charts.ipynb"]
