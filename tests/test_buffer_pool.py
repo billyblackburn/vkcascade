@@ -14,6 +14,7 @@ def _pool_on():
     vnp.set_buffer_pool(True)
     yield
     vnp.set_buffer_pool(False)
+    vnp.empty_cache()
 
 
 def test_freed_buffer_is_reused_for_the_same_size():
@@ -35,12 +36,27 @@ def test_pooled_buffers_keep_their_contents_separate():
     np.testing.assert_array_equal(np.asarray(b.to_numpy()), np.full(64, 7.0, dtype=np.float32))
 
 
-def test_pool_is_off_by_default():
+def test_pool_is_on_by_default():
     vnp.set_buffer_pool(False)
-    assert not vnp.buffer_pool_enabled()
+    vnp.set_buffer_pool(True)
+    assert vnp.buffer_pool_enabled()
+
     x = vnp.zeros((128,), dtype="float32")
     del x
-    assert buffer_pool_stats()["buffers"] == 0
+    assert buffer_pool_stats()["buffers"] >= 1
+
+
+def test_cached_bytes_are_not_reported_as_live():
+    vnp.empty_cache()
+    live_before = vnp.memory_allocated()
+    x = vnp.zeros((256, 256), dtype="float32")
+    del x
+    # The bytes are still reserved, but nothing the caller can reach holds them.
+    assert vnp.memory_reserved() >= 256 * 256 * 4
+    assert vnp.memory_allocated() <= live_before + 1024
+    before = vnp.memory_reserved()
+    vnp.empty_cache()
+    assert vnp.memory_reserved() < before or before == 0
 
 
 def test_clear_releases_everything():

@@ -1129,6 +1129,12 @@ def run_device_reset_hooks() -> None:
             fn()
         except Exception:
             pass
+    # Hooks may have dropped arrays, which park rather than free; drain the pool
+    # after them or the device switch still sees live buffers.
+    try:
+        clear_buffer_pool()
+    except Exception:
+        pass
 
 
 _handle = _LibHandle()
@@ -1221,10 +1227,10 @@ _BUFFER_POOL: "dict[int, list[DeviceBuffer]]" = {}
 _BUFFER_POOL_BYTES = 0
 _BUFFER_POOL_MAX_BYTES = 256 << 20
 _BUFFER_POOL_LOCK = threading.Lock()
-# Off by default: parked buffers are still allocated, so memory_allocated()
-# would keep counting arrays the caller has already dropped. Callers who want
-# the reuse opt in and accept that accounting.
-_BUFFER_POOL_ENABLED = bool(os.environ.get("VKOPS_BUFFER_POOL"))
+# On by default. Parked buffers are still allocated, so memory_allocated()
+# reports live bytes (total minus parked) and memory_reserved() reports what the
+# process holds, the same split torch.cuda makes. VKOPS_BUFFER_POOL=0 turns it off.
+_BUFFER_POOL_ENABLED = os.environ.get("VKOPS_BUFFER_POOL", "1") != "0"
 
 
 def set_buffer_pool(on: bool = True) -> None:
@@ -1241,6 +1247,16 @@ def set_buffer_pool(on: bool = True) -> None:
 
 def buffer_pool_enabled() -> bool:
     return _BUFFER_POOL_ENABLED
+
+
+def parked_bytes() -> int:
+    """Device bytes sitting in the reuse pool, allocated but not in use."""
+    return int(_BUFFER_POOL_BYTES)
+
+
+# Parked buffers must be returned before the backend tears down, or ggml frees
+# its arena while they are still in it.
+register_device_reset_hook(lambda: clear_buffer_pool())
 
 
 def buffer_pool_stats() -> "dict[str, int]":

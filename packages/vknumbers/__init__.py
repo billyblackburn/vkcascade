@@ -37,6 +37,7 @@ from .device import (
     list_devices,
     max_memory_allocated,
     memory_allocated,
+    memory_reserved,
     memory_info,
     memory_summary,
     profile_memory,

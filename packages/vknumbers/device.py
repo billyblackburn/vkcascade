@@ -266,6 +266,10 @@ def set_device(idx: int) -> None:
     """Select the active Vulkan device index (reinitializing cleanly if already active)."""
     l = raw_lib()
     idx_i = int(idx)
+    # A parked buffer belongs to the device it was allocated on, so the pool has
+    # to go before switching or the switch is refused for "live buffers".
+    from ._backend import clear_buffer_pool
+    clear_buffer_pool()
     if idx_i < 0:
         raise ValueError(f"Device index must be non-negative, got {idx}")
     cnt = int(l.vkn_device_count())
@@ -303,18 +307,25 @@ def memory_info() -> dict[str, int | float | str]:
     total = int(l.vkn_device_total_memory())
     vma = VknVmaStatsC()
     l.vkn_vma_stats(ctypes.byref(vma))
+    from ._backend import parked_bytes
+
     snap = _mem_tracker.snapshot()
+    parked = parked_bytes()
     return {
         "free": free,
         "total": total,
-        "allocated": snap["allocated"],
+        "allocated": max(0, snap["allocated"] - parked),
+        "reserved": snap["allocated"],
+        "parked": parked,
         "peak": snap["peak"],
         "live_buffers": snap["live_buffers"],
         "total_allocs": snap["total_allocs"],
         "total_frees": snap["total_frees"],
         "upload_bytes": snap["upload_bytes"],
         "download_bytes": snap["download_bytes"],
-        "allocated_mb": round(snap["allocated"] / _MB, 3),
+        "allocated_mb": round(max(0, snap["allocated"] - parked) / _MB, 3),
+        "reserved_mb": round(snap["allocated"] / _MB, 3),
+        "parked_mb": round(parked / _MB, 3),
         "peak_mb": round(snap["peak"] / _MB, 3),
         "free_mb": round(free / _MB, 2),
         "total_mb": round(total / _MB, 2),
@@ -327,7 +338,18 @@ def memory_info() -> dict[str, int | float | str]:
 
 
 def memory_allocated() -> int:
-    """Return live Vulkan VRAM bytes currently held by vknumbers buffers."""
+    """Return live Vulkan VRAM bytes held by arrays the caller can still reach.
+
+    Buffers parked in the reuse pool are excluded, the way torch.cuda separates
+    ``memory_allocated`` from ``memory_reserved``.
+    """
+    from ._backend import parked_bytes
+
+    return max(0, int(_mem_tracker.snapshot()["allocated"]) - parked_bytes())
+
+
+def memory_reserved() -> int:
+    """Return every Vulkan VRAM byte the process holds, including the reuse pool."""
     return int(_mem_tracker.snapshot()["allocated"])
 
 
@@ -342,10 +364,13 @@ def reset_peak_memory_stats() -> None:
 
 
 def empty_cache() -> int:
-    """Force garbage collection of unreferenced Vulkan buffers and return bytes freed."""
-    before = memory_allocated()
+    """Release pooled buffers and collect unreferenced ones, returning bytes freed."""
+    from ._backend import clear_buffer_pool
+
+    before = memory_reserved()
+    clear_buffer_pool()
     gc.collect()
-    after = memory_allocated()
+    after = memory_reserved()
     return max(0, before - after)
 
 
@@ -362,6 +387,8 @@ def memory_summary() -> str:
         f"=== Vulkan VRAM Summary ({device_name()}) ===",
         f"  Allocator      : {alloc_str}",
         f"  Live Allocated : {m['allocated_mb']:8.3f} MB ({m['live_buffers']:,} buffers)",
+        f"  Cached (pool)  : {m['parked_mb']:8.3f} MB",
+        f"  Reserved       : {m['reserved_mb']:8.3f} MB",
         f"  Peak Allocated : {m['peak_mb']:8.3f} MB",
         f"  Device Free    : {m['free_mb']:8.2f} MB / {m['total_mb']:.2f} MB",
         f"  Alloc / Free   : {m['total_allocs']:,} / {m['total_frees']:,}",
