@@ -40,3 +40,21 @@ def test_dunder_lookups_are_not_intercepted():
 
     with pytest.raises(AttributeError):
         vkops.__nonexistent_dunder__
+
+
+def test_every_shipped_package_has_an_alias():
+    """Guard against adding a package and forgetting the vkops entry point."""
+    import re
+    from pathlib import Path
+
+    import vkops
+
+    pyproject = Path(__file__).resolve().parent.parent / "pyproject.toml"
+    text = pyproject.read_text()
+    block = text.split("wheel.packages = [", 1)[1].split("]", 1)[0]
+    modules = {re.search(r"packages/(\w+)", line).group(1)
+               for line in block.splitlines() if "packages/" in line}
+    modules.discard("vkops")  # the distribution package itself
+
+    aliased = set(vkops._ALIASES.values())
+    assert modules <= aliased, f"no vkops alias for: {sorted(modules - aliased)}"

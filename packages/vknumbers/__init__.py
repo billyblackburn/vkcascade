@@ -212,6 +212,23 @@ from .ops import (
     vstack,
     where,
 )
+from .compat import (
+    amax,
+    amin,
+    around,
+    atleast_1d,
+    atleast_2d,
+    atleast_3d,
+    average,
+    deg2rad,
+    degrees,
+    fabs,
+    fix,
+    logspace,
+    ptp,
+    rad2deg,
+    radians,
+)
 from .kernel import (
     VulkanKernel,
     assume,

@@ -51,6 +51,7 @@ _ALIASES = {
     "shader": "vkshader",
     "spatial": "vkspatial",
     "time": "vktime",
+    "vectors": "vkvectors",
 }
 
 __all__ = ["__version__", *sorted(_ALIASES)]
