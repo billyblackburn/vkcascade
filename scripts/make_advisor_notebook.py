@@ -48,35 +48,56 @@ print(info["name"], "|", info["architecture"], "| unified memory:", info["uma"])
 """)
 
 md("""
-## The cost of one dispatch
+## Pick a size that looks like your data
 
-A small elementwise op takes far longer than the arithmetic needs. Split the
-call into the two halves that matter — recording it, and waiting for it —
-and the picture is immediate.
+Everything below measures **your** arrays. Change `n` to the shape you actually
+work with — a notebook column, an image, a batch — and the numbers follow.
+""")
+
+code("""
+n = 65_536          # <- change this to your array size
+dtype = np.float32  # float32 is what the fast paths take
+
+print(f"measuring {n:,} elements ({n * 4 / 1024:.0f} KB per array)")
+""")
+
+md("""
+## What one dispatch costs, and how much of it is waiting
+
+Run the same loop twice: once letting each op wait for its own completion, once
+queueing. The difference between the two numbers is time spent waiting, not
+computing.
 """)
 
 code("""
 import time
 
-n = 65_536
 x = vnp.array(np.random.rand(n).astype(np.float32))
 y = vnp.array(np.random.rand(n).astype(np.float32))
 
-vnp.set_async(False)
-vnp.add(x, y); vnp.flush()
+def per_op(async_mode, count=200):
+    vnp.set_async(async_mode)
+    for _ in range(20):
+        vnp.add(x, y)
+    vnp.flush()
+    t0 = time.perf_counter()
+    for _ in range(count):
+        vnp.add(x, y)
+    vnp.flush()
+    elapsed = (time.perf_counter() - t0) / count * 1e6
+    vnp.set_async(False)
+    return elapsed
 
-enqueue, wait = [], []
-for _ in range(100):
-    t0 = time.perf_counter(); vnp.add(x, y); t1 = time.perf_counter()
-    vnp.flush(); t2 = time.perf_counter()
-    enqueue.append(t1 - t0); wait.append(t2 - t1)
-
-print(f"enqueue {np.median(enqueue)*1e6:6.1f} us   wait {np.median(wait)*1e6:6.1f} us")
+waiting = per_op(False)
+queued = per_op(True)
+print(f"per op: {waiting:7.1f} us waiting   {queued:7.1f} us queued")
+print(f"        {waiting - queued:7.1f} us of that was the wait")
 """)
 
 md("""
-The wait is pure latency: the kernel finished long ago and the CPU is only now
-being told. That is why *batching* helps and *a faster kernel* does not.
+The wait is pure latency: for these sizes the kernel finishes in a few
+microseconds and the CPU spends the rest of the call being told about it. That
+is why *queuing* helps and a faster kernel would not.
 
 ## Measure your own loop
 
@@ -114,11 +135,11 @@ def median_us(fn, repeats=20):
         t0 = time.perf_counter(); fn(); samples.append(time.perf_counter() - t0)
     return float(np.median(samples)) * 1e6
 
-for size in (4_096, 262_144, 4_194_304):
+for label, size in (("your array", n), ("64 elements", 64)):
     g = vnp.array(np.random.rand(size).astype(np.float32))
     down = median_us(lambda: g.to_numpy(), repeats=5)
     round_trip = median_us(lambda: vnp.array(g.to_numpy()), repeats=5)
-    print(f"n={size:>9,}  readback {down:7.1f} us  round trip {round_trip:8.1f} us")
+    print(f"{label:<12} n={size:>9,}  readback {down:7.1f} us  round trip {round_trip:8.1f} us")
 """)
 
 md("""
@@ -126,7 +147,9 @@ Two things to notice:
 
 1. **The small sizes are dominated by the fixed cost** (~85 us), not bandwidth.
    The same fence wait as before.
-2. **Large transfers run at single-digit GB/s.** On this APU, device-local
+2. **The 64-element case is the same fixed cost** — it does not get cheaper
+   because the data is small, which is exactly why per-call switching loses.
+3. **Large transfers run at single-digit GB/s.** On this APU, device-local
    memory is mapped *write-combined*: the CPU can write into it cheaply and
    read out of it terribly. A `memcpy` from the mapping was measured at
    0.1 GB/s against 7 GB/s for a staged copy — an "obvious" optimization that
