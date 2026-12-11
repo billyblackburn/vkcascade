@@ -64,13 +64,16 @@ def resolve_lut(cmap) -> np.ndarray:
 
 
 @vnp.kernel(local_size=(64, 1, 1))
-def fill_rect(fb: "uint32_buf", stride: int, x: int, y: int, w: int, h: int,
-              color: uint32):
+def fill_rect(fb: "uint32_buf", stride: int, height: int, x: int, y: int,
+              w: int, h: int, color: uint32):
     g = global_id_x()
     if g < w * h:
         px = x + g % w
         py = y + g // w
-        fb[py * stride + px] = color
+        # A rect may hang off any edge; without this guard a negative x wraps
+        # into the previous row and a tall rect writes past the framebuffer.
+        if px >= 0 and py >= 0 and px < stride and py < height:
+            fb[py * stride + px] = color
 
 
 @vnp.kernel(local_size=(64, 1, 1))
@@ -94,7 +97,9 @@ def line_strip(fb: "uint32_buf", stride: int, height: int,
             steps = int(ay)
         if steps < 1:
             steps = 1
-        hoff = thick / 2
+        # Centre the stroke: a 1px line must land on its own pixel, not half a
+        # pixel up and to the left (which truncation turned into row-1).
+        hoff = (thick - 1) / 2
         k = 0
         while k <= steps:
             t = k / steps
@@ -135,7 +140,9 @@ def line_data(fb: "uint32_buf", stride: int, height: int,
             steps = int(ay)
         if steps < 1:
             steps = 1
-        hoff = thick / 2
+        # Centre the stroke: a 1px line must land on its own pixel, not half a
+        # pixel up and to the left (which truncation turned into row-1).
+        hoff = (thick - 1) / 2
         k = 0
         while k <= steps:
             t = k / steps
@@ -275,17 +282,23 @@ class Canvas:
     # -- lifecycle --------------------------------------------------
     def clear(self, color: Color = 0x000000):
         fill_rect[(self.w * self.h + 63) // 64](
-            self.fb, self.w, 0, 0, self.w, self.h, parse_color(color))
+            self.fb, self.w, self.h, 0, 0, self.w, self.h, parse_color(color))
 
     def flush(self):
         vnp.flush()
 
     # -- primitives -------------------------------------------------
     def rect(self, x: int, y: int, w: int, h: int, color: Color):
+        """Fill a rectangle, clipped to the canvas."""
         if w <= 0 or h <= 0:
             return
-        fill_rect[(w * h + 63) // 64](
-            self.fb, self.w, int(x), int(y), int(w), int(h), parse_color(color))
+        x0, y0 = max(0, int(x)), max(0, int(y))
+        x1, y1 = min(self.w, int(x) + int(w)), min(self.h, int(y) + int(h))
+        if x1 <= x0 or y1 <= y0:
+            return
+        cw, ch = x1 - x0, y1 - y0
+        fill_rect[(cw * ch + 63) // 64](
+            self.fb, self.w, self.h, x0, y0, cw, ch, parse_color(color))
 
     def frame(self, x0: int, y0: int, x1: int, y1: int, color: Color, width: int = 1):
         """PIL-style inclusive bounding box outline."""

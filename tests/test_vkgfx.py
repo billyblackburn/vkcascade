@@ -132,3 +132,42 @@ def test_vkplot_gpu_backend_matches_shape_and_ink():
 if __name__ == "__main__":
     import sys
     sys.exit(pytest.main([__file__, "-v"]))
+
+
+def test_rect_is_clipped_and_never_wraps():
+    """A rect hanging off the left edge used to paint the end of the previous row."""
+    c = vkgfx.Canvas(16, 16, bg=0)
+    c.rect(-4, 0, 8, 4, 0xFF0000)
+    px = _rgb(c)
+    assert (px[0, :4, 0] > 0).all()
+    assert (px[0, 12:, 0] == 0).all(), "negative x wrapped into the row end"
+    assert (px[15, :, 0] == 0).all()
+
+    # A rect taller than the canvas must not run past the framebuffer.
+    c = vkgfx.Canvas(16, 16, bg=0)
+    c.rect(0, 14, 16, 8, 0x00FF00)
+    px = _rgb(c)
+    assert (px[14:, :, 1] > 0).all()
+    assert (px[:14, :, 1] == 0).all()
+
+
+def test_rect_entirely_outside_is_a_noop():
+    c = vkgfx.Canvas(8, 8, bg=0)
+    c.rect(20, 20, 4, 4, 0xFFFFFF)
+    c.rect(-10, -10, 4, 4, 0xFFFFFF)
+    assert _rgb(c).sum() == 0
+
+
+def test_one_pixel_line_lands_on_its_own_row():
+    """`thick / 2` biased a 1px stroke half a pixel up and left."""
+    c = vkgfx.Canvas(16, 16, bg=0)
+    c.line([(0.0, 8.0), (15.0, 8.0)], 0x00FF00)
+    px = _rgb(c)
+    assert (px[8, :, 1] > 0).any(), "line missing from its row"
+    assert (px[7, :, 1] == 0).all(), "line drew one row too high"
+
+    wide = vkgfx.Canvas(16, 16, bg=0)
+    wide.line([(0.0, 8.0), (15.0, 8.0)], 0x00FF00, width=3)
+    wpx = _rgb(wide)
+    rows = [r for r in range(16) if (wpx[r, :, 1] > 0).any()]
+    assert rows == [7, 8, 9], f"3px stroke should be centred on row 8, got {rows}"

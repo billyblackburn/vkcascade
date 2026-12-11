@@ -170,3 +170,16 @@ def test_load_splice_junctions_dataset():
     assert all(len(s) == 60 for s in seqs[:50])
     assert set(labels.tolist()) == {0, 1, 2}
     assert len(names) == 3
+
+
+def test_extract_kmers_codes_and_canonical_form():
+    seq = "ACGTACGT"
+    codes = vkbio.extract_kmers([seq], k=3).to_numpy()
+    decoded = [vkbio.decode_kmer(int(c), 3) for c in codes]
+    assert decoded == ["ACG", "CGT", "GTA", "TAC", "ACG", "CGT"]
+
+    # Canonical k-mers pick the smaller of a k-mer and its reverse complement,
+    # so CGT and TAC collapse onto ACG and GTA respectively.
+    canonical = vkbio.extract_kmers([seq], k=3, canonical=True).to_numpy()
+    assert [vkbio.decode_kmer(int(c), 3) for c in canonical] == \
+        ["ACG", "ACG", "GTA", "GTA", "ACG", "ACG"]
