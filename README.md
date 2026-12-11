@@ -39,6 +39,15 @@ The report is a measurement of your hardware, not a promise: it shows what
 queuing saves, and that moving an array between host and device costs more than
 either path until the array is very large.
 
+In a notebook, point it at your own loop instead of a synthetic one:
+
+```python
+vnp.advise_call(lambda: [vnp.add(x, y) for _ in range(100)], label="add x100")
+#   wait after each op :    13.970 ms
+#   queued (set_async) :     5.033 ms    2.8x faster
+#   -> wrap loops like this in vnp.set_async(True)
+```
+
 Underneath: Khronos Vulkan, SPIR-V, GLSL & Slang, running on the hardware you
 already own — from a Steam Deck or laptop iGPU to desktop AMD, Intel, NVIDIA,
 and Apple Silicon (via MoltenVK).

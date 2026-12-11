@@ -19,10 +19,10 @@ from typing import Callable, List, Optional, Tuple
 import numpy as np
 
 from . import creation, ops
-from ._backend import flush as _flush, set_async
+from ._backend import async_enabled, flush as _flush, set_async
 from .device import device_info, device_name
 
-__all__ = ["advise"]
+__all__ = ["advise", "advise_call"]
 
 DEFAULT_SIZES = (4_096, 65_536, 262_144, 1_048_576, 4_194_304)
 OPS = {
@@ -118,6 +118,72 @@ def advise(sizes: Optional[List[int]] = None, op: str = "add") -> str:
         " the round-trip column is what leaving it would cost",
     ]
     return "\n".join(lines)
+
+
+def advise_call(
+    fn: Callable[[], object],
+    *,
+    cpu: Optional[Callable[[], object]] = None,
+    repeats: int = 7,
+    label: str = "workload",
+) -> str:
+    """Time a workload the way a notebook actually runs it, and print the result.
+
+    Measures `fn` twice: with the default per-call waiting, and queued with
+    ``set_async(True)``. Pass `cpu=` a callable doing the same work on the host
+    to include a CPU column. Prints a short report and returns it as text.
+    """
+    was_async = async_enabled()
+
+    set_async(False)
+    fn()  # warm pipelines and the allocator
+    _flush()
+    sync_times = []
+    for _ in range(max(3, repeats)):
+        t0 = time.perf_counter()
+        fn()
+        _flush()
+        sync_times.append(time.perf_counter() - t0)
+
+    set_async(True)
+    fn()
+    _flush()
+    t0 = time.perf_counter()
+    for _ in range(max(3, repeats)):
+        fn()
+    _flush()
+    async_per_run = (time.perf_counter() - t0) / max(3, repeats)
+    set_async(was_async)
+
+    sync_ms = float(np.median(sync_times)) * 1e3
+    async_ms = async_per_run * 1e3
+    lines = [f"{label}: {len(sync_times)} runs"]
+    lines.append(f"  wait after each op : {sync_ms:9.3f} ms")
+    lines.append(f"  queued (set_async) : {async_ms:9.3f} ms"
+                 f"   {sync_ms / max(async_ms, 1e-9):4.1f}x faster")
+
+    if cpu is not None:
+        cpu()  # warm
+        cpu_times = []
+        for _ in range(max(3, repeats)):
+            t0 = time.perf_counter()
+            cpu()
+            cpu_times.append(time.perf_counter() - t0)
+        cpu_ms = float(np.median(cpu_times)) * 1e3
+        lines.append(f"  host (same work)   : {cpu_ms:9.3f} ms"
+                     + ("   cheaper: keep it on the host"
+                        if cpu_ms < async_ms else "   device is ahead"))
+
+    if sync_ms > async_ms * 1.2:
+        lines.append("  -> wrap loops like this in vnp.set_async(True)")
+    elif cpu is not None and cpu_ms < async_ms:
+        lines.append("  -> this workload is fine on the host; do not move data for it")
+    else:
+        lines.append("  -> no clear win; leave it as it is")
+
+    text = "\n".join(lines)
+    print(text)
+    return text
 
 
 def main(argv: Optional[List[str]] = None) -> int:
