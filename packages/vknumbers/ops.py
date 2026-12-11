@@ -2612,9 +2612,9 @@ def sort(a: Any, axis: int = -1, descending: bool = False) -> ndarray:
         from . import cub as _cub
 
         ax = axis + 2 if axis < 0 else axis
-        if ax == 1 and 0 < int(xa.shape[1]) <= _cub._SEG_SORT_MAX:
+        if ax == 1 and 0 < int(xa.shape[1]) <= _cub.seg_sort_cap():
             return _cub.sort_rows(xa, descending=descending)
-        if ax == 0 and 0 < int(xa.shape[0]) <= _cub._SEG_SORT_MAX:
+        if ax == 0 and 0 < int(xa.shape[0]) <= _cub.seg_sort_cap():
             sorted_cols = _cub.sort_rows(xa.transpose([1, 0]).contiguous(),
                                          descending=descending)
             return sorted_cols.transpose([1, 0])

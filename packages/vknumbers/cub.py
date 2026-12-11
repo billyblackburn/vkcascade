@@ -876,16 +876,41 @@ def histogram_even(a, bins: int, lower: float, upper: float) -> ndarray:
 # Segmented sort: one workgroup per row, bitonic in shared memory
 # ----------------------------------------------------------------------
 
-_SEG_SORT_MAX = 8192          # row length that still fits in 32 KB of shared memory
+# Bitonic sort in shared memory is one workgroup per row, so a row has to fit in
+# shared memory. Devices report how much they have; 16384 floats (64 KB) is as far
+# as this algorithm goes before the pass count stops paying for itself.
+_SEG_SORT_CAP_MAX = 16384
+_seg_sort_cap_cache = None
 
-_GLSL_SORT_ROWS = r"""
+
+def seg_sort_cap() -> int:
+    """Largest row this device can sort in shared memory (power of two, floats)."""
+    global _seg_sort_cap_cache
+    if _seg_sort_cap_cache is None:
+        try:
+            from .device import device_info
+            shared = int(device_info().get("shared_memory_bytes") or 0)
+        except Exception:
+            shared = 0
+        floats = shared // 4 if shared else 8192
+        cap = 1
+        while cap * 2 <= min(floats, _SEG_SORT_CAP_MAX):
+            cap *= 2
+        _seg_sort_cap_cache = max(1024, cap)
+    return _seg_sort_cap_cache
+
+def _seg_sort_src(cap: int) -> str:
+    return _GLSL_SORT_ROWS_TEMPLATE.replace("@CAP@", str(cap))
+
+
+_GLSL_SORT_ROWS_TEMPLATE = r"""
 #version 450
 layout(local_size_x = 256) in;
 layout(set = 0, binding = 0) readonly buffer IN { float keys[]; };
 layout(set = 0, binding = 1) writeonly buffer OUT { float outp[]; };
 layout(push_constant) uniform PC { uint cols; uint n; uint desc; } pc;
 
-shared float sh[8192];
+shared float sh[@CAP@];
 
 void main() {
     uint row = gl_WorkGroupID.x;
@@ -938,18 +963,17 @@ def sort_rows(a, descending: bool = False) -> ndarray:
     rows, cols = int(x.shape[0]), int(x.shape[1])
     if cols == 0 or rows == 0:
         return x.copy()
-    if cols > _SEG_SORT_MAX:
-        raise ValueError(
-            f"sort_rows supports rows of up to {_SEG_SORT_MAX} elements, got {cols}"
-        )
+    cap = seg_sort_cap()
+    if cols > cap:
+        raise ValueError(f"sort_rows supports rows of up to {cap} elements, got {cols}")
     x = x.contiguous()
     n = 1
     while n < cols:
         n <<= 1
     out = ndarray._empty_uninit((rows, cols), _np.float32)
     _launch(
-        "sort_rows",
-        _GLSL_SORT_ROWS,
+        f"sort_rows_{cap}",
+        _seg_sort_src(cap),
         [x, out],
         struct.pack("<III", cols, n, 1 if descending else 0),
         rows,

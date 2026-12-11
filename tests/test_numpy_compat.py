@@ -243,6 +243,13 @@ def test_sort_2d_handles_non_power_of_two_and_wide_rows():
     m = rng.standard_normal((7, 13)).astype(np.float32)
     np.testing.assert_array_equal(gpu(vnp.sort(vnp.array(m))), np.sort(m))
 
-    # Beyond the shared-memory limit the call must stay correct (host path).
+    # Up to the device's shared memory this is one workgroup per row...
     wide = rng.standard_normal((2, 9000)).astype(np.float32)
     np.testing.assert_array_equal(gpu(vnp.sort(vnp.array(wide))), np.sort(wide))
+
+    # ...and beyond it sort() falls back rather than failing.
+    from vknumbers import cub
+    huge = rng.standard_normal((1, cub.seg_sort_cap() * 2)).astype(np.float32)
+    np.testing.assert_array_equal(gpu(vnp.sort(vnp.array(huge))), np.sort(huge))
+    with pytest.raises(ValueError):
+        cub.sort_rows(vnp.array(huge))
