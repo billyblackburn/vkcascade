@@ -93,3 +93,76 @@ def test_atleast_multiple_arguments():
     assert isinstance(a, list) and len(a) == 2
     assert tuple(a[0].shape) == (1, 3)
     assert tuple(a[1].shape) == (1, 2)
+
+
+@pytest.mark.parametrize("offset", [0, 1, -1, 2])
+def test_diagonal_and_trace(offset):
+    data = np.arange(12, dtype=np.float32).reshape(3, 4)
+    a = vnp.array(data)
+    assert np.allclose(gpu(vnp.diagonal(a, offset)), np.diagonal(data, offset))
+    assert np.isclose(float(gpu(vnp.trace(a, offset))), np.trace(data, offset))
+
+
+def test_broadcast_arrays():
+    x = np.arange(3, dtype=np.float32).reshape(3, 1)
+    y = np.arange(2, dtype=np.float32).reshape(1, 2)
+    got = vnp.broadcast_arrays(vnp.array(x), vnp.array(y))
+    want = np.broadcast_arrays(x, y)
+    assert len(got) == len(want) == 2
+    for g, w in zip(got, want):
+        assert tuple(g.shape) == w.shape
+        assert np.allclose(gpu(g), w)
+
+
+@pytest.mark.parametrize("indexing", ["xy", "ij"])
+def test_meshgrid(indexing):
+    xs = np.array([0.0, 1.0, 2.0], dtype=np.float32)
+    ys = np.array([10.0, 20.0], dtype=np.float32)
+    got = vnp.meshgrid(vnp.array(xs), vnp.array(ys), indexing=indexing)
+    want = np.meshgrid(xs, ys, indexing=indexing)
+    assert len(got) == 2
+    for g, w in zip(got, want):
+        assert tuple(g.shape) == w.shape
+        assert np.allclose(gpu(g), w)
+
+
+def test_cross_vector_and_stack():
+    a = np.array([1.0, 0.0, 0.0], dtype=np.float32)
+    b = np.array([0.0, 1.0, 0.0], dtype=np.float32)
+    assert np.allclose(gpu(vnp.cross(vnp.array(a), vnp.array(b))), np.cross(a, b))
+
+    A = np.array([[1.0, 2.0, 3.0], [4.0, 5.0, 6.0]], dtype=np.float32)
+    B = np.array([[6.0, 5.0, 4.0], [3.0, 2.0, 1.0]], dtype=np.float32)
+    got = gpu(vnp.cross(vnp.array(A), vnp.array(B)))
+    assert got.shape == (2, 3)
+    assert np.allclose(got, np.cross(A, B))
+
+
+@pytest.mark.parametrize("shape_a,shape_b", [((2, 2), (2, 2)), ((2, 3), (4, 5)),
+                                             ((3,), (4,)), ((2,), (3, 2))])
+def test_kron(shape_a, shape_b):
+    a = np.arange(np.prod(shape_a), dtype=np.float32).reshape(shape_a) + 1
+    b = np.arange(np.prod(shape_b), dtype=np.float32).reshape(shape_b) + 1
+    got = gpu(vnp.kron(vnp.array(a), vnp.array(b)))
+    want = np.kron(a, b)
+    assert got.shape == want.shape
+    assert np.allclose(got, want)
+
+
+def test_block_flat_and_grid():
+    A = np.array([[1.0, 2.0], [3.0, 4.0]], dtype=np.float32)
+    B = np.array([[0.0, 5.0], [6.0, 7.0]], dtype=np.float32)
+
+    flat = gpu(vnp.block([vnp.array(A), vnp.array(B)]))
+    assert np.allclose(flat, np.block([A, B]))
+
+    grid = gpu(vnp.block([[vnp.array(A), vnp.array(B)],
+                          [vnp.array(B), vnp.array(A)]]))
+    assert np.allclose(grid, np.block([[A, B], [B, A]]))
+
+
+def test_block_promotes_1d_leaves():
+    x = np.arange(2, dtype=np.float32)
+    y = np.arange(3, dtype=np.float32)
+    got = gpu(vnp.block([[vnp.array(x), vnp.array(y)]]))
+    assert np.allclose(got, np.block([[x, y]]))
