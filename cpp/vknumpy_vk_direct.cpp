@@ -91,6 +91,10 @@ struct DirectPipeline {
     VkPipeline            pipeline      = VK_NULL_HANDLE;
     VkDescriptorSet       desc_set      = VK_NULL_HANDLE;
     bool                  use_push_desc = false;
+    // Accumulator kernels (bincount, histogram) need the output cleared first.
+    // A kernel that writes every element does not, and skipping the fill saves a
+    // full write pass over the output.
+    bool                  zero_output   = true;
 };
 
 struct DynPipeline {
@@ -1079,13 +1083,18 @@ int dispatch_direct(
     bi.flags = VK_COMMAND_BUFFER_USAGE_ONE_TIME_SUBMIT_BIT;
     if (vkBeginCommandBuffer(cmd, &bi) != VK_SUCCESS) return -1;
 
-    // Zero output buffer directly on GPU (zero host memset / upload)
-    vkCmdFillBuffer(cmd, out_buf, out_off, out_bytes, 0);
+    // Zero output buffer directly on GPU (zero host memset / upload), unless the
+    // kernel is going to write every element anyway.
+    if (pipe.zero_output) {
+        vkCmdFillBuffer(cmd, out_buf, out_off, out_bytes, 0);
+    }
 
 #if defined(VK_VERSION_1_3) || defined(VK_KHR_synchronization2)
     record_memory_barrier(
         cmd,
-        VK_PIPELINE_STAGE_2_CLEAR_BIT | VK_PIPELINE_STAGE_2_TRANSFER_BIT,
+        pipe.zero_output
+            ? (VK_PIPELINE_STAGE_2_CLEAR_BIT | VK_PIPELINE_STAGE_2_TRANSFER_BIT)
+            : VK_PIPELINE_STAGE_2_TRANSFER_BIT,
         VK_ACCESS_2_TRANSFER_WRITE_BIT,
         VK_PIPELINE_STAGE_2_COMPUTE_SHADER_BIT,
         VK_ACCESS_2_SHADER_READ_BIT | VK_ACCESS_2_SHADER_WRITE_BIT,
