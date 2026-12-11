@@ -1214,8 +1214,75 @@ class _MemTracker:
 _mem_tracker = _MemTracker()
 
 
+# Device allocation costs ~25 us, which is a third of a batched 4k-element op.
+# Freed buffers are parked here and handed back on the next request of the same
+# size. The tracker is deliberately not updated: the bytes really are allocated.
+_BUFFER_POOL: "dict[int, list[DeviceBuffer]]" = {}
+_BUFFER_POOL_BYTES = 0
+_BUFFER_POOL_MAX_BYTES = 256 << 20
+_BUFFER_POOL_LOCK = threading.Lock()
+# Off by default: parked buffers are still allocated, so memory_allocated()
+# would keep counting arrays the caller has already dropped. Callers who want
+# the reuse opt in and accept that accounting.
+_BUFFER_POOL_ENABLED = bool(os.environ.get("VKOPS_BUFFER_POOL"))
+
+
+def set_buffer_pool(on: bool = True) -> None:
+    """Enable or disable reuse of freed device buffers.
+
+    Reuse removes the ~25 us allocation from small batched operations, at the
+    cost of ``memory_allocated()`` including buffers nobody is using.
+    """
+    global _BUFFER_POOL_ENABLED
+    _BUFFER_POOL_ENABLED = bool(on)
+    if not on:
+        clear_buffer_pool()
+
+
+def buffer_pool_enabled() -> bool:
+    return _BUFFER_POOL_ENABLED
+
+
+def buffer_pool_stats() -> "dict[str, int]":
+    with _BUFFER_POOL_LOCK:
+        return {
+            "buffers": sum(len(v) for v in _BUFFER_POOL.values()),
+            "bytes": _BUFFER_POOL_BYTES,
+            "max_bytes": _BUFFER_POOL_MAX_BYTES,
+        }
+
+
+def clear_buffer_pool() -> None:
+    global _BUFFER_POOL_BYTES
+    with _BUFFER_POOL_LOCK:
+        parked = [buf for bucket in _BUFFER_POOL.values() for buf in bucket]
+        _BUFFER_POOL.clear()
+        _BUFFER_POOL_BYTES = 0
+    for buf in parked:
+        buf._release()
+
+
+def _park(buf: "DeviceBuffer") -> bool:
+    global _BUFFER_POOL_BYTES
+    if not _BUFFER_POOL_ENABLED:
+        return False
+    if not _handle._initialized or not getattr(buf, "ptr", None):
+        return False
+    nbytes = int(getattr(buf, "nbytes", 0) or 0)
+    with _BUFFER_POOL_LOCK:
+        if _BUFFER_POOL_BYTES + nbytes > _BUFFER_POOL_MAX_BYTES:
+            return False
+        _BUFFER_POOL.setdefault(nbytes, []).append(buf)
+        _BUFFER_POOL_BYTES += nbytes
+        return True
+
+
 class DeviceBuffer:
-    """Owns a ggml-vulkan device allocation and frees it on GC."""
+    """Owns a ggml-vulkan device allocation and frees it on GC.
+
+    Freed buffers are parked in a bounded pool and reused for the next allocation
+    of the same size.
+    """
 
     __slots__ = ("ptr", "nbytes", "_lib")
 
@@ -1227,6 +1294,21 @@ class DeviceBuffer:
             err = self._lib.vkn_last_error().decode("utf-8", errors="replace")
             raise MemoryError(f"Failed to allocate {nbytes} bytes on Vulkan device: {err}")
         _mem_tracker.on_alloc(self.nbytes)
+
+    @classmethod
+    def acquire(cls, nbytes: int) -> "DeviceBuffer":
+        """Allocate, or reuse a parked buffer of exactly this size."""
+        global _BUFFER_POOL_BYTES
+        want = int(nbytes)
+        with _BUFFER_POOL_LOCK:
+            bucket = _BUFFER_POOL.get(want)
+            if bucket:
+                buf = bucket.pop()
+                if not bucket:
+                    del _BUFFER_POOL[want]
+                _BUFFER_POOL_BYTES -= want
+                return buf
+        return cls(want)
 
     def upload(self, arr: _np.ndarray, offset: int = 0) -> None:
         c_arr = _np.ascontiguousarray(arr)
@@ -1302,6 +1384,14 @@ class DeviceBuffer:
         return out, t_val
 
     def __del__(self) -> None:
+        try:
+            if _park(self):
+                return
+        except Exception:
+            pass
+        self._release()
+
+    def _release(self) -> None:
         ptr = getattr(self, "ptr", None)
         if ptr and _handle._initialized:
             self.ptr = None

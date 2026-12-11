@@ -384,6 +384,8 @@ from .fuse import (
     realize,
 )
 from ._backend import (
+    buffer_pool_enabled,
+    set_buffer_pool,
     HostImage2D,
     batch,
     flush,

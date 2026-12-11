@@ -67,7 +67,7 @@ class ndarray:
     @classmethod
     def _from_numpy(cls, arr: _np.ndarray) -> "ndarray":
         c_arr = _np.ascontiguousarray(arr)
-        buf = DeviceBuffer(c_arr.nbytes)
+        buf = DeviceBuffer.acquire(c_arr.nbytes)
         buf.upload(c_arr)
         return cls(buf, c_arr.shape, c_arr.dtype)
 
@@ -76,7 +76,7 @@ class ndarray:
         dt = _np.dtype(dtype)
         shp = tuple(int(d) for d in shape)
         nbytes = _prod(shp) * dt.itemsize
-        buf = DeviceBuffer(nbytes)
+        buf = DeviceBuffer.acquire(nbytes)
         return cls(buf, shp, dt)
 
     # ------------------------------------------------------------------

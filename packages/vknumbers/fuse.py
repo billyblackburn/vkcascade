@@ -669,7 +669,7 @@ def _realize_elementwise_group(targets: List[ndarray]) -> None:
             if t._lazy is None:
                 continue
             arr_np = _eval_cpu(t._lazy, memo)
-            buf = DeviceBuffer(arr_np.nbytes)
+            buf = DeviceBuffer.acquire(arr_np.nbytes)
             buf.upload(arr_np)
             t._lazy.realized_buf = buf
             t._buf_storage = buf
@@ -692,7 +692,7 @@ def _realize_elementwise_group(targets: List[ndarray]) -> None:
             if t._lazy is None:
                 continue
             arr_np = _eval_cpu(t._lazy, memo)
-            buf = DeviceBuffer(arr_np.nbytes)
+            buf = DeviceBuffer.acquire(arr_np.nbytes)
             buf.upload(arr_np)
             t._lazy.realized_buf = buf
             t._buf_storage = buf
@@ -760,7 +760,7 @@ def _realize_reduction(target: ndarray) -> None:
     if not is_vulkan_available() or src.size == 0:
         memo: Dict[int, _np.ndarray] = {}
         arr_np = _eval_cpu(node, memo)
-        buf = DeviceBuffer(arr_np.nbytes)
+        buf = DeviceBuffer.acquire(arr_np.nbytes)
         buf.upload(arr_np)
         node.realized_buf = buf
         target._buf_storage = buf
@@ -788,7 +788,7 @@ def _realize_reduction(target: ndarray) -> None:
         except NotImplementedError:
             memo = {}
             arr_np = _eval_cpu(node, memo)
-            buf = DeviceBuffer(arr_np.nbytes)
+            buf = DeviceBuffer.acquire(arr_np.nbytes)
             buf.upload(arr_np)
             node.realized_buf = buf
             target._buf_storage = buf
@@ -858,7 +858,7 @@ def _realize_reduction(target: ndarray) -> None:
     except NotImplementedError:
         memo = {}
         arr_np = _eval_cpu(node, memo)
-        buf = DeviceBuffer(arr_np.nbytes)
+        buf = DeviceBuffer.acquire(arr_np.nbytes)
         buf.upload(arr_np)
         node.realized_buf = buf
         target._buf_storage = buf
