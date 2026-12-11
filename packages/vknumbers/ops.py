@@ -2000,6 +2000,13 @@ def histogram2d(
                 ymax = ymin + 1.0
     else:
         (xmin, xmax), (ymin, ymax) = (float(range[0][0]), float(range[0][1])), (float(range[1][0]), float(range[1][1]))
+        # A degenerate range (every point on one row or column, or a single
+        # point) has no width for the bins to divide by, and the kernel rejects
+        # it. Give it a unit of extent so the point still lands in a cell.
+        if xmax <= xmin:
+            xmax = xmin + 1.0
+        if ymax <= ymin:
+            ymax = ymin + 1.0
 
     use_direct = bool(lib().vkn_vk_direct_available())
     use_ncnn = (not use_direct) and bool(lib().vkn_ncnn_available())

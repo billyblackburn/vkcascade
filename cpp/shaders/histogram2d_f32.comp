@@ -27,7 +27,10 @@ void main() {
         float yv = ys[p.y_base + i];
         float u = (xv - p.xmin) * p.inv_dx;
         float v = (p.flip_y != 0u) ? ((p.ymax - yv) * p.inv_dy) : ((yv - p.ymin) * p.inv_dy);
-        if (u >= 0.0 && u < 1.0 && v >= 0.0 && v < 1.0) {
+        // Both edges are inside: NumPy puts a value equal to the upper bound in
+        // the last bin, and the index is clamped below, so `< 1.0` would silently
+        // drop the final row and column of every plot.
+        if (u >= 0.0 && u <= 1.0 && v >= 0.0 && v <= 1.0) {
             uint px = min(uint(u * float(p.width)), p.width - 1u);
             uint py = min(uint(v * float(p.height)), p.height - 1u);
             atomicAdd(grid[p.out_base + py * p.width + px], 1);

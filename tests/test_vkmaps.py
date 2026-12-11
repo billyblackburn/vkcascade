@@ -30,3 +30,17 @@ def test_vkmaps_crs_points_and_choropleth_polygons():
     assert combo.render().size == (240, 200 + 28)
     assert gv.tile_sources.CartoDark.source == "carto_dark"
     assert gv.tile_sources.EsriImagery.source == "esri_imagery"
+
+
+def test_points_render_with_degenerate_extents():
+    """A single point, or points on one latitude, used to raise from the
+    histogram kernel (zero-height range) and then lose the edge point."""
+    for lon, lat, label in (
+        ([0.0], [0.0], "single point"),
+        ([-1.0, 0.0, 1.0], [0.0, 0.0, 0.0], "flat latitude"),
+        ([0.0, 0.0], [-1.0, 1.0], "flat longitude"),
+    ):
+        df = vpd.DataFrame({"lon": np.array(lon, dtype=np.float32),
+                            "lat": np.array(lat, dtype=np.float32)})
+        img = gv.Points(df, ["lon", "lat"], crs="EPSG:4326").opts(width=80, height=60).render()
+        assert img.size == (80, 60), label

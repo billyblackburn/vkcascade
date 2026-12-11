@@ -326,3 +326,31 @@ def test_fast_atomic_bincount_and_histogram2d():
 
 
 
+
+
+def test_histogram2d_counts_the_range_edges():
+    """Values exactly on the upper edge belong to the last bin, as in NumPy.
+
+    The kernel used to test ``u < 1.0``, so the final row and column of every
+    plot silently lost their points.
+    """
+    x_np = np.array([0.0, 0.25, 0.5, 0.75, 1.0], dtype=np.float32)
+    y_np = np.array([1.0, 0.75, 0.5, 0.25, 0.0], dtype=np.float32)
+    rng = ((0.0, 1.0), (0.0, 1.0))
+
+    h_vk, _, _ = vnp.histogram2d(vnp.array(x_np), vnp.array(y_np), bins=(4, 4), range=rng)
+    h_np, _, _ = np.histogram2d(x_np, y_np, bins=(4, 4), range=rng)
+    np.testing.assert_array_equal(h_vk.to_numpy(), h_np.astype(np.int32))
+
+    # Every value must be counted, including the two on the upper edges.
+    assert int(np.asarray(h_vk.to_numpy()).sum()) == len(x_np)
+
+
+def test_histogram2d_degenerate_range_does_not_fail():
+    """A single point (or a flat row) leaves a zero-width range."""
+    h_vk, _, _ = vnp.histogram2d(
+        vnp.array(np.array([2.0], dtype=np.float32)),
+        vnp.array(np.array([3.0], dtype=np.float32)),
+        bins=(4, 4), range=((2.0, 2.0), (3.0, 3.0)),
+    )
+    assert int(np.asarray(h_vk.to_numpy()).sum()) == 1
