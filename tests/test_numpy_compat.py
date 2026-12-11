@@ -166,3 +166,72 @@ def test_block_promotes_1d_leaves():
     y = np.arange(3, dtype=np.float32)
     got = gpu(vnp.block([[vnp.array(x), vnp.array(y)]]))
     assert np.allclose(got, np.block([[x, y]]))
+
+
+def test_sort_matches_numpy_1d():
+    rng = np.random.default_rng(7)
+    cases = [
+        rng.standard_normal(1000).astype(np.float32),
+        np.array([3.0, -1.0, 0.0, -0.0, 2.0, 1.0, -3.0], dtype=np.float32),
+        np.array([1.0] * 50, dtype=np.float32),
+        np.arange(64, dtype=np.float32)[::-1].copy(),
+    ]
+    for data in cases:
+        np.testing.assert_array_equal(gpu(vnp.sort(vnp.array(data))), np.sort(data))
+
+
+def test_sort_matches_numpy_2d():
+    rng = np.random.default_rng(11)
+    m = rng.standard_normal((6, 9)).astype(np.float32)
+    np.testing.assert_array_equal(gpu(vnp.sort(vnp.array(m))), np.sort(m))
+    np.testing.assert_array_equal(gpu(vnp.sort(vnp.array(m), axis=0)), np.sort(m, axis=0))
+
+
+def test_argsort_matches_numpy():
+    rng = np.random.default_rng(13)
+    a = rng.standard_normal(200).astype(np.float32)
+    np.testing.assert_array_equal(gpu(vnp.argsort(vnp.array(a))), np.argsort(a))
+    m = rng.standard_normal((3, 5)).astype(np.float32)
+    np.testing.assert_array_equal(gpu(vnp.argsort(vnp.array(m))), np.argsort(m))
+
+
+def test_median_odd_and_even():
+    odd = np.array([5.0, 1.0, 3.0], dtype=np.float32)
+    even = np.array([4.0, 1.0, 3.0, 2.0], dtype=np.float32)
+    assert np.isclose(float(gpu(vnp.median(vnp.array(odd)))), np.median(odd))
+    assert np.isclose(float(gpu(vnp.median(vnp.array(even)))), np.median(even))
+
+
+def test_median_along_axes():
+    rng = np.random.default_rng(17)
+    m = rng.standard_normal((5, 8)).astype(np.float32)
+    np.testing.assert_allclose(gpu(vnp.median(vnp.array(m), axis=-1)), np.median(m, axis=-1))
+    np.testing.assert_allclose(gpu(vnp.median(vnp.array(m), axis=0)), np.median(m, axis=0))
+
+
+@pytest.mark.parametrize("q", [0, 10, 25, 50, 75, 90, 100])
+def test_percentile_matches_numpy(q):
+    rng = np.random.default_rng(19)
+    a = rng.standard_normal(101).astype(np.float32)
+    assert np.isclose(float(gpu(vnp.percentile(vnp.array(a), q))),
+                      np.percentile(a, q), rtol=1e-6)
+    m = rng.standard_normal((4, 9)).astype(np.float32)
+    np.testing.assert_allclose(gpu(vnp.percentile(vnp.array(m), q, axis=-1)),
+                               np.percentile(m, q, axis=-1), rtol=1e-6)
+
+
+def test_quantile_matches_numpy():
+    rng = np.random.default_rng(23)
+    a = rng.standard_normal(50).astype(np.float32)
+    for q in (0.0, 0.3, 0.5, 1.0):
+        assert np.isclose(float(gpu(vnp.quantile(vnp.array(a), q))), np.quantile(a, q))
+
+
+def test_percentile_and_median_reject_bad_input():
+    a = vnp.array(np.array([1.0, 2.0], dtype=np.float32))
+    with pytest.raises(ValueError):
+        vnp.percentile(a, 101)
+    with pytest.raises(ValueError):
+        vnp.quantile(a, 1.5)
+    with pytest.raises(ValueError):
+        vnp.median(vnp.array(np.zeros((0,), dtype=np.float32)))

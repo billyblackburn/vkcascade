@@ -27,6 +27,7 @@ from .ops import (
     moveaxis as _moveaxis,
     power as _power,
     round as _round,
+    sort as _sort,
     stack as _stack,
     sum as _sum,
     take as _take,
@@ -54,6 +55,9 @@ __all__ = [
     "fix",
     "logspace",
     "ptp",
+    "median",
+    "percentile",
+    "quantile",
     "rad2deg",
     "radians",
 ]
@@ -290,3 +294,53 @@ def block(arrays: Any):
     axes of length 1.
     """
     return _assemble(arrays, _nesting_depth(arrays))
+
+
+def _at(sorted_arr: Any, index: int, axis: Any):
+    if axis is None or getattr(sorted_arr, "ndim", 1) <= 1:
+        return sorted_arr[index]
+    if axis in (-1, 1):
+        return sorted_arr[:, index]
+    return sorted_arr[index, :]
+
+
+def _sorted_along(a: Any, axis: Any):
+    s = _sort(a, axis=-1 if axis is None else axis)
+    n = int(s.size) if axis is None else int(s.shape[axis])
+    return s, n
+
+
+def median(a: Any, axis: Any = None):
+    """Median along an axis, averaging the two middle values for even counts."""
+    s, n = _sorted_along(a, axis)
+    if n == 0:
+        raise ValueError("median of an empty array")
+    mid = n // 2
+    if n % 2:
+        return _at(s, mid, axis)
+    return (_at(s, mid - 1, axis) + _at(s, mid, axis)) * 0.5
+
+
+def percentile(a: Any, q: float, axis: Any = None):
+    """The ``q``-th percentile with NumPy's default linear interpolation."""
+    if q < 0.0 or q > 100.0:
+        raise ValueError("percentile must be between 0 and 100")
+    s, n = _sorted_along(a, axis)
+    if n == 0:
+        raise ValueError("percentile of an empty array")
+    position = (n - 1) * (float(q) / 100.0)
+    lower = int(_np.floor(position))
+    upper = int(_np.ceil(position))
+    fraction = position - lower
+    lo = _at(s, lower, axis)
+    if upper == lower:
+        return lo
+    hi = _at(s, upper, axis)
+    return lo + (hi - lo) * fraction
+
+
+def quantile(a: Any, q: float, axis: Any = None):
+    """The ``q``-th quantile (``percentile`` with q in [0, 1])."""
+    if q < 0.0 or q > 1.0:
+        raise ValueError("quantile must be between 0 and 1")
+    return percentile(a, float(q) * 100.0, axis=axis)
