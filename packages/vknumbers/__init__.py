@@ -212,6 +212,22 @@ from .ops import (
     vstack,
     where,
 )
+from .backend import (
+    Constants,
+    CostModelPolicy,
+    Decision,
+    backend,
+    backend_report,
+    calibrate,
+    choose,
+    constants,
+    get_backend,
+    get_backend_policy,
+    recent_decisions,
+    set_backend,
+    set_backend_policy,
+    set_backend_trace,
+)
 from .compat import (
     amax,
     amin,
