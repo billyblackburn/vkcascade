@@ -24,8 +24,20 @@ crossover   205,954 elements
 
 Every decision is a value you can print, log, force (`set_backend("gpu")`), or
 replace with your own policy — so a vendor backend is a subclass, not a rewrite.
-Routing per call is being wired into the elementwise path now; the measurement,
-the decision object and the escape hatches are live today.
+
+Rather than guess, ask the machine:
+
+```
+$ pixi run advise
+  n            sync gpu   async gpu      cpu   round trip   verdict
+  4,096           130.1u       49.4u     2.0u       238.3u   device (data is already there)
+  262,144         233.6u       94.4u    70.4u       676.3u   device (data is already there)
+  4,194,304       912.6u      780.1u  3413.1u      8032.0u   device (data is already there)
+```
+
+The report is a measurement of your hardware, not a promise: it shows what
+queuing saves, and that moving an array between host and device costs more than
+either path until the array is very large.
 
 Underneath: Khronos Vulkan, SPIR-V, GLSL & Slang, running on the hardware you
 already own — from a Steam Deck or laptop iGPU to desktop AMD, Intel, NVIDIA,
