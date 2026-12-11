@@ -477,6 +477,12 @@ def _binary_gpu(op_code: int, np_fn: Any, a: Any, b: Any) -> ndarray:
     # wins even unbatched. Measured on a Deck: direct 189 us fixed + 0.295 ns/elem,
     # ggml 114 us + 0.436 ns/elem, crossing near 530k. Inside a batch the direct
     # kernel costs ~39 us at 4k and ~81 us at 262k, against ~110 and ~221 for ggml.
+    from .backend import get_backend as _get_backend
+    mode = _get_backend()
+    if mode == "cpu":
+        # Explicit and honest: compute on the host, pay the copy.
+        return ndarray._from_numpy(np_fn(xa.to_numpy(), xb.to_numpy()))
+
     from .elementwise import capable as _ew_capable, binary as _ew_binary
     from ._backend import _BATCH_DEPTH
     in_batch = getattr(_BATCH_DEPTH, "n", 0) > 0
@@ -573,6 +579,12 @@ def _ncnn_binary_gpu(ncnn_op: int, np_fn: Any, a: Any, b: Any) -> ndarray:
     # wins even unbatched. Measured on a Deck: direct 189 us fixed + 0.295 ns/elem,
     # ggml 114 us + 0.436 ns/elem, crossing near 530k. Inside a batch the direct
     # kernel costs ~39 us at 4k and ~81 us at 262k, against ~110 and ~221 for ggml.
+    from .backend import get_backend as _get_backend
+    mode = _get_backend()
+    if mode == "cpu":
+        # Explicit and honest: compute on the host, pay the copy.
+        return ndarray._from_numpy(np_fn(xa.to_numpy(), xb.to_numpy()))
+
     from .elementwise import capable as _ew_capable, binary as _ew_binary
     from ._backend import _BATCH_DEPTH
     in_batch = getattr(_BATCH_DEPTH, "n", 0) > 0
@@ -908,6 +920,12 @@ def _compare_gpu(op_code: int, np_fn: Any, a: Any, b: Any) -> ndarray:
     # wins even unbatched. Measured on a Deck: direct 189 us fixed + 0.295 ns/elem,
     # ggml 114 us + 0.436 ns/elem, crossing near 530k. Inside a batch the direct
     # kernel costs ~39 us at 4k and ~81 us at 262k, against ~110 and ~221 for ggml.
+    from .backend import get_backend as _get_backend
+    mode = _get_backend()
+    if mode == "cpu":
+        # Explicit and honest: compute on the host, pay the copy.
+        return ndarray._from_numpy(np_fn(xa.to_numpy(), xb.to_numpy()))
+
     from .elementwise import capable as _ew_capable, binary as _ew_binary
     from ._backend import _BATCH_DEPTH
     in_batch = getattr(_BATCH_DEPTH, "n", 0) > 0

@@ -27,6 +27,7 @@ from __future__ import annotations
 
 import os
 import time
+import warnings
 from contextlib import contextmanager
 from dataclasses import dataclass, field, replace
 from typing import Any, Dict, List, Optional, Protocol
@@ -132,9 +133,31 @@ def get_backend() -> str:
     return _STATE["mode"]
 
 
+_ALPHA_WARNED = {"done": False}
+
+
+def _advise_alpha() -> None:
+    """Say once that the whole decision API is early-stage, not just 'auto'."""
+    if _ALPHA_WARNED["done"]:
+        return
+    warnings.warn(
+        "vknumbers backend selection is early-stage alpha: the cost constants are "
+        "measured but provisional, 'auto' switches on a size threshold only, and the "
+        "API may change. Pass 'cpu' or 'gpu' when the choice matters.",
+        stacklevel=3,
+    )
+    _ALPHA_WARNED["done"] = True
+
+
 def set_backend(mode: str) -> None:
+    """Force a backend, or select 'auto'.
+
+    The whole decision layer is early-stage alpha. 'auto' uses the measured size
+    threshold and does not yet consult the cost model, so it is not a promise.
+    """
     if mode not in ("auto", "gpu", "cpu"):
         raise ValueError("backend must be 'auto', 'gpu' or 'cpu'")
+    _advise_alpha()
     _STATE["mode"] = mode
 
 
@@ -143,6 +166,7 @@ def backend(mode: str):
     """Force a backend for the duration of a block."""
     previous = _STATE["mode"]
     set_backend(mode)
+    # set_backend has already delivered the alpha advisory.
     try:
         yield
     finally:
@@ -190,7 +214,9 @@ def backend_report(limit: int = 8) -> str:
     lines = [
         f"device      {const.device}",
         f"memory      {'unified' if const.uma else 'discrete'}",
-        f"mode        {_STATE['mode']}",
+        f"mode        {_STATE['mode']}  (decision layer: early alpha"
+        + (", auto uses a size threshold only" if _STATE["mode"] == "auto" else "")
+        + ")",
         f"constants   launch {const.launch_s * 1e6:.1f} us, "
         f"gpu {const.gpu_ns_per_elem:.2f} ns/elem, cpu {const.cpu_ns_per_elem:.2f} ns/elem"
         f"{'' if const.measured else '  (defaults, run calibrate())'}",
