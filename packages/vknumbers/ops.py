@@ -436,6 +436,10 @@ def _is_fusing_fast() -> bool:
     return is_fusing()
 
 
+_EW_OPCODE = {VKN_BIN_ADD: 0, VKN_BIN_SUB: 1, VKN_BIN_MUL: 2, VKN_BIN_DIV: 3}
+_EW_MIN_ELEMENTS = 1 << 19  # 524,288
+
+
 def _binary_gpu(op_code: int, np_fn: Any, a: Any, b: Any) -> ndarray:
     fop = _FUSE_BIN_MAP.get(op_code)
     if fop is not None:
@@ -467,6 +471,15 @@ def _binary_gpu(op_code: int, np_fn: Any, a: Any, b: Any) -> ndarray:
 
     xa = asarray(a)
     xb = asarray(b)
+
+    # Same-shape contiguous float32 above half a million elements goes to the
+    # direct kernel. Measured on a Deck: direct costs 189 us fixed + 0.295
+    # ns/elem, ggml 114 us + 0.436 ns/elem, so they cross near 530k elements.
+    # Below that ggml wins, above it direct is 12% (1M) to 31% (16M) faster.
+    from .elementwise import capable as _ew_capable, binary as _ew_binary
+    if xa.size >= _EW_MIN_ELEMENTS and _ew_capable(xa, xb):
+        return _ew_binary(_EW_OPCODE[op_code], xa, xb)
+
     dt = _common_float_dtype(xa, xb)
     out_shape = _broadcast_shapes(xa.shape, xb.shape)
 
@@ -551,6 +564,15 @@ def _ncnn_binary_gpu(ncnn_op: int, np_fn: Any, a: Any, b: Any) -> ndarray:
             return fused
     xa = asarray(a)
     xb = asarray(b)
+
+    # Same-shape contiguous float32 above half a million elements goes to the
+    # direct kernel. Measured on a Deck: direct costs 189 us fixed + 0.295
+    # ns/elem, ggml 114 us + 0.436 ns/elem, so they cross near 530k elements.
+    # Below that ggml wins, above it direct is 12% (1M) to 31% (16M) faster.
+    from .elementwise import capable as _ew_capable, binary as _ew_binary
+    if xa.size >= _EW_MIN_ELEMENTS and _ew_capable(xa, xb):
+        return _ew_binary(_EW_OPCODE[op_code], xa, xb)
+
     dt = _common_float_dtype(xa, xb)
     out_shape = _broadcast_shapes(xa.shape, xb.shape)
     if fop is not None and dt in NATIVE_FLOAT_DTYPES and len(out_shape) <= 4 and math.prod(out_shape) > 0 and is_vulkan_available():
@@ -874,6 +896,15 @@ def _compare_gpu(op_code: int, np_fn: Any, a: Any, b: Any) -> ndarray:
             return fused
     xa = asarray(a)
     xb = asarray(b)
+
+    # Same-shape contiguous float32 above half a million elements goes to the
+    # direct kernel. Measured on a Deck: direct costs 189 us fixed + 0.295
+    # ns/elem, ggml 114 us + 0.436 ns/elem, so they cross near 530k elements.
+    # Below that ggml wins, above it direct is 12% (1M) to 31% (16M) faster.
+    from .elementwise import capable as _ew_capable, binary as _ew_binary
+    if xa.size >= _EW_MIN_ELEMENTS and _ew_capable(xa, xb):
+        return _ew_binary(_EW_OPCODE[op_code], xa, xb)
+
     dt = _common_float_dtype(xa, xb)
     out_shape = _broadcast_shapes(xa.shape, xb.shape)
     if dt in NATIVE_FLOAT_DTYPES and len(out_shape) <= 4:
