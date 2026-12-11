@@ -4,7 +4,7 @@ build-backend = "scikit_build_core.build"
 
 [project]
 name = "vkops"
-version = "0.1.0a5"
+version = "0.1.0a6"
 description = "Open-source GPU computing toolkit and hands-on docs in Python via Khronos Vulkan, SPIR-V, GLSL & Slang — zero-copy GPU buffers & Pythonic kernels on the hardware you already own (WIP)."
 readme = "README.md"
 license = { text = "MIT" }
