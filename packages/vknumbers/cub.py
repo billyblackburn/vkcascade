@@ -43,6 +43,7 @@ __all__ = [
     "radix_sort",
     "sort_pairs",
     "sort_by_key",
+    "sort_rows",
     "argsort",
     "select_flagged",
     "copy_if",
@@ -868,4 +869,89 @@ def histogram_even(a, bins: int, lower: float, upper: float) -> ndarray:
     if x.size:
         _launch("hist_even", _GLSL_HIST_EVEN, [x, out],
                 struct.pack("<IIff", x.size, bins, float(lower), float(upper)), (x.size + _WG - 1) // _WG)
+    return out
+
+
+# ----------------------------------------------------------------------
+# Segmented sort: one workgroup per row, bitonic in shared memory
+# ----------------------------------------------------------------------
+
+_SEG_SORT_MAX = 8192          # row length that still fits in 32 KB of shared memory
+
+_GLSL_SORT_ROWS = r"""
+#version 450
+layout(local_size_x = 256) in;
+layout(set = 0, binding = 0) readonly buffer IN { float keys[]; };
+layout(set = 0, binding = 1) writeonly buffer OUT { float outp[]; };
+layout(push_constant) uniform PC { uint cols; uint n; uint desc; } pc;
+
+shared float sh[8192];
+
+void main() {
+    uint row = gl_WorkGroupID.x;
+    uint tid = gl_LocalInvocationID.x;
+    uint base = row * pc.cols;
+    bool descending = (pc.desc != 0u);
+    float pad = descending ? -3.402823466e+38 : 3.402823466e+38;
+
+    for (uint i = tid; i < pc.n; i += 256u) {
+        sh[i] = (i < pc.cols) ? keys[base + i] : pad;
+    }
+    barrier();
+
+    for (uint k = 2u; k <= pc.n; k <<= 1u) {
+        for (uint j = k >> 1u; j > 0u; j >>= 1u) {
+            for (uint i = tid; i < pc.n; i += 256u) {
+                uint other = i ^ j;
+                if (other > i) {
+                    bool up = ((i & k) == 0u) != descending;
+                    bool swap = up ? (sh[i] > sh[other]) : (sh[i] < sh[other]);
+                    if (swap) {
+                        float t = sh[i];
+                        sh[i] = sh[other];
+                        sh[other] = t;
+                    }
+                }
+            }
+            barrier();
+        }
+    }
+
+    for (uint i = tid; i < pc.cols; i += 256u) {
+        outp[base + i] = sh[i];
+    }
+}
+"""
+
+
+def sort_rows(a, descending: bool = False) -> ndarray:
+    """Sort each row of a 2-D float32 array in a single dispatch.
+
+    One workgroup per row, bitonic sort in shared memory. Rows are padded to a
+    power of two with +-FLT_MAX, so the result is truncated back to ``cols``.
+    """
+    from .creation import asarray
+
+    x = asarray(a, dtype=_np.float32)
+    if x.ndim != 2:
+        raise ValueError("sort_rows expects a 2-D array")
+    rows, cols = int(x.shape[0]), int(x.shape[1])
+    if cols == 0 or rows == 0:
+        return x.copy()
+    if cols > _SEG_SORT_MAX:
+        raise ValueError(
+            f"sort_rows supports rows of up to {_SEG_SORT_MAX} elements, got {cols}"
+        )
+    x = x.contiguous()
+    n = 1
+    while n < cols:
+        n <<= 1
+    out = ndarray._empty_uninit((rows, cols), _np.float32)
+    _launch(
+        "sort_rows",
+        _GLSL_SORT_ROWS,
+        [x, out],
+        struct.pack("<III", cols, n, 1 if descending else 0),
+        rows,
+    )
     return out

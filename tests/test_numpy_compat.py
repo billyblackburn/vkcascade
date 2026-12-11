@@ -235,3 +235,14 @@ def test_percentile_and_median_reject_bad_input():
         vnp.quantile(a, 1.5)
     with pytest.raises(ValueError):
         vnp.median(vnp.array(np.zeros((0,), dtype=np.float32)))
+
+
+def test_sort_2d_handles_non_power_of_two_and_wide_rows():
+    rng = np.random.default_rng(31)
+    # Non-power-of-two row length exercises the bitonic padding.
+    m = rng.standard_normal((7, 13)).astype(np.float32)
+    np.testing.assert_array_equal(gpu(vnp.sort(vnp.array(m))), np.sort(m))
+
+    # Beyond the shared-memory limit the call must stay correct (host path).
+    wide = rng.standard_normal((2, 9000)).astype(np.float32)
+    np.testing.assert_array_equal(gpu(vnp.sort(vnp.array(wide))), np.sort(wide))

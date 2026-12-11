@@ -2606,10 +2606,18 @@ def sort(a: Any, axis: int = -1, descending: bool = False) -> ndarray:
         flat = xa.ravel()
         idx = argsort(flat, axis=0, descending=descending)
         return take(flat, idx)
-    # Anything above one dimension falls back to the host on purpose. Sorting
-    # row by row on the GPU costs one dispatch per row, and launch overhead
-    # dominates: 256x256 measured 487 ms against 0.6 ms for numpy on the same
-    # box. Beating that needs a segmented sort, not a loop.
+    if xa.ndim == 2 and xa.size > 0 and xa.dtype == _np.dtype(_np.float32):
+        # Segmented bitonic sort: one workgroup per row, rows up to 8192 wide.
+        # Much faster than one dispatch per row (which launch overhead killed).
+        from . import cub as _cub
+
+        ax = axis + 2 if axis < 0 else axis
+        if ax == 1 and 0 < int(xa.shape[1]) <= _cub._SEG_SORT_MAX:
+            return _cub.sort_rows(xa, descending=descending)
+        if ax == 0 and 0 < int(xa.shape[0]) <= _cub._SEG_SORT_MAX:
+            sorted_cols = _cub.sort_rows(xa.transpose([1, 0]).contiguous(),
+                                         descending=descending)
+            return sorted_cols.transpose([1, 0])
     res = _np.sort(xa.to_numpy(), axis=axis)
     if descending:
         res = _np.flip(res, axis=axis if axis is not None else 0).copy()
