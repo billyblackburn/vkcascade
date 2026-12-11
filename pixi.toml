@@ -46,6 +46,7 @@ wheel = "bash -c 'rm -rf dist wheelhouse && python -m build --wheel --no-isolati
 bench = "PYTHONPATH=packages python benchmarks/bench_gemm.py"
 gpu-specs = "PYTHONPATH=packages python scripts/gpu_specs.py"
 lab = "PYTHONPATH=packages jupyter lab examples"
+docs = "bash -c 'python scripts/build_book.py && python docs/build_docs.py'"
 
 [pypi-dependencies]
 wgpu = ">=0.33.0, <0.34"

@@ -5,42 +5,19 @@ import html as html_lib
 import re
 from pathlib import Path
 
-CHAPTERS = [
-    ("examples/00_vulkan_gpu_puzzles/vulkan_gpu_puzzles.ipynb",         "00_vulkan_gpu_puzzles.html",       "Systems &middot; Vulkan GPU Puzzles (@vnp.kernel)"),
-    ("examples/00_systems/spirv_anatomy_and_toolchain.ipynb",         "00_spirv_toolchain.html",            "Systems &middot; SPIR-V Anatomy &amp; the Khronos Toolchain"),
-    ("examples/00_systems/kernel_lifecycle.ipynb",                      "00_kernel_lifecycle.html",           "Systems &middot; What Happens When You Call a Kernel"),
-    ("examples/00_systems/pipeline_stats.ipynb",                     "00_pipeline_stats.html",             "Systems &middot; Reading a Kernel's Pipeline"),
-    ("examples/00_systems/autotuning.ipynb",                        "00_autotuning.html",                 "Systems &middot; Autotuning a Kernel"),
-    ("examples/00_systems/gpu_fit.ipynb",                           "00_gpu_fit.html",                    "Systems &middot; When the GPU Wins (and When It Doesn't)"),
-    ("examples/00_systems/vkgfx_charts.ipynb",                     "00_vkgfx.html",                     "Systems &middot; Charts That Never Leave the Device"),
-    ("examples/00_systems/differentiable_kernels.ipynb",               "00_differentiable_kernels.html",     "Systems &middot; Differentiable Kernels on Vulkan"),
-    ("examples/00_systems/zero_copy_pipeline.ipynb",                    "00_zero_copy_pipeline.html",         "Systems &middot; One Buffer, Four Libraries"),
-    ("examples/00_foundations/00a_the_perceptron.ipynb",                 "00_the_perceptron.html",            "Foundations &middot; The Perceptron"),
-    ("examples/00_foundations/00b_multi_layer_perceptron.ipynb",         "00b_multi_layer_perceptron.html",   "Foundations &middot; Multi-Layer Perceptrons"),
-    ("examples/00_foundations/00c_qubits_and_quantum_gates.ipynb",       "00c_qubits_and_quantum_gates.html", "Foundations &middot; Qubits &amp; Quantum Gates"),
-    ("examples/01_tabular/01_housing_classical_ml.ipynb",                "01_housing_classical_ml.html",      "Tabular &middot; Classical ML"),
-    ("examples/01_tabular/02_housing_neural_network.ipynb",              "02_housing_neural_network.html",    "Tabular &middot; Deep Learning"),
-    ("examples/02_images/03_fashion_classical_ml.ipynb",                 "03_fashion_classical_ml.html",      "Images &middot; Classical CV"),
-    ("examples/02_images/04_fashion_cnn_deep_learning.ipynb",            "04_fashion_cnn_deep_learning.html", "Images &middot; 2D CNN"),
-    ("examples/03_vectors_and_text/05_vector_search_classical_ml.ipynb", "05_vector_search_classical_ml.html","Vectors &amp; Text &middot; Classical NLP"),
-    ("examples/03_vectors_and_text/06_vector_embeddings_neural_net.ipynb","06_vector_embeddings_neural_net.html","Vectors &amp; Text &middot; Neural Embeddings"),
-    ("examples/04_time_series/07_solar_timeseries_classical_ml.ipynb",   "07_solar_timeseries_classical_ml.html","Time-Series &middot; Classical Forecasting"),
-    ("examples/04_time_series/08_solar_timeseries_neural_net.ipynb",     "08_solar_timeseries_neural_net.html", "Time-Series &middot; Deep Forecasting"),
-    ("examples/05_graphs/09_graph_classical_ml.ipynb",                   "09_graph_classical_ml.html",          "Graphs &middot; Classical Graph ML"),
-    ("examples/05_graphs/10_graph_neural_network_gcn.ipynb",             "10_graph_neural_network_gcn.html",    "Graphs &middot; Graph Neural Net (GCN)"),
-    ("examples/06_geospatial/01_earthquakes_classical_ml.ipynb",         "11_geospatial_classical_ml.html",     "Geospatial &middot; Classical Geo-ML"),
-    ("examples/06_geospatial/02_earthquakes_geo_neural_net.ipynb",       "12_geospatial_neural_net.html",       "Geospatial &middot; Deep Geo-ML"),
-    ("examples/07_sequences_and_language/01_bbc_ngrams_classical_ml.ipynb", "13_sequence_ngrams_classical_ml.html", "Sequence &amp; Language &middot; N-Grams &amp; Perplexity"),
-    ("examples/07_sequences_and_language/02_bbc_transformer_deep_learning.ipynb", "14_sequence_transformer_deep_learning.html", "Sequence &amp; Language &middot; Mini-Llama Transformer"),
-    ("examples/08_genomics_and_bioinformatics/01_dna_kmer_alignment_classical_ml.ipynb", "15_genomics_kmer_alignment_classical_ml.html", "Genomics &amp; Bioinformatics &middot; k-mers &amp; Smith-Waterman"),
-    ("examples/08_genomics_and_bioinformatics/02_dna_motif_cnn_deep_learning.ipynb", "16_genomics_motif_cnn_deep_learning.html", "Genomics &amp; Bioinformatics &middot; DeepBind 1D-CNN"),
-    ("examples/09_quantum_computing/01_quantum_circuits_and_grover.ipynb", "17_quantum_circuits_and_grover.html", "Quantum Computing &middot; Statevectors, QFT &amp; Grover"),
-    ("examples/09_quantum_computing/02_vqe_quantum_chemistry.ipynb",     "18_quantum_vqe_chemistry.html",     "Quantum Computing &middot; VQE &amp; H2 Chemistry"),
-    ("examples/10_point_clouds/01_pointclouds_classical_ml.ipynb",       "19_pointclouds_classical_ml.html",  "3D Point Clouds &middot; Classical 3D ML"),
-    ("examples/10_point_clouds/02_pointclouds_pointnet_deep_learning.ipynb", "20_pointclouds_pointnet_deep_learning.html", "3D Point Clouds &middot; PointNet Deep Learning"),
-    ("examples/bonus_labs/vram_profiling_and_oom.ipynb",                 "bonus_vram_profiling.html",           "Bonus &middot; Vulkan VRAM Profiling &amp; OOM"),
-    ("examples/bonus_labs/gpu_benchmarks_vs_nvidia.ipynb",               "bonus_gpu_benchmarks.html",           "Benchmarking &middot; Vulkan 1.4 vs. NVIDIA (15 W FP32)"),
-]
+def _load_toc(path: str = "docs/toc.toml") -> list[tuple[list[str], str, str]]:
+    """Read the book's table of contents: the single source of chapter order."""
+    import tomllib
+    data = tomllib.loads(Path(path).read_text(encoding="utf-8"))
+    chapters: list[tuple[list[str], str, str]] = []
+    for part in data.get("part", []):
+        for chapter in part.get("chapter", []):
+            chapters.append((chapter["sources"], chapter["out"], chapter["title"]))
+    return chapters
+
+
+CHAPTERS = _load_toc()
+
 
 # (Term, Full Name, Category, Plain-English Explanation)
 GLOSSARY = [
@@ -1782,7 +1759,12 @@ if not index_path.exists():
 else:
     print("Kept existing docs/index.html (hand-maintained)")
 
-# Also regenerate the searchable 20-package vkops API reference
+# Also regenerate the searchable vkops API reference. CI skips this: building it
+# imports every package, which needs the native library.
+import os
+if os.environ.get("VKOPS_SKIP_REFERENCE"):
+    raise SystemExit(0)
+
 import sys
 sys.path.insert(0, str(Path.cwd()))
 sys.path.insert(0, str(Path.cwd() / "packages"))
