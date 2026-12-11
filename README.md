@@ -7,8 +7,29 @@
 
 # vkops
 
-**Open-source GPU computing in Python via Khronos Vulkan, SPIR-V, GLSL & Slang.**  
-Hands-on GPU computing on the hardware you already own—from a Steam Deck or laptop iGPU to desktop AMD, Intel, NVIDIA, and Apple Silicon (via MoltenVK).
+**GPU computing in Python that doesn't make you choose.**
+
+Write the code once. `vkops` measures the machine it is running on — dispatch
+overhead, GPU throughput, host throughput — and turns "should this go on the
+GPU?" into a number you can read:
+
+```
+>>> vnp.calibrate()
+>>> print(vnp.backend_report())
+device      AMD Custom GPU 0405 (RADV VANGOGH)
+memory      unified
+constants   launch 120.0 us, gpu 0.33 ns/elem, cpu 0.91 ns/elem
+crossover   205,954 elements
+```
+
+Every decision is a value you can print, log, force (`set_backend("gpu")`), or
+replace with your own policy — so a vendor backend is a subclass, not a rewrite.
+Routing per call is being wired into the elementwise path now; the measurement,
+the decision object and the escape hatches are live today.
+
+Underneath: Khronos Vulkan, SPIR-V, GLSL & Slang, running on the hardware you
+already own — from a Steam Deck or laptop iGPU to desktop AMD, Intel, NVIDIA,
+and Apple Silicon (via MoltenVK).
 
 [![CI](https://github.com/billyblackburn/vkops/actions/workflows/ci.yml/badge.svg)](https://github.com/billyblackburn/vkops/actions/workflows/ci.yml)
 &nbsp;
