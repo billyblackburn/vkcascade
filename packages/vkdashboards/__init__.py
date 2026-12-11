@@ -67,3 +67,5 @@ __all__ = [
     "playgrounds",
     "widgets",
 ]
+
+from vkops import __version__  # noqa: F401  (the distribution owns the version)

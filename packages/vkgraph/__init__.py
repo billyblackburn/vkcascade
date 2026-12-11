@@ -29,3 +29,5 @@ __all__ = [
     "render_graph",
     "spring_layout",
 ]
+
+from vkops import __version__  # noqa: F401  (the distribution owns the version)

@@ -57,3 +57,5 @@ __all__ = [
     "vulkan_vivid", "vulkan_vivid_cat", "vulkan_vivid_ocean", "vulkan_vivid_ocean_r",
     "vulkan_vivid_plasma", "vulkan_vivid_plasma_r", "vulkan_vivid_r",
 ]
+
+from vkops import __version__  # noqa: F401  (the distribution owns the version)

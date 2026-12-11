@@ -54,3 +54,5 @@ __all__ = [
     "side_by_side",
     "vkPlot",
 ]
+
+from vkops import __version__  # noqa: F401  (the distribution owns the version)

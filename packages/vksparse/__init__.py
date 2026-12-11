@@ -1105,3 +1105,5 @@ def random(
     v = rng.random(k).astype(_np.float32)
     cls = csc_matrix if format == "csc" else csr_matrix
     return cls((v, (r, c)), shape=(m, n))
+
+from vkops import __version__  # noqa: F401  (the distribution owns the version)

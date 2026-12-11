@@ -33,3 +33,5 @@ __all__ = [
     "read_fits",
     "spherical_to_cartesian",
 ]
+
+from vkops import __version__  # noqa: F401  (the distribution owns the version)

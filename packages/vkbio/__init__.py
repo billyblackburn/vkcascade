@@ -62,3 +62,5 @@ __all__ = [
     "smith_waterman_trace",
     "load_splice_junctions",
 ]
+
+from vkops import __version__  # noqa: F401  (the distribution owns the version)

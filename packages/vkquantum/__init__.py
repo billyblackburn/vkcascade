@@ -31,3 +31,5 @@ __all__ = [
     "render_bloch_3d",
     "interact_bloch",
 ]
+
+from vkops import __version__  # noqa: F401  (the distribution owns the version)

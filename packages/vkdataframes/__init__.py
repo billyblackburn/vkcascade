@@ -21,4 +21,4 @@ __all__ = [
     "scan_csv",
 ]
 
-__version__ = "0.1.0"
+from vkops import __version__  # noqa: F401  (the distribution owns the version)

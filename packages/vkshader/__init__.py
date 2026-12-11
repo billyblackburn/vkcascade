@@ -22,3 +22,5 @@ __all__ = [
     "shade",
     "upload_rgba_gpu",
 ]
+
+from vkops import __version__  # noqa: F401  (the distribution owns the version)

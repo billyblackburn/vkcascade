@@ -38,3 +38,5 @@ __all__ = [
     "read_geojson",
     "to_geojson",
 ]
+
+from vkops import __version__  # noqa: F401  (the distribution owns the version)

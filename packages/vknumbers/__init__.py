@@ -374,4 +374,9 @@ from .graph import (
     GraphNode,
 )
 
-__version__ = "0.1.0"
+from vkops import __version__  # noqa: F401  (the distribution owns the version)
+
+# Public surface, mirroring NumPy's ``__all__`` (which includes submodules such
+# as ``linalg`` and ``random``). Computed rather than spelled out so that a new
+# export cannot silently go missing from ``from vknumbers import *``.
+__all__ = sorted(_name for _name in globals() if not _name.startswith("_"))

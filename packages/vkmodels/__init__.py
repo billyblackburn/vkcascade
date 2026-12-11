@@ -88,3 +88,5 @@ __all__ = [
     "root_mean_squared_error",
     "train_test_split",
 ]
+
+from vkops import __version__  # noqa: F401  (the distribution owns the version)

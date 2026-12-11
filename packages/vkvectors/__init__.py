@@ -22,3 +22,5 @@ __all__ = [
     "normalize",
     "reciprocal_rank_fusion",
 ]
+
+from vkops import __version__  # noqa: F401  (the distribution owns the version)
