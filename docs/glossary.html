@@ -1,1062 +1,939 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="vivid">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..600&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
   <title>Acronym Glossary &amp; Index &mdash; Hands-On GPU Computing in Python with Khronos Vulkan (vkops)</title>
-  <link rel="icon" type="image/png" href="assets/favicon.png">
-  <link rel="stylesheet" href="docs.css">
-  <script src="docs.js"></script>
   <style>
-    .top-nav {
+    :root {
+      --bg: #0d0f12; --card: #14171c; --border: #262b33;
+      --text: #e6ebf2; --muted: #9aa4b2;
+      --pink: #8ab4f8; --cyan: #8ab4f8; --yellow: #e0af68; --mint: #a8db8f;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; background-color: var(--bg); color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.6; min-height: 100vh;
+    }
+    .nav {
       position: sticky; top: 0; z-index: 100;
-      background: var(--vk-nav-bg);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      border-bottom: 1px solid var(--vk-border);
-      padding: 11px 20px;
+      background: #14171c;
+      border-bottom: 1px solid var(--border);
+      box-shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
+      padding: 10px 14px; display: flex; justify-content: space-between; align-items: center; gap: 10px;
     }
-    .nav-inner {
-      max-width: 1040px; margin: 0 auto;
-      display: flex; justify-content: space-between; align-items: center; gap: 14px; flex-wrap: wrap;
+    .nav a, .nav button {
+      color: var(--text); background: #1e232b; border: 1px solid #2e3541;
+      border-radius: 6px; padding: 5px 11px; font-weight: 500; font-size: 14px;
+      text-decoration: none; cursor: pointer;
     }
-    .nav-group { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .top-nav a, .top-nav button {
-      color: var(--vk-text); background: var(--vk-surface-2); border: 1px solid var(--vk-border-strong);
-      border-radius: 8px; padding: 6px 12px; font-weight: 600; font-size: 13.5px;
-      text-decoration: none; cursor: pointer; font-family: var(--vk-font-body);
-      white-space: nowrap; flex-shrink: 0;
-      transition: border-color 150ms ease, background-color 150ms ease, color 150ms ease;
-    }
-    .top-nav a:hover, .top-nav button:hover {
-      border-color: var(--vk-accent); background: var(--vk-surface-hover); color: var(--vk-text-strong);
-    }
-    .nav-title {
-      font-family: var(--vk-font-display);
-      color: var(--vk-text-strong); font-weight: 700; font-size: 15px;
-    }
-    .wrap { max-width: 1040px; margin: 0 auto; padding: 28px 20px 64px; }
-    .gloss-hero {
-      border-radius: 18px;
-      border: 1px solid var(--vk-border);
-      background-color: var(--vk-surface);
-      background-image: var(--vk-hero-grad);
-      padding: 28px 30px;
-      margin-bottom: 22px;
-    }
-    .gloss-hero h1 {
-      margin: 0 0 8px; font-size: clamp(24px, 3vw, 34px);
-      color: var(--vk-text-strong); letter-spacing: -0.025em;
-    }
-    .sub { color: var(--vk-muted); margin: 0; font-size: 15px; max-width: 72ch; line-height: 1.6; }
-    .sub a { color: var(--dom-vector); font-weight: 600; text-decoration: none; border-bottom: 1px dotted var(--dom-vector); }
-    .search-row { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; flex-wrap: wrap; }
+    .nav a:hover, .nav button:hover { border-color: #8ab4f8; background: #262d38; }
+    .nav .title { color: #ffffff; font-weight: 600; }
+    .wrap { max-width: 860px; margin: 0 auto; padding: 24px 16px 60px; }
+    h1 { color: #ffffff; margin: 0 0 8px; }
+    .sub { color: var(--muted); margin: 0 0 18px; font-size: 15px; }
     .search {
-      flex: 1; min-width: 240px; padding: 12px 16px; border-radius: 11px;
-      background: var(--vk-surface); color: var(--vk-text-strong); font-size: 15px;
-      font-family: var(--vk-font-body);
-      border: 1px solid var(--vk-border-strong); outline: none;
-      transition: border-color 150ms ease;
+      width: 100%; padding: 11px 14px; border-radius: 10px;
+      background: #14171c; color: var(--text); font-size: 15px;
+      border: 1px solid #2e3541; outline: none; margin-bottom: 20px;
     }
-    .search:focus { border-color: var(--vk-accent); }
-    .search::placeholder { color: var(--vk-faint); }
-    .match-count {
-      font-size: 13.5px; font-weight: 600; color: var(--vk-muted);
-      font-variant-numeric: tabular-nums; white-space: nowrap;
-    }
-    .cat-bar {
-      display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 22px;
-    }
-    .cat-btn {
-      display: inline-flex; align-items: center; gap: 6px;
-      padding: 6px 12px; border-radius: 8px;
-      background: color-mix(in srgb, var(--cat-accent) 8%, var(--vk-surface));
-      border: 1px solid color-mix(in srgb, var(--cat-accent) 34%, var(--vk-border));
-      color: var(--vk-text);
-      font-family: var(--vk-font-body); font-size: 13px; font-weight: 600;
-      cursor: pointer; white-space: nowrap; flex-shrink: 0;
-      transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease, transform 150ms ease;
-    }
-    .cat-btn:not([data-cat="all"])::before {
-      content: "";
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: var(--cat-accent);
-      flex-shrink: 0;
-    }
-    .cat-btn:hover {
-      border-color: var(--cat-accent);
-      background: color-mix(in srgb, var(--cat-accent) 16%, var(--vk-surface));
-      transform: translateY(-1px);
-    }
-    .cat-btn[aria-pressed="true"] {
-      background: var(--cat-accent);
-      border-color: var(--cat-accent);
-      color: #0b1020;
-    }
-    .cat-btn[aria-pressed="true"]::before {
-      background: currentColor;
-      opacity: 0.85;
-    }
-    .cat-cnt { opacity: 0.78; font-size: 12px; font-variant-numeric: tabular-nums; }
-    .grid {
-      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px;
-    }
+    .search:focus { border-color: #8ab4f8; }
+    .search::placeholder { color: #6e7787; }
+    .grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
     .term-card {
-      background-color: var(--vk-surface);
-      background-image: linear-gradient(170deg, color-mix(in srgb, var(--cat-accent) 9%, transparent) 0%, transparent 90px);
-      border: 1px solid color-mix(in srgb, var(--cat-accent) 22%, var(--vk-border));
-      border-radius: 13px; padding: 16px 18px; scroll-margin-top: 84px;
-      transition: border-color 150ms ease, transform 150ms ease;
-    }
-    .term-card:hover {
-      border-color: color-mix(in srgb, var(--cat-accent) 60%, var(--vk-border));
-      transform: translateY(-1px);
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 10px; padding: 14px 16px; scroll-margin-top: 72px;
+      transition: border-color 0.15s;
     }
     .term-card:target {
-      border-color: var(--cat-accent);
-      box-shadow: 0 0 0 2px color-mix(in srgb, var(--cat-accent) 30%, transparent);
+      border-color: #8ab4f8;
+      background: #1a1f28;
     }
     .term-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
     .term-abbr {
-      font-family: var(--vk-font-display);
-      font-size: 18px; font-weight: 700; color: var(--vk-text-strong);
+      font-size: 19px; font-weight: 700; color: #ffffff;
     }
     .term-cat {
-      font-size: 12.5px; font-weight: 600; color: var(--cat-accent);
-      white-space: nowrap;
+      font-size: 12px; font-weight: 600; color: #a8db8f;
+      background: rgba(168, 219, 143, 0.10); border: 1px solid rgba(168, 219, 143, 0.28);
+      padding: 2px 8px; border-radius: 6px;
     }
-    .term-full { color: var(--vk-accent); font-weight: 600; font-size: 14px; margin: 3px 0 7px; }
-    .term-desc { color: var(--vk-muted); margin: 0; font-size: 14.2px; line-height: 1.56; }
-    .empty-msg {
-      display: none; grid-column: 1 / -1; text-align: center;
-      padding: 36px 16px; color: var(--vk-muted); font-size: 15px;
-      background: var(--vk-surface); border: 1px solid var(--vk-border); border-radius: 13px;
-    }
-    @media (max-width: 780px) {
-      .grid { grid-template-columns: 1fr; }
-      .nav-title { display: none; }
-      .gloss-hero { padding: 20px 18px; }
-    }
+    .term-full { color: #8ab4f8; font-weight: 600; font-size: 14.5px; margin: 2px 0 6px; }
+    .term-desc { color: #cfd7e3; margin: 0; font-size: 14.5px; }
   </style>
 </head>
 <body>
-  <nav class="top-nav">
-    <div class="nav-inner">
-      <div class="nav-group">
-        <a href="index.html" class="vk-nav-brand" style="background:none !important;border:none !important;padding:0 4px 0 0 !important;display:inline-flex !important;align-items:center !important;" title="vkops Home"><img src="assets/vkops-logo.png" alt="vkops" height="38" style="height:38px !important;width:auto !important;max-width:96px !important;display:block !important;"></a>
-        <button type="button" onclick="if (history.length > 1) history.back(); else location.href='index.html';">&larr; Back</button>
-        <a href="index.html">Home</a>
-      </div>
-      <span class="nav-title">Acronym Glossary &middot; 106 Terms</span>
-      <div class="nav-group">
-        <a href="reference.html" style="color:var(--dom-vector);">API Docs &rarr;</a>
-      </div>
-    </div>
-  </nav>
-  <main class="wrap">
-    <section class="gloss-hero">
-      <h1>Plain-English Acronym Glossary</h1>
-      <p class="sub">Every acronym on this site is clickable and links straight here. Filter by category or search below &mdash; or browse Python signatures across all 21 packages in the <a href="reference.html">vkops API Reference &rarr;</a></p>
-    </section>
-
-    <div class="search-row">
-      <input class="search" id="q" type="search" placeholder="Filter acronyms (e.g. MLP, RMSE, SPIR-V, GELU, PCA, VQE)..." autocomplete="off">
-      <span class="match-count" id="match-count">Showing 106 of 106 terms</span>
-    </div>
-
-    <div class="cat-bar" role="group" aria-label="Filter glossary by category">
-      <button type="button" class="cat-btn" data-cat="all" aria-pressed="true" style="--cat-accent:var(--vk-accent);">All (106)</button><button type="button" class="cat-btn" data-cat="activations" aria-pressed="false" style="--cat-accent:var(--dom-timeseries);">Activations <span class="cat-cnt">5</span></button><button type="button" class="cat-btn" data-cat="classical ml" aria-pressed="false" style="--cat-accent:var(--dom-tabular);">Classical ML <span class="cat-cnt">7</span></button><button type="button" class="cat-btn" data-cat="data &amp; ml" aria-pressed="false" style="--cat-accent:var(--dom-pointcloud);">Data &amp; ML <span class="cat-cnt">4</span></button><button type="button" class="cat-btn" data-cat="deep learning" aria-pressed="false" style="--cat-accent:var(--dom-image);">Deep Learning <span class="cat-cnt">16</span></button><button type="button" class="cat-btn" data-cat="general" aria-pressed="false" style="--cat-accent:var(--dom-foundations);">General <span class="cat-cnt">3</span></button><button type="button" class="cat-btn" data-cat="graph &amp; network" aria-pressed="false" style="--cat-accent:var(--dom-graph);">Graph &amp; Network <span class="cat-cnt">13</span></button><button type="button" class="cat-btn" data-cat="hardware &amp; vulkan" aria-pressed="false" style="--cat-accent:var(--dom-geo);">Hardware &amp; Vulkan <span class="cat-cnt">13</span></button><button type="button" class="cat-btn" data-cat="logic gates" aria-pressed="false" style="--cat-accent:var(--dom-bonus);">Logic Gates <span class="cat-cnt">3</span></button><button type="button" class="cat-btn" data-cat="metrics &amp; losses" aria-pressed="false" style="--cat-accent:var(--dom-bench);">Metrics &amp; Losses <span class="cat-cnt">5</span></button><button type="button" class="cat-btn" data-cat="science &amp; genomics" aria-pressed="false" style="--cat-accent:var(--dom-genomics);">Science &amp; Genomics <span class="cat-cnt">3</span></button><button type="button" class="cat-btn" data-cat="science &amp; quantum" aria-pressed="false" style="--cat-accent:var(--dom-quantum);">Science &amp; Quantum <span class="cat-cnt">7</span></button><button type="button" class="cat-btn" data-cat="sequence &amp; language" aria-pressed="false" style="--cat-accent:var(--dom-seq);">Sequence &amp; Language <span class="cat-cnt">6</span></button><button type="button" class="cat-btn" data-cat="time-series" aria-pressed="false" style="--cat-accent:var(--dom-timeseries);">Time-Series <span class="cat-cnt">4</span></button><button type="button" class="cat-btn" data-cat="training" aria-pressed="false" style="--cat-accent:var(--dom-vector);">Training <span class="cat-cnt">6</span></button><button type="button" class="cat-btn" data-cat="vector &amp; text" aria-pressed="false" style="--cat-accent:var(--dom-vector);">Vector &amp; Text <span class="cat-cnt">11</span></button>
-    </div>
-
+  <div class="nav">
+    <button onclick="if (history.length > 1) history.back(); else location.href='index.html';">&larr; Back</button>
+    <span class="title">Acronym Glossary (106 Terms)</span>
+    <span style="display:flex;gap:6px;flex-wrap:wrap;">
+      <a href="reference.html" style="color:var(--mint);border-color:rgba(114,241,184,0.45);">&#128218; API Docs</a>
+      <a href="index.html">Home</a>
+    </span>
+  </div>
+  <div class="wrap">
+    <h1>Plain-English Acronym Glossary</h1>
+    <p class="sub">Every acronym on this site is clickable (dotted cyan underline) and links straight here. Looking for Python functions &amp; signatures across all 20 packages? Jump to the <a href="reference.html" style="color:var(--mint);font-weight:700;text-decoration:none;border-bottom:1px dotted var(--mint);">vkops API Reference &rarr;</a></p>
+    <input class="search" id="q" type="search" placeholder="Filter acronyms (e.g. MLP, RMSE, SPIR-V, GELU, PCA)..." autofocus>
     <div class="grid" id="list">
-      <article class="term-card" id="term-acf" data-cat="time-series" data-search="acf autocorrelation function time-series measures how strongly a time series correlates with a shifted copy of itself at lag k — peaks reveal repeating cycles like the 11-year solar cycle or 24-hour daily demand." style="--cat-accent:var(--dom-timeseries);">
+      <div class="term-card" id="term-acf" data-search="acf autocorrelation function time-series measures how strongly a time series correlates with a shifted copy of itself at lag k — peaks reveal repeating cycles like the 11-year solar cycle or 24-hour daily demand.">
         <div class="term-head">
           <span class="term-abbr">ACF</span>
           <span class="term-cat">Time-Series</span>
         </div>
         <div class="term-full">Autocorrelation Function</div>
         <p class="term-desc">Measures how strongly a time series correlates with a shifted copy of itself at lag k — peaks reveal repeating cycles like the 11-year solar cycle or 24-hour daily demand.</p>
-      </article>
-      <article class="term-card" id="term-adamw" data-cat="training" data-search="adamw adam with decoupled weight decay training the go-to modern neural network optimizer: adapts the learning rate for every weight individually and gently shrinks large weights to prevent overfitting." style="--cat-accent:var(--dom-vector);">
+      </div>
+      <div class="term-card" id="term-adamw" data-search="adamw adam with decoupled weight decay training the go-to modern neural network optimizer: adapts the learning rate for every weight individually and gently shrinks large weights to prevent overfitting.">
         <div class="term-head">
           <span class="term-abbr">AdamW</span>
           <span class="term-cat">Training</span>
         </div>
         <div class="term-full">Adam with Decoupled Weight Decay</div>
         <p class="term-desc">The go-to modern neural network optimizer: adapts the learning rate for every weight individually and gently shrinks large weights to prevent overfitting.</p>
-      </article>
-      <article class="term-card" id="term-apu" data-cat="hardware &amp; vulkan" data-search="apu accelerated processing unit hardware &amp; vulkan a single chip combining a cpu and gpu that share unified memory — like the amd chip inside the steam deck." style="--cat-accent:var(--dom-geo);">
+      </div>
+      <div class="term-card" id="term-apu" data-search="apu accelerated processing unit hardware &amp; vulkan a single chip combining a cpu and gpu that share unified memory — like the amd chip inside the steam deck.">
         <div class="term-head">
           <span class="term-abbr">APU</span>
           <span class="term-cat">Hardware &amp; Vulkan</span>
         </div>
         <div class="term-full">Accelerated Processing Unit</div>
         <p class="term-desc">A single chip combining a CPU and GPU that share unified memory — like the AMD chip inside the Steam Deck.</p>
-      </article>
-      <article class="term-card" id="term-autograd" data-cat="deep learning" data-search="autograd automatic differentiation deep learning the engine inside vktensors/pytorch that remembers every math operation in the forward pass and automatically computes exact gradients on .backward()." style="--cat-accent:var(--dom-image);">
+      </div>
+      <div class="term-card" id="term-autograd" data-search="autograd automatic differentiation deep learning the engine inside vktensors/pytorch that remembers every math operation in the forward pass and automatically computes exact gradients on .backward().">
         <div class="term-head">
           <span class="term-abbr">Autograd</span>
           <span class="term-cat">Deep Learning</span>
         </div>
         <div class="term-full">Automatic Differentiation</div>
         <p class="term-desc">The engine inside vktensors/PyTorch that remembers every math operation in the forward pass and automatically computes exact gradients on .backward().</p>
-      </article>
-      <article class="term-card" id="term-autoregressive" data-cat="sequence &amp; language" data-search="autoregressive token-by-token sequential generation sequence &amp; language generating a sequence one token at a time by predicting the next token, appending it to the prompt, and feeding it back in (accelerated in vram with a kv-cache)." style="--cat-accent:var(--dom-seq);">
+      </div>
+      <div class="term-card" id="term-autoregressive" data-search="autoregressive token-by-token sequential generation sequence &amp; language generating a sequence one token at a time by predicting the next token, appending it to the prompt, and feeding it back in (accelerated in vram with a kv-cache).">
         <div class="term-head">
           <span class="term-abbr">Autoregressive</span>
           <span class="term-cat">Sequence &amp; Language</span>
         </div>
         <div class="term-full">Token-by-Token Sequential Generation</div>
         <p class="term-desc">Generating a sequence one token at a time by predicting the next token, appending it to the prompt, and feeding it back in (accelerated in VRAM with a KV-Cache).</p>
-      </article>
-      <article class="term-card" id="term-backpropagation" data-cat="deep learning" data-search="backpropagation backward propagation of errors deep learning using the chain rule of calculus in reverse from the loss back to every weight so the optimizer knows which way to nudge each knob." style="--cat-accent:var(--dom-image);">
+      </div>
+      <div class="term-card" id="term-backpropagation" data-search="backpropagation backward propagation of errors deep learning using the chain rule of calculus in reverse from the loss back to every weight so the optimizer knows which way to nudge each knob.">
         <div class="term-head">
           <span class="term-abbr">Backpropagation</span>
           <span class="term-cat">Deep Learning</span>
         </div>
         <div class="term-full">Backward Propagation of Errors</div>
         <p class="term-desc">Using the chain rule of calculus in reverse from the loss back to every weight so the optimizer knows which way to nudge each knob.</p>
-      </article>
-      <article class="term-card" id="term-bce" data-cat="metrics &amp; losses" data-search="bce binary cross-entropy metrics &amp; losses the standard loss function for yes/no (0 vs 1) classification that rewards confident correct probabilities and heavily penalizes confident wrong guesses." style="--cat-accent:var(--dom-bench);">
+      </div>
+      <div class="term-card" id="term-bce" data-search="bce binary cross-entropy metrics &amp; losses the standard loss function for yes/no (0 vs 1) classification that rewards confident correct probabilities and heavily penalizes confident wrong guesses.">
         <div class="term-head">
           <span class="term-abbr">BCE</span>
           <span class="term-cat">Metrics &amp; Losses</span>
         </div>
         <div class="term-full">Binary Cross-Entropy</div>
         <p class="term-desc">The standard loss function for Yes/No (0 vs 1) classification that rewards confident correct probabilities and heavily penalizes confident wrong guesses.</p>
-      </article>
-      <article class="term-card" id="term-bfs" data-cat="graph &amp; network" data-search="bfs breadth-first search graph &amp; network explores a graph layer-by-layer (1-hop, then 2-hop, ...) to find the shortest path between two nodes or retrieve k-hop neighborhoods for graphrag." style="--cat-accent:var(--dom-graph);">
+      </div>
+      <div class="term-card" id="term-bfs" data-search="bfs breadth-first search graph &amp; network explores a graph layer-by-layer (1-hop, then 2-hop, ...) to find the shortest path between two nodes or retrieve k-hop neighborhoods for graphrag.">
         <div class="term-head">
           <span class="term-abbr">BFS</span>
           <span class="term-cat">Graph &amp; Network</span>
         </div>
         <div class="term-full">Breadth-First Search</div>
         <p class="term-desc">Explores a graph layer-by-layer (1-hop, then 2-hop, ...) to find the shortest path between two nodes or retrieve k-hop neighborhoods for GraphRAG.</p>
-      </article>
-      <article class="term-card" id="term-bloch-sphere" data-cat="science &amp; quantum" data-search="bloch sphere 3d geometric qubit map (vkquantum.interact_bloch) science &amp; quantum represents any pure 1-qubit state as a point on a 3d unit sphere: north pole = |0⟩ (100% no), south pole = |1⟩ (100% yes), and the equator = 50/50 superpositions with different phases." style="--cat-accent:var(--dom-quantum);">
+      </div>
+      <div class="term-card" id="term-bloch-sphere" data-search="bloch sphere 3d geometric qubit map (vkquantum.interact_bloch) science &amp; quantum represents any pure 1-qubit state as a point on a 3d unit sphere: north pole = |0⟩ (100% no), south pole = |1⟩ (100% yes), and the equator = 50/50 superpositions with different phases.">
         <div class="term-head">
           <span class="term-abbr">Bloch Sphere</span>
           <span class="term-cat">Science &amp; Quantum</span>
         </div>
         <div class="term-full">3D Geometric Qubit Map (vkquantum.interact_bloch)</div>
         <p class="term-desc">Represents any pure 1-qubit state as a point on a 3D unit sphere: North Pole = |0⟩ (100% No), South Pole = |1⟩ (100% Yes), and the Equator = 50/50 superpositions with different phases.</p>
-      </article>
-      <article class="term-card" id="term-bm25" data-cat="vector &amp; text" data-search="bm25 best matching 25 (okapi bm25) vector &amp; text the gold-standard full-text keyword search algorithm used by elasticsearch and lucene — scores exact word matches while balancing term frequency and document length." style="--cat-accent:var(--dom-vector);">
+      </div>
+      <div class="term-card" id="term-bm25" data-search="bm25 best matching 25 (okapi bm25) vector &amp; text the gold-standard full-text keyword search algorithm used by elasticsearch and lucene — scores exact word matches while balancing term frequency and document length.">
         <div class="term-head">
           <span class="term-abbr">BM25</span>
           <span class="term-cat">Vector &amp; Text</span>
         </div>
         <div class="term-full">Best Matching 25 (Okapi BM25)</div>
         <p class="term-desc">The gold-standard full-text keyword search algorithm used by Elasticsearch and Lucene — scores exact word matches while balancing term frequency and document length.</p>
-      </article>
-      <article class="term-card" id="term-bow" data-cat="vector &amp; text" data-search="bow bag-of-words vector &amp; text the simplest text-to-vector method: count how many times each vocabulary word appears in a document, ignoring grammar and word order." style="--cat-accent:var(--dom-vector);">
+      </div>
+      <div class="term-card" id="term-bow" data-search="bow bag-of-words vector &amp; text the simplest text-to-vector method: count how many times each vocabulary word appears in a document, ignoring grammar and word order.">
         <div class="term-head">
           <span class="term-abbr">BoW</span>
           <span class="term-cat">Vector &amp; Text</span>
         </div>
         <div class="term-full">Bag-of-Words</div>
         <p class="term-desc">The simplest text-to-vector method: count how many times each vocabulary word appears in a document, ignoring grammar and word order.</p>
-      </article>
-      <article class="term-card" id="term-causal-mask" data-cat="sequence &amp; language" data-search="causal mask lower-triangular autoregressive attention mask sequence &amp; language sets future attention scores to -infinity before softmax so token t can only attend to tokens 0..t and can never cheat by peeking at the next word during training." style="--cat-accent:var(--dom-seq);">
+      </div>
+      <div class="term-card" id="term-causal-mask" data-search="causal mask lower-triangular autoregressive attention mask sequence &amp; language sets future attention scores to -infinity before softmax so token t can only attend to tokens 0..t and can never cheat by peeking at the next word during training.">
         <div class="term-head">
           <span class="term-abbr">Causal Mask</span>
           <span class="term-cat">Sequence &amp; Language</span>
         </div>
         <div class="term-full">Lower-Triangular Autoregressive Attention Mask</div>
         <p class="term-desc">Sets future attention scores to -infinity before softmax so token t can only attend to tokens 0..t and can never cheat by peeking at the next word during training.</p>
-      </article>
-      <article class="term-card" id="term-cnn" data-cat="deep learning" data-search="cnn convolutional neural network deep learning a neural network designed for images that slides small learned 2d filters (like 3x3 patches) across pixels to detect edges, shapes, and textures." style="--cat-accent:var(--dom-image);">
+      </div>
+      <div class="term-card" id="term-cnn" data-search="cnn convolutional neural network deep learning a neural network designed for images that slides small learned 2d filters (like 3x3 patches) across pixels to detect edges, shapes, and textures.">
         <div class="term-head">
           <span class="term-abbr">CNN</span>
           <span class="term-cat">Deep Learning</span>
         </div>
         <div class="term-full">Convolutional Neural Network</div>
         <p class="term-desc">A neural network designed for images that slides small learned 2D filters (like 3x3 patches) across pixels to detect edges, shapes, and textures.</p>
-      </article>
-      <article class="term-card" id="term-connected-components" data-cat="graph &amp; network" data-search="connected components graph reachability clusters (vkgraph.graph.connected_components) graph &amp; network identifies disconnected subgraphs on gpu by propagating minimum node ids across edges via the (first, min) semiring and pointer jumping." style="--cat-accent:var(--dom-graph);">
+      </div>
+      <div class="term-card" id="term-connected-components" data-search="connected components graph reachability clusters (vkgraph.graph.connected_components) graph &amp; network identifies disconnected subgraphs on gpu by propagating minimum node ids across edges via the (first, min) semiring and pointer jumping.">
         <div class="term-head">
           <span class="term-abbr">Connected Components</span>
           <span class="term-cat">Graph &amp; Network</span>
         </div>
         <div class="term-full">Graph Reachability Clusters (vkgraph.Graph.connected_components)</div>
         <p class="term-desc">Identifies disconnected subgraphs on GPU by propagating minimum node IDs across edges via the (first, min) semiring and pointer jumping.</p>
-      </article>
-      <article class="term-card" id="term-conv1d" data-cat="deep learning" data-search="conv1d 1d convolutional layer (vktensors.nn.conv1d) deep learning slides learned 1d motif filters across a sequence (dna, audio, or time-series). on one-hot dna, each conv1d filter acts as a learned position weight matrix (pwm) motif scanner." style="--cat-accent:var(--dom-image);">
+      </div>
+      <div class="term-card" id="term-conv1d" data-search="conv1d 1d convolutional layer (vktensors.nn.conv1d) deep learning slides learned 1d motif filters across a sequence (dna, audio, or time-series). on one-hot dna, each conv1d filter acts as a learned position weight matrix (pwm) motif scanner.">
         <div class="term-head">
           <span class="term-abbr">Conv1d</span>
           <span class="term-cat">Deep Learning</span>
         </div>
         <div class="term-full">1D Convolutional Layer (vktensors.nn.Conv1d)</div>
         <p class="term-desc">Slides learned 1D motif filters across a sequence (DNA, audio, or time-series). On one-hot DNA, each Conv1d filter acts as a learned Position Weight Matrix (PWM) motif scanner.</p>
-      </article>
-      <article class="term-card" id="term-conv2d" data-cat="deep learning" data-search="conv2d 2d convolution layer deep learning slides small learned 2d filters (like 3x3 patches) across an image to detect edges, shapes, and textures anywhere in the picture." style="--cat-accent:var(--dom-image);">
+      </div>
+      <div class="term-card" id="term-conv2d" data-search="conv2d 2d convolution layer deep learning slides small learned 2d filters (like 3x3 patches) across an image to detect edges, shapes, and textures anywhere in the picture.">
         <div class="term-head">
           <span class="term-abbr">Conv2d</span>
           <span class="term-cat">Deep Learning</span>
         </div>
         <div class="term-full">2D Convolution Layer</div>
         <p class="term-desc">Slides small learned 2D filters (like 3x3 patches) across an image to detect edges, shapes, and textures anywhere in the picture.</p>
-      </article>
-      <article class="term-card" id="term-cora" data-cat="graph &amp; network" data-search="cora cora citation network benchmark graph &amp; network the &#x27;mnist of graph ml&#x27; (mccallum et al., 2000): 2,708 real ml research papers linked by 5,429 citation edges, grouped into 7 subfields (neural networks, reinforcement learning, genetic algorithms, etc.), each described by 1,433 bag-of-words features." style="--cat-accent:var(--dom-graph);">
+      </div>
+      <div class="term-card" id="term-cora" data-search="cora cora citation network benchmark graph &amp; network the &#x27;mnist of graph ml&#x27; (mccallum et al., 2000): 2,708 real ml research papers linked by 5,429 citation edges, grouped into 7 subfields (neural networks, reinforcement learning, genetic algorithms, etc.), each described by 1,433 bag-of-words features.">
         <div class="term-head">
           <span class="term-abbr">Cora</span>
           <span class="term-cat">Graph &amp; Network</span>
         </div>
         <div class="term-full">Cora Citation Network Benchmark</div>
         <p class="term-desc">The &#x27;MNIST of Graph ML&#x27; (McCallum et al., 2000): 2,708 real ML research papers linked by 5,429 citation edges, grouped into 7 subfields (Neural Networks, Reinforcement Learning, Genetic Algorithms, etc.), each described by 1,433 bag-of-words features.</p>
-      </article>
-      <article class="term-card" id="term-cosine-similarity" data-cat="vector &amp; text" data-search="cosine similarity angle-based vector similarity vector &amp; text measures how closely two vectors point in the same direction (1.0 = identical direction, 0.0 = unrelated). for unit-length vectors, it&#x27;s just one dot product!" style="--cat-accent:var(--dom-vector);">
+      </div>
+      <div class="term-card" id="term-cosine-similarity" data-search="cosine similarity angle-based vector similarity vector &amp; text measures how closely two vectors point in the same direction (1.0 = identical direction, 0.0 = unrelated). for unit-length vectors, it&#x27;s just one dot product!">
         <div class="term-head">
           <span class="term-abbr">Cosine Similarity</span>
           <span class="term-cat">Vector &amp; Text</span>
         </div>
         <div class="term-full">Angle-Based Vector Similarity</div>
         <p class="term-desc">Measures how closely two vectors point in the same direction (1.0 = identical direction, 0.0 = unrelated). For unit-length vectors, it&#x27;s just one dot product!</p>
-      </article>
-      <article class="term-card" id="term-csr" data-cat="data &amp; ml" data-search="csr compressed sparse row matrix (vksparse.csr_matrix) data &amp; ml a zero-copy sparse matrix format storing only three 1d gpu arrays — val (non-zeros), col (column indices), and rowptr (row boundaries) — shared seamlessly across vkdataframes edge tables, vksparse, vkgraph, and vktensors (shrinking cora&#x27;s adjacency matrix 251x from 28 mb to 114 kb)." style="--cat-accent:var(--dom-pointcloud);">
+      </div>
+      <div class="term-card" id="term-csr" data-search="csr compressed sparse row matrix (vksparse.csr_matrix) data &amp; ml a zero-copy sparse matrix format storing only three 1d gpu arrays — val (non-zeros), col (column indices), and rowptr (row boundaries) — shared seamlessly across vkdataframes edge tables, vksparse, vkgraph, and vktensors (shrinking cora&#x27;s adjacency matrix 251x from 28 mb to 114 kb).">
         <div class="term-head">
           <span class="term-abbr">CSR</span>
           <span class="term-cat">Data &amp; ML</span>
         </div>
         <div class="term-full">Compressed Sparse Row Matrix (vksparse.csr_matrix)</div>
         <p class="term-desc">A zero-copy sparse matrix format storing only three 1D GPU arrays — val (non-zeros), col (column indices), and rowptr (row boundaries) — shared seamlessly across vkdataframes edge tables, vksparse, vkgraph, and vktensors (shrinking Cora&#x27;s adjacency matrix 251x from 28 MB to 114 KB).</p>
-      </article>
-      <article class="term-card" id="term-csv" data-cat="data &amp; ml" data-search="csv comma-separated values data &amp; ml a plain-text table format where each line is a row and columns are separated by commas." style="--cat-accent:var(--dom-pointcloud);">
+      </div>
+      <div class="term-card" id="term-csv" data-search="csv comma-separated values data &amp; ml a plain-text table format where each line is a row and columns are separated by commas.">
         <div class="term-head">
           <span class="term-abbr">CSV</span>
           <span class="term-cat">Data &amp; ML</span>
         </div>
         <div class="term-full">Comma-Separated Values</div>
         <p class="term-desc">A plain-text table format where each line is a row and columns are separated by commas.</p>
-      </article>
-      <article class="term-card" id="term-cub-thrust" data-cat="hardware &amp; vulkan" data-search="cub / thrust gpu parallel primitives (vknumbers.cub) hardware &amp; vulkan nvidia&#x27;s foundational gpu building blocks: prefix scan, lsd radix sort, stream compaction, run-length encoding, and reduce-by-key. in vkops, vknumbers.cub implements them in portable glsl 450 spir-v." style="--cat-accent:var(--dom-geo);">
+      </div>
+      <div class="term-card" id="term-cub-thrust" data-search="cub / thrust gpu parallel primitives (vknumbers.cub) hardware &amp; vulkan nvidia&#x27;s foundational gpu building blocks: prefix scan, lsd radix sort, stream compaction, run-length encoding, and reduce-by-key. in vkops, vknumbers.cub implements them in portable glsl 450 spir-v.">
         <div class="term-head">
           <span class="term-abbr">CUB / Thrust</span>
           <span class="term-cat">Hardware &amp; Vulkan</span>
         </div>
         <div class="term-full">GPU Parallel Primitives (vknumbers.cub)</div>
         <p class="term-desc">NVIDIA&#x27;s foundational GPU building blocks: prefix scan, LSD radix sort, stream compaction, run-length encoding, and reduce-by-key. In vkops, vknumbers.cub implements them in portable GLSL 450 SPIR-V.</p>
-      </article>
-      <article class="term-card" id="term-cuda" data-cat="hardware &amp; vulkan" data-search="cuda compute unified device architecture hardware &amp; vulkan nvidia&#x27;s proprietary gpu programming platform. most ml and deep learning libraries require it — vkops uses open vulkan instead so you don&#x27;t need an nvidia card!" style="--cat-accent:var(--dom-geo);">
+      </div>
+      <div class="term-card" id="term-cuda" data-search="cuda compute unified device architecture hardware &amp; vulkan nvidia&#x27;s proprietary gpu programming platform. most ml and deep learning libraries require it — vkops uses open vulkan instead so you don&#x27;t need an nvidia card!">
         <div class="term-head">
           <span class="term-abbr">CUDA</span>
           <span class="term-cat">Hardware &amp; Vulkan</span>
         </div>
         <div class="term-full">Compute Unified Device Architecture</div>
         <p class="term-desc">NVIDIA&#x27;s proprietary GPU programming platform. Most ML and deep learning libraries require it — vkops uses open Vulkan instead so you don&#x27;t need an NVIDIA card!</p>
-      </article>
-      <article class="term-card" id="term-cusolver" data-cat="hardware &amp; vulkan" data-search="cusolver gpu dense linear algebra solvers (vknumbers.linalg) hardware &amp; vulkan nvidia&#x27;s dense matrix factorization library (cholesky, qr, lu, eigensolvers, svd). in vkops, vknumbers.linalg implements the same blocked level-3 blas + spir-v panel algorithms in pure vulkan vram." style="--cat-accent:var(--dom-geo);">
+      </div>
+      <div class="term-card" id="term-cusolver" data-search="cusolver gpu dense linear algebra solvers (vknumbers.linalg) hardware &amp; vulkan nvidia&#x27;s dense matrix factorization library (cholesky, qr, lu, eigensolvers, svd). in vkops, vknumbers.linalg implements the same blocked level-3 blas + spir-v panel algorithms in pure vulkan vram.">
         <div class="term-head">
           <span class="term-abbr">cuSOLVER</span>
           <span class="term-cat">Hardware &amp; Vulkan</span>
         </div>
         <div class="term-full">GPU Dense Linear Algebra Solvers (vknumbers.linalg)</div>
         <p class="term-desc">NVIDIA&#x27;s dense matrix factorization library (Cholesky, QR, LU, eigensolvers, SVD). In vkops, vknumbers.linalg implements the same blocked Level-3 BLAS + SPIR-V panel algorithms in pure Vulkan VRAM.</p>
-      </article>
-      <article class="term-card" id="term-cv" data-cat="general" data-search="cv computer vision general teaching computers to understand images and video — from hand-crafted edge detectors (classical cv) to learned 2d cnns." style="--cat-accent:var(--dom-foundations);">
+      </div>
+      <div class="term-card" id="term-cv" data-search="cv computer vision general teaching computers to understand images and video — from hand-crafted edge detectors (classical cv) to learned 2d cnns.">
         <div class="term-head">
           <span class="term-abbr">CV</span>
           <span class="term-cat">General</span>
         </div>
         <div class="term-full">Computer Vision</div>
         <p class="term-desc">Teaching computers to understand images and video — from hand-crafted edge detectors (Classical CV) to learned 2D CNNs.</p>
-      </article>
-      <article class="term-card" id="term-dl" data-cat="general" data-search="dl deep learning general a branch of machine learning that stacks multiple layers of artificial neurons (neural networks) to learn complex patterns." style="--cat-accent:var(--dom-foundations);">
+      </div>
+      <div class="term-card" id="term-dl" data-search="dl deep learning general a branch of machine learning that stacks multiple layers of artificial neurons (neural networks) to learn complex patterns.">
         <div class="term-head">
           <span class="term-abbr">DL</span>
           <span class="term-cat">General</span>
         </div>
         <div class="term-full">Deep Learning</div>
         <p class="term-desc">A branch of Machine Learning that stacks multiple layers of artificial neurons (neural networks) to learn complex patterns.</p>
-      </article>
-      <article class="term-card" id="term-dropout" data-cat="training" data-search="dropout dropout regularization training randomly turns off a small fraction of neurons during training so the network can&#x27;t memorize single examples and generalizes better." style="--cat-accent:var(--dom-vector);">
+      </div>
+      <div class="term-card" id="term-dropout" data-search="dropout dropout regularization training randomly turns off a small fraction of neurons during training so the network can&#x27;t memorize single examples and generalizes better.">
         <div class="term-head">
           <span class="term-abbr">Dropout</span>
           <span class="term-cat">Training</span>
         </div>
         <div class="term-full">Dropout Regularization</div>
         <p class="term-desc">Randomly turns off a small fraction of neurons during training so the network can&#x27;t memorize single examples and generalizes better.</p>
-      </article>
-      <article class="term-card" id="term-eda" data-cat="data &amp; ml" data-search="eda exploratory data analysis data &amp; ml inspecting and visualizing your dataset (maps, histograms, missing values, caps/outliers) before training any model." style="--cat-accent:var(--dom-pointcloud);">
+      </div>
+      <div class="term-card" id="term-eda" data-search="eda exploratory data analysis data &amp; ml inspecting and visualizing your dataset (maps, histograms, missing values, caps/outliers) before training any model.">
         <div class="term-head">
           <span class="term-abbr">EDA</span>
           <span class="term-cat">Data &amp; ML</span>
         </div>
         <div class="term-full">Exploratory Data Analysis</div>
         <p class="term-desc">Inspecting and visualizing your dataset (maps, histograms, missing values, caps/outliers) BEFORE training any model.</p>
-      </article>
-      <article class="term-card" id="term-embedding" data-cat="vector &amp; text" data-search="embedding dense meaning vector vector &amp; text a learned list of numbers (e.g. 64 or 4,096 floats) representing a word, sentence, or image so that similar meanings live close together in vector space." style="--cat-accent:var(--dom-vector);">
+      </div>
+      <div class="term-card" id="term-embedding" data-search="embedding dense meaning vector vector &amp; text a learned list of numbers (e.g. 64 or 4,096 floats) representing a word, sentence, or image so that similar meanings live close together in vector space.">
         <div class="term-head">
           <span class="term-abbr">Embedding</span>
           <span class="term-cat">Vector &amp; Text</span>
         </div>
         <div class="term-full">Dense Meaning Vector</div>
         <p class="term-desc">A learned list of numbers (e.g. 64 or 4,096 floats) representing a word, sentence, or image so that similar meanings live close together in vector space.</p>
-      </article>
-      <article class="term-card" id="term-entanglement" data-cat="science &amp; quantum" data-search="entanglement linked multi-qubit correlation (bell / ghz) science &amp; quantum when two or more qubits (via h + cnot) share a joint quantum state so measuring one immediately determines the others — e.g., 50% |00&gt; and 50% |11&gt; with 0% mismatch." style="--cat-accent:var(--dom-quantum);">
+      </div>
+      <div class="term-card" id="term-entanglement" data-search="entanglement linked multi-qubit correlation (bell / ghz) science &amp; quantum when two or more qubits (via h + cnot) share a joint quantum state so measuring one immediately determines the others — e.g., 50% |00&gt; and 50% |11&gt; with 0% mismatch.">
         <div class="term-head">
           <span class="term-abbr">Entanglement</span>
           <span class="term-cat">Science &amp; Quantum</span>
         </div>
         <div class="term-full">Linked Multi-Qubit Correlation (Bell / GHZ)</div>
         <p class="term-desc">When two or more qubits (via H + CNOT) share a joint quantum state so measuring one immediately determines the others — e.g., 50% |00&gt; and 50% |11&gt; with 0% mismatch.</p>
-      </article>
-      <article class="term-card" id="term-epoch" data-cat="training" data-search="epoch training epoch training one full pass through the entire training dataset during model training." style="--cat-accent:var(--dom-vector);">
+      </div>
+      <div class="term-card" id="term-epoch" data-search="epoch training epoch training one full pass through the entire training dataset during model training.">
         <div class="term-head">
           <span class="term-abbr">Epoch</span>
           <span class="term-cat">Training</span>
         </div>
         <div class="term-full">Training Epoch</div>
         <p class="term-desc">One full pass through the entire training dataset during model training.</p>
-      </article>
-      <article class="term-card" id="term-ffn" data-cat="deep learning" data-search="ffn feed-forward network deep learning the mlp block inside every transformer layer that processes each token independently and stores most of an llm&#x27;s factual knowledge." style="--cat-accent:var(--dom-image);">
+      </div>
+      <div class="term-card" id="term-ffn" data-search="ffn feed-forward network deep learning the mlp block inside every transformer layer that processes each token independently and stores most of an llm&#x27;s factual knowledge.">
         <div class="term-head">
           <span class="term-abbr">FFN</span>
           <span class="term-cat">Deep Learning</span>
         </div>
         <div class="term-full">Feed-Forward Network</div>
         <p class="term-desc">The MLP block inside every Transformer layer that processes each token independently and stores most of an LLM&#x27;s factual knowledge.</p>
-      </article>
-      <article class="term-card" id="term-fft" data-cat="time-series" data-search="fft fast fourier transform time-series an algorithm that breaks a time-series signal into its underlying sine-wave frequencies, revealing hidden periodic cycles instantly." style="--cat-accent:var(--dom-timeseries);">
+      </div>
+      <div class="term-card" id="term-fft" data-search="fft fast fourier transform time-series an algorithm that breaks a time-series signal into its underlying sine-wave frequencies, revealing hidden periodic cycles instantly.">
         <div class="term-head">
           <span class="term-abbr">FFT</span>
           <span class="term-cat">Time-Series</span>
         </div>
         <div class="term-full">Fast Fourier Transform</div>
         <p class="term-desc">An algorithm that breaks a time-series signal into its underlying sine-wave frequencies, revealing hidden periodic cycles instantly.</p>
-      </article>
-      <article class="term-card" id="term-gcn" data-cat="graph &amp; network" data-search="gcn graph convolutional network graph &amp; network the classic gnn layer: h&#x27; = gelu(a_hat @ h @ w) — averages each node with its neighbors via the normalized adjacency matrix a_hat before a linear + activation layer." style="--cat-accent:var(--dom-graph);">
+      </div>
+      <div class="term-card" id="term-gcn" data-search="gcn graph convolutional network graph &amp; network the classic gnn layer: h&#x27; = gelu(a_hat @ h @ w) — averages each node with its neighbors via the normalized adjacency matrix a_hat before a linear + activation layer.">
         <div class="term-head">
           <span class="term-abbr">GCN</span>
           <span class="term-cat">Graph &amp; Network</span>
         </div>
         <div class="term-full">Graph Convolutional Network</div>
         <p class="term-desc">The classic GNN layer: H&#x27; = GELU(A_hat @ H @ W) — averages each node with its neighbors via the normalized adjacency matrix A_hat before a Linear + activation layer.</p>
-      </article>
-      <article class="term-card" id="term-gelu" data-cat="activations" data-search="gelu gaussian error linear unit activations a smooth modern activation function used in transformers and resnets that gently bends negative values toward zero so stacked layers can learn curves." style="--cat-accent:var(--dom-timeseries);">
+      </div>
+      <div class="term-card" id="term-gelu" data-search="gelu gaussian error linear unit activations a smooth modern activation function used in transformers and resnets that gently bends negative values toward zero so stacked layers can learn curves.">
         <div class="term-head">
           <span class="term-abbr">GELU</span>
           <span class="term-cat">Activations</span>
         </div>
         <div class="term-full">Gaussian Error Linear Unit</div>
         <p class="term-desc">A smooth modern activation function used in Transformers and ResNets that gently bends negative values toward zero so stacked layers can learn curves.</p>
-      </article>
-      <article class="term-card" id="term-glsl" data-cat="hardware &amp; vulkan" data-search="glsl opengl shading language hardware &amp; vulkan a c-like language for writing gpu compute shaders that compile to spir-v for vulkan." style="--cat-accent:var(--dom-geo);">
+      </div>
+      <div class="term-card" id="term-glsl" data-search="glsl opengl shading language hardware &amp; vulkan a c-like language for writing gpu compute shaders that compile to spir-v for vulkan.">
         <div class="term-head">
           <span class="term-abbr">GLSL</span>
           <span class="term-cat">Hardware &amp; Vulkan</span>
         </div>
         <div class="term-full">OpenGL Shading Language</div>
         <p class="term-desc">A C-like language for writing GPU compute shaders that compile to SPIR-V for Vulkan.</p>
-      </article>
-      <article class="term-card" id="term-gnn" data-cat="graph &amp; network" data-search="gnn graph neural network graph &amp; network a neural network that learns directly on graphs by passing messages between connected nodes so every node learns from both its own features and its neighbors." style="--cat-accent:var(--dom-graph);">
+      </div>
+      <div class="term-card" id="term-gnn" data-search="gnn graph neural network graph &amp; network a neural network that learns directly on graphs by passing messages between connected nodes so every node learns from both its own features and its neighbors.">
         <div class="term-head">
           <span class="term-abbr">GNN</span>
           <span class="term-cat">Graph &amp; Network</span>
         </div>
         <div class="term-full">Graph Neural Network</div>
         <p class="term-desc">A neural network that learns directly on graphs by passing messages between connected nodes so every node learns from both its own features and its neighbors.</p>
-      </article>
-      <article class="term-card" id="term-gpu" data-cat="hardware &amp; vulkan" data-search="gpu graphics processing unit hardware &amp; vulkan a chip with thousands of tiny parallel cores originally built for 3d graphics, now ideal for doing millions of matrix and math operations at once." style="--cat-accent:var(--dom-geo);">
+      </div>
+      <div class="term-card" id="term-gpu" data-search="gpu graphics processing unit hardware &amp; vulkan a chip with thousands of tiny parallel cores originally built for 3d graphics, now ideal for doing millions of matrix and math operations at once.">
         <div class="term-head">
           <span class="term-abbr">GPU</span>
           <span class="term-cat">Hardware &amp; Vulkan</span>
         </div>
         <div class="term-full">Graphics Processing Unit</div>
         <p class="term-desc">A chip with thousands of tiny parallel cores originally built for 3D graphics, now ideal for doing millions of matrix and math operations at once.</p>
-      </article>
-      <article class="term-card" id="term-graphblas" data-cat="graph &amp; network" data-search="graphblas graph algorithms as sparse semiring linear algebra graph &amp; network the mathematical unifying insight behind vkgraph and cugraph: replacing (*, +) in sparse matrix-vector multiply with alternate semirings executes pagerank, bfs, sssp, and connected components on the exact same 3-buffer csr." style="--cat-accent:var(--dom-graph);">
+      </div>
+      <div class="term-card" id="term-graphblas" data-search="graphblas graph algorithms as sparse semiring linear algebra graph &amp; network the mathematical unifying insight behind vkgraph and cugraph: replacing (*, +) in sparse matrix-vector multiply with alternate semirings executes pagerank, bfs, sssp, and connected components on the exact same 3-buffer csr.">
         <div class="term-head">
           <span class="term-abbr">GraphBLAS</span>
           <span class="term-cat">Graph &amp; Network</span>
         </div>
         <div class="term-full">Graph Algorithms as Sparse Semiring Linear Algebra</div>
         <p class="term-desc">The mathematical unifying insight behind vkgraph and cuGraph: replacing (*, +) in sparse matrix-vector multiply with alternate semirings executes PageRank, BFS, SSSP, and Connected Components on the exact same 3-buffer CSR.</p>
-      </article>
-      <article class="term-card" id="term-graphrag" data-cat="graph &amp; network" data-search="graphrag graph-augmented retrieval graph &amp; network combines a knowledge graph with rag: after finding a relevant node, traverses 1-hop or 2-hop graph edges to pull connected context before answering." style="--cat-accent:var(--dom-graph);">
+      </div>
+      <div class="term-card" id="term-graphrag" data-search="graphrag graph-augmented retrieval graph &amp; network combines a knowledge graph with rag: after finding a relevant node, traverses 1-hop or 2-hop graph edges to pull connected context before answering.">
         <div class="term-head">
           <span class="term-abbr">GraphRAG</span>
           <span class="term-cat">Graph &amp; Network</span>
         </div>
         <div class="term-full">Graph-Augmented Retrieval</div>
         <p class="term-desc">Combines a Knowledge Graph with RAG: after finding a relevant node, traverses 1-hop or 2-hop graph edges to pull connected context before answering.</p>
-      </article>
-      <article class="term-card" id="term-hog" data-cat="classical ml" data-search="hog histogram of oriented gradients classical ml a classic computer vision feature descriptor that summarizes the direction and strength of edges inside small image grid cells." style="--cat-accent:var(--dom-tabular);">
+      </div>
+      <div class="term-card" id="term-hog" data-search="hog histogram of oriented gradients classical ml a classic computer vision feature descriptor that summarizes the direction and strength of edges inside small image grid cells.">
         <div class="term-head">
           <span class="term-abbr">HOG</span>
           <span class="term-cat">Classical ML</span>
         </div>
         <div class="term-full">Histogram of Oriented Gradients</div>
         <p class="term-desc">A classic computer vision feature descriptor that summarizes the direction and strength of edges inside small image grid cells.</p>
-      </article>
-      <article class="term-card" id="term-hybrid-search" data-cat="vector &amp; text" data-search="hybrid search bm25 keyword + neural vector search vector &amp; text running exact full-text search (bm25) and semantic gpu vector search together and fusing them with rrf — the production standard for rag so both rare names/codes and synonyms match." style="--cat-accent:var(--dom-vector);">
+      </div>
+      <div class="term-card" id="term-hybrid-search" data-search="hybrid search bm25 keyword + neural vector search vector &amp; text running exact full-text search (bm25) and semantic gpu vector search together and fusing them with rrf — the production standard for rag so both rare names/codes and synonyms match.">
         <div class="term-head">
           <span class="term-abbr">Hybrid Search</span>
           <span class="term-cat">Vector &amp; Text</span>
         </div>
         <div class="term-full">BM25 Keyword + Neural Vector Search</div>
         <p class="term-desc">Running exact full-text search (BM25) and semantic GPU vector search together and fusing them with RRF — the production standard for RAG so both rare names/codes and synonyms match.</p>
-      </article>
-      <article class="term-card" id="term-k-mer" data-cat="science &amp; genomics" data-search="k-mer dna substring of length k (vkbio.kmer_counts) science &amp; genomics every overlapping k-letter window of a dna sequence (e.g. 6-mers like caggta). packing 2 bits per base lets vulkan gpus count millions of k-mers via radix sort + run-length encoding." style="--cat-accent:var(--dom-genomics);">
+      </div>
+      <div class="term-card" id="term-k-mer" data-search="k-mer dna substring of length k (vkbio.kmer_counts) science &amp; genomics every overlapping k-letter window of a dna sequence (e.g. 6-mers like caggta). packing 2 bits per base lets vulkan gpus count millions of k-mers via radix sort + run-length encoding.">
         <div class="term-head">
           <span class="term-abbr">k-mer</span>
           <span class="term-cat">Science &amp; Genomics</span>
         </div>
         <div class="term-full">DNA Substring of Length k (vkbio.kmer_counts)</div>
         <p class="term-desc">Every overlapping k-letter window of a DNA sequence (e.g. 6-mers like CAGGTA). Packing 2 bits per base lets Vulkan GPUs count millions of k-mers via radix sort + run-length encoding.</p>
-      </article>
-      <article class="term-card" id="term-kernel-fusion" data-cat="hardware &amp; vulkan" data-search="kernel fusion automatic gpu kernel fusion (with vnp.fuse():) hardware &amp; vulkan combining a chain of elementwise math ops (and even reductions like mean/sum) into a single vulkan spir-v shader so intermediate arrays stay in fast gpu registers instead of round-tripping through vram." style="--cat-accent:var(--dom-geo);">
+      </div>
+      <div class="term-card" id="term-kernel-fusion" data-search="kernel fusion automatic gpu kernel fusion (with vnp.fuse():) hardware &amp; vulkan combining a chain of elementwise math ops (and even reductions like mean/sum) into a single vulkan spir-v shader so intermediate arrays stay in fast gpu registers instead of round-tripping through vram.">
         <div class="term-head">
           <span class="term-abbr">Kernel Fusion</span>
           <span class="term-cat">Hardware &amp; Vulkan</span>
         </div>
         <div class="term-full">Automatic GPU Kernel Fusion (with vnp.fuse():)</div>
         <p class="term-desc">Combining a chain of elementwise math ops (and even reductions like mean/sum) into a single Vulkan SPIR-V shader so intermediate arrays stay in fast GPU registers instead of round-tripping through VRAM.</p>
-      </article>
-      <article class="term-card" id="term-ket" data-cat="science &amp; quantum" data-search="ket dirac state label box (|0⟩, |1⟩) science &amp; quantum a label box around a quantum state (like |0⟩ or |1⟩) so you can write blends like 0.707|0⟩ + 0.707|1⟩ without ordinary algebra multiplying by the number 0." style="--cat-accent:var(--dom-quantum);">
+      </div>
+      <div class="term-card" id="term-ket" data-search="ket dirac state label box (|0⟩, |1⟩) science &amp; quantum a label box around a quantum state (like |0⟩ or |1⟩) so you can write blends like 0.707|0⟩ + 0.707|1⟩ without ordinary algebra multiplying by the number 0.">
         <div class="term-head">
           <span class="term-abbr">Ket</span>
           <span class="term-cat">Science &amp; Quantum</span>
         </div>
         <div class="term-full">Dirac State Label Box (|0⟩, |1⟩)</div>
         <p class="term-desc">A label box around a quantum state (like |0⟩ or |1⟩) so you can write blends like 0.707|0⟩ + 0.707|1⟩ without ordinary algebra multiplying by the number 0.</p>
-      </article>
-      <article class="term-card" id="term-kmeans" data-cat="classical ml" data-search="kmeans k-means clustering classical ml an unsupervised algorithm that automatically groups points into k natural clusters (like discovering 12 california housing sub-markets from lat/lon!)." style="--cat-accent:var(--dom-tabular);">
+      </div>
+      <div class="term-card" id="term-kmeans" data-search="kmeans k-means clustering classical ml an unsupervised algorithm that automatically groups points into k natural clusters (like discovering 12 california housing sub-markets from lat/lon!).">
         <div class="term-head">
           <span class="term-abbr">KMeans</span>
           <span class="term-cat">Classical ML</span>
         </div>
         <div class="term-full">K-Means Clustering</div>
         <p class="term-desc">An unsupervised algorithm that automatically groups points into K natural clusters (like discovering 12 California housing sub-markets from lat/lon!).</p>
-      </article>
-      <article class="term-card" id="term-knn" data-cat="classical ml" data-search="knn k-nearest neighbors classical ml a simple non-linear algorithm that predicts an answer by finding the k most similar training examples and averaging or voting on their labels." style="--cat-accent:var(--dom-tabular);">
+      </div>
+      <div class="term-card" id="term-knn" data-search="knn k-nearest neighbors classical ml a simple non-linear algorithm that predicts an answer by finding the k most similar training examples and averaging or voting on their labels.">
         <div class="term-head">
           <span class="term-abbr">KNN</span>
           <span class="term-cat">Classical ML</span>
         </div>
         <div class="term-full">K-Nearest Neighbors</div>
         <p class="term-desc">A simple non-linear algorithm that predicts an answer by finding the K most similar training examples and averaging or voting on their labels.</p>
-      </article>
-      <article class="term-card" id="term-kv-cache" data-cat="deep learning" data-search="kv-cache key-value cache deep learning saves past attention keys and values in gpu vram during text generation so each new token only computes 1 step instead of reprocessing the whole prompt." style="--cat-accent:var(--dom-image);">
+      </div>
+      <div class="term-card" id="term-kv-cache" data-search="kv-cache key-value cache deep learning saves past attention keys and values in gpu vram during text generation so each new token only computes 1 step instead of reprocessing the whole prompt.">
         <div class="term-head">
           <span class="term-abbr">KV-Cache</span>
           <span class="term-cat">Deep Learning</span>
         </div>
         <div class="term-full">Key-Value Cache</div>
         <p class="term-desc">Saves past attention Keys and Values in GPU VRAM during text generation so each new token only computes 1 step instead of reprocessing the whole prompt.</p>
-      </article>
-      <article class="term-card" id="term-label-propagation" data-cat="graph &amp; network" data-search="label propagation graph semi-supervised diffusion graph &amp; network spreads known labels from a few labeled nodes across graph edges until every unlabeled node inherits the dominant label of its neighborhood." style="--cat-accent:var(--dom-graph);">
+      </div>
+      <div class="term-card" id="term-label-propagation" data-search="label propagation graph semi-supervised diffusion graph &amp; network spreads known labels from a few labeled nodes across graph edges until every unlabeled node inherits the dominant label of its neighborhood.">
         <div class="term-head">
           <span class="term-abbr">Label Propagation</span>
           <span class="term-cat">Graph &amp; Network</span>
         </div>
         <div class="term-full">Graph Semi-Supervised Diffusion</div>
         <p class="term-desc">Spreads known labels from a few labeled nodes across graph edges until every unlabeled node inherits the dominant label of its neighborhood.</p>
-      </article>
-      <article class="term-card" id="term-layernorm" data-cat="deep learning" data-search="layernorm layer normalization deep learning rescales each row of neuron outputs to mean 0 and variance 1 so deep networks train smoothly without exploding or vanishing numbers." style="--cat-accent:var(--dom-image);">
+      </div>
+      <div class="term-card" id="term-layernorm" data-search="layernorm layer normalization deep learning rescales each row of neuron outputs to mean 0 and variance 1 so deep networks train smoothly without exploding or vanishing numbers.">
         <div class="term-head">
           <span class="term-abbr">LayerNorm</span>
           <span class="term-cat">Deep Learning</span>
         </div>
         <div class="term-full">Layer Normalization</div>
         <p class="term-desc">Rescales each row of neuron outputs to mean 0 and variance 1 so deep networks train smoothly without exploding or vanishing numbers.</p>
-      </article>
-      <article class="term-card" id="term-llm" data-cat="deep learning" data-search="llm large language model deep learning a giant transformer neural network (like llama or gpt) trained on massive text datasets to predict the next word/token." style="--cat-accent:var(--dom-image);">
+      </div>
+      <div class="term-card" id="term-llm" data-search="llm large language model deep learning a giant transformer neural network (like llama or gpt) trained on massive text datasets to predict the next word/token.">
         <div class="term-head">
           <span class="term-abbr">LLM</span>
           <span class="term-cat">Deep Learning</span>
         </div>
         <div class="term-full">Large Language Model</div>
         <p class="term-desc">A giant Transformer neural network (like Llama or GPT) trained on massive text datasets to predict the next word/token.</p>
-      </article>
-      <article class="term-card" id="term-lookahead-leakage" data-cat="time-series" data-search="lookahead leakage peeking into the future during training time-series the #1 time-series bug: randomly shuffling chronological data so your model trains on future timestamps to predict the past. always use a chronological temporal_split instead!" style="--cat-accent:var(--dom-timeseries);">
+      </div>
+      <div class="term-card" id="term-lookahead-leakage" data-search="lookahead leakage peeking into the future during training time-series the #1 time-series bug: randomly shuffling chronological data so your model trains on future timestamps to predict the past. always use a chronological temporal_split instead!">
         <div class="term-head">
           <span class="term-abbr">Lookahead Leakage</span>
           <span class="term-cat">Time-Series</span>
         </div>
         <div class="term-full">Peeking into the Future During Training</div>
         <p class="term-desc">The #1 time-series bug: randomly shuffling chronological data so your model trains on future timestamps to predict the past. Always use a chronological temporal_split instead!</p>
-      </article>
-      <article class="term-card" id="term-lora" data-cat="training" data-search="lora low-rank adaptation training fine-tunes a frozen pretrained model by adding two tiny trainable matrices (a and b) alongside a linear layer — then merges them back with zero inference overhead." style="--cat-accent:var(--dom-vector);">
+      </div>
+      <div class="term-card" id="term-lora" data-search="lora low-rank adaptation training fine-tunes a frozen pretrained model by adding two tiny trainable matrices (a and b) alongside a linear layer — then merges them back with zero inference overhead.">
         <div class="term-head">
           <span class="term-abbr">LoRA</span>
           <span class="term-cat">Training</span>
         </div>
         <div class="term-full">Low-Rank Adaptation</div>
         <p class="term-desc">Fine-tunes a frozen pretrained model by adding two tiny trainable matrices (A and B) alongside a Linear layer — then merges them back with zero inference overhead.</p>
-      </article>
-      <article class="term-card" id="term-louvain" data-cat="graph &amp; network" data-search="louvain modularity community detection (vkgraph.graph.louvain) graph &amp; network an unsupervised multi-level graph clustering algorithm that discovers tightly knit communities by maximizing modularity q directly on gpu csr graphs." style="--cat-accent:var(--dom-graph);">
+      </div>
+      <div class="term-card" id="term-louvain" data-search="louvain modularity community detection (vkgraph.graph.louvain) graph &amp; network an unsupervised multi-level graph clustering algorithm that discovers tightly knit communities by maximizing modularity q directly on gpu csr graphs.">
         <div class="term-head">
           <span class="term-abbr">Louvain</span>
           <span class="term-cat">Graph &amp; Network</span>
         </div>
         <div class="term-full">Modularity Community Detection (vkgraph.Graph.louvain)</div>
         <p class="term-desc">An unsupervised multi-level graph clustering algorithm that discovers tightly knit communities by maximizing modularity Q directly on GPU CSR graphs.</p>
-      </article>
-      <article class="term-card" id="term-lut" data-cat="data &amp; ml" data-search="lut lookup table data &amp; ml a fast 256-entry color table (used by vkcolormaps) that maps numbers to rgb colors in one instant lookup." style="--cat-accent:var(--dom-pointcloud);">
+      </div>
+      <div class="term-card" id="term-lut" data-search="lut lookup table data &amp; ml a fast 256-entry color table (used by vkcolormaps) that maps numbers to rgb colors in one instant lookup.">
         <div class="term-head">
           <span class="term-abbr">LUT</span>
           <span class="term-cat">Data &amp; ML</span>
         </div>
         <div class="term-full">Lookup Table</div>
         <p class="term-desc">A fast 256-entry color table (used by vkcolormaps) that maps numbers to RGB colors in one instant lookup.</p>
-      </article>
-      <article class="term-card" id="term-mae" data-cat="metrics &amp; losses" data-search="mae mean absolute error metrics &amp; losses average of |prediction - actual|. your average mistake in real-world units, less sensitive to extreme outliers than rmse." style="--cat-accent:var(--dom-bench);">
+      </div>
+      <div class="term-card" id="term-mae" data-search="mae mean absolute error metrics &amp; losses average of |prediction - actual|. your average mistake in real-world units, less sensitive to extreme outliers than rmse.">
         <div class="term-head">
           <span class="term-abbr">MAE</span>
           <span class="term-cat">Metrics &amp; Losses</span>
         </div>
         <div class="term-full">Mean Absolute Error</div>
         <p class="term-desc">Average of |prediction - actual|. Your average mistake in real-world units, less sensitive to extreme outliers than RMSE.</p>
-      </article>
-      <article class="term-card" id="term-markov-chain" data-cat="sequence &amp; language" data-search="markov chain finite-memory sequence process sequence &amp; language a probabilistic sequence model where the next state depends only on the last few states (ignoring everything earlier in the document)." style="--cat-accent:var(--dom-seq);">
+      </div>
+      <div class="term-card" id="term-markov-chain" data-search="markov chain finite-memory sequence process sequence &amp; language a probabilistic sequence model where the next state depends only on the last few states (ignoring everything earlier in the document).">
         <div class="term-head">
           <span class="term-abbr">Markov Chain</span>
           <span class="term-cat">Sequence &amp; Language</span>
         </div>
         <div class="term-full">Finite-Memory Sequence Process</div>
         <p class="term-desc">A probabilistic sequence model where the next state depends only on the last few states (ignoring everything earlier in the document).</p>
-      </article>
-      <article class="term-card" id="term-maxpool2d" data-cat="deep learning" data-search="maxpool2d 2d max pooling layer deep learning shrinks a 2d feature map by taking the strongest value in each small patch (e.g. 2x2), making a cnn less sensitive to tiny pixel shifts." style="--cat-accent:var(--dom-image);">
+      </div>
+      <div class="term-card" id="term-maxpool2d" data-search="maxpool2d 2d max pooling layer deep learning shrinks a 2d feature map by taking the strongest value in each small patch (e.g. 2x2), making a cnn less sensitive to tiny pixel shifts.">
         <div class="term-head">
           <span class="term-abbr">MaxPool2d</span>
           <span class="term-cat">Deep Learning</span>
         </div>
         <div class="term-full">2D Max Pooling Layer</div>
         <p class="term-desc">Shrinks a 2D feature map by taking the strongest value in each small patch (e.g. 2x2), making a CNN less sensitive to tiny pixel shifts.</p>
-      </article>
-      <article class="term-card" id="term-ml" data-cat="general" data-search="ml machine learning general teaching a computer to learn rules from data examples instead of hand-coding every if-statement yourself." style="--cat-accent:var(--dom-foundations);">
+      </div>
+      <div class="term-card" id="term-ml" data-search="ml machine learning general teaching a computer to learn rules from data examples instead of hand-coding every if-statement yourself.">
         <div class="term-head">
           <span class="term-abbr">ML</span>
           <span class="term-cat">General</span>
         </div>
         <div class="term-full">Machine Learning</div>
         <p class="term-desc">Teaching a computer to learn rules from data examples instead of hand-coding every if-statement yourself.</p>
-      </article>
-      <article class="term-card" id="term-mlp" data-cat="deep learning" data-search="mlp multi-layer perceptron deep learning the classic neural network: stacked layers of neurons with non-linear activation functions (like gelu or relu) in between so it can learn curved boundaries." style="--cat-accent:var(--dom-image);">
+      </div>
+      <div class="term-card" id="term-mlp" data-search="mlp multi-layer perceptron deep learning the classic neural network: stacked layers of neurons with non-linear activation functions (like gelu or relu) in between so it can learn curved boundaries.">
         <div class="term-head">
           <span class="term-abbr">MLP</span>
           <span class="term-cat">Deep Learning</span>
         </div>
         <div class="term-full">Multi-Layer Perceptron</div>
         <p class="term-desc">The classic neural network: stacked layers of neurons with non-linear activation functions (like GELU or ReLU) in between so it can learn curved boundaries.</p>
-      </article>
-      <article class="term-card" id="term-mse" data-cat="metrics &amp; losses" data-search="mse mean squared error metrics &amp; losses average of (prediction - actual)^2. penalizes big mistakes heavily; the standard training loss for regression." style="--cat-accent:var(--dom-bench);">
+      </div>
+      <div class="term-card" id="term-mse" data-search="mse mean squared error metrics &amp; losses average of (prediction - actual)^2. penalizes big mistakes heavily; the standard training loss for regression.">
         <div class="term-head">
           <span class="term-abbr">MSE</span>
           <span class="term-cat">Metrics &amp; Losses</span>
         </div>
         <div class="term-full">Mean Squared Error</div>
         <p class="term-desc">Average of (prediction - actual)^2. Penalizes big mistakes heavily; the standard training loss for regression.</p>
-      </article>
-      <article class="term-card" id="term-n-gram" data-cat="sequence &amp; language" data-search="n-gram contiguous sequence of n tokens sequence &amp; language a classical sequence model that predicts the next token by counting how often exact (n-1)-token histories were followed by each token in training (unigram=1, bigram=2, trigram=3)." style="--cat-accent:var(--dom-seq);">
+      </div>
+      <div class="term-card" id="term-n-gram" data-search="n-gram contiguous sequence of n tokens sequence &amp; language a classical sequence model that predicts the next token by counting how often exact (n-1)-token histories were followed by each token in training (unigram=1, bigram=2, trigram=3).">
         <div class="term-head">
           <span class="term-abbr">N-Gram</span>
           <span class="term-cat">Sequence &amp; Language</span>
         </div>
         <div class="term-full">Contiguous Sequence of N Tokens</div>
         <p class="term-desc">A classical sequence model that predicts the next token by counting how often exact (n-1)-token histories were followed by each token in training (Unigram=1, Bigram=2, Trigram=3).</p>
-      </article>
-      <article class="term-card" id="term-nand" data-cat="logic gates" data-search="nand not-and logic gates outputs 0 only when both inputs are 1 (and 1 otherwise). every digital computer chip can be built purely from nand gates!" style="--cat-accent:var(--dom-bonus);">
+      </div>
+      <div class="term-card" id="term-nand" data-search="nand not-and logic gates outputs 0 only when both inputs are 1 (and 1 otherwise). every digital computer chip can be built purely from nand gates!">
         <div class="term-head">
           <span class="term-abbr">NAND</span>
           <span class="term-cat">Logic Gates</span>
         </div>
         <div class="term-full">Not-AND</div>
         <p class="term-desc">Outputs 0 ONLY when both inputs are 1 (and 1 otherwise). Every digital computer chip can be built purely from NAND gates!</p>
-      </article>
-      <article class="term-card" id="term-nlp" data-cat="vector &amp; text" data-search="nlp natural language processing vector &amp; text the branch of computer science focused on helping computers read, search, classify, and generate human language — from tf-idf keyword vectors to neural embeddings and llms." style="--cat-accent:var(--dom-vector);">
+      </div>
+      <div class="term-card" id="term-nlp" data-search="nlp natural language processing vector &amp; text the branch of computer science focused on helping computers read, search, classify, and generate human language — from tf-idf keyword vectors to neural embeddings and llms.">
         <div class="term-head">
           <span class="term-abbr">NLP</span>
           <span class="term-cat">Vector &amp; Text</span>
         </div>
         <div class="term-full">Natural Language Processing</div>
         <p class="term-desc">The branch of computer science focused on helping computers read, search, classify, and generate human language — from TF-IDF keyword vectors to neural embeddings and LLMs.</p>
-      </article>
-      <article class="term-card" id="term-nn" data-cat="deep learning" data-search="nn neural network deep learning a network of interconnected artificial neurons organized in layers that learn weights from data via backpropagation." style="--cat-accent:var(--dom-image);">
+      </div>
+      <div class="term-card" id="term-nn" data-search="nn neural network deep learning a network of interconnected artificial neurons organized in layers that learn weights from data via backpropagation.">
         <div class="term-head">
           <span class="term-abbr">NN</span>
           <span class="term-cat">Deep Learning</span>
         </div>
         <div class="term-full">Neural Network</div>
         <p class="term-desc">A network of interconnected artificial neurons organized in layers that learn weights from data via backpropagation.</p>
-      </article>
-      <article class="term-card" id="term-nor" data-cat="logic gates" data-search="nor not-or logic gates outputs 1 only when both inputs are 0 (&#x27;neither x1 nor x2&#x27;)." style="--cat-accent:var(--dom-bonus);">
+      </div>
+      <div class="term-card" id="term-nor" data-search="nor not-or logic gates outputs 1 only when both inputs are 0 (&#x27;neither x1 nor x2&#x27;).">
         <div class="term-head">
           <span class="term-abbr">NOR</span>
           <span class="term-cat">Logic Gates</span>
         </div>
         <div class="term-full">Not-OR</div>
         <p class="term-desc">Outputs 1 ONLY when both inputs are 0 (&#x27;neither x1 NOR x2&#x27;).</p>
-      </article>
-      <article class="term-card" id="term-overfitting" data-cat="training" data-search="overfitting memorizing training data training when a model learns noise in the training set instead of the true pattern, scoring great on training data but poorly on unseen test data." style="--cat-accent:var(--dom-vector);">
+      </div>
+      <div class="term-card" id="term-overfitting" data-search="overfitting memorizing training data training when a model learns noise in the training set instead of the true pattern, scoring great on training data but poorly on unseen test data.">
         <div class="term-head">
           <span class="term-abbr">Overfitting</span>
           <span class="term-cat">Training</span>
         </div>
         <div class="term-full">Memorizing Training Data</div>
         <p class="term-desc">When a model learns noise in the training set instead of the true pattern, scoring great on training data but poorly on unseen test data.</p>
-      </article>
-      <article class="term-card" id="term-ovr" data-cat="classical ml" data-search="ovr one-vs-rest classical ml a strategy that turns a binary (yes/no) classifier into a multi-class classifier by training one model per class (&#x27;is it a shirt? is it a sneaker? ...&#x27;)." style="--cat-accent:var(--dom-tabular);">
+      </div>
+      <div class="term-card" id="term-ovr" data-search="ovr one-vs-rest classical ml a strategy that turns a binary (yes/no) classifier into a multi-class classifier by training one model per class (&#x27;is it a shirt? is it a sneaker? ...&#x27;).">
         <div class="term-head">
           <span class="term-abbr">OvR</span>
           <span class="term-cat">Classical ML</span>
         </div>
         <div class="term-full">One-vs-Rest</div>
         <p class="term-desc">A strategy that turns a binary (Yes/No) classifier into a multi-class classifier by training one model per class (&#x27;Is it a Shirt? Is it a Sneaker? ...&#x27;).</p>
-      </article>
-      <article class="term-card" id="term-pagerank" data-cat="graph &amp; network" data-search="pagerank graph node importance algorithm graph &amp; network google&#x27;s classic graph algorithm: a node is important if other important nodes link to it — computed on gpu by repeated matrix multiplication." style="--cat-accent:var(--dom-graph);">
+      </div>
+      <div class="term-card" id="term-pagerank" data-search="pagerank graph node importance algorithm graph &amp; network google&#x27;s classic graph algorithm: a node is important if other important nodes link to it — computed on gpu by repeated matrix multiplication.">
         <div class="term-head">
           <span class="term-abbr">PageRank</span>
           <span class="term-cat">Graph &amp; Network</span>
         </div>
         <div class="term-full">Graph Node Importance Algorithm</div>
         <p class="term-desc">Google&#x27;s classic graph algorithm: a node is important if other important nodes link to it — computed on GPU by repeated matrix multiplication.</p>
-      </article>
-      <article class="term-card" id="term-pca" data-cat="classical ml" data-search="pca principal component analysis classical ml a classic dimensionality-reduction algorithm that compresses many correlated features (like 784 pixels) into a smaller set of top visual patterns." style="--cat-accent:var(--dom-tabular);">
+      </div>
+      <div class="term-card" id="term-pca" data-search="pca principal component analysis classical ml a classic dimensionality-reduction algorithm that compresses many correlated features (like 784 pixels) into a smaller set of top visual patterns.">
         <div class="term-head">
           <span class="term-abbr">PCA</span>
           <span class="term-cat">Classical ML</span>
         </div>
         <div class="term-full">Principal Component Analysis</div>
         <p class="term-desc">A classic dimensionality-reduction algorithm that compresses many correlated features (like 784 pixels) into a smaller set of top visual patterns.</p>
-      </article>
-      <article class="term-card" id="term-periodogram" data-cat="time-series" data-search="periodogram power spectral density plot time-series a plot of signal power vs. frequency computed via fft — the tallest spike tells you the dominant repeating period (e.g. 11.11 years for solar sunspots)." style="--cat-accent:var(--dom-timeseries);">
+      </div>
+      <div class="term-card" id="term-periodogram" data-search="periodogram power spectral density plot time-series a plot of signal power vs. frequency computed via fft — the tallest spike tells you the dominant repeating period (e.g. 11.11 years for solar sunspots).">
         <div class="term-head">
           <span class="term-abbr">Periodogram</span>
           <span class="term-cat">Time-Series</span>
         </div>
         <div class="term-full">Power Spectral Density Plot</div>
         <p class="term-desc">A plot of signal power vs. frequency computed via FFT — the tallest spike tells you the dominant repeating period (e.g. 11.11 years for solar sunspots).</p>
-      </article>
-      <article class="term-card" id="term-perplexity" data-cat="sequence &amp; language" data-search="perplexity language model uncertainty (ppl = exp(loss)) sequence &amp; language the standard score for language models: the average number of equally likely next tokens the model is torn between. random guessing over v tokens has perplexity v; lower is better." style="--cat-accent:var(--dom-seq);">
+      </div>
+      <div class="term-card" id="term-perplexity" data-search="perplexity language model uncertainty (ppl = exp(loss)) sequence &amp; language the standard score for language models: the average number of equally likely next tokens the model is torn between. random guessing over v tokens has perplexity v; lower is better.">
         <div class="term-head">
           <span class="term-abbr">Perplexity</span>
           <span class="term-cat">Sequence &amp; Language</span>
         </div>
         <div class="term-full">Language Model Uncertainty (PPL = exp(loss))</div>
         <p class="term-desc">The standard score for language models: the average number of equally likely next tokens the model is torn between. Random guessing over V tokens has perplexity V; lower is better.</p>
-      </article>
-      <article class="term-card" id="term-qft" data-cat="science &amp; quantum" data-search="qft quantum fourier transform science &amp; quantum the quantum analog of the fast fourier transform, transforming 2^n quantum amplitudes using o(n^2) gates — the core building block of shor&#x27;s factoring and phase estimation." style="--cat-accent:var(--dom-quantum);">
+      </div>
+      <div class="term-card" id="term-qft" data-search="qft quantum fourier transform science &amp; quantum the quantum analog of the fast fourier transform, transforming 2^n quantum amplitudes using o(n^2) gates — the core building block of shor&#x27;s factoring and phase estimation.">
         <div class="term-head">
           <span class="term-abbr">QFT</span>
           <span class="term-cat">Science &amp; Quantum</span>
         </div>
         <div class="term-full">Quantum Fourier Transform</div>
         <p class="term-desc">The quantum analog of the Fast Fourier Transform, transforming 2^n quantum amplitudes using O(n^2) gates — the core building block of Shor&#x27;s factoring and phase estimation.</p>
-      </article>
-      <article class="term-card" id="term-qubit" data-cat="science &amp; quantum" data-search="qubit quantum bit (vkquantum) science &amp; quantum unlike a classical bit (strictly 0 or 1), a qubit exists in a superposition of both states at once and produces percentage probabilities p(0) + p(1) = 100% when measured." style="--cat-accent:var(--dom-quantum);">
+      </div>
+      <div class="term-card" id="term-qubit" data-search="qubit quantum bit (vkquantum) science &amp; quantum unlike a classical bit (strictly 0 or 1), a qubit exists in a superposition of both states at once and produces percentage probabilities p(0) + p(1) = 100% when measured.">
         <div class="term-head">
           <span class="term-abbr">Qubit</span>
           <span class="term-cat">Science &amp; Quantum</span>
         </div>
         <div class="term-full">Quantum Bit (vkquantum)</div>
         <p class="term-desc">Unlike a classical bit (strictly 0 or 1), a qubit exists in a superposition of both states at once and produces percentage probabilities P(0) + P(1) = 100% when measured.</p>
-      </article>
-      <article class="term-card" id="term-radix-sort" data-cat="hardware &amp; vulkan" data-search="radix sort non-comparison o(n) gpu sorting (vknumbers.cub.radix_sort) hardware &amp; vulkan sorts millions of integers or floats in 8 fixed 4-bit passes using histograms and prefix scans — avoiding o(n log n) comparisons and running 16× faster than cpu argsort on vulkan." style="--cat-accent:var(--dom-geo);">
+      </div>
+      <div class="term-card" id="term-radix-sort" data-search="radix sort non-comparison o(n) gpu sorting (vknumbers.cub.radix_sort) hardware &amp; vulkan sorts millions of integers or floats in 8 fixed 4-bit passes using histograms and prefix scans — avoiding o(n log n) comparisons and running 16× faster than cpu argsort on vulkan.">
         <div class="term-head">
           <span class="term-abbr">Radix Sort</span>
           <span class="term-cat">Hardware &amp; Vulkan</span>
         </div>
         <div class="term-full">Non-Comparison O(N) GPU Sorting (vknumbers.cub.radix_sort)</div>
         <p class="term-desc">Sorts millions of integers or floats in 8 fixed 4-bit passes using histograms and prefix scans — avoiding O(N log N) comparisons and running 16× faster than CPU argsort on Vulkan.</p>
-      </article>
-      <article class="term-card" id="term-rag" data-cat="vector &amp; text" data-search="rag retrieval-augmented generation vector &amp; text searching a vector database for the most relevant documents first, then feeding those retrieved snippets into an llm so it answers with grounded facts." style="--cat-accent:var(--dom-vector);">
+      </div>
+      <div class="term-card" id="term-rag" data-search="rag retrieval-augmented generation vector &amp; text searching a vector database for the most relevant documents first, then feeding those retrieved snippets into an llm so it answers with grounded facts.">
         <div class="term-head">
           <span class="term-abbr">RAG</span>
           <span class="term-cat">Vector &amp; Text</span>
         </div>
         <div class="term-full">Retrieval-Augmented Generation</div>
         <p class="term-desc">Searching a Vector Database for the most relevant documents first, then feeding those retrieved snippets into an LLM so it answers with grounded facts.</p>
-      </article>
-      <article class="term-card" id="term-rbf" data-cat="classical ml" data-search="rbf radial basis function classical ml a smooth bell-curve similarity score exp(-dist^2 / 2*sigma^2) that equals 1 right next to a landmark/hub and fades smoothly to 0 far away." style="--cat-accent:var(--dom-tabular);">
+      </div>
+      <div class="term-card" id="term-rbf" data-search="rbf radial basis function classical ml a smooth bell-curve similarity score exp(-dist^2 / 2*sigma^2) that equals 1 right next to a landmark/hub and fades smoothly to 0 far away.">
         <div class="term-head">
           <span class="term-abbr">RBF</span>
           <span class="term-cat">Classical ML</span>
         </div>
         <div class="term-full">Radial Basis Function</div>
         <p class="term-desc">A smooth bell-curve similarity score exp(-dist^2 / 2*sigma^2) that equals 1 right next to a landmark/hub and fades smoothly to 0 far away.</p>
-      </article>
-      <article class="term-card" id="term-relu" data-cat="activations" data-search="relu rectified linear unit activations the simplest popular activation function: max(0, x). keeps positive numbers unchanged and turns negative numbers into 0." style="--cat-accent:var(--dom-timeseries);">
+      </div>
+      <div class="term-card" id="term-relu" data-search="relu rectified linear unit activations the simplest popular activation function: max(0, x). keeps positive numbers unchanged and turns negative numbers into 0.">
         <div class="term-head">
           <span class="term-abbr">ReLU</span>
           <span class="term-cat">Activations</span>
         </div>
         <div class="term-full">Rectified Linear Unit</div>
         <p class="term-desc">The simplest popular activation function: max(0, x). Keeps positive numbers unchanged and turns negative numbers into 0.</p>
-      </article>
-      <article class="term-card" id="term-ridge" data-cat="classical ml" data-search="ridge ridge regression (l2 regularization) classical ml linear regression with a gentle penalty (alpha) on huge weights so correlated features don&#x27;t make the model overfit." style="--cat-accent:var(--dom-tabular);">
+      </div>
+      <div class="term-card" id="term-ridge" data-search="ridge ridge regression (l2 regularization) classical ml linear regression with a gentle penalty (alpha) on huge weights so correlated features don&#x27;t make the model overfit.">
         <div class="term-head">
           <span class="term-abbr">Ridge</span>
           <span class="term-cat">Classical ML</span>
         </div>
         <div class="term-full">Ridge Regression (L2 Regularization)</div>
         <p class="term-desc">Linear regression with a gentle penalty (alpha) on huge weights so correlated features don&#x27;t make the model overfit.</p>
-      </article>
-      <article class="term-card" id="term-rmse" data-cat="metrics &amp; losses" data-search="rmse root mean squared error metrics &amp; losses square root of mse — puts your typical prediction error back into real-world units (like dollars for house prices!). lower is better." style="--cat-accent:var(--dom-bench);">
+      </div>
+      <div class="term-card" id="term-rmse" data-search="rmse root mean squared error metrics &amp; losses square root of mse — puts your typical prediction error back into real-world units (like dollars for house prices!). lower is better.">
         <div class="term-head">
           <span class="term-abbr">RMSE</span>
           <span class="term-cat">Metrics &amp; Losses</span>
         </div>
         <div class="term-full">Root Mean Squared Error</div>
         <p class="term-desc">Square root of MSE — puts your typical prediction error back into real-world units (like dollars for house prices!). Lower is better.</p>
-      </article>
-      <article class="term-card" id="term-rmsnorm" data-cat="deep learning" data-search="rmsnorm root mean square normalization deep learning a simpler, faster version of layernorm (skips subtracting the mean) used in modern llms like llama and gemma." style="--cat-accent:var(--dom-image);">
+      </div>
+      <div class="term-card" id="term-rmsnorm" data-search="rmsnorm root mean square normalization deep learning a simpler, faster version of layernorm (skips subtracting the mean) used in modern llms like llama and gemma.">
         <div class="term-head">
           <span class="term-abbr">RMSNorm</span>
           <span class="term-cat">Deep Learning</span>
         </div>
         <div class="term-full">Root Mean Square Normalization</div>
         <p class="term-desc">A simpler, faster version of LayerNorm (skips subtracting the mean) used in modern LLMs like Llama and Gemma.</p>
-      </article>
-      <article class="term-card" id="term-rocm" data-cat="hardware &amp; vulkan" data-search="rocm radeon open compute hardware &amp; vulkan amd&#x27;s gpu compute platform, which only supports select desktop/datacenter radeon cards — unlike vulkan, which works on almost any gpu." style="--cat-accent:var(--dom-geo);">
+      </div>
+      <div class="term-card" id="term-rocm" data-search="rocm radeon open compute hardware &amp; vulkan amd&#x27;s gpu compute platform, which only supports select desktop/datacenter radeon cards — unlike vulkan, which works on almost any gpu.">
         <div class="term-head">
           <span class="term-abbr">ROCm</span>
           <span class="term-cat">Hardware &amp; Vulkan</span>
         </div>
         <div class="term-full">Radeon Open Compute</div>
         <p class="term-desc">AMD&#x27;s GPU compute platform, which only supports select desktop/datacenter Radeon cards — unlike Vulkan, which works on almost any GPU.</p>
-      </article>
-      <article class="term-card" id="term-rope" data-cat="deep learning" data-search="rope rotary positional embeddings deep learning encodes each token&#x27;s position by rotating pairs of query/key features in 2d space — the standard position encoding used in llama, gemma, and qwen." style="--cat-accent:var(--dom-image);">
+      </div>
+      <div class="term-card" id="term-rope" data-search="rope rotary positional embeddings deep learning encodes each token&#x27;s position by rotating pairs of query/key features in 2d space — the standard position encoding used in llama, gemma, and qwen.">
         <div class="term-head">
           <span class="term-abbr">RoPE</span>
           <span class="term-cat">Deep Learning</span>
         </div>
         <div class="term-full">Rotary Positional Embeddings</div>
         <p class="term-desc">Encodes each token&#x27;s position by rotating pairs of Query/Key features in 2D space — the standard position encoding used in Llama, Gemma, and Qwen.</p>
-      </article>
-      <article class="term-card" id="term-rrf" data-cat="vector &amp; text" data-search="rrf reciprocal rank fusion vector &amp; text a simple, scale-invariant formula (sum of 1 / (60 + rank)) that combines ranked results from keyword search (bm25) and neural vector search into one stronger hybrid search list." style="--cat-accent:var(--dom-vector);">
+      </div>
+      <div class="term-card" id="term-rrf" data-search="rrf reciprocal rank fusion vector &amp; text a simple, scale-invariant formula (sum of 1 / (60 + rank)) that combines ranked results from keyword search (bm25) and neural vector search into one stronger hybrid search list.">
         <div class="term-head">
           <span class="term-abbr">RRF</span>
           <span class="term-cat">Vector &amp; Text</span>
         </div>
         <div class="term-full">Reciprocal Rank Fusion</div>
         <p class="term-desc">A simple, scale-invariant formula (sum of 1 / (60 + rank)) that combines ranked results from keyword search (BM25) and neural vector search into one stronger Hybrid Search list.</p>
-      </article>
-      <article class="term-card" id="term-r" data-cat="metrics &amp; losses" data-search="r² coefficient of determination (r-squared) metrics &amp; losses measures what fraction of the variation in the target your model explains. 1.00 = perfect predictions, 0.00 = no better than guessing the average." style="--cat-accent:var(--dom-bench);">
+      </div>
+      <div class="term-card" id="term-r" data-search="r² coefficient of determination (r-squared) metrics &amp; losses measures what fraction of the variation in the target your model explains. 1.00 = perfect predictions, 0.00 = no better than guessing the average.">
         <div class="term-head">
           <span class="term-abbr">R²</span>
           <span class="term-cat">Metrics &amp; Losses</span>
         </div>
         <div class="term-full">Coefficient of Determination (R-Squared)</div>
         <p class="term-desc">Measures what fraction of the variation in the target your model explains. 1.00 = perfect predictions, 0.00 = no better than guessing the average.</p>
-      </article>
-      <article class="term-card" id="term-self-attention" data-cat="sequence &amp; language" data-search="self-attention scaled dot-product attention (q, k, v) sequence &amp; language the core transformer operation: every token compares its query (q) against earlier keys (k) via softmax((q @ k^t) / sqrt(d_k)) to pull a weighted blend of their values (v)." style="--cat-accent:var(--dom-seq);">
+      </div>
+      <div class="term-card" id="term-self-attention" data-search="self-attention scaled dot-product attention (q, k, v) sequence &amp; language the core transformer operation: every token compares its query (q) against earlier keys (k) via softmax((q @ k^t) / sqrt(d_k)) to pull a weighted blend of their values (v).">
         <div class="term-head">
           <span class="term-abbr">Self-Attention</span>
           <span class="term-cat">Sequence &amp; Language</span>
         </div>
         <div class="term-full">Scaled Dot-Product Attention (Q, K, V)</div>
         <p class="term-desc">The core Transformer operation: every token compares its Query (Q) against earlier Keys (K) via softmax((Q @ K^T) / sqrt(d_k)) to pull a weighted blend of their Values (V).</p>
-      </article>
-      <article class="term-card" id="term-semiring" data-cat="graph &amp; network" data-search="semiring algebraic (add, multiply) operator pair for graphblas graph &amp; network swapping standard (+, *) for (or, and) computes bfs reachability, (+, min) computes weighted shortest paths (tropical sssp), and (min, first) propagates connected component ids in pure spir-v." style="--cat-accent:var(--dom-graph);">
+      </div>
+      <div class="term-card" id="term-semiring" data-search="semiring algebraic (add, multiply) operator pair for graphblas graph &amp; network swapping standard (+, *) for (or, and) computes bfs reachability, (+, min) computes weighted shortest paths (tropical sssp), and (min, first) propagates connected component ids in pure spir-v.">
         <div class="term-head">
           <span class="term-abbr">Semiring</span>
           <span class="term-cat">Graph &amp; Network</span>
         </div>
         <div class="term-full">Algebraic (Add, Multiply) Operator Pair for GraphBLAS</div>
         <p class="term-desc">Swapping standard (+, *) for (OR, AND) computes BFS reachability, (+, min) computes weighted shortest paths (tropical SSSP), and (min, first) propagates connected component IDs in pure SPIR-V.</p>
-      </article>
-      <article class="term-card" id="term-sgd" data-cat="training" data-search="sgd stochastic gradient descent training the classic training algorithm that nudges model weights downhill (against the gradient) on small random batches of data." style="--cat-accent:var(--dom-vector);">
+      </div>
+      <div class="term-card" id="term-sgd" data-search="sgd stochastic gradient descent training the classic training algorithm that nudges model weights downhill (against the gradient) on small random batches of data.">
         <div class="term-head">
           <span class="term-abbr">SGD</span>
           <span class="term-cat">Training</span>
         </div>
         <div class="term-full">Stochastic Gradient Descent</div>
         <p class="term-desc">The classic training algorithm that nudges model weights downhill (against the gradient) on small random batches of data.</p>
-      </article>
-      <article class="term-card" id="term-sigmoid" data-cat="activations" data-search="sigmoid sigmoid activation function activations squashes any number from -infinity..+infinity into a smooth probability between 0.0 and 1.0 (an s-shaped curve)." style="--cat-accent:var(--dom-timeseries);">
+      </div>
+      <div class="term-card" id="term-sigmoid" data-search="sigmoid sigmoid activation function activations squashes any number from -infinity..+infinity into a smooth probability between 0.0 and 1.0 (an s-shaped curve).">
         <div class="term-head">
           <span class="term-abbr">Sigmoid</span>
           <span class="term-cat">Activations</span>
         </div>
         <div class="term-full">Sigmoid Activation Function</div>
         <p class="term-desc">Squashes any number from -infinity..+infinity into a smooth probability between 0.0 and 1.0 (an S-shaped curve).</p>
-      </article>
-      <article class="term-card" id="term-silu" data-cat="activations" data-search="silu sigmoid linear unit (swish) activations a smooth activation function defined as x * sigmoid(x), widely used inside modern llama/gemma swiglu blocks." style="--cat-accent:var(--dom-timeseries);">
+      </div>
+      <div class="term-card" id="term-silu" data-search="silu sigmoid linear unit (swish) activations a smooth activation function defined as x * sigmoid(x), widely used inside modern llama/gemma swiglu blocks.">
         <div class="term-head">
           <span class="term-abbr">SiLU</span>
           <span class="term-cat">Activations</span>
         </div>
         <div class="term-full">Sigmoid Linear Unit (Swish)</div>
         <p class="term-desc">A smooth activation function defined as x * sigmoid(x), widely used inside modern Llama/Gemma SwiGLU blocks.</p>
-      </article>
-      <article class="term-card" id="term-smith-waterman" data-cat="science &amp; genomics" data-search="smith-waterman local dna sequence alignment (vkbio.smith_waterman) science &amp; genomics dynamic programming algorithm that finds the highest-scoring matching region between two dna sequences while allowing substitutions and gaps — the core kernel of nvidia clara parabricks." style="--cat-accent:var(--dom-genomics);">
+      </div>
+      <div class="term-card" id="term-smith-waterman" data-search="smith-waterman local dna sequence alignment (vkbio.smith_waterman) science &amp; genomics dynamic programming algorithm that finds the highest-scoring matching region between two dna sequences while allowing substitutions and gaps — the core kernel of nvidia clara parabricks.">
         <div class="term-head">
           <span class="term-abbr">Smith-Waterman</span>
           <span class="term-cat">Science &amp; Genomics</span>
         </div>
         <div class="term-full">Local DNA Sequence Alignment (vkbio.smith_waterman)</div>
         <p class="term-desc">Dynamic programming algorithm that finds the highest-scoring matching region between two DNA sequences while allowing substitutions and gaps — the core kernel of NVIDIA Clara Parabricks.</p>
-      </article>
-      <article class="term-card" id="term-softmax" data-cat="activations" data-search="softmax softmax function activations turns a list of raw class scores (logits) into positive probabilities that add up to 1.0 (100%)." style="--cat-accent:var(--dom-timeseries);">
+      </div>
+      <div class="term-card" id="term-softmax" data-search="softmax softmax function activations turns a list of raw class scores (logits) into positive probabilities that add up to 1.0 (100%).">
         <div class="term-head">
           <span class="term-abbr">Softmax</span>
           <span class="term-cat">Activations</span>
         </div>
         <div class="term-full">Softmax Function</div>
         <p class="term-desc">Turns a list of raw class scores (logits) into positive probabilities that add up to 1.0 (100%).</p>
-      </article>
-      <article class="term-card" id="term-spir-v" data-cat="hardware &amp; vulkan" data-search="spir-v standard portable intermediate representation hardware &amp; vulkan the compact binary bytecode that vulkan gpus execute. our fused kernels compile glsl shaders into spir-v once and run natively in vram." style="--cat-accent:var(--dom-geo);">
+      </div>
+      <div class="term-card" id="term-spir-v" data-search="spir-v standard portable intermediate representation hardware &amp; vulkan the compact binary bytecode that vulkan gpus execute. our fused kernels compile glsl shaders into spir-v once and run natively in vram.">
         <div class="term-head">
           <span class="term-abbr">SPIR-V</span>
           <span class="term-cat">Hardware &amp; Vulkan</span>
         </div>
         <div class="term-full">Standard Portable Intermediate Representation</div>
         <p class="term-desc">The compact binary bytecode that Vulkan GPUs execute. Our fused kernels compile GLSL shaders into SPIR-V once and run natively in VRAM.</p>
-      </article>
-      <article class="term-card" id="term-splice-junction" data-cat="science &amp; genomics" data-search="splice junction exon-intron gene boundary (ei / ie) science &amp; genomics the exact dna boundary where a cell cuts out non-coding introns (marked by canonical gt donor and ag acceptor motifs) before translating a gene into protein." style="--cat-accent:var(--dom-genomics);">
+      </div>
+      <div class="term-card" id="term-splice-junction" data-search="splice junction exon-intron gene boundary (ei / ie) science &amp; genomics the exact dna boundary where a cell cuts out non-coding introns (marked by canonical gt donor and ag acceptor motifs) before translating a gene into protein.">
         <div class="term-head">
           <span class="term-abbr">Splice Junction</span>
           <span class="term-cat">Science &amp; Genomics</span>
         </div>
         <div class="term-full">Exon-Intron Gene Boundary (EI / IE)</div>
         <p class="term-desc">The exact DNA boundary where a cell cuts out non-coding introns (marked by canonical GT donor and AG acceptor motifs) before translating a gene into protein.</p>
-      </article>
-      <article class="term-card" id="term-spmm" data-cat="hardware &amp; vulkan" data-search="spmm sparse-dense matrix multiplication (vksparse.spmm) hardware &amp; vulkan multiplying a sparse csr matrix by a dense 2d feature matrix (y = a @ x) on gpu — powering sparse gnn / gcn message passing and autograd backward passes in vktensors." style="--cat-accent:var(--dom-geo);">
+      </div>
+      <div class="term-card" id="term-spmm" data-search="spmm sparse-dense matrix multiplication (vksparse.spmm) hardware &amp; vulkan multiplying a sparse csr matrix by a dense 2d feature matrix (y = a @ x) on gpu — powering sparse gnn / gcn message passing and autograd backward passes in vktensors.">
         <div class="term-head">
           <span class="term-abbr">SpMM</span>
           <span class="term-cat">Hardware &amp; Vulkan</span>
         </div>
         <div class="term-full">Sparse-Dense Matrix Multiplication (vksparse.spmm)</div>
         <p class="term-desc">Multiplying a sparse CSR matrix by a dense 2D feature matrix (Y = A @ X) on GPU — powering sparse GNN / GCN message passing and autograd backward passes in vktensors.</p>
-      </article>
-      <article class="term-card" id="term-spmv" data-cat="hardware &amp; vulkan" data-search="spmv sparse matrix-vector multiplication (vksparse.spmv) hardware &amp; vulkan multiplying a sparse matrix by a dense vector (y = a @ x) using vulkan 1.1 subgroup reductions (subgroupadd) per row. powers iterative pde solvers (cg, bicgstab) and graphblas algorithms like pagerank." style="--cat-accent:var(--dom-geo);">
+      </div>
+      <div class="term-card" id="term-spmv" data-search="spmv sparse matrix-vector multiplication (vksparse.spmv) hardware &amp; vulkan multiplying a sparse matrix by a dense vector (y = a @ x) using vulkan 1.1 subgroup reductions (subgroupadd) per row. powers iterative pde solvers (cg, bicgstab) and graphblas algorithms like pagerank.">
         <div class="term-head">
           <span class="term-abbr">SpMV</span>
           <span class="term-cat">Hardware &amp; Vulkan</span>
         </div>
         <div class="term-full">Sparse Matrix-Vector Multiplication (vksparse.spmv)</div>
         <p class="term-desc">Multiplying a sparse matrix by a dense vector (y = A @ x) using Vulkan 1.1 subgroup reductions (subgroupAdd) per row. Powers iterative PDE solvers (CG, BiCGSTAB) and GraphBLAS algorithms like PageRank.</p>
-      </article>
-      <article class="term-card" id="term-sssp" data-cat="graph &amp; network" data-search="sssp single-source shortest paths (tropical (+, min) semiring) graph &amp; network finds minimum total edge-weight paths from a start vertex to all reachable nodes via gpu bellman-ford relaxation over the tropical (+, min) semiring (vkgraph.graph.sssp)." style="--cat-accent:var(--dom-graph);">
+      </div>
+      <div class="term-card" id="term-sssp" data-search="sssp single-source shortest paths (tropical (+, min) semiring) graph &amp; network finds minimum total edge-weight paths from a start vertex to all reachable nodes via gpu bellman-ford relaxation over the tropical (+, min) semiring (vkgraph.graph.sssp).">
         <div class="term-head">
           <span class="term-abbr">SSSP</span>
           <span class="term-cat">Graph &amp; Network</span>
         </div>
         <div class="term-full">Single-Source Shortest Paths (Tropical (+, min) Semiring)</div>
         <p class="term-desc">Finds minimum total edge-weight paths from a start vertex to all reachable nodes via GPU Bellman-Ford relaxation over the tropical (+, min) semiring (vkgraph.Graph.sssp).</p>
-      </article>
-      <article class="term-card" id="term-superposition" data-cat="science &amp; quantum" data-search="superposition quantum wave combination science &amp; quantum a qubit carrying complex amplitudes for both |0&gt; and |1&gt; simultaneously (e.g., h|0&gt; gives 50% no / 50% yes). amplitudes can interfere constructively or cancel out!" style="--cat-accent:var(--dom-quantum);">
+      </div>
+      <div class="term-card" id="term-superposition" data-search="superposition quantum wave combination science &amp; quantum a qubit carrying complex amplitudes for both |0&gt; and |1&gt; simultaneously (e.g., h|0&gt; gives 50% no / 50% yes). amplitudes can interfere constructively or cancel out!">
         <div class="term-head">
           <span class="term-abbr">Superposition</span>
           <span class="term-cat">Science &amp; Quantum</span>
         </div>
         <div class="term-full">Quantum Wave Combination</div>
         <p class="term-desc">A qubit carrying complex amplitudes for both |0&gt; and |1&gt; simultaneously (e.g., H|0&gt; gives 50% No / 50% Yes). Amplitudes can interfere constructively or cancel out!</p>
-      </article>
-      <article class="term-card" id="term-swiglu" data-cat="deep learning" data-search="swiglu swish-gated linear unit deep learning a modern gated mlp block (silu(gate) * up) used in llama and gemma transformers that outperforms standard relu/gelu ffns." style="--cat-accent:var(--dom-image);">
+      </div>
+      <div class="term-card" id="term-swiglu" data-search="swiglu swish-gated linear unit deep learning a modern gated mlp block (silu(gate) * up) used in llama and gemma transformers that outperforms standard relu/gelu ffns.">
         <div class="term-head">
           <span class="term-abbr">SwiGLU</span>
           <span class="term-cat">Deep Learning</span>
         </div>
         <div class="term-full">Swish-Gated Linear Unit</div>
         <p class="term-desc">A modern gated MLP block (silu(gate) * up) used in Llama and Gemma Transformers that outperforms standard ReLU/GELU FFNs.</p>
-      </article>
-      <article class="term-card" id="term-tensor" data-cat="deep learning" data-search="tensor multi-dimensional gpu array deep learning a grid of numbers (1d vector, 2d matrix, 4d image batch) stored in gpu vram that tracks gradients for automatic backpropagation." style="--cat-accent:var(--dom-image);">
+      </div>
+      <div class="term-card" id="term-tensor" data-search="tensor multi-dimensional gpu array deep learning a grid of numbers (1d vector, 2d matrix, 4d image batch) stored in gpu vram that tracks gradients for automatic backpropagation.">
         <div class="term-head">
           <span class="term-abbr">Tensor</span>
           <span class="term-cat">Deep Learning</span>
         </div>
         <div class="term-full">Multi-Dimensional GPU Array</div>
         <p class="term-desc">A grid of numbers (1D vector, 2D matrix, 4D image batch) stored in GPU VRAM that tracks gradients for automatic backpropagation.</p>
-      </article>
-      <article class="term-card" id="term-tf-idf" data-cat="vector &amp; text" data-search="tf-idf term frequency - inverse document frequency vector &amp; text a classic formula that turns text into a vector by boosting distinctive topic words and down-weighting common filler words like &#x27;the&#x27; and &#x27;said&#x27;." style="--cat-accent:var(--dom-vector);">
+      </div>
+      <div class="term-card" id="term-tf-idf" data-search="tf-idf term frequency - inverse document frequency vector &amp; text a classic formula that turns text into a vector by boosting distinctive topic words and down-weighting common filler words like &#x27;the&#x27; and &#x27;said&#x27;.">
         <div class="term-head">
           <span class="term-abbr">TF-IDF</span>
           <span class="term-cat">Vector &amp; Text</span>
         </div>
         <div class="term-full">Term Frequency - Inverse Document Frequency</div>
         <p class="term-desc">A classic formula that turns text into a vector by boosting distinctive topic words and down-weighting common filler words like &#x27;the&#x27; and &#x27;said&#x27;.</p>
-      </article>
-      <article class="term-card" id="term-tokenization" data-cat="vector &amp; text" data-search="tokenization splitting text into tokens vector &amp; text step 1 of every nlp pipeline: chopping raw text into clean pieces (words, subwords, or characters) and mapping each piece to an integer id so a computer can do math on it." style="--cat-accent:var(--dom-vector);">
+      </div>
+      <div class="term-card" id="term-tokenization" data-search="tokenization splitting text into tokens vector &amp; text step 1 of every nlp pipeline: chopping raw text into clean pieces (words, subwords, or characters) and mapping each piece to an integer id so a computer can do math on it.">
         <div class="term-head">
           <span class="term-abbr">Tokenization</span>
           <span class="term-cat">Vector &amp; Text</span>
         </div>
         <div class="term-full">Splitting Text into Tokens</div>
         <p class="term-desc">Step 1 of every NLP pipeline: chopping raw text into clean pieces (words, subwords, or characters) and mapping each piece to an integer ID so a computer can do math on it.</p>
-      </article>
-      <article class="term-card" id="term-triangle-count" data-cat="graph &amp; network" data-search="triangle count local clustering &amp; triangle motif counting (vkgraph.graph.triangle_count) graph &amp; network counts every closed 3-node triangle (a-b-c) in a graph on gpu via sorted csr neighbor-list intersection." style="--cat-accent:var(--dom-graph);">
+      </div>
+      <div class="term-card" id="term-triangle-count" data-search="triangle count local clustering &amp; triangle motif counting (vkgraph.graph.triangle_count) graph &amp; network counts every closed 3-node triangle (a-b-c) in a graph on gpu via sorted csr neighbor-list intersection.">
         <div class="term-head">
           <span class="term-abbr">Triangle Count</span>
           <span class="term-cat">Graph &amp; Network</span>
         </div>
         <div class="term-full">Local Clustering &amp; Triangle Motif Counting (vkgraph.Graph.triangle_count)</div>
         <p class="term-desc">Counts every closed 3-node triangle (A-B-C) in a graph on GPU via sorted CSR neighbor-list intersection.</p>
-      </article>
-      <article class="term-card" id="term-umap" data-cat="vector &amp; text" data-search="umap uniform manifold approximation and projection vector &amp; text a fast dimensionality-reduction algorithm that projects high-dimensional vectors (like 64-d or 2,000-d embeddings) into 2d/3d maps while keeping clusters intact." style="--cat-accent:var(--dom-vector);">
+      </div>
+      <div class="term-card" id="term-umap" data-search="umap uniform manifold approximation and projection vector &amp; text a fast dimensionality-reduction algorithm that projects high-dimensional vectors (like 64-d or 2,000-d embeddings) into 2d/3d maps while keeping clusters intact.">
         <div class="term-head">
           <span class="term-abbr">UMAP</span>
           <span class="term-cat">Vector &amp; Text</span>
         </div>
         <div class="term-full">Uniform Manifold Approximation and Projection</div>
         <p class="term-desc">A fast dimensionality-reduction algorithm that projects high-dimensional vectors (like 64-D or 2,000-D embeddings) into 2D/3D maps while keeping clusters intact.</p>
-      </article>
-      <article class="term-card" id="term-vqe" data-cat="science &amp; quantum" data-search="vqe variational quantum eigensolver science &amp; quantum a hybrid quantum-classical algorithm that tunes rotation angles in a shallow quantum circuit using parameter-shift gradients to find a molecule&#x27;s lowest (ground-state) energy." style="--cat-accent:var(--dom-quantum);">
+      </div>
+      <div class="term-card" id="term-vqe" data-search="vqe variational quantum eigensolver science &amp; quantum a hybrid quantum-classical algorithm that tunes rotation angles in a shallow quantum circuit using parameter-shift gradients to find a molecule&#x27;s lowest (ground-state) energy.">
         <div class="term-head">
           <span class="term-abbr">VQE</span>
           <span class="term-cat">Science &amp; Quantum</span>
         </div>
         <div class="term-full">Variational Quantum Eigensolver</div>
         <p class="term-desc">A hybrid quantum-classical algorithm that tunes rotation angles in a shallow quantum circuit using parameter-shift gradients to find a molecule&#x27;s lowest (ground-state) energy.</p>
-      </article>
-      <article class="term-card" id="term-vram" data-cat="hardware &amp; vulkan" data-search="vram video ram (gpu memory) hardware &amp; vulkan the high-speed memory attached to your gpu where tensors, model weights, and shaders live while training." style="--cat-accent:var(--dom-geo);">
+      </div>
+      <div class="term-card" id="term-vram" data-search="vram video ram (gpu memory) hardware &amp; vulkan the high-speed memory attached to your gpu where tensors, model weights, and shaders live while training.">
         <div class="term-head">
           <span class="term-abbr">VRAM</span>
           <span class="term-cat">Hardware &amp; Vulkan</span>
         </div>
         <div class="term-full">Video RAM (GPU Memory)</div>
         <p class="term-desc">The high-speed memory attached to your GPU where tensors, model weights, and shaders live while training.</p>
-      </article>
-      <article class="term-card" id="term-xor" data-cat="logic gates" data-search="xor exclusive or logic gates a logic rule that outputs 1 when the two inputs are different ((0,1) or (1,0)) and 0 when they are the same. famous because 1 straight line cannot solve it!" style="--cat-accent:var(--dom-bonus);">
+      </div>
+      <div class="term-card" id="term-xor" data-search="xor exclusive or logic gates a logic rule that outputs 1 when the two inputs are different ((0,1) or (1,0)) and 0 when they are the same. famous because 1 straight line cannot solve it!">
         <div class="term-head">
           <span class="term-abbr">XOR</span>
           <span class="term-cat">Logic Gates</span>
         </div>
         <div class="term-full">Exclusive OR</div>
         <p class="term-desc">A logic rule that outputs 1 when the two inputs are DIFFERENT ((0,1) or (1,0)) and 0 when they are the same. Famous because 1 straight line cannot solve it!</p>
-      </article>
-      <div class="empty-msg" id="empty-msg">No glossary terms match your filter. Try clearing the search or choosing All categories.</div>
+      </div>
     </div>
-  </main>
+  </div>
   <script>
-    (function initGlossary() {
-      const q = document.getElementById('q');
-      const cards = Array.from(document.querySelectorAll('.term-card'));
-      const catBtns = Array.from(document.querySelectorAll('.cat-btn'));
-      const countEl = document.getElementById('match-count');
-      const emptyEl = document.getElementById('empty-msg');
-      let activeCat = 'all';
-
-      function applyFilter() {
-        const v = q.value.trim().toLowerCase();
-        let visible = 0;
-        for (const c of cards) {
-          const matchCat = activeCat === 'all' || c.dataset.cat === activeCat;
-          const matchText = !v || c.dataset.search.includes(v);
-          const ok = matchCat && matchText;
-          c.style.display = ok ? '' : 'none';
-          if (ok) visible++;
-        }
-        countEl.textContent = 'Showing ' + visible + ' of ' + cards.length + ' terms';
-        emptyEl.style.display = visible === 0 ? 'block' : 'none';
-      }
-
-      q.addEventListener('input', applyFilter);
-      catBtns.forEach((btn) => {
-        btn.addEventListener('click', () => {
-          activeCat = btn.dataset.cat;
-          catBtns.forEach((b) => b.setAttribute('aria-pressed', b === btn ? 'true' : 'false'));
-          applyFilter();
-        });
-      });
-    })();
+    const q = document.getElementById('q');
+    const cards = Array.from(document.querySelectorAll('.term-card'));
+    q.addEventListener('input', () => {
+      const v = q.value.trim().toLowerCase();
+      for (const c of cards) c.style.display = (!v || c.dataset.search.includes(v)) ? '' : 'none';
+    });
   </script>
 </body>
 </html>
