@@ -10,7 +10,7 @@ This module exists so ``import vkops`` works, reports the installed version, and
 can hand you a subpackage without making you remember which one you want::
 
     import vkops
-    vkops.__version__      # "0.1.0a4"
+    vkops.__version__      # "0.1.0a5"
     vkops.numbers          # same module as `import vknumbers`
     vkops.vkgfx            # full names work too
 
