@@ -105,6 +105,11 @@ sources = ["examples/10_point_clouds/01_pointclouds_classical_ml.ipynb", "exampl
 name = "Edge cases"
 
 [[part.experiment]]
+out = "00_small_arrays.html"
+title = "What happens at a few hundred elements?"
+sources = ["examples/00_systems/small_arrays.ipynb"]
+
+[[part.experiment]]
 out = "bonus_vram_profiling.html"
 title = "Running out of VRAM"
 sources = ["examples/bonus_labs/vram_profiling_and_oom.ipynb"]
