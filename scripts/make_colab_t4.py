@@ -16,9 +16,9 @@ def code(text):
 
 
 md("""
-# The same three tables on a T4
+# The same method on a T4
 
-This notebook runs the advisor on whatever GPU Colab gives you — normally a
+This notebook runs the same measurements on whatever GPU Colab gives you — normally a
 Tesla T4, which is **discrete**: 16 GB of its own memory, and data crosses PCIe
 to reach it. The book's numbers come from a Steam Deck, which is **unified**:
 one pool of memory, no PCIe.
@@ -44,6 +44,35 @@ code("""
 !apt-get -qq install -y libvulkan1 vulkan-tools glslang-tools >/dev/null 2>&1
 
 !pip install -q --pre "vkops[all]"
+""")
+
+md("""
+### If Vulkan cannot find a GPU
+
+`VK_ERROR_INCOMPATIBLE_DRIVER` on a GPU runtime usually means the driver is
+installed but no Vulkan ICD is registered — Colab sometimes ships the NVIDIA
+driver without the JSON that tells the loader about it. This cell checks and,
+if the driver library is present, writes the ICD file. If it is not present,
+the runtime has no Vulkan driver and a different runtime is needed.
+""")
+
+code("""
+import json, pathlib, subprocess
+
+icd = pathlib.Path("/usr/share/vulkan/icd.d")
+icd.mkdir(parents=True, exist_ok=True)
+libs = subprocess.run(
+    ["bash", "-lc", "ldconfig -p | grep -Ei 'libGLX_nvidia|libvulkan' || true"],
+    capture_output=True, text=True,
+).stdout
+print(libs.strip() or "no nvidia/vulkan libraries in ldconfig")
+
+if "libGLX_nvidia.so.0" in libs and not list(icd.glob("*nvidia*.json")):
+    (icd / "nvidia_icd.json").write_text(json.dumps({
+        "file_format_version": "1.0.0",
+        "ICD": {"library_path": "libGLX_nvidia.so.0", "api_version": "1.3.0"},
+    }, indent=2))
+    print("wrote nvidia_icd.json")
 """)
 
 code("""
