@@ -143,6 +143,14 @@ def advise(sizes: Optional[List[int]] = None, op: str = "add") -> str:
     else:
         queue_line = ("  - queuing does not help this op here; each call is already"
                       " waiting for the device")
+    large = [(n, g) for n, _, _, _, _, g in rows if n >= 1_048_576]
+    plateau_line = None
+    if len(large) >= 2:
+        values = [g for _, g in large]
+        if min(values) > 0 and max(values) / min(values) <= 1.25:
+            plateau = float(np.median(values))
+            plateau_line = (f"  - from 1M up the device is flat at {plateau:.1f} GB/s:"
+                            " bandwidth-bound rather than dispatch-bound")
     lines += [
         "",
         "what this means",
@@ -154,6 +162,7 @@ def advise(sizes: Optional[List[int]] = None, op: str = "add") -> str:
         " is already there; the round trip would cost more than the difference",
         "  - the GB/s column is queued device work divided by bytes moved; a flat"
         " plateau across sizes is a bandwidth ceiling, not a fixed cost",
+        *([plateau_line] if plateau_line else []),
         "  - vnp.set_async(True) turns queuing on; to_numpy() and fallback paths sync",
         "  - if you already hold numpy arrays, keeping them on the host is cheapest;"
         " the round-trip column is what leaving it would cost",

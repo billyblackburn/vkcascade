@@ -111,3 +111,16 @@ def test_advise_measures_reductions_as_well_as_elementwise():
     assert "65,536" in text
     assert "gpu GB/s" in text
     assert "verdict" in text
+
+
+def test_advise_names_a_flat_bandwidth_plateau(monkeypatch):
+    from vknumbers import advisor
+
+    def fake_bench(gpu_op, cpu_op, n, unary=False):
+        queued = n * 0.01  # constant bytes/us, so constant GB/s
+        return queued * 2, queued, 100.0, 5000.0
+
+    monkeypatch.setattr(advisor, "_bench_op", fake_bench)
+    text = advisor.advise(sizes=[1_048_576, 4_194_304], op="add")
+    assert "flat at" in text
+    assert "bandwidth-bound rather than dispatch-bound" in text
