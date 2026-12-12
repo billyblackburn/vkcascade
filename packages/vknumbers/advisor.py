@@ -12,8 +12,12 @@ here changes library behaviour; it only answers the question.
 from __future__ import annotations
 
 import argparse
+import json
+import pathlib
+import os
 import sys
 import time
+from contextlib import contextmanager
 from typing import Callable, List, Optional, Tuple
 
 import numpy as np
@@ -22,7 +26,7 @@ from . import creation, ops
 from ._backend import async_enabled, flush as _flush, set_async
 from .device import device_info, device_name
 
-__all__ = ["advise", "advise_call"]
+__all__ = ["advise", "advise_call", "advised", "advise_history"]
 
 DEFAULT_SIZES = (4_096, 65_536, 262_144, 1_048_576, 4_194_304)
 OPS = {
@@ -198,3 +202,115 @@ def main(argv: Optional[List[str]] = None) -> int:
 
 if __name__ == "__main__":  # pragma: no cover
     sys.exit(main())
+
+
+
+# ----------------------------------------------------------------------
+# Block recording: a labelled scope, per-operation attribution, history
+# ----------------------------------------------------------------------
+
+_RECORD = {"active": False, "ops": []}
+
+
+def note_op(name: str, n: int, seconds: float) -> None:
+    """Called by the dispatch paths; free when nothing is being recorded."""
+    if _RECORD["active"]:
+        _RECORD["ops"].append((name, int(n), float(seconds)))
+
+
+def _history_path() -> pathlib.Path:
+    override = os.environ.get("VKOPS_ADVISE_HISTORY")
+    if override:
+        return pathlib.Path(override)
+    base = pathlib.Path(os.environ.get("XDG_CACHE_HOME", pathlib.Path.home() / ".cache"))
+    return base / "vknumbers" / "advise_history.json"
+
+
+def _append_history(entry: dict) -> None:
+    path = _history_path()
+    try:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        records = json.loads(path.read_text()) if path.exists() else []
+    except Exception:
+        records = []
+    records.append(entry)
+    try:
+        path.write_text(json.dumps(records[-500:], indent=1))
+    except Exception:
+        pass
+
+
+@contextmanager
+def advised(label: str = "block", *, history: bool = True):
+    """Time a block, attribute it to operations, and record it for later.
+
+        with vnp.advised("preprocessing"):
+            normalise(df)
+            build_graph(edges)
+    """
+    from ._backend import flush as _flush, spv_runtime_info
+
+    before = spv_runtime_info()
+    previous = list(_RECORD["ops"]), _RECORD["active"]
+    _RECORD["ops"], _RECORD["active"] = [], True
+    t0 = time.perf_counter()
+    try:
+        yield
+    finally:
+        _flush()
+        elapsed = time.perf_counter() - t0
+        _RECORD["active"] = False
+        ops = list(_RECORD["ops"])
+        _RECORD["ops"] = previous[0]
+
+        after = spv_runtime_info()
+        submits = (after["sync2_submits"] + after["legacy_submits"]
+                   - before["sync2_submits"] - before["legacy_submits"])
+
+        print(f"{label}: {elapsed * 1e3:.3f} ms, {submits} submit(s), {len(ops)} recorded op(s)")
+        if ops:
+            groups = {}
+            for name, n, seconds in ops:
+                g = groups.setdefault(name, [0, 0.0])
+                g[0] += 1
+                g[1] += seconds
+            ranked = sorted(groups.items(), key=lambda kv: kv[1][1], reverse=True)
+            print(f"  {'op':<14} {'calls':>6} {'time':>10} {'share':>7}")
+            for name, (count, seconds) in ranked[:8]:
+                share = seconds / elapsed if elapsed else 0.0
+                print(f"  {name:<14} {count:>6} {seconds * 1e3:>8.3f}ms {share * 100:>6.1f}%")
+
+        if history:
+            _append_history({
+                "t": time.strftime("%Y-%m-%dT%H:%M:%S"),
+                "label": label,
+                "ms": round(elapsed * 1e3, 3),
+                "submits": int(submits),
+                "ops": len(ops),
+                "device": device_name(),
+            })
+
+
+def advise_history(limit: int = 10, label: Optional[str] = None) -> str:
+    """Print recorded blocks, with the delta against the previous run of the same label."""
+    path = _history_path()
+    if not path.exists():
+        return "no history yet: wrap a block in vnp.advised(\"name\")"
+    try:
+        records = json.loads(path.read_text())
+    except Exception as exc:
+        return f"could not read {path}: {exc}"
+    if label:
+        records = [r for r in records if r.get("label") == label]
+    records = records[-limit:]
+
+    lines = [f"{'when':<20} {'label':<18} {'ms':>10} {'submits':>8} {'vs prev':>9}"]
+    previous = {}
+    for r in records:
+        prev = previous.get(r["label"])
+        delta = "" if prev is None else f"{(r['ms'] - prev) / prev * 100:+.1f}%"
+        previous[r["label"]] = r["ms"]
+        lines.append(f"{r['t']:<20} {r['label']:<18} {r['ms']:>10.3f} {r.get('submits', 0):>8} {delta:>9}")
+    text = "\n".join(lines)
+    print(text)
+    return text

@@ -39,7 +39,18 @@ The report is a measurement of your hardware, not a promise: it shows what
 queuing saves, and that moving an array between host and device costs more than
 either path until the array is very large.
 
-In a notebook, point it at your own loop instead of a synthetic one:
+In a notebook, label a block and it records what happened inside it — including
+which call took the time — and keeps the result for the next session:
+
+```python
+with vnp.advised("preprocessing"):
+    normalise(df)
+    build_graph(edges)
+
+vnp.advise_history()   # this run against the last one
+```
+
+Or point it at your own loop instead of a synthetic one:
 
 ```python
 vnp.advise_call(lambda: [vnp.add(x, y) for _ in range(100)], label="add x100")

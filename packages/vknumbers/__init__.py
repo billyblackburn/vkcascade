@@ -213,7 +213,7 @@ from .ops import (
     vstack,
     where,
 )
-from .advisor import advise, advise_call
+from .advisor import advise, advise_call, advise_history, advised
 from .backend import (
     Constants,
     CostModelPolicy,

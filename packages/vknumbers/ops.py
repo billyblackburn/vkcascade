@@ -520,6 +520,9 @@ def _binary_gpu(op_code: int, np_fn: Any, a: Any, b: Any) -> ndarray:
 
     out = ndarray._empty_uninit(out_shape, dt)
     if out.size > 0:
+        from .advisor import note_op
+
+        _t0 = __import__("time").perf_counter()
         rc = lib().vkn_binary_op(
             op_code,
             ca._buf.ptr, ca._offset, i64_array(a_shp),
@@ -528,6 +531,7 @@ def _binary_gpu(op_code: int, np_fn: Any, a: Any, b: Any) -> ndarray:
             ndim,
             NP_TO_VKN_DTYPE[dt],
         )
+        note_op("ggml-binary", int(out.size), __import__("time").perf_counter() - _t0)
         check_rc(rc, "vkn_binary_op")
     return out
 

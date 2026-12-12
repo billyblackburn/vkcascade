@@ -11,6 +11,7 @@ float32 -- and everything else stays on ggml, which can broadcast.
 from __future__ import annotations
 
 import struct
+import time
 
 import numpy as _np
 
@@ -68,8 +69,11 @@ def binary(op: int, a: ndarray, b: ndarray) -> ndarray:
     """out = a <op> b on the batched direct path."""
     from ._backend import dispatch_spv_gpu
 
+    from .advisor import note_op
+
     n = int(a.size)
     out = ndarray._empty_uninit(a.shape, a.dtype)
+    t0 = time.perf_counter()
     dispatch_spv_gpu(
         _spirv(),
         [a, b, out],
@@ -77,4 +81,5 @@ def binary(op: int, a: ndarray, b: ndarray) -> ndarray:
         ((n + 255) // 256, 1, 1),
         offsets=[a._offset, b._offset, out._offset],
     )
+    note_op(("add", "sub", "mul", "div")[int(op)], n, time.perf_counter() - t0)
     return out
