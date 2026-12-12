@@ -28,6 +28,7 @@ from . import linalg
 from . import cub
 from . import random
 from .device import (
+    buffer_info,
     current_device,
     device_count,
     device_info,

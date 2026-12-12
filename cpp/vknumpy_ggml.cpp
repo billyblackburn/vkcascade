@@ -339,6 +339,11 @@ int vkn_set_device(int device_idx) {
     return ensure_init_locked();
 }
 
+extern "C" int vkn_buf_memory_info(VknBuffer* buf, VknVmaBufferInfo* out) {
+    if (!buf || !buf->buf) return -1;
+    return vkn_vma_buffer_info(static_cast<void*>(buf->buf), out);
+}
+
 VknBuffer* vkn_buf_alloc(size_t nbytes) {
     std::lock_guard<std::mutex> lock(g_mutex);
     if (ensure_init_locked() != 0) return nullptr;

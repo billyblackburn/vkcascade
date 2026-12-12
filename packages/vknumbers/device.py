@@ -11,6 +11,7 @@ from typing import Iterator
 from ._backend import (
     VknDeviceCapabilitiesC,
     VknDeviceSummaryC,
+    VknVmaBufferInfoC,
     VknVmaStatsC,
     _handle,
     _mem_tracker,
@@ -298,6 +299,64 @@ def is_vulkan_available() -> bool:
 def device_name() -> str:
     """Return the active ggml backend device name."""
     return lib().vkn_device_name().decode("utf-8", errors="replace")
+
+
+def buffer_info(arr) -> dict[str, int | float | bool | str]:
+    """Report where one GPU array's allocation actually lives.
+
+    On a discrete card, a buffer that is not device-local is read across the
+    bus. This is the diagnostic for that: memory type, heap, property flags,
+    and how much of the heap budget is in use.
+
+        >>> info = vnp.buffer_info(a)
+        >>> info["device_local"]
+        True
+    """
+    from .ndarray import ndarray as _ndarray
+
+    if isinstance(arr, _ndarray):
+        buf = arr._buf
+        array_offset = int(arr._offset)
+        array_bytes = int(arr.nbytes)
+    else:
+        buf = arr
+        array_offset = 0
+        array_bytes = int(getattr(buf, "nbytes", 0))
+
+    info = VknVmaBufferInfoC()
+    rc = lib().vkn_buf_memory_info(ctypes.c_void_p(buf.ptr), ctypes.byref(info))
+    if rc != 0:
+        raise RuntimeError(f"vkn_buf_memory_info failed (rc={rc})")
+
+    device_local = bool(info.is_device_local)
+    host_visible = bool(info.is_host_visible)
+    if device_local and host_visible:
+        placement = "device-local, host-visible"
+    elif device_local:
+        placement = "device-local"
+    elif host_visible:
+        placement = "host-visible"
+    else:
+        placement = "other"
+
+    return {
+        "placement": placement,
+        "memory_type": int(info.memory_type_index),
+        "heap": int(info.heap_index),
+        "device_local": device_local,
+        "host_visible": host_visible,
+        "host_coherent": bool(info.is_host_coherent),
+        "host_cached": bool(info.is_host_cached),
+        "mapped": bool(info.is_mapped),
+        "allocation_bytes": int(info.allocation_size),
+        "allocation_offset": int(info.allocation_offset),
+        "array_offset": array_offset,
+        "array_bytes": array_bytes,
+        "heap_bytes": int(info.heap_size),
+        "heap_usage_bytes": int(info.heap_usage),
+        "heap_budget_bytes": int(info.heap_budget),
+        "flags": int(info.flags),
+    }
 
 
 def memory_info() -> dict[str, int | float | str]:

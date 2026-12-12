@@ -93,3 +93,28 @@ def test_vkmodels_zero_code_change_accel():
 
     assert not vkl_accel.is_installed()
     assert "sklearn" not in sys.modules or not getattr(sys.modules["sklearn"], "__vkops_accel__", False)
+
+
+def test_buffer_info_reports_placement_and_slice_offsets():
+    vnp.empty_cache()
+    a = vnp.ones((4096,), dtype="float32")
+
+    info = vnp.buffer_info(a)
+    assert info["array_bytes"] == 4096 * 4
+    assert info["array_offset"] == 0
+    assert info["allocation_bytes"] >= info["array_bytes"]
+    assert info["placement"] in {
+        "device-local", "device-local, host-visible", "host-visible", "other",
+    }
+    assert isinstance(info["device_local"], bool)
+    assert isinstance(info["host_visible"], bool)
+    if info["heap_bytes"]:
+        assert info["heap_bytes"] >= info["heap_usage_bytes"] >= info["allocation_bytes"]
+
+    sliced = vnp.buffer_info(a[1:])
+    assert sliced["array_offset"] == 4
+    assert sliced["array_bytes"] == info["array_bytes"] - 4
+    assert sliced["allocation_bytes"] == info["allocation_bytes"]
+
+    del a
+    vnp.empty_cache()

@@ -105,6 +105,25 @@ typedef struct {
     uint64_t total_frees;
 } VknVmaStats;
 
+/* Where one allocated buffer actually lives. Filled by vkn_vma_buffer_info. */
+typedef struct {
+    uint32_t memory_type_index;
+    uint32_t heap_index;
+    uint32_t flags;              /* VkMemoryPropertyFlags */
+    uint32_t _pad;
+    uint64_t allocation_size;
+    uint64_t allocation_offset;
+    uint64_t heap_size;
+    uint64_t heap_usage;
+    uint64_t heap_budget;
+    int32_t  is_device_local;
+    int32_t  is_host_visible;
+    int32_t  is_host_coherent;
+    int32_t  is_host_cached;
+    int32_t  is_mapped;
+    int32_t  _pad2;
+} VknVmaBufferInfo;
+
 typedef struct {
     uint32_t m;
     uint32_t n;
@@ -310,6 +329,8 @@ typedef struct {
 } VknRawCapProbe;
 
 int  vkn_vma_stats(VknVmaStats* out);
+int  vkn_vma_buffer_info(void* buf, VknVmaBufferInfo* out);
+int  vkn_buf_memory_info(VknBuffer* buf, VknVmaBufferInfo* out);
 int  vkn_device_capabilities(VknDeviceCapabilities* out);
 void vkn_eval_device_capabilities(const VknRawCapProbe* probe, VknDeviceCapabilities* out);
 

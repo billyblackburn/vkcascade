@@ -56,6 +56,7 @@ struct VknVmaHandle {
 
 std::unordered_map<ggml_backend_buffer_t, VkBuffer> g_wrapped_buffers;
 std::unordered_map<ggml_backend_buffer_t, void*> g_wrapped_host;
+std::unordered_map<ggml_backend_buffer_t, VknVmaHandle*> g_wrapped_handles;
 std::mutex g_wrapped_mutex;
 
 struct AllocCandidate {
@@ -75,6 +76,14 @@ void vkn_vma_destroy_cb(void* user_data) {
             vmaDestroyBuffer(h->allocator, h->buffer, h->allocation);
         }
         g_vma.total_frees++;
+    }
+    {
+        std::lock_guard<std::mutex> lock(g_wrapped_mutex);
+        if (h->wrapped != nullptr) {
+            g_wrapped_buffers.erase(h->wrapped);
+            g_wrapped_host.erase(h->wrapped);
+            g_wrapped_handles.erase(h->wrapped);
+        }
     }
     delete h;
 }
@@ -414,6 +423,7 @@ ggml_backend_buffer_t vkn_vma_alloc_buffer(size_t alloc_size, std::string& err_o
         handle->wrapped = wrapped;
         g_wrapped_buffers[wrapped] = vk_buf;
         g_wrapped_host[wrapped] = alloc_info.pMappedData;
+        g_wrapped_handles[wrapped] = handle;
     }
     return wrapped;
 }
@@ -539,6 +549,57 @@ void vkn_vma_destroy_image2d(VkImage image, void* allocation) {
 }
 
 extern "C" {
+
+int vkn_vma_buffer_info(void* buf_raw, VknVmaBufferInfo* out) {
+    if (!out) return -1;
+    std::memset(out, 0, sizeof(*out));
+    if (!buf_raw) return -2;
+    auto buf = static_cast<ggml_backend_buffer_t>(buf_raw);
+
+    std::lock_guard<std::mutex> lock(g_vma.mutex);
+    if (!g_vma.active || g_vma.allocator == VK_NULL_HANDLE) return -3;
+
+    VknVmaHandle* handle = nullptr;
+    {
+        std::lock_guard<std::mutex> wl(g_wrapped_mutex);
+        auto it = g_wrapped_handles.find(buf);
+        if (it == g_wrapped_handles.end()) return -4;
+        handle = it->second;
+    }
+    if (!handle || handle->allocation == VK_NULL_HANDLE) return -5;
+
+    VmaAllocationInfo info{};
+    vmaGetAllocationInfo(g_vma.allocator, handle->allocation, &info);
+    VkMemoryPropertyFlags flags = 0;
+    vmaGetAllocationMemoryProperties(g_vma.allocator, handle->allocation, &flags);
+
+    const VkPhysicalDeviceMemoryProperties* props = nullptr;
+    vmaGetMemoryProperties(g_vma.allocator, &props);
+    const uint32_t type = info.memoryType;
+    const uint32_t heap = (props && type < props->memoryTypeCount)
+                              ? props->memoryTypes[type].heapIndex
+                              : 0;
+
+    VmaBudget budgets[VK_MAX_MEMORY_HEAPS]{};
+    vmaGetHeapBudgets(g_vma.allocator, budgets);
+
+    out->memory_type_index = type;
+    out->heap_index        = heap;
+    out->flags             = static_cast<uint32_t>(flags);
+    out->allocation_size   = info.size;
+    out->allocation_offset = info.offset;
+    out->heap_size         = (props && heap < props->memoryHeapCount)
+                                 ? props->memoryHeaps[heap].size
+                                 : 0;
+    out->heap_usage        = (heap < VK_MAX_MEMORY_HEAPS) ? budgets[heap].usage : 0;
+    out->heap_budget       = (heap < VK_MAX_MEMORY_HEAPS) ? budgets[heap].budget : 0;
+    out->is_device_local   = (flags & VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT) != 0;
+    out->is_host_visible   = (flags & VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT) != 0;
+    out->is_host_coherent  = (flags & VK_MEMORY_PROPERTY_HOST_COHERENT_BIT) != 0;
+    out->is_host_cached    = (flags & VK_MEMORY_PROPERTY_HOST_CACHED_BIT) != 0;
+    out->is_mapped         = info.pMappedData != nullptr;
+    return 0;
+}
 
 int vkn_vma_stats(VknVmaStats* out) {
     if (!out) return -1;

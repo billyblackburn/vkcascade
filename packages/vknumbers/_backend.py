@@ -111,6 +111,26 @@ class VknVmaStatsC(ctypes.Structure):
     ]
 
 
+class VknVmaBufferInfoC(ctypes.Structure):
+    _fields_ = [
+        ("memory_type_index", ctypes.c_uint32),
+        ("heap_index", ctypes.c_uint32),
+        ("flags", ctypes.c_uint32),
+        ("_pad", ctypes.c_uint32),
+        ("allocation_size", ctypes.c_uint64),
+        ("allocation_offset", ctypes.c_uint64),
+        ("heap_size", ctypes.c_uint64),
+        ("heap_usage", ctypes.c_uint64),
+        ("heap_budget", ctypes.c_uint64),
+        ("is_device_local", ctypes.c_int32),
+        ("is_host_visible", ctypes.c_int32),
+        ("is_host_coherent", ctypes.c_int32),
+        ("is_host_cached", ctypes.c_int32),
+        ("is_mapped", ctypes.c_int32),
+        ("_pad2", ctypes.c_int32),
+    ]
+
+
 class VknCoopMatShapeC(ctypes.Structure):
     _fields_ = [
         ("m", ctypes.c_uint32),
@@ -602,6 +622,12 @@ class _LibHandle:
 
         lib.vkn_vma_stats.argtypes = [ctypes.POINTER(VknVmaStatsC)]
         lib.vkn_vma_stats.restype = c_int
+
+        lib.vkn_vma_buffer_info.argtypes = [ctypes.c_void_p, ctypes.POINTER(VknVmaBufferInfoC)]
+        lib.vkn_vma_buffer_info.restype = c_int
+
+        lib.vkn_buf_memory_info.argtypes = [ctypes.c_void_p, ctypes.POINTER(VknVmaBufferInfoC)]
+        lib.vkn_buf_memory_info.restype = c_int
 
         lib.vkn_device_capabilities.argtypes = [ctypes.POINTER(VknDeviceCapabilitiesC)]
         lib.vkn_device_capabilities.restype = c_int
