@@ -775,41 +775,42 @@
         </div>
 
         <div class="hero-visual" aria-hidden="true">
-          <svg viewBox="0 0 340 250" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <svg viewBox="0 0 340 250" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Ratio of queued device time to host time as array size grows: the device wins above roughly 500,000 elements">
             <defs>
-              <linearGradient id="meshA" x1="20" y1="20" x2="320" y2="230" gradientUnits="userSpaceOnUse">
-                <stop offset="0%" stop-color="#38bdf8"/>
-                <stop offset="45%" stop-color="#c084fc"/>
-                <stop offset="100%" stop-color="#34d399"/>
-              </linearGradient>
-              <linearGradient id="meshB" x1="320" y1="30" x2="40" y2="220" gradientUnits="userSpaceOnUse">
-                <stop offset="0%" stop-color="#fb923c"/>
-                <stop offset="50%" stop-color="#fb7185"/>
+              <linearGradient id="ratioLine" x1="40" y1="0" x2="320" y2="0" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#fb7185"/>
+                <stop offset="55%" stop-color="#fbbf24"/>
                 <stop offset="100%" stop-color="#38bdf8"/>
               </linearGradient>
             </defs>
-            <g stroke="currentColor" stroke-opacity="0.11" stroke-width="1">
-              <line x1="20" y1="50" x2="320" y2="50"/>
-              <line x1="20" y1="100" x2="320" y2="100"/>
-              <line x1="20" y1="150" x2="320" y2="150"/>
-              <line x1="20" y1="200" x2="320" y2="200"/>
-              <line x1="70" y1="20" x2="70" y2="230"/>
-              <line x1="140" y1="20" x2="140" y2="230"/>
-              <line x1="210" y1="20" x2="210" y2="230"/>
-              <line x1="280" y1="20" x2="280" y2="230"/>
-            </g>
-            <path d="M24 195 C80 185, 110 75, 170 95 C225 113, 255 48, 316 42" stroke="url(#meshA)" stroke-width="2.6" stroke-linecap="round"/>
-            <path d="M24 165 C95 160, 125 190, 185 135 C235 88, 265 115, 316 86" stroke="url(#meshB)" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="5 5"/>
-            <polygon points="170,38 242,78 170,118 98,78" fill="url(#meshA)" fill-opacity="0.18" stroke="url(#meshA)" stroke-width="1.8"/>
-            <polygon points="98,78 170,118 170,192 98,152" fill="#38bdf8" fill-opacity="0.12" stroke="#38bdf8" stroke-opacity="0.55" stroke-width="1.5"/>
-            <polygon points="242,78 170,118 170,192 242,152" fill="#c084fc" fill-opacity="0.14" stroke="#c084fc" stroke-opacity="0.55" stroke-width="1.5"/>
-            <circle cx="170" cy="38" r="5" fill="#38bdf8"/>
-            <circle cx="242" cy="78" r="5" fill="#c084fc"/>
-            <circle cx="98" cy="78" r="5" fill="#34d399"/>
-            <circle cx="170" cy="118" r="5.5" fill="#fbbf24"/>
-            <circle cx="170" cy="192" r="5" fill="#fb7185"/>
-            <circle cx="242" cy="152" r="4.5" fill="#a78bfa"/>
-            <circle cx="98" cy="152" r="4.5" fill="#2dd4bf"/>
+
+            <!-- axes -->
+            <line x1="40" y1="20" x2="40" y2="215" stroke="currentColor" stroke-opacity="0.25" stroke-width="1"/>
+            <line x1="40" y1="215" x2="322" y2="215" stroke="currentColor" stroke-opacity="0.25" stroke-width="1"/>
+
+            <!-- break-even line: ratio = 1 -->
+            <line x1="40" y1="150" x2="322" y2="150" stroke="#7dd3fc" stroke-opacity="0.35" stroke-width="1" stroke-dasharray="4 5"/>
+            <text x="46" y="143" fill="#7dd3fc" fill-opacity="0.75" font-size="9" font-family="ui-monospace, monospace">even</text>
+
+            <!-- ratio curve -->
+            <polyline points="50,58 156,125 208,146 261,181 313,187"
+                      stroke="url(#ratioLine)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="50" cy="58" r="4.5" fill="#fb7185"/>
+            <circle cx="156" cy="125" r="4.5" fill="#fbbf24"/>
+            <circle cx="208" cy="146" r="4.5" fill="#fbbf24"/>
+            <circle cx="261" cy="181" r="4.5" fill="#38bdf8"/>
+            <circle cx="313" cy="187" r="4.5" fill="#38bdf8"/>
+
+            <!-- annotations -->
+            <text x="40" y="235" fill="currentColor" fill-opacity="0.55" font-size="9" font-family="ui-monospace, monospace">4k</text>
+            <text x="150" y="235" fill="currentColor" fill-opacity="0.55" font-size="9" font-family="ui-monospace, monospace">64k</text>
+            <text x="200" y="235" fill="currentColor" fill-opacity="0.55" font-size="9" font-family="ui-monospace, monospace">256k</text>
+            <text x="250" y="235" fill="currentColor" fill-opacity="0.55" font-size="9" font-family="ui-monospace, monospace">1M</text>
+            <text x="303" y="235" fill="currentColor" fill-opacity="0.55" font-size="9" font-family="ui-monospace, monospace">4M</text>
+
+            <text x="46" y="40" fill="#fb7185" fill-opacity="0.9" font-size="10" font-family="ui-monospace, monospace">host wins</text>
+            <text x="240" y="205" fill="#38bdf8" fill-opacity="0.9" font-size="10" font-family="ui-monospace, monospace">device wins</text>
+            <text x="118" y="168" fill="currentColor" fill-opacity="0.5" font-size="9" font-family="ui-monospace, monospace">crossover ~500k</text>
           </svg>
         </div>
       </div>
