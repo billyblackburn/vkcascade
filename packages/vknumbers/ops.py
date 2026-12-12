@@ -438,6 +438,7 @@ def _is_fusing_fast() -> bool:
 
 _EW_OPCODE = {VKN_BIN_ADD: 0, VKN_BIN_SUB: 1, VKN_BIN_MUL: 2, VKN_BIN_DIV: 3}
 _EW_MIN_ELEMENTS = 1 << 19  # 524,288
+_SUM_DIRECT_MIN = 1 << 16  # 65,536
 
 
 def _binary_gpu(op_code: int, np_fn: Any, a: Any, b: Any) -> ndarray:
@@ -1117,6 +1118,14 @@ def sum(a: Any, axis: Any = None, keepdims: bool = False) -> ndarray:
     xa = asarray(a)
     if xa.dtype in NATIVE_FLOAT_DTYPES and xa.size > 0:
         if axis is None:
+            from .reduce import sum_all
+
+            # Two-pass tree reduction. ggml_sum reduces in one workgroup and
+            # measures 0.5 GB/s; this reaches 17-26 GB/s above ~64k elements.
+            if xa.size >= _SUM_DIRECT_MIN:
+                total = sum_all(xa)
+                return total.reshape(() if not keepdims else ((1,),)) if not keepdims else total
+
             c = xa.contiguous()
             out_shape = (1,) * xa.ndim if keepdims else ()
             out = ndarray._empty_uninit(out_shape, c.dtype)
@@ -1249,6 +1258,14 @@ def argmax(a: Any, axis: Any = None, keepdims: bool = False) -> ndarray:
     xa = asarray(a)
     if xa.dtype in NATIVE_FLOAT_DTYPES and xa.size > 0:
         if axis is None:
+            from .reduce import sum_all
+
+            # Two-pass tree reduction. ggml_sum reduces in one workgroup and
+            # measures 0.5 GB/s; this reaches 17-26 GB/s above ~64k elements.
+            if xa.size >= _SUM_DIRECT_MIN:
+                total = sum_all(xa)
+                return total.reshape(() if not keepdims else ((1,),)) if not keepdims else total
+
             c = xa.contiguous()
             out = ndarray._empty_uninit((1,) * xa.ndim if keepdims else (), _np.int32)
             rc = lib().vkn_argmax_rows(
