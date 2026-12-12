@@ -24,7 +24,7 @@ failed attempt is an entry, not an omission.
 |---|---|---|---|
 | Groupby | 15 ops, 6.4 ms, "no cheap win" | 2 ops, 2.8 ms, −57.7% | fused; var/std added; −64.5% on E7 |
 | Advisor coverage | 3 ops, 0.365 ms (5%) | 15 ops, ~5.2 ms (72%) | per-op table with wait/unaccounted |
-| T4 | 10.8 GB/s cold, 6.2× behind torch | 129.6 GB/s warm | placement device-local; E6 still uncorrected |
+| T4 | 10.8 GB/s cold, 6.2× behind torch | 129.6 GB/s warm | placement device-local; E6 corrected (`befc49b`) |
 | Float4 | E6's first suggested fix | 0.91–0.94× on Deck | reverted, recorded |
 | Cover | 15 experiments, six parts, E7/E11 mix-up | one-line argument | table generated from E3 |
 | Suite | groupby_sum 6.12 ms | 2.72 ms fused | groupby_std added at 3.62 ms |
@@ -116,6 +116,7 @@ and the advised table goes from 15 operations to 2. The page's own run:
 | Change | Result | Commit |
 |---|---|---|
 | E7 rewritten as diagnosis -> fix | before/after tables and delta in one page | `e9673e9` |
+| E6 rewritten as a cold/warm correction | 10.8 GB/s retracted; warm 129.6 GB/s | `befc49b` |
 | E6 records the failed float4 attempt | honest negative result | `1991e74` |
 | Landing table generated from E3 | impossible to quote a different run | `b27ea16` |
 | E3 best-of-three timing | stable numbers; crossover ~500k | `b27ea16` |
@@ -129,7 +130,7 @@ and the advised table goes from 15 operations to 2. The page's own run:
 
 ## Failures, corrections, and things we got wrong
 
-### The T4 was cold, not slow — E6 is still uncorrected
+### The T4 was cold, not slow — corrected in E6
 
 The first T4 run measured ~10.8 GB/s flat and the book published "6.2× behind
 torch, portable to install but not in performance." A second run, with the GPU
@@ -153,8 +154,9 @@ heap             0 (16 GB, 14.4 GB budget)
 
 So the "PCIe-shaped ceiling" was a cold-clock/allocator artifact. The advisor
 did not warm the GPU; `advise()` now discards a full pass before recording
-(`3780c54`). **E6 still quotes the cold numbers and the "Deck iGPU beats the
-T4" sentence. That page needs rewriting before it is shown.**
+(`3780c54`). E6 was rewritten with this correction (`befc49b`); the cold and
+warm tables, the retraction and the missing 64M comparison are all on the
+page. The old "Deck iGPU beats the T4" sentence is gone.
 
 Caveat on the warm comparison: torch's 236.8 GB/s is at **64M**; the warm
 vkops 129.6 GB/s is at **4M**. A like-for-like 64M warm vkops number is still
@@ -213,20 +215,18 @@ committing.
 
 ## Open threads
 
-1. **Rewrite E6** with the cold/warm correction and remove the "Deck beats T4"
-   sentence. Do not publish a final vkops/torch ratio until a warm 64M vkops
-   run exists.
-2. **Like-for-like T4 64M warm run** (`advise` twice at 4M/16M/64M, second
-   table) and a warm torch 4M/16M/64M comparison.
-3. **Release a9** with the advisor warm-up, groupby fusion, `var`/`std`, and
-   `vkdashboards`-safe changes. a8 is already on PyPI and verified.
-4. **Groupby follow-ups:** skip the sort when keys are already sorted; sort
+1. **Like-for-like T4 64M warm run** (`advise` twice at 4M/16M/64M, second
+   table) and a warm torch 4M/16M/64M comparison. Do not publish a final
+   vkops/torch ratio until it exists.
+2. **Release a9** with the advisor warm-up, groupby fusion, `var`/`std`, and
+   the E6 correction. a8 is on PyPI and verified.
+3. **Groupby follow-ups:** skip the sort when keys are already sorted; sort
    once for multi-column frames instead of once per value column; stable
    two-pass variance.
-5. **Tool follow-ups:** a number manifest from notebook -> rendered page for
+4. **Tool follow-ups:** a number manifest from notebook -> rendered page for
    every printed figure, not just the cover table; a clock-state field in
    `advise_data`.
-6. **Housekeeping:** rotate the PyPI token (still outstanding), and the Slang
+5. **Housekeeping:** rotate the PyPI token (still outstanding), and the Slang
    PR (#15036) still has no human review.
 
 ---
