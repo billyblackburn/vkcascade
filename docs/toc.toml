@@ -102,15 +102,12 @@ title = "3D Point Clouds &middot; Classical 3D ML &amp; PointNet"
 sources = ["examples/10_point_clouds/01_pointclouds_classical_ml.ipynb", "examples/10_point_clouds/02_pointclouds_pointnet_deep_learning.ipynb"]
 
 [[part]]
-name = "Traps"
+name = "Under the hood"
 
 [[part.experiment]]
 out = "bonus_vram_profiling.html"
 title = "VRAM profiling and OOM"
 sources = ["examples/bonus_labs/vram_profiling_and_oom.ipynb"]
-
-[[part]]
-name = "Under the hood"
 
 [[part.experiment]]
 out = "00_gpu_fit.html"
