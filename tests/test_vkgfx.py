@@ -198,3 +198,16 @@ def test_line_is_direction_independent():
     backward = vkgfx.Canvas(20, 20, bg=0)
     backward.line([(17.0, 9.0), (2.0, 2.0)], 0x00FF00)
     assert np.array_equal(_rgb(forward), _rgb(backward))
+
+
+def test_zero_sized_canvas_is_a_clear_error():
+    import pytest
+
+    with pytest.raises(ValueError, match="must be positive"):
+        vkgfx.Canvas(0, 0)
+
+
+def test_one_pixel_canvas_works():
+    c = vkgfx.Canvas(1, 1, bg=0)
+    c.rect(0, 0, 1, 1, 0xFF0000)
+    assert int(_rgb(c)[0, 0, 0]) == 255

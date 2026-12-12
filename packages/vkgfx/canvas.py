@@ -304,6 +304,8 @@ class Canvas:
 
     def __init__(self, width: int, height: int, bg: Color = 0x1B1728):
         self.w, self.h = int(width), int(height)
+        if self.w <= 0 or self.h <= 0:
+            raise ValueError(f"canvas size must be positive, got {self.w}x{self.h}")
         self.fb = vnp.zeros((self.w * self.h,), dtype="uint32")
         self.clear(bg)
 
