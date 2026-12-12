@@ -43,7 +43,7 @@ code("""
 !apt-get -qq update >/dev/null 2>&1
 !apt-get -qq install -y libvulkan1 vulkan-tools glslang-tools >/dev/null 2>&1
 
-!pip install -q --pre "vkops[all]"
+!pip install -q --pre --upgrade "vkops[all]"
 """)
 
 md("""
@@ -140,37 +140,27 @@ for n in (4_096, 262_144, 1_048_576, 4_194_304):
 md("""
 ## How fast is the device, really?
 
-Same add at three large sizes, plus a torch reference on the same card. Flat
-GB/s is a bandwidth ceiling; a fixed cost would disappear at these sizes.
+The like-for-like comparison. `0.1.0a9` warms a full pass before it records, so
+this table is the warm number; the same sizes are then measured in torch. A
+flat GB/s column is a bandwidth ceiling, not a fixed cost.
 """)
 
 code("""
-import time
+vnp.advise(sizes=[4_194_304, 16_777_216, 67_108_864])
+""")
 
-def bandwidth(n, reps):
-    a = vnp.array(np.random.rand(n).astype(np.float32))
-    b = vnp.array(np.random.rand(n).astype(np.float32))
-    vnp.set_async(True); vnp.add(a, b); vnp.flush()
-    t0 = time.perf_counter()
-    for _ in range(reps): vnp.add(a, b)
-    vnp.flush(); vnp.set_async(False)
-    ms = (time.perf_counter() - t0) / reps * 1e3
-    print(f"vkops {n:>10,}: {ms:8.2f} ms  {n * 12 / ms / 1e6:6.1f} GB/s")
+code("""
+import time, torch
 
 for n in (4_194_304, 16_777_216, 67_108_864):
-    bandwidth(n, 10 if n < 1e7 else 3)
-""")
-
-code("""
-import torch
-n = 67_108_864
-x = torch.rand(n, device="cuda"); y = torch.rand_like(x)
-z = x + y; torch.cuda.synchronize()
-t0 = time.perf_counter()
-for _ in range(3): z = x + y
-torch.cuda.synchronize()
-ms = (time.perf_counter() - t0) / 3 * 1e3
-print(f"torch {n:>10,}: {ms:8.2f} ms  {n * 12 / ms / 1e6:6.1f} GB/s")
+    x = torch.rand(n, device="cuda"); y = torch.rand_like(x)
+    z = x + y; torch.cuda.synchronize()
+    reps = 10 if n < 10_000_000 else 3
+    t0 = time.perf_counter()
+    for _ in range(reps): z = x + y
+    torch.cuda.synchronize()
+    ms = (time.perf_counter() - t0) / reps * 1e3
+    print(f"torch {n:>10,}: {ms:8.2f} ms  {n * 12 / ms / 1e6:6.1f} GB/s")
 """)
 
 md("""
