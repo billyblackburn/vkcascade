@@ -44,24 +44,6 @@ title = "Portable to install, not yet portable in performance"
 sources = ["examples/00_systems/portable_in_install.ipynb"]
 
 [[part]]
-name = "Example usage"
-
-[[part.experiment]]
-out = "09_graph_classical_ml.html"
-title = "Graphs &middot; Classical Graph ML &amp; GCN"
-sources = ["examples/05_graphs/09_graph_classical_ml.ipynb", "examples/05_graphs/10_graph_neural_network_gcn.ipynb"]
-
-[[part.experiment]]
-out = "15_genomics_kmer_alignment_classical_ml.html"
-title = "Genomics &amp; Bioinformatics &middot; k-mers &amp; DeepBind CNN"
-sources = ["examples/08_genomics_and_bioinformatics/01_dna_kmer_alignment_classical_ml.ipynb", "examples/08_genomics_and_bioinformatics/02_dna_motif_cnn_deep_learning.ipynb"]
-
-[[part.experiment]]
-out = "13_sequence_ngrams_classical_ml.html"
-title = "Sequence &amp; Language &middot; N-Grams &amp; Mini-Llama"
-sources = ["examples/07_sequences_and_language/01_bbc_ngrams_classical_ml.ipynb", "examples/07_sequences_and_language/02_bbc_transformer_deep_learning.ipynb"]
-
-[[part]]
 name = "Edge cases"
 
 [[part.experiment]]

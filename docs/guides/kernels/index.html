@@ -59,15 +59,15 @@
         <strong>What Happens When You Call a Kernel</strong>
         <span>Follow one dispatch from Python source to <code>vkCmdDispatch</code>: the AST, the GLSL, the push constants, the buffer pointers, the three caches, and the SPIR-V you can export.</span>
       </a></li>
-      <li class="gd-item"><a href="../../chapters/00_pipeline_stats.html">
+      <li class="gd-item"><a href="../../chapters/00_backend_advisor.html">
         <strong>Reading a Kernel's Pipeline</strong>
         <span>Registers, spills, shared memory and occupancy from <code>VK_KHR_pipeline_executable_properties</code> &mdash; what the driver actually built.</span>
       </a></li>
-      <li class="gd-item"><a href="../../chapters/00_autotuning.html">
+      <li class="gd-item"><a href="../../chapters/00_backend_advisor.html">
         <strong>Autotuning a Kernel</strong>
         <span>Measure workgroup and subgroup sizes on your GPU, verify each candidate, and cache the winner &mdash; the spread is usually bigger than the algorithm.</span>
       </a></li>
-      <li class="gd-item"><a href="../../chapters/00_gpu_fit.html">
+      <li class="gd-item"><a href="../../chapters/00_backend_advisor.html">
         <strong>When the GPU Wins (and When It Doesn't)</strong>
         <span>The launch floor, the width crossover, matmuls vs branchy work, and the transfer trap &mdash; measured, so the AI-era shorthand "GPU is faster" stays honest.</span>
       </a></li>
@@ -87,7 +87,7 @@
         <strong>Vulkan VRAM Profiling, OOM &amp; Streaming</strong>
         <span>Watch memory pressure live (4 GB BIOS UMA vs. 12 GB GTT spillover), trigger a real out-of-memory, and stream 10M+ rows with <code>vpd.scan_csv</code>.</span>
       </a></li>
-      <li class="gd-item"><a href="../../chapters/bonus_gpu_benchmarks.html">
+      <li class="gd-item"><a href="../../chapters/00_backend_advisor.html">
         <strong>Open Vulkan 1.4 vs. Jetson Orin Nano (15 W Strict FP32)</strong>
         <span>Compare FP32 GEMM, STREAM Triad bandwidth, fused MSE reductions, Vulkan 1.4 timeline batching, and 4-layer MLP inference on open hardware.</span>
       </a></li>
