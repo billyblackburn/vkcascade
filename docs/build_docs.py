@@ -11,12 +11,12 @@ def _load_toc(path: str = "docs/toc.toml") -> list[tuple[list[str], str, str]]:
     data = tomllib.loads(Path(path).read_text(encoding="utf-8"))
     chapters: list[tuple[list[str], str, str]] = []
     for part in data.get("part", []):
-        for chapter in part.get("chapter", []):
+        for chapter in part.get("experiment", []):
             chapters.append((chapter["sources"], chapter["out"], chapter["title"]))
     return chapters
 
 
-CHAPTERS = _load_toc()
+EXPERIMENTS = _load_toc()
 
 
 # (Term, Full Name, Category, Plain-English Explanation)
@@ -925,12 +925,12 @@ def _apply_shared_chapter_theme(html_text: str, fname: str, title: str | None = 
     return _apply_vivid_visuals(html_text)
 
 
-chap_dir = Path("docs/chapters")
-for idx, (_, fname, title) in enumerate(CHAPTERS):
-    fp = chap_dir / fname
+experiment_dir = Path("docs/chapters")
+for idx, (_, fname, title) in enumerate(EXPERIMENTS):
+    fp = experiment_dir / fname
     html = fp.read_text(encoding="utf-8")
-    prev_link = f'<a href="{CHAPTERS[idx-1][1]}">&larr; Prev</a>' if idx > 0 else ""
-    next_link = f'<a href="{CHAPTERS[idx+1][1]}">Next &rarr;</a>' if idx + 1 < len(CHAPTERS) else ""
+    prev_link = f'<a href="{EXPERIMENTS[idx-1][1]}">&larr; Prev</a>' if idx > 0 else ""
+    next_link = f'<a href="{EXPERIMENTS[idx+1][1]}">Next &rarr;</a>' if idx + 1 < len(EXPERIMENTS) else ""
     nav_html = (
         f'<div class="vkdocs-nav">'
         f'<span style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">'
@@ -940,7 +940,7 @@ for idx, (_, fname, title) in enumerate(CHAPTERS):
         f'<button type="button" class="font-btn" id="vk-font-dec" title="Decrease font size">A&minus;</button>'
         f'<button type="button" class="font-btn" id="vk-font-inc" title="Increase font size">A+</button>'
         f'</span>'
-        f'<span class="title">{title}</span>'
+        f'<span class="title">E{idx + 1} &middot; {title}</span>'
         f'<span style="display:flex;gap:6px;">{prev_link}{next_link}</span>'
         f'</div>'
         f'<div class="vk-reader-banner">'

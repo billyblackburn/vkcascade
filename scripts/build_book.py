@@ -29,7 +29,7 @@ def load_toc() -> list[dict]:
     data = tomllib.loads((ROOT / "docs" / "toc.toml").read_text(encoding="utf-8"))
     chapters = []
     for part in data.get("part", []):
-        for chapter in part.get("chapter", []):
+        for chapter in part.get("experiment", []):
             chapter["part"] = part["name"]
             chapters.append(chapter)
     return chapters
