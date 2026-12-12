@@ -142,13 +142,19 @@ Three things, in order of confidence:
 
 ### What would fix it
 
-Not a mystery, just work: the elementwise kernel issues one 4-byte load per
-thread, while the reference path uses vectorised 128-bit accesses; a float4
-variant is the first thing to try. The second is proving which memory heap the
-buffers land in, which needs a small diagnostic rather than a guess.
+Not a mystery, just work. A float4 elementwise kernel was built and measured on
+the Deck: it was 6-10% slower from 1M to 16M elements, because the scalar path
+already reaches 66-70 GB/s there. Vector width is not the Deck's limit, so the
+first explanation failed.
 
-Both are parked deliberately. A book that publishes the loss is more useful than
-one that quietly omits the machine it could not make fast.
+The next question is placement: which memory heap does a buffer land in on a
+discrete card? `vnp.buffer_info()` now answers that from Python -- memory type,
+heap, and the device-local / host-visible flags. The T4 run will say whether
+this was ever a shader problem.
+
+Both the failed fix and the open question are parked deliberately. A book that
+publishes the loss, and the fix that did not work, is more useful than one that
+quietly omits the machine it could not make fast.
 """)
 
 nb = nbf.v4.new_notebook(cells=cells)

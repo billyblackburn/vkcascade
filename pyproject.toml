@@ -4,7 +4,7 @@ build-backend = "scikit_build_core.build"
 
 [project]
 name = "vkops"
-version = "0.1.0a7"
+version = "0.1.0a8"
 description = "GPU computing in Python that doesn't make you choose: it measures your machine, shows where the GPU actually wins, and lets you read every layer from Python to SPIR-V."
 readme = "README.md"
 license = { text = "MIT" }

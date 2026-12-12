@@ -56,6 +56,23 @@ print("driver:", info["driver_name"], info["driver_info"])
 """)
 
 md("""
+## Where does the buffer actually live?
+
+This is the diagnostic E6 was missing. A flat ~11 GB/s on the T4 is
+PCIe-shaped, but `GGML_VK_DISABLE_HOST_VISIBLE_VIDMEM` only touched ggml's
+allocator, not the VMA allocator vknumbers uses. `buffer_info` answers it
+directly: a device-local allocation should be read at VRAM speed; a
+host-visible one crosses the bus on every access.
+""")
+
+code("""
+a = vnp.array(np.random.rand(4_194_304).astype(np.float32))
+info = vnp.buffer_info(a)
+for key, value in info.items():
+    print(f"{key:<22} {value}")
+""")
+
+md("""
 ## E1 · where does my work belong?
 
 The same measurement as the book's first experiment: waiting, queued, host.
@@ -89,6 +106,42 @@ for n in (4_096, 262_144, 1_048_576, 4_194_304):
     up = median_us(lambda: vnp.array(host))
     both = median_us(lambda: vnp.array(g.to_numpy()))
     print(f"{n:>10,}  {down:>9.1f}u  {up:>9.1f}u  {both:>10.1f}u  {n * 8 / both / 1e3:>9.2f}")
+""")
+
+md("""
+## How fast is the device, really?
+
+Same add at three large sizes, plus a torch reference on the same card. Flat
+GB/s is a bandwidth ceiling; a fixed cost would disappear at these sizes.
+""")
+
+code("""
+import time
+
+def bandwidth(n, reps):
+    a = vnp.array(np.random.rand(n).astype(np.float32))
+    b = vnp.array(np.random.rand(n).astype(np.float32))
+    vnp.set_async(True); vnp.add(a, b); vnp.flush()
+    t0 = time.perf_counter()
+    for _ in range(reps): vnp.add(a, b)
+    vnp.flush(); vnp.set_async(False)
+    ms = (time.perf_counter() - t0) / reps * 1e3
+    print(f"vkops {n:>10,}: {ms:8.2f} ms  {n * 12 / ms / 1e6:6.1f} GB/s")
+
+for n in (4_194_304, 16_777_216, 67_108_864):
+    bandwidth(n, 10 if n < 1e7 else 3)
+""")
+
+code("""
+import torch
+n = 67_108_864
+x = torch.rand(n, device="cuda"); y = torch.rand_like(x)
+z = x + y; torch.cuda.synchronize()
+t0 = time.perf_counter()
+for _ in range(3): z = x + y
+torch.cuda.synchronize()
+ms = (time.perf_counter() - t0) / 3 * 1e3
+print(f"torch {n:>10,}: {ms:8.2f} ms  {n * 12 / ms / 1e6:6.1f} GB/s")
 """)
 
 md("""
