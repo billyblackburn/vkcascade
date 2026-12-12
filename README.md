@@ -29,15 +29,23 @@ Rather than guess, ask the machine:
 
 ```
 $ pixi run advise
-  n            sync gpu   async gpu      cpu   round trip   verdict
-  4,096           130.1u       49.4u     2.0u       238.3u   device (data is already there)
-  262,144         233.6u       94.4u    70.4u       676.3u   device (data is already there)
-  4,194,304       912.6u      780.1u  3413.1u      8032.0u   device (data is already there)
+  n            gpu sync   gpu queued      cpu   round trip   gpu GB/s   verdict
+  4,096           123.3u       56.1u     2.9u       263.2u        0.9   host if resident
+  262,144         236.4u      115.9u   154.1u      1061.5u       27.1   device if resident
+  4,194,304       985.8u      792.3u  3183.4u      6889.7u       63.5   device if resident
 ```
 
 The report is a measurement of your hardware, not a promise: it shows what
 queuing saves, and that moving an array between host and device costs more than
-either path until the array is very large.
+either path until the array is several hundred thousand elements. A flat
+GB/s column is the tool telling you it is bandwidth-bound, not dispatch-bound.
+
+For a single allocation, it can also say where the memory actually is:
+
+```python
+>>> vnp.buffer_info(a)["placement"]
+'device-local'
+```
 
 In a notebook, label a block and it records what happened inside it — including
 which call took the time — and keeps the result for the next session:
@@ -54,8 +62,8 @@ Or point it at your own loop instead of a synthetic one:
 
 ```python
 vnp.advise_call(lambda: [vnp.add(x, y) for _ in range(100)], label="add x100")
-#   wait after each op :    13.970 ms
-#   queued (set_async) :     5.033 ms    2.8x faster
+#   gpu, waiting       :    13.970 ms
+#   gpu, queued        :     5.033 ms    2.8x faster
 #   -> wrap loops like this in vnp.set_async(True)
 ```
 
@@ -119,11 +127,12 @@ Just as importantly: I am not an expert in every algorithm, architecture, or sci
 
 Browse the full documentation at **[https://billyblackburn.github.io/vkops/](https://billyblackburn.github.io/vkops/)**:
 
-- **[Getting Started & Foundations](https://billyblackburn.github.io/vkops/guides/getting-started/)** — Installation (`pip`, `uv`, `micromamba`/`conda`, `pixi`, Google Colab), Zero-Template Architecture, and building up from a single neuron to neural networks.
+- **[Getting Started & Foundations](https://billyblackburn.github.io/vkops/guides/getting-started/)** — Installation (`pip`, `uv`, `micromamba`/`conda`, `pixi`, Google Colab), the five-part book, and measuring your own loop.
 - **[GPU Systems & Kernels](https://billyblackburn.github.io/vkops/guides/kernels/)** — Writing Python GPU kernels (`@vnp.kernel`), SPIR-V inspection and interop (`vnp.spirv`), VRAM profiling, and hardware benchmarks.
 - **[Machine Learning & Deep Learning](https://billyblackburn.github.io/vkops/guides/ml/)** — Worked examples comparing classical baselines against neural models on the same hardware.
 - **[Scientific Computing](https://billyblackburn.github.io/vkops/guides/science/)** — Applying the same GPU toolkit to geospatial data, time series, 3D point clouds, genomics, and quantum circuits.
 - **[API Reference](https://billyblackburn.github.io/vkops/reference.html)** & **[Glossary](https://billyblackburn.github.io/vkops/glossary.html)** — Searchable package docs and plain-English definitions for GPU, ML, and Vulkan terms (see also [`ROADMAP.md`](ROADMAP.md)).
+- **[Running lab record](SHOW_AND_TELL.md)** — improvements, failures and corrections as they happened, with commits and measurements.
 
 ---
 
