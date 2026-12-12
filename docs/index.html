@@ -776,7 +776,7 @@
         </div>
 
         <div class="hero-visual" aria-hidden="true">
-          <svg viewBox="0 0 340 250" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Ratio of queued device time to host time as array size grows: the device wins above roughly 300,000 elements">
+          <svg viewBox="0 0 340 250" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Ratio of queued device time to host time as array size grows: the device wins above roughly 500,000 elements">
             <defs>
               <linearGradient id="ratioLine" x1="40" y1="0" x2="320" y2="0" gradientUnits="userSpaceOnUse">
                 <stop offset="0%" stop-color="#fb7185"/>
@@ -811,7 +811,7 @@
 
             <text x="46" y="40" fill="#fb7185" fill-opacity="0.9" font-size="11" font-family="ui-monospace, monospace">host wins</text>
             <text x="240" y="205" fill="#38bdf8" fill-opacity="0.9" font-size="11" font-family="ui-monospace, monospace">device wins</text>
-            <text x="118" y="168" fill="currentColor" fill-opacity="0.5" font-size="10.5" font-family="ui-monospace, monospace">crossover ~300k</text>
+            <text x="118" y="168" fill="currentColor" fill-opacity="0.5" font-size="10.5" font-family="ui-monospace, monospace">crossover ~500k</text>
           </svg>
         </div>
       </div>
@@ -822,20 +822,21 @@
         <div>
           <h2>Measured, not asserted</h2>
           <p class="sec-sub">
-            One add, three ways, on a Steam Deck (December 2026). <strong>Waiting</strong>: each GPU op waits
-            for the device. <strong>Queued</strong>: the same work submitted in batches, so one wait covers many
-            ops. <strong>CPU</strong>: NumPy. Fastest per row in bold; current numbers in E3.
+            One add on a Steam Deck (<span data-cover-date>December 2026</span>). <strong>Waiting</strong>:
+            each GPU op waits for the device. <strong>Queued</strong>: the same work submitted in batches
+            &mdash; it removes the wait between ops, not the work itself. At 1M+ the GPU is busy, so the two
+            modes are within run-to-run drift; bold marks the winning side. Current numbers in E3.
           </p>
         </div>
       </div>
       <table class="proof-table">
         <thead><tr><th>elements</th><th>gpu &middot; waiting</th><th>gpu &middot; queued</th><th>cpu</th></tr></thead>
-        <tbody>
-          <tr><td>4,096</td><td>149.4 &micro;s</td><td>73.7 &micro;s</td><td class="win">2.1 &micro;s</td></tr>
-          <tr><td>65,536</td><td>150.4 &micro;s</td><td>58.1 &micro;s</td><td class="win">22.5 &micro;s</td></tr>
-          <tr><td>262,144</td><td>264.7 &micro;s</td><td>92.3 &micro;s</td><td class="win">79.0 &micro;s</td></tr>
-          <tr><td>1,048,576</td><td class="win">233.4 &micro;s</td><td>240.8 &micro;s</td><td>805.1 &micro;s</td></tr>
-          <tr><td>4,194,304</td><td class="win">758.4 &micro;s</td><td>779.4 &micro;s</td><td>3,233.4 &micro;s</td></tr>
+        <tbody data-cover-table>
+          <tr><td>4,096</td><td>120.4 &micro;s</td><td>50.5 &micro;s</td><td class="win">2.8 &micro;s</td></tr>
+          <tr><td>65,536</td><td>142.0 &micro;s</td><td>61.9 &micro;s</td><td class="win">15.3 &micro;s</td></tr>
+          <tr><td>262,144</td><td>213.0 &micro;s</td><td>89.7 &micro;s</td><td class="win">59.1 &micro;s</td></tr>
+          <tr><td>1,048,576</td><td class="win">243.0 &micro;s</td><td class="win">239.6 &micro;s</td><td>815.5 &micro;s</td></tr>
+          <tr><td>4,194,304</td><td class="win">765.1 &micro;s</td><td class="win">751.3 &micro;s</td><td>3,283.4 &micro;s</td></tr>
         </tbody>
       </table>
       <p class="sec-sub">And the tool that produced it runs on your loop, not ours:</p>

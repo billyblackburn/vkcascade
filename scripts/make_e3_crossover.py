@@ -54,14 +54,18 @@ import time
 
 SIZES = (4_096, 65_536, 262_144, 1_048_576, 4_194_304)
 
-def timed(fn, count):
+def timed(fn, count, rounds=3):
+    # Best of several rounds: interference on this machine is one-sided.
     fn()
     vnp.flush()
-    t0 = time.perf_counter()
-    for _ in range(count):
-        fn()
-    vnp.flush()
-    return (time.perf_counter() - t0) / count * 1e6
+    best = float("inf")
+    for _ in range(rounds):
+        t0 = time.perf_counter()
+        for _ in range(count):
+            fn()
+        vnp.flush()
+        best = min(best, (time.perf_counter() - t0) / count * 1e6)
+    return best
 """)
 
 md("""
@@ -72,6 +76,10 @@ md("""
 `gpu sync` is the default: every op waits. `gpu queued` is the same device work
 with `set_async(True)`, so it is submitted in batches. `cpu` is numpy on arrays
 that were never on the device.
+
+Queuing removes the wait between ops, not the work itself. At small sizes the
+wait is most of the cost; at large sizes the GPU is already busy, so the two
+converge.
 """)
 
 code("""
@@ -117,18 +125,18 @@ md("""
 The first table flatters the device; the ratios do not.
 
 1. **Below a few hundred thousand elements the CPU wins, and wins big** — on
-   the order of 30x at 4 KB and 3x at 64 KB. The device is not slow there; its
-   fixed cost is simply larger than the arithmetic. Around 256k the two are
-   within noise of each other, which is where the crossover sits.
+   the order of 40x at 4 KB and 10x at 64 KB. The device is not slow there; its
+   fixed cost is simply larger than the arithmetic. At 256k the CPU still leads
+   by about 1.5x, so the crossover sits near half a million elements.
 2. **Above a million elements the device wins even while waiting for every
-   op** — 3.4x at 1M, 4.3x at 4M. At that size the arithmetic dominates and the
-   wait is amortised.
-3. **Queuing does not move the winner, it halves the fixed cost.** It takes the
-   smallest size from roughly 130 us to 65 us (2x) and 256k from 236 to 96
-   (2.5x). The crossover shifts down, but the shape of the answer does not.
+   op** — about 3.4x at 1M and 4x at 4M. At that size the arithmetic dominates
+   and the wait is amortised.
+3. **Queuing removes the wait between ops, not the work.** At small sizes it
+   roughly halves the cost. Above a million elements the arithmetic dominates,
+   and the two modes converge. The table carries the numbers for its run.
 
 So the honest form of "the GPU is faster" is a **threshold plus a condition**:
-above a few hundred thousand elements, on data that is already resident, with
+above roughly half a million elements, on data that is already resident, with
 work queued rather than waited on. Each clause is the caller's to satisfy, and
 none of them is in the rule of thumb.
 

@@ -124,6 +124,9 @@ def main() -> int:
                 f.unlink()
             folder.rmdir()
     print(f"built {len(chapters)} chapters")
+    from sync_cover_table import sync_cover
+
+    print("  " + sync_cover())
     return 0
 
 
