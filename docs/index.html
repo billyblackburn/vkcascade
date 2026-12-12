@@ -212,6 +212,17 @@
     }
 
     /* Hero CTAs */
+
+    .proof { margin: 8px auto 0; }
+    .proof-table { width: 100%; border-collapse: collapse; margin: 14px 0 10px; font-variant-numeric: tabular-nums; }
+    .proof-table th, .proof-table td { text-align: right; padding: 9px 12px; border-bottom: 1px solid rgba(255,255,255,0.08); }
+    .proof-table th:first-child, .proof-table td:first-child { text-align: left; }
+    .proof-table th { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; opacity: .6; font-weight: 600; }
+    .proof-table td { font-family: var(--mono, monospace); font-size: 14px; }
+    .proof-table .win { color: #7dd3fc; font-weight: 600; }
+    .proof-code { background: rgba(0,0,0,0.35); border: 1px solid rgba(255,255,255,0.1); border-radius: 10px; padding: 14px 16px; font-family: var(--mono, monospace); font-size: 13px; overflow-x: auto; }
+    .proof-links { font-size: 13px; opacity: .75; margin-top: 12px; }
+    .proof-links a { color: inherit; text-decoration: underline; text-decoration-color: rgba(125,211,252,.5); }
     .hero-actions {
       display: flex;
       flex-wrap: wrap;
@@ -802,6 +813,35 @@
           </svg>
         </div>
       </div>
+    </section>
+
+    <section class="proof" aria-label="Measured on this machine">
+      <div class="sec-head">
+        <div>
+          <h2>Measured, not asserted</h2>
+          <p class="sec-sub">One elementwise add on a Steam Deck, at four sizes. Full method in E3.</p>
+        </div>
+      </div>
+      <table class="proof-table">
+        <thead><tr><th>elements</th><th>waiting after each op</th><th>queued</th><th>host</th></tr></thead>
+        <tbody>
+          <tr><td>4,096</td><td>149.4 &micro;s</td><td>73.7 &micro;s</td><td class="win">2.1 &micro;s</td></tr>
+          <tr><td>65,536</td><td>150.4 &micro;s</td><td>58.1 &micro;s</td><td class="win">22.5 &micro;s</td></tr>
+          <tr><td>262,144</td><td>264.7 &micro;s</td><td>92.3 &micro;s</td><td class="win">79.0 &micro;s</td></tr>
+          <tr><td>1,048,576</td><td>233.4 &micro;s</td><td class="win">240.8 &micro;s</td><td>805.1 &micro;s</td></tr>
+          <tr><td>4,194,304</td><td>758.4 &micro;s</td><td class="win">779.4 &micro;s</td><td>3,233.4 &micro;s</td></tr>
+        </tbody>
+      </table>
+      <p class="sec-sub">And the tool that produced it runs on your loop, not ours:</p>
+      <pre class="proof-code">vnp.advise_call(lambda: [vnp.add(x, y) for _ in range(100)], label="add x100")</pre>
+      <p class="proof-links">
+        Where to start:
+        <a href="chapters/00_backend_advisor.html">E1 &middot; where does my work belong?</a> &middot;
+        <a href="chapters/00_kernel_lifecycle.html">E2 &middot; what a dispatch costs</a> &middot;
+        <a href="chapters/00_gpu_crossover.html">E3 &middot; when the GPU wins</a> &middot;
+        <a href="chapters/00_transfer_cost.html">E4 &middot; what moving data costs</a> &middot;
+        <a href="chapters/00_zero_copy_pipeline.html">E7 &middot; one buffer stays one buffer</a>
+      </p>
     </section>
 
     <section class="start" aria-label="Start here">
