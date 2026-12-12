@@ -114,6 +114,13 @@ def _measure(sizes: Optional[List[int]], op: str) -> dict:
         raise ValueError(f"unknown op {op!r}; choose from {', '.join(OPS)}")
 
     info = device_info()
+
+    # A cold GPU can measure an order of magnitude slower than a warm one: a
+    # Tesla T4 reported 10.8 GB/s on the first pass and 129.6 on the second.
+    # Discard a full pass before recording anything.
+    for n in sizes:
+        _bench_op(gpu_op, cpu_op, n, unary=unary)
+
     measurements = []
     for n in sizes:
         sync, asy, cpu, back = _bench_op(gpu_op, cpu_op, n, unary=unary)
@@ -147,6 +154,7 @@ def _measure(sizes: Optional[List[int]], op: str) -> dict:
         "measurements": measurements,
         "queue_gain": {"best_n": best_n, "best_ratio": round(best_gain, 1)},
         "flat_bandwidth_gbs": flat,
+        "warmed": True,
     }
 
 
@@ -192,6 +200,8 @@ def advise(sizes: Optional[List[int]] = None, op: str = "add") -> str:
                         " bandwidth-bound rather than dispatch-bound")
 
     lines += [
+        "",
+        "  (second pass; the first pass settled the clocks and the allocator)",
         "",
         "what this means",
         f"  - moving one array costs about {smallest['round_trip_us']:.0f} us at"
