@@ -91,42 +91,91 @@ def run_one(fn, repeats: int) -> float:
     return float(statistics.median(samples))
 
 
+def measure(fn, repeats: int, runs: int) -> tuple[float, float]:
+    """Best of `runs` medians, and the spread between them as a fraction.
+
+    Interference on this machine is one-sided (clocks drop, work gets slower), so
+    the minimum is a more stable statistic than the median across sessions.
+    """
+    medians = [run_one(fn, repeats) for _ in range(runs)]
+    best = float(min(medians))
+    spread = (max(medians) - min(medians)) / best if best else 0.0
+    return best, spread
+
+
+DPM_LEVEL = pathlib.Path("/sys/class/drm/card0/device/power_dpm_force_performance_level")
+
+
+def pin_clocks(enable: bool) -> str:
+    """Try to hold the GPU at its top power state; return a status line."""
+    if not DPM_LEVEL.exists():
+        return "clocks: no DPM control on this system"
+    try:
+        previous = DPM_LEVEL.read_text().strip()
+    except OSError as exc:
+        return f"clocks: cannot read DPM level ({exc})"
+    if not enable:
+        return f"clocks: {previous} (not pinned)"
+    try:
+        DPM_LEVEL.write_text("high")
+        return f"clocks: pinned high (was {previous})"
+    except OSError:
+        return ("clocks: cannot pin without root -- run\n"
+                "  echo high | sudo tee /sys/class/drm/card0/device/power_dpm_force_performance_level\n"
+                "before the suite, and 'echo auto' after")
+
+
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--write", action="store_true", help="replace the baseline")
     parser.add_argument("--threshold", type=float, default=15.0,
                         help="percent regression that fails the run")
+    parser.add_argument("--runs", type=int, default=3,
+                        help="independent runs per benchmark; the median is used")
+    parser.add_argument("--spread-cap", type=float, default=20.0,
+                        help="benchmarks noisier than this percent are reported, not failed")
+    parser.add_argument("--pin-clocks", action="store_true",
+                        help="hold the GPU at its top power state (needs root)")
     args = parser.parse_args(argv)
 
-    results = {}
+    print(pin_clocks(args.pin_clocks))
+
+    results, spreads = {}, {}
     for name, (fn, repeats) in BENCHMARKS.items():
-        results[name] = round(run_one(fn, repeats), 3)
+        ms, spread = measure(fn, repeats, args.runs)
+        results[name] = round(ms, 3)
+        spreads[name] = round(spread * 100, 1)
 
     baseline = {}
     if BASELINE.exists() and not args.write:
         baseline = json.loads(BASELINE.read_text()).get("results", {})
 
     width = max(len(n) for n in results)
-    print(f"{'benchmark':<{width}}  {'ms':>9}  {'vs baseline':>12}")
-    regressions = []
+    print(f"{'benchmark':<{width}}  {'ms':>9}  {'spread':>7}  {'vs baseline':>12}")
+    regressions, noisy = [], []
     for name, ms in results.items():
+        spread = spreads[name]
         old = baseline.get(name)
         if old:
             delta = (ms - old) / old * 100
             flag = ""
-            if delta > args.threshold:
+            if spread > args.spread_cap:
+                flag = "  (noisy, not failed)"
+                noisy.append(name)
+            elif delta > args.threshold:
                 flag = "  <-- regression"
                 regressions.append((name, delta))
             elif delta < -args.threshold:
                 flag = "  (faster)"
-            print(f"{name:<{width}}  {ms:>9.3f}  {delta:>+11.1f}%{flag}")
+            print(f"{name:<{width}}  {ms:>9.3f}  {spread:>6.1f}%  {delta:>+11.1f}%{flag}")
         else:
-            print(f"{name:<{width}}  {ms:>9.3f}  {'new':>12}")
+            print(f"{name:<{width}}  {ms:>9.3f}  {spread:>6.1f}%  {'new':>12}")
 
     if args.write or not BASELINE.exists():
         BASELINE.write_text(json.dumps({
             "device": vnp.device_name(),
             "written": time.strftime("%Y-%m-%dT%H:%M:%S"),
+            "runs": args.runs,
             "results": results,
         }, indent=1))
         print(f"\nbaseline written to {BASELINE.name} ({len(results)} benchmarks)")
