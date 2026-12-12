@@ -67,14 +67,18 @@ print("\\nrows out:", out.shape)
 """)
 
 md("""
-### What the instrument could see
+### What the instrument saw
 
-The attribution above is probably short — one or two operations, not six. That
-is not a bug in the reporting; it is a measurement of **coverage**. The tool can
-only attribute what the library routes through an instrumented path, and a
-package function calls whatever it likes.
+Fifteen operations, not one: the tool followed the package down into its
+kernels. That is not automatic — a dispatch is invisible until it is tagged —
+and the tags on sort, take, scan and compaction are why the table above covers
+most of the call rather than a token line.
 
-So the honest next step is manual, and cheap:
+It also separates the two kinds of missing time. `wait` is real work the caller
+waited for after the last dispatch; anything left over is labelled
+*unaccounted* rather than being attributed to whatever ran last. The honest
+next step is still manual, and cheap: compare the tool's attribution with a
+maintainer's own timing of the steps.
 """)
 
 code("""
@@ -105,16 +109,18 @@ md("""
 ## What it means
 
 1. **A package call is a chain, not a kernel.** Six steps, and no single one is
-   the problem: two are ~1.5 ms, one is ~2.9 ms, three are under 0.4 ms.
+   dominant: the sort, the compaction and the gathers are each about a
+   millisecond, and the arithmetic between them is under a tenth.
 2. **Every step pays a fixed cost.** At 10k rows there is not enough data to hide
    a dispatch or a compaction sync, so the total is mostly *count of calls*, not
    arithmetic. Tuning any one kernel would move the answer by 20%.
 3. **The fix is structural.** Fusing sort + segment boundaries into one pass is
    the change that would matter; that is a project, not an afternoon.
-4. **Attribution's blind spots are themselves data.** The tool reported less than
-   the manual breakdown because package code calls paths it does not instrument.
-   A measurement tool that tells you what it could not see is more useful than
-   one that quietly reports a small number.
+4. **Attribution is a property of the instrument, not the call.** Before the
+   leaf kernels were tagged, this same block reported three operations and
+   0.4 ms; it reports fifteen and most of the elapsed time now. The remainder is
+   printed as `wait` or *unaccounted*, because a tool that silently attributes
+   unknown time to the last thing it saw is worse than one that admits a gap.
 
 This is the first page in the book where the method returns **"no cheap win"**.
 That is a result too: the tool found the shape of the cost, the shape said

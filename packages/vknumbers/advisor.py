@@ -29,9 +29,11 @@ from .device import device_info, device_name
 __all__ = ["advise", "advise_call", "advised", "advise_history"]
 
 DEFAULT_SIZES = (4_096, 65_536, 262_144, 1_048_576, 4_194_304)
+# name: (device op, host op, bytes moved per element). Two reads and one write
+# for an elementwise op; change this when adding a reduction.
 OPS = {
-    "add": (ops.add, np.add),
-    "mul": (ops.multiply, np.multiply),
+    "add": (ops.add, np.add, 12),
+    "mul": (ops.multiply, np.multiply, 12),
 }
 
 
@@ -78,10 +80,27 @@ def _bench_add(gpu_op, cpu_op, n: int) -> Tuple[float, float, float, float]:
     return sync, asy, cpu, back
 
 
+def _verdict(queued_us: float, cpu_us: float, back_us: float) -> str:
+    """Where one call belongs, given where its data already is.
+
+    The question is not which processor is faster; it is which is faster
+    *including* getting the data there. So the device can be the right answer
+    at a size where the CPU is faster, because a round trip costs more than the
+    difference. That is what "if resident" means below.
+    """
+    if queued_us + back_us <= cpu_us:
+        return "device, even from the host"
+    if queued_us <= cpu_us:
+        return "device if resident"
+    if cpu_us + back_us <= queued_us:
+        return "host: move it back once"
+    return "host if resident"
+
+
 def advise(sizes: Optional[List[int]] = None, op: str = "add") -> str:
     """Return the advisor report as text. Pure measurement; changes nothing."""
     sizes = list(sizes or DEFAULT_SIZES)
-    gpu_op, cpu_op = OPS.get(op, (None, None))
+    gpu_op, cpu_op, bytes_per = OPS.get(op, (None, None, 12))
     if gpu_op is None:
         raise ValueError(f"unknown op {op!r}; choose from {', '.join(OPS)}")
 
@@ -91,21 +110,19 @@ def advise(sizes: Optional[List[int]] = None, op: str = "add") -> str:
         f"memory: {'unified' if info.get('uma') else 'discrete'}"
         f"   api: {info.get('api_version')}   driver: {info.get('driver_name')}",
         "",
-        f"  {'n':>10}  {'gpu sync':>9}  {'gpu queued':>11}  {'cpu':>8}  {'round trip':>11}   verdict",
+        f"  {'n':>10}  {'gpu sync':>9}  {'gpu queued':>11}  {'cpu':>8}"
+        f"  {'round trip':>11}  {'gpu GB/s':>9}   verdict",
     ]
 
     rows = []
     for n in sizes:
         sync, asy, cpu, back = _bench_add(gpu_op, cpu_op, n)
-        rows.append((n, sync, asy, cpu, back))
-        if asy < cpu + back:
-            verdict = "device (data is already there)"
-        elif cpu < asy:
-            verdict = "host, if the data starts there"
-        else:
-            verdict = "either way"
+        gbs = n * bytes_per / max(asy, 1e-9) / 1e3
+        rows.append((n, sync, asy, cpu, back, gbs))
+        verdict = _verdict(asy, cpu, back)
         lines.append(
-            f"  {n:>10,}  {sync:>8.1f}u  {asy:>9.1f}u  {cpu:>7.1f}u  {back:>10.1f}u   {verdict}"
+            f"  {n:>10,}  {sync:>8.1f}u  {asy:>9.1f}u  {cpu:>7.1f}u  {back:>10.1f}u"
+            f"  {gbs:>9.1f}   {verdict}"
         )
 
     smallest = rows[0]
@@ -117,6 +134,10 @@ def advise(sizes: Optional[List[int]] = None, op: str = "add") -> str:
         "  - so never switch host/device per call; keep the array where it is",
         f"  - queued device work is {smallest[1] / max(smallest[2], 1e-9):.1f}x cheaper"
         " than waiting after each op at the smallest size measured",
+        "  - 'if resident' means the faster processor is only faster if the data"
+        " is already there; the round trip would cost more than the difference",
+        "  - the GB/s column is queued device work divided by bytes moved; a flat"
+        " plateau across sizes is a bandwidth ceiling, not a fixed cost",
         "  - vnp.set_async(True) turns queuing on; to_numpy() and fallback paths sync",
         "  - if you already hold numpy arrays, keeping them on the host is cheapest;"
         " the round-trip column is what leaving it would cost",
@@ -209,12 +230,64 @@ if __name__ == "__main__":  # pragma: no cover
 # Block recording: a labelled scope, per-operation attribution, history
 # ----------------------------------------------------------------------
 
-_RECORD = {"active": False, "ops": []}
+_RECORD = {"active": False, "ops": [], "depth": 0}
+
+
+class _NoopOp:
+    """Shared no-op context returned when nothing is recording."""
+
+    __slots__ = ()
+
+    def __enter__(self):
+        return None
+
+    def __exit__(self, *exc):
+        return False
+
+
+_NOOP_OP = _NoopOp()
+
+
+class _RecordingOp:
+    __slots__ = ("name", "n", "t0")
+
+    def __init__(self, name: str, n: int):
+        self.name = name
+        self.n = int(n)
+        self.t0 = 0.0
+
+    def __enter__(self):
+        _RECORD["depth"] = 1
+        self.t0 = time.perf_counter()
+        return self
+
+    def __exit__(self, exc_type, exc, tb):
+        _RECORD["depth"] = 0
+        _RECORD["ops"].append((self.name, self.n, time.perf_counter() - self.t0))
+        return False
+
+
+def record_op(name: str, n: int = 0):
+    """Attribute the enclosed work to `name`, if a block is being recorded.
+
+    Nearly free when nothing is recording: the inactive path allocates one
+    shared no-op context and does no timing. Nested calls collapse into the
+    outermost one: if `sort` is built from `argsort` and `take`, a recorded
+    block reports `sort`, not its pieces. Without that, a composed call would
+    be counted once per internal step and the shares would be meaningless.
+    """
+    if not _RECORD["active"] or _RECORD["depth"]:
+        return _NOOP_OP
+    return _RecordingOp(name, n)
 
 
 def note_op(name: str, n: int, seconds: float) -> None:
-    """Called by the dispatch paths; free when nothing is being recorded."""
-    if _RECORD["active"]:
+    """Record an operation whose timing is already measured.
+
+    Kept for callers that time around a dispatch themselves; new code should
+    prefer :func:`record_op`, which handles nesting.
+    """
+    if _RECORD["active"] and not _RECORD["depth"]:
         _RECORD["ops"].append((name, int(n), float(seconds)))
 
 
@@ -247,19 +320,27 @@ def advised(label: str = "block", *, history: bool = True):
         with vnp.advised("preprocessing"):
             normalise(df)
             build_graph(edges)
+
+    Each operation is timed around its dispatch, so a queued op shows issue
+    cost. The caller's final wait for the device is reported as a `wait` row,
+    and time that is neither an op nor a wait is called unaccounted rather
+    than being attributed to whatever ran last.
     """
     from ._backend import flush as _flush, spv_runtime_info
 
     before = spv_runtime_info()
-    previous = list(_RECORD["ops"]), _RECORD["active"]
-    _RECORD["ops"], _RECORD["active"] = [], True
+    previous = list(_RECORD["ops"]), _RECORD["active"], _RECORD["depth"]
+    _RECORD["ops"], _RECORD["active"], _RECORD["depth"] = [], True, 0
     t0 = time.perf_counter()
     try:
         yield
     finally:
+        t_flush = time.perf_counter()
         _flush()
+        wait = time.perf_counter() - t_flush
         elapsed = time.perf_counter() - t0
-        _RECORD["active"] = False
+        _RECORD["active"] = previous[1]
+        _RECORD["depth"] = previous[2]
         ops = list(_RECORD["ops"])
         _RECORD["ops"] = previous[0]
 
@@ -267,7 +348,10 @@ def advised(label: str = "block", *, history: bool = True):
         submits = (after["sync2_submits"] + after["legacy_submits"]
                    - before["sync2_submits"] - before["legacy_submits"])
 
-        print(f"{label}: {elapsed * 1e3:.3f} ms, {submits} submit(s), {len(ops)} recorded op(s)")
+        attributed = sum(seconds for _, _, seconds in ops)
+
+        print(f"{label}: {elapsed * 1e3:.3f} ms, {submits} submit(s),"
+              f" {len(ops)} recorded op(s)")
         if ops:
             groups = {}
             for name, n, seconds in ops:
@@ -277,8 +361,18 @@ def advised(label: str = "block", *, history: bool = True):
             ranked = sorted(groups.items(), key=lambda kv: kv[1][1], reverse=True)
             print(f"  {'op':<14} {'calls':>6} {'time':>10} {'share':>7}")
             for name, (count, seconds) in ranked[:8]:
-                share = seconds / elapsed if elapsed else 0.0
-                print(f"  {name:<14} {count:>6} {seconds * 1e3:>8.3f}ms {share * 100:>6.1f}%")
+                op_share = seconds / elapsed if elapsed else 0.0
+                print(f"  {name:<14} {count:>6} {seconds * 1e3:>8.3f}ms {op_share * 100:>6.1f}%")
+            if wait > 1e-4:
+                wait_share = wait / elapsed if elapsed else 0.0
+                print(f"  {'wait':<14} {'':>6} {wait * 1e3:>8.3f}ms {wait_share * 100:>6.1f}%")
+
+        unaccounted = elapsed - attributed - wait
+        if submits > 0 and not ops and elapsed > 2e-4:
+            print("  no instrumented operations: this call ran outside the recorded paths")
+        elif unaccounted > max(2e-4, 0.10 * elapsed):
+            print(f"  {unaccounted * 1e3:.3f} ms unaccounted:"
+                  " cpu-side work or an uninstrumented path")
 
         if history:
             _append_history({
@@ -287,6 +381,7 @@ def advised(label: str = "block", *, history: bool = True):
                 "ms": round(elapsed * 1e3, 3),
                 "submits": int(submits),
                 "ops": len(ops),
+                "wait_ms": round(wait * 1e3, 3),
                 "device": device_name(),
             })
 

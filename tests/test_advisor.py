@@ -65,3 +65,42 @@ def test_history_survives_between_sessions(tmp_path, monkeypatch):
     text = vnp.advise_history(label="tiny")
     assert text.count("tiny") == 2
     assert "%" in text  # the second run shows a delta
+
+
+def test_verdict_distinguishes_faster_from_worth_moving():
+    from vknumbers.advisor import _verdict
+
+    # device faster outright, even after paying one round trip
+    assert _verdict(50, 400, 100) == "device, even from the host"
+    # device faster, but moving would cost more than it saves
+    assert _verdict(50, 100, 300) == "device if resident"
+    # cpu faster, but moving would cost more than it saves
+    assert _verdict(1200, 600, 3600) == "host if resident"
+    # cpu faster and one move pays for itself
+    assert _verdict(1200, 100, 50) == "host: move it back once"
+
+
+def test_advised_reports_coverage_and_collapses_nested_ops(tmp_path, monkeypatch, capfd):
+    import numpy as np
+    import vknumbers as vnp
+    from vknumbers.advisor import record_op
+
+    monkeypatch.setenv("VKOPS_ADVISE_HISTORY", str(tmp_path / "history.json"))
+
+    with vnp.advised("nested", history=False):
+        with record_op("outer", 1024):
+            with record_op("inner", 1024):
+                pass
+
+    out = capfd.readouterr().out
+    assert "outer" in out
+    assert "inner" not in out
+    assert "recorded op" in out
+
+    x = vnp.array(np.arange(4096, dtype=np.float32))
+    with vnp.advised("sorting", history=False):
+        vnp.sort(x)
+    out = capfd.readouterr().out
+    assert "sort" in out
+    assert "argsort" not in out
+    assert "take" not in out

@@ -107,13 +107,16 @@ def matmul(a: Any, b: Any) -> ndarray:
         ca = xa.contiguous()
         cb = xb.contiguous()
         out = ndarray._empty_uninit((), dt)
-        rc = lib().vkn_dot_1d(
-            ca._buf.ptr, ca._offset,
-            cb._buf.ptr, cb._offset,
-            ca.shape[0],
-            out._buf.ptr, 0,
-            NP_TO_VKN_DTYPE[dt],
-        )
+        from .advisor import record_op
+
+        with record_op("matmul", int(out.size)):
+            rc = lib().vkn_dot_1d(
+                ca._buf.ptr, ca._offset,
+                cb._buf.ptr, cb._offset,
+                ca.shape[0],
+                out._buf.ptr, 0,
+                NP_TO_VKN_DTYPE[dt],
+            )
         check_rc(rc, "vkn_dot_1d")
         return out
 
@@ -148,13 +151,16 @@ def matmul(a: Any, b: Any) -> ndarray:
         b_storage_shape = xb._storage_shape
         out = ndarray._empty_uninit(out_shape, dt)
         if out.size > 0 and K > 0:
-            rc = lib().vkn_matmul(
-                ca._buf.ptr, ca._offset, i64_array(ca.shape), ca.ndim,
-                xb._buf.ptr, xb._offset, i64_array(b_storage_shape), len(b_storage_shape),
-                b_transposed,
-                out._buf.ptr, 0,
-                NP_TO_VKN_DTYPE[dt],
-            )
+            from .advisor import record_op
+
+            with record_op("matmul", int(out.size)):
+                rc = lib().vkn_matmul(
+                    ca._buf.ptr, ca._offset, i64_array(ca.shape), ca.ndim,
+                    xb._buf.ptr, xb._offset, i64_array(b_storage_shape), len(b_storage_shape),
+                    b_transposed,
+                    out._buf.ptr, 0,
+                    NP_TO_VKN_DTYPE[dt],
+                )
             check_rc(rc, "vkn_matmul")
         elif out.size > 0:
             out._buf.upload(_np.zeros(out_shape, dtype=dt))
@@ -399,7 +405,7 @@ _FUSE_NCNN_REDUCE_MAP = {
 }
 
 
-def _scale_bias(x: ndarray, scale: float, bias: float) -> ndarray:
+def _scale_bias(x: ndarray, scale: float, bias: float, label: str = "scale_bias") -> ndarray:
     from .fuse import record_elementwise
     if x._lazy is not None or _is_fusing_fast():
         cur: Any = x
@@ -420,13 +426,16 @@ def _scale_bias(x: ndarray, scale: float, bias: float) -> ndarray:
     c = x.contiguous()
     out = ndarray._empty_uninit(c.shape, c.dtype)
     if c.size > 0:
-        rc = lib().vkn_scale_bias(
-            c._buf.ptr, c._offset,
-            c.size,
-            float(scale), float(bias),
-            out._buf.ptr, 0,
-            NP_TO_VKN_DTYPE[c.dtype],
-        )
+        from .advisor import record_op
+
+        with record_op(label, int(c.size)):
+            rc = lib().vkn_scale_bias(
+                c._buf.ptr, c._offset,
+                c.size,
+                float(scale), float(bias),
+                out._buf.ptr, 0,
+                NP_TO_VKN_DTYPE[c.dtype],
+            )
         check_rc(rc, "vkn_scale_bias")
     return out
 
@@ -455,22 +464,22 @@ def _binary_gpu(op_code: int, np_fn: Any, a: Any, b: Any) -> ndarray:
     if isinstance(a, ndarray) and _is_scalar(b) and a.dtype in NATIVE_FLOAT_DTYPES:
         val = float(b)
         if op_code == VKN_BIN_ADD:
-            return _scale_bias(a, 1.0, val)
+            return _scale_bias(a, 1.0, val, "add")
         if op_code == VKN_BIN_SUB:
-            return _scale_bias(a, 1.0, -val)
+            return _scale_bias(a, 1.0, -val, "sub")
         if op_code == VKN_BIN_MUL:
-            return _scale_bias(a, val, 0.0)
+            return _scale_bias(a, val, 0.0, "mul")
         if op_code == VKN_BIN_DIV and val != 0.0:
-            return _scale_bias(a, 1.0 / val, 0.0)
+            return _scale_bias(a, 1.0 / val, 0.0, "div")
 
     if _is_scalar(a) and isinstance(b, ndarray) and b.dtype in NATIVE_FLOAT_DTYPES:
         val = float(a)
         if op_code == VKN_BIN_ADD:
-            return _scale_bias(b, 1.0, val)
+            return _scale_bias(b, 1.0, val, "add")
         if op_code == VKN_BIN_SUB:
-            return _scale_bias(b, -1.0, val)
+            return _scale_bias(b, -1.0, val, "sub")
         if op_code == VKN_BIN_MUL:
-            return _scale_bias(b, val, 0.0)
+            return _scale_bias(b, val, 0.0, "mul")
 
     xa = asarray(a)
     xb = asarray(b)
@@ -523,18 +532,21 @@ def _binary_gpu(op_code: int, np_fn: Any, a: Any, b: Any) -> ndarray:
 
     out = ndarray._empty_uninit(out_shape, dt)
     if out.size > 0:
-        from .advisor import note_op
+        from .advisor import record_op
 
-        _t0 = __import__("time").perf_counter()
-        rc = lib().vkn_binary_op(
-            op_code,
-            ca._buf.ptr, ca._offset, i64_array(a_shp),
-            cb._buf.ptr, cb._offset, i64_array(b_shp),
-            out._buf.ptr, 0, i64_array(o_shp),
-            ndim,
-            NP_TO_VKN_DTYPE[dt],
-        )
-        note_op("ggml-binary", int(out.size), __import__("time").perf_counter() - _t0)
+        names = {VKN_BIN_ADD: "add", VKN_BIN_SUB: "sub", VKN_BIN_MUL: "mul",
+                 VKN_BIN_DIV: "div", VKN_BIN_EQ: "eq", VKN_BIN_NE: "ne",
+                 VKN_BIN_LT: "lt", VKN_BIN_GT: "gt", VKN_BIN_LE: "le",
+                 VKN_BIN_GE: "ge"}
+        with record_op(f"{names.get(op_code, 'binary')} (ggml)", int(out.size)):
+            rc = lib().vkn_binary_op(
+                op_code,
+                ca._buf.ptr, ca._offset, i64_array(a_shp),
+                cb._buf.ptr, cb._offset, i64_array(b_shp),
+                out._buf.ptr, 0, i64_array(o_shp),
+                ndim,
+                NP_TO_VKN_DTYPE[dt],
+            )
         check_rc(rc, "vkn_binary_op")
     return out
 
@@ -1094,14 +1106,17 @@ def where(condition: Any, x: Any = None, y: Any = None) -> Any:
 
         out = ndarray._empty_uninit(out_shape, dt)
         if out.size > 0:
-            rc = lib().vkn_where(
-                cc._buf.ptr, cc._offset, i64_array(c_shp),
-                cx._buf.ptr, cx._offset, i64_array(x_shp),
-                cy._buf.ptr, cy._offset, i64_array(y_shp),
-                out._buf.ptr, 0, i64_array(o_shp),
-                ndim,
-                NP_TO_VKN_DTYPE[dt],
-            )
+            from .advisor import record_op
+
+            with record_op("where", int(out.size)):
+                rc = lib().vkn_where(
+                    cc._buf.ptr, cc._offset, i64_array(c_shp),
+                    cx._buf.ptr, cx._offset, i64_array(x_shp),
+                    cy._buf.ptr, cy._offset, i64_array(y_shp),
+                    out._buf.ptr, 0, i64_array(o_shp),
+                    ndim,
+                    NP_TO_VKN_DTYPE[dt],
+                )
             check_rc(rc, "vkn_where")
         return out
 
@@ -1131,12 +1146,15 @@ def sum(a: Any, axis: Any = None, keepdims: bool = False) -> ndarray:
             c = xa.contiguous()
             out_shape = (1,) * xa.ndim if keepdims else ()
             out = ndarray._empty_uninit(out_shape, c.dtype)
-            rc = lib().vkn_sum_all(
-                c._buf.ptr, c._offset,
-                c.size,
-                out._buf.ptr, 0,
-                NP_TO_VKN_DTYPE[c.dtype],
-            )
+            from .advisor import record_op
+
+            with record_op("sum", int(c.size)):
+                rc = lib().vkn_sum_all(
+                    c._buf.ptr, c._offset,
+                    c.size,
+                    out._buf.ptr, 0,
+                    NP_TO_VKN_DTYPE[c.dtype],
+                )
             check_rc(rc, "vkn_sum_all")
             return out
 
@@ -1155,12 +1173,15 @@ def sum(a: Any, axis: Any = None, keepdims: bool = False) -> ndarray:
                 (c.shape[:-1] + (1,)) if (keepdims and ax == xa.ndim - 1) else reduced_shape
             )
             out = ndarray._empty_uninit(reduced_shape, c.dtype)
-            rc = lib().vkn_sum_rows(
-                c._buf.ptr, c._offset,
-                rows, cols,
-                out._buf.ptr, 0,
-                NP_TO_VKN_DTYPE[c.dtype],
-            )
+            from .advisor import record_op
+
+            with record_op("sum", int(c.size)):
+                rc = lib().vkn_sum_rows(
+                    c._buf.ptr, c._offset,
+                    rows, cols,
+                    out._buf.ptr, 0,
+                    NP_TO_VKN_DTYPE[c.dtype],
+                )
             check_rc(rc, "vkn_sum_rows")
             if keepdims:
                 kshape = list(reduced_shape)
@@ -1422,13 +1443,16 @@ def _concat_two_gpu(a: ndarray, b: ndarray, axis: int) -> ndarray:
     out_shape[axis] += cb.shape[axis]
     out = ndarray._empty_uninit(tuple(out_shape), ca.dtype)
     if out.size > 0:
-        rc = lib().vkn_concat(
-            ca._buf.ptr, ca._offset, i64_array(ca.shape),
-            cb._buf.ptr, cb._offset, i64_array(cb.shape),
-            ca.ndim, axis,
-            out._buf.ptr, 0,
-            NP_TO_VKN_DTYPE[ca.dtype],
-        )
+        from .advisor import record_op
+
+        with record_op("concat", int(out.size)):
+            rc = lib().vkn_concat(
+                ca._buf.ptr, ca._offset, i64_array(ca.shape),
+                cb._buf.ptr, cb._offset, i64_array(cb.shape),
+                ca.ndim, axis,
+                out._buf.ptr, 0,
+                NP_TO_VKN_DTYPE[ca.dtype],
+            )
         check_rc(rc, "vkn_concat")
     return out
 
@@ -1657,16 +1681,19 @@ def take(a: Any, indices: Any, axis: Optional[int] = None) -> ndarray:
     idx = asarray(indices, dtype=_np.int32)
 
     if xa.dtype in NP_TO_VKN_DTYPE and xa.size > 0 and idx.size > 0:
+        from .advisor import record_op
+
         if axis is None:
             flat = xa.ravel().contiguous()
             idx_c = idx.ravel().contiguous()
             out = ndarray._empty_uninit((idx_c.size, 1), flat.dtype)
-            rc = lib().vkn_get_rows(
-                flat._buf.ptr, flat._offset, flat.size, 1,
-                idx_c._buf.ptr, idx_c._offset, idx_c.size,
-                out._buf.ptr, 0,
-                NP_TO_VKN_DTYPE[flat.dtype],
-            )
+            with record_op("take", int(idx_c.size)):
+                rc = lib().vkn_get_rows(
+                    flat._buf.ptr, flat._offset, flat.size, 1,
+                    idx_c._buf.ptr, idx_c._offset, idx_c.size,
+                    out._buf.ptr, 0,
+                    NP_TO_VKN_DTYPE[flat.dtype],
+                )
             check_rc(rc, "vkn_get_rows")
             return out.reshape(idx.shape)
 
@@ -1677,12 +1704,13 @@ def take(a: Any, indices: Any, axis: Optional[int] = None) -> ndarray:
             cols = c.size // rows
             idx_c = idx.ravel().contiguous()
             out = ndarray._empty_uninit((idx_c.size, cols), c.dtype)
-            rc = lib().vkn_get_rows(
-                c._buf.ptr, c._offset, rows, cols,
-                idx_c._buf.ptr, idx_c._offset, idx_c.size,
-                out._buf.ptr, 0,
-                NP_TO_VKN_DTYPE[c.dtype],
-            )
+            with record_op("take", int(idx_c.size)):
+                rc = lib().vkn_get_rows(
+                    c._buf.ptr, c._offset, rows, cols,
+                    idx_c._buf.ptr, idx_c._offset, idx_c.size,
+                    out._buf.ptr, 0,
+                    NP_TO_VKN_DTYPE[c.dtype],
+                )
             check_rc(rc, "vkn_get_rows")
             return out.reshape(idx.shape + c.shape[1:])
 
@@ -1829,16 +1857,19 @@ def diff(a: Any, n: int = 1, axis: int = -1) -> ndarray:
     else:
         perm = None
 
-    for _ in range(n):
-        if cur.shape[0] <= 1:
-            out_shape = (0,) + cur.shape[1:]
-            cur = ndarray._empty_uninit(out_shape, cur.dtype)
-            break
-        if cur.dtype == _np.dtype(_np.int32):
-            cf = cur.astype(_np.float32)
-            cur = subtract(cf[1:], cf[:-1]).astype(_np.int32)
-        else:
-            cur = subtract(cur[1:], cur[:-1])
+    from .advisor import record_op
+
+    with record_op("diff", int(xa.size)):
+        for _ in range(n):
+            if cur.shape[0] <= 1:
+                out_shape = (0,) + cur.shape[1:]
+                cur = ndarray._empty_uninit(out_shape, cur.dtype)
+                break
+            if cur.dtype == _np.dtype(_np.int32):
+                cf = cur.astype(_np.float32)
+                cur = subtract(cf[1:], cf[:-1]).astype(_np.int32)
+            else:
+                cur = subtract(cur[1:], cur[:-1])
 
     if perm is not None:
         inv_perm = [0] * len(perm)
@@ -2594,43 +2625,49 @@ def cumsum(a: Any, axis: Optional[int] = None) -> ndarray:
     if xa.dtype == _np.dtype(_np.int32) and xa.size > 0:
         if axis is None or xa.ndim == 1:
             from . import cub as _cub  # exact int32 device-wide scan
-            return _cub.inclusive_scan(xa.ravel())
+            from .advisor import record_op
+
+            with record_op("cumsum", int(xa.size)):
+                return _cub.inclusive_scan(xa.ravel())
         return cumsum(xa.astype(_np.float32), axis=axis).astype(_np.int32)
     if xa.dtype in NATIVE_FLOAT_DTYPES and xa.size > 0:
-        if axis is None:
-            c = xa.ravel().contiguous()
+        from .advisor import record_op
+
+        with record_op("cumsum", int(xa.size)):
+            if axis is None:
+                c = xa.ravel().contiguous()
+                out = ndarray._empty_uninit(c.shape, c.dtype)
+                rc = lib().vkn_cumsum_rows(
+                    c._buf.ptr, c._offset, 1, c.size,
+                    out._buf.ptr, 0,
+                    NP_TO_VKN_DTYPE[c.dtype],
+                )
+                check_rc(rc, "vkn_cumsum_rows")
+                return out
+
+            ax = axis + xa.ndim if axis < 0 else axis
+            if ax < 0 or ax >= xa.ndim:
+                raise ValueError(f"axis {axis} out of bounds")
+            perm = None
+            if ax != xa.ndim - 1:
+                perm = [i for i in range(xa.ndim) if i != ax] + [ax]
+                xa = xa.transpose(perm)
+            c = xa.contiguous()
+            cols = c.shape[-1]
+            rows = c.size // cols
             out = ndarray._empty_uninit(c.shape, c.dtype)
             rc = lib().vkn_cumsum_rows(
-                c._buf.ptr, c._offset, 1, c.size,
+                c._buf.ptr, c._offset, rows, cols,
                 out._buf.ptr, 0,
                 NP_TO_VKN_DTYPE[c.dtype],
             )
             check_rc(rc, "vkn_cumsum_rows")
+            if perm is not None:
+                inv_perm = [0] * len(perm)
+                for i, p in enumerate(perm):
+                    inv_perm[p] = i
+                out = out.transpose(inv_perm)
             return out
-
-        ax = axis + xa.ndim if axis < 0 else axis
-        if ax < 0 or ax >= xa.ndim:
-            raise ValueError(f"axis {axis} out of bounds")
-        perm = None
-        if ax != xa.ndim - 1:
-            perm = [i for i in range(xa.ndim) if i != ax] + [ax]
-            xa = xa.transpose(perm)
-        c = xa.contiguous()
-        cols = c.shape[-1]
-        rows = c.size // cols
-        out = ndarray._empty_uninit(c.shape, c.dtype)
-        rc = lib().vkn_cumsum_rows(
-            c._buf.ptr, c._offset, rows, cols,
-            out._buf.ptr, 0,
-            NP_TO_VKN_DTYPE[c.dtype],
-        )
-        check_rc(rc, "vkn_cumsum_rows")
-        if perm is not None:
-            inv_perm = [0] * len(perm)
-            for i, p in enumerate(perm):
-                inv_perm[p] = i
-            out = out.transpose(inv_perm)
-        return out
 
     return ndarray._from_numpy(_np.asarray(_np.cumsum(xa.to_numpy(), axis=axis)))
 
@@ -2641,19 +2678,25 @@ def argsort(a: Any, axis: int = -1, descending: bool = False) -> ndarray:
     if xa.size > 0 and xa.dtype in (_np.dtype(_np.int32), _np.dtype(_np.float32)) and (axis is None or xa.ndim == 1):
         # Exact, stable SPIR-V LSD radix sort (cub::DeviceRadixSort)
         from . import cub as _cub
-        return _cub.argsort(xa.ravel(), descending=descending)
+        from .advisor import record_op
+
+        with record_op("argsort", int(xa.size)):
+            return _cub.argsort(xa.ravel(), descending=descending)
     if xa.dtype == _np.dtype(_np.int32) and xa.size > 0:
         return argsort(xa.astype(_np.float32), axis=axis, descending=descending)
     if xa.dtype in NATIVE_FLOAT_DTYPES and xa.size > 0:
+        from .advisor import record_op
+
         if axis is None:
             c = xa.ravel().contiguous()
             out = ndarray._empty_uninit(c.shape, _np.int32)
-            rc = lib().vkn_argsort_rows(
-                c._buf.ptr, c._offset, 1, c.size,
-                1 if descending else 0,
-                out._buf.ptr, 0,
-                NP_TO_VKN_DTYPE[c.dtype],
-            )
+            with record_op("argsort", int(c.size)):
+                rc = lib().vkn_argsort_rows(
+                    c._buf.ptr, c._offset, 1, c.size,
+                    1 if descending else 0,
+                    out._buf.ptr, 0,
+                    NP_TO_VKN_DTYPE[c.dtype],
+                )
             check_rc(rc, "vkn_argsort_rows")
             return out
 
@@ -2666,12 +2709,13 @@ def argsort(a: Any, axis: int = -1, descending: bool = False) -> ndarray:
         cols = c.shape[-1]
         rows = c.size // cols
         out = ndarray._empty_uninit(c.shape, _np.int32)
-        rc = lib().vkn_argsort_rows(
-            c._buf.ptr, c._offset, rows, cols,
-            1 if descending else 0,
-            out._buf.ptr, 0,
-            NP_TO_VKN_DTYPE[c.dtype],
-        )
+        with record_op("argsort", int(c.size)):
+            rc = lib().vkn_argsort_rows(
+                c._buf.ptr, c._offset, rows, cols,
+                1 if descending else 0,
+                out._buf.ptr, 0,
+                NP_TO_VKN_DTYPE[c.dtype],
+            )
         check_rc(rc, "vkn_argsort_rows")
         if perm is not None:
             inv_perm = [0] * len(perm)
@@ -2691,7 +2735,10 @@ def sort(a: Any, axis: int = -1, descending: bool = False) -> ndarray:
     xa = asarray(a)
     if xa.size > 0 and xa.dtype in (_np.dtype(_np.int32), _np.dtype(_np.float32)) and (xa.ndim == 1 or axis is None):
         from . import cub as _cub
-        return _cub.radix_sort(xa.ravel(), descending=descending)
+        from .advisor import record_op
+
+        with record_op("sort", int(xa.size)):
+            return _cub.radix_sort(xa.ravel(), descending=descending)
     if xa.dtype in NATIVE_FLOAT_DTYPES and xa.size > 0 and (xa.ndim == 1 or axis is None):
         flat = xa.ravel()
         idx = argsort(flat, axis=0, descending=descending)
@@ -2700,13 +2747,16 @@ def sort(a: Any, axis: int = -1, descending: bool = False) -> ndarray:
         # Segmented bitonic sort: one workgroup per row, rows up to 8192 wide.
         # Much faster than one dispatch per row (which launch overhead killed).
         from . import cub as _cub
+        from .advisor import record_op
 
         ax = axis + 2 if axis < 0 else axis
         if ax == 1 and 0 < int(xa.shape[1]) <= _cub.seg_sort_cap():
-            return _cub.sort_rows(xa, descending=descending)
+            with record_op("sort_rows", int(xa.size)):
+                return _cub.sort_rows(xa, descending=descending)
         if ax == 0 and 0 < int(xa.shape[0]) <= _cub.seg_sort_cap():
-            sorted_cols = _cub.sort_rows(xa.transpose([1, 0]).contiguous(),
-                                         descending=descending)
+            with record_op("sort_rows", int(xa.size)):
+                sorted_cols = _cub.sort_rows(xa.transpose([1, 0]).contiguous(),
+                                             descending=descending)
             return sorted_cols.transpose([1, 0])
     res = _np.sort(xa.to_numpy(), axis=axis)
     if descending:

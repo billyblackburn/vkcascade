@@ -74,18 +74,17 @@ def binary(op: int, a: ndarray, b: ndarray) -> ndarray:
     """out = a <op> b on the batched direct path."""
     from ._backend import dispatch_spv_gpu
 
-    from .advisor import note_op
+    from .advisor import record_op
 
     n = int(a.size)
     out = ndarray._empty_uninit(a.shape, a.dtype)
-    t0 = time.perf_counter()
-    dispatch_spv_gpu(
-        _spirv(),
-        [a, b, out],
-        struct.pack("<II", n, int(op)),
-        ((n + 255) // 256, 1, 1),
-        offsets=[a._offset, b._offset, out._offset],
-    )
     names = ("add", "sub", "mul", "div", "eq", "ne", "lt", "gt", "le", "ge")
-    note_op(names[int(op)], n, time.perf_counter() - t0)
+    with record_op(names[int(op)], n):
+        dispatch_spv_gpu(
+            _spirv(),
+            [a, b, out],
+            struct.pack("<II", n, int(op)),
+            ((n + 255) // 256, 1, 1),
+            offsets=[a._offset, b._offset, out._offset],
+        )
     return out

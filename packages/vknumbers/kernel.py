@@ -1965,17 +1965,20 @@ class VulkanKernel:
 
         def _launch(*args, robustness: object = None):
             from ._backend import dispatch_spv_gpu
+            from .advisor import record_op
 
             bufs, push_data = self._prepare_dispatch(args)
-            dispatch_spv_gpu(
-                self.spirv_bytes,
-                bufs,
-                push_data,
-                g,
-                required_subgroup_size=self.required_subgroup_size,
-                require_full_subgroups=self.require_full_subgroups,
-                robustness=self.robustness if robustness is None else robustness,
-            )
+            n = int(bufs[0].size) if bufs else 0
+            with record_op(self.name, n):
+                dispatch_spv_gpu(
+                    self.spirv_bytes,
+                    bufs,
+                    push_data,
+                    g,
+                    required_subgroup_size=self.required_subgroup_size,
+                    require_full_subgroups=self.require_full_subgroups,
+                    robustness=self.robustness if robustness is None else robustness,
+                )
 
         return _launch
 

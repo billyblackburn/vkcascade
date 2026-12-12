@@ -36,6 +36,18 @@ from ._backend import dispatch_spv_gpu, register_device_reset_hook
 from .kernel import _compile_glsl_to_spirv, resolve_spirv_target_env
 from .ndarray import ndarray
 
+
+_record_op = None
+
+
+def _record(name: str, n: int = 0):
+    """Attribute a public primitive to its caller; nested calls collapse."""
+    global _record_op
+    if _record_op is None:
+        from .advisor import record_op as _op
+        _record_op = _op
+    return _record_op(name, n)
+
 __all__ = [
     "inclusive_scan",
     "exclusive_scan",
@@ -307,7 +319,8 @@ def inclusive_scan(a, op: str = "add") -> ndarray:
         x = x.astype(_np.float32)
     out = ndarray._empty_uninit((x.size,), x.dtype)
     if x.size:
-        _scan_into(x, out, op, exclusive=False)
+        with _record("scan", int(x.size)):
+            _scan_into(x, out, op, exclusive=False)
     return out
 
 
@@ -318,7 +331,8 @@ def exclusive_scan(a, op: str = "add") -> ndarray:
         x = x.astype(_np.float32)
     out = ndarray._empty_uninit((x.size,), x.dtype)
     if x.size:
-        _scan_into(x, out, op, exclusive=True)
+        with _record("scan", int(x.size)):
+            _scan_into(x, out, op, exclusive=True)
     return out
 
 
@@ -500,21 +514,22 @@ def sort_pairs(keys, values=None, descending: bool = False) -> Tuple[ndarray, Op
         return k.copy(), (v.copy() if v is not None else None)
     mode = _key_mode(k.dtype)
     groups = (n + _WG - 1) // _WG
-    ku = ndarray._empty_uninit((n,), _np.int32)
-    _launch("key_xform", _GLSL_KEY_XFORM, [k, ku],
-            struct.pack("<IIII", n, mode, 1 if descending else 0, 0), groups)
-    v_in = None
-    if v is not None:
-        v_in = ndarray._empty_uninit((n,), _np.int32)
-        _copy_bits(v, v_in)
-    sk, sv = _radix_core(ku, v_in)
-    out_k = ndarray._empty_uninit((n,), k.dtype)
-    _launch("key_xform", _GLSL_KEY_XFORM, [sk, out_k],
-            struct.pack("<IIII", n, mode, 1 if descending else 0, 1), groups)
-    out_v = None
-    if sv is not None:
-        out_v = ndarray._empty_uninit((n,), v.dtype)
-        _copy_bits(sv, out_v)
+    with _record("sort_pairs", n):
+        ku = ndarray._empty_uninit((n,), _np.int32)
+        _launch("key_xform", _GLSL_KEY_XFORM, [k, ku],
+                struct.pack("<IIII", n, mode, 1 if descending else 0, 0), groups)
+        v_in = None
+        if v is not None:
+            v_in = ndarray._empty_uninit((n,), _np.int32)
+            _copy_bits(v, v_in)
+        sk, sv = _radix_core(ku, v_in)
+        out_k = ndarray._empty_uninit((n,), k.dtype)
+        _launch("key_xform", _GLSL_KEY_XFORM, [sk, out_k],
+                struct.pack("<IIII", n, mode, 1 if descending else 0, 1), groups)
+        out_v = None
+        if sv is not None:
+            out_v = ndarray._empty_uninit((n,), v.dtype)
+            _copy_bits(sv, out_v)
     return out_k, out_v
 
 
@@ -539,18 +554,21 @@ def _copy_bits(src: ndarray, dst: ndarray) -> None:
 
 def radix_sort(keys, descending: bool = False) -> ndarray:
     """Stable LSD radix sort of keys (``cub::DeviceRadixSort::SortKeys``)."""
-    return sort_pairs(keys, None, descending=descending)[0]
+    with _record("sort", int(getattr(keys, "size", 0))):
+        return sort_pairs(keys, None, descending=descending)[0]
 
 
 def argsort(keys, descending: bool = False) -> ndarray:
     """Exact, stable GPU argsort via radix sort of (keys, iota) pairs (int32 indices)."""
     k = _prep(keys)
-    return sort_pairs(k, _iota(k.size), descending=descending)[1]
+    with _record("argsort", int(k.size)):
+        return sort_pairs(k, _iota(k.size), descending=descending)[1]
 
 
 def sort_by_key(keys, values, descending: bool = False) -> Tuple[ndarray, ndarray]:
     """``thrust::sort_by_key`` — stable sort of values by keys (values of any 32-bit dtype)."""
-    sk, sv = sort_pairs(keys, values, descending=descending)
+    with _record("sort_by_key", int(len(keys))):
+        sk, sv = sort_pairs(keys, values, descending=descending)
     assert sv is not None
     return sk, sv
 
@@ -626,7 +644,8 @@ def select_flagged(values, flags) -> ndarray:
     f = _to_flags(flags)
     if f.size != v.size:
         raise ValueError("values and flags must have the same length")
-    return _compact(f, v, v.dtype)
+    with _record("select", int(v.size)):
+        return _compact(f, v, v.dtype)
 
 
 copy_if = select_flagged
@@ -634,7 +653,9 @@ copy_if = select_flagged
 
 def flagged_indices(flags) -> ndarray:
     """Exact int32 indices where ``flags != 0`` (``thrust::copy_if`` over a counting iterator)."""
-    return _compact(_to_flags(flags), None, _np.int32)
+    n = int(getattr(flags, "size", 0))
+    with _record("nonzero", n):
+        return _compact(_to_flags(flags), None, _np.int32)
 
 
 _GLSL_HEAD_FLAGS = f"""#version 450
@@ -698,16 +719,18 @@ def run_length_encode(a) -> Tuple[ndarray, ndarray]:
     x = _prep(a)
     if x.size == 0:
         return x.copy(), ndarray._empty_uninit((0,), _np.int32)
-    offs = _segment_offsets(x)
-    g = offs.size - 1
-    lengths = ndarray._empty_uninit((g,), _np.int32)
-    _launch("diff_i32", _GLSL_DIFF_I32, [offs, lengths], struct.pack("<I", g), (g + _WG - 1) // _WG)
-    return _gather_starts(x, offs), lengths
+    with _record("rle", int(x.size)):
+        offs = _segment_offsets(x)
+        g = offs.size - 1
+        lengths = ndarray._empty_uninit((g,), _np.int32)
+        _launch("diff_i32", _GLSL_DIFF_I32, [offs, lengths], struct.pack("<I", g), (g + _WG - 1) // _WG)
+        return _gather_starts(x, offs), lengths
 
 
 def unique_consecutive(a) -> ndarray:
     """``thrust::unique`` — collapse runs of consecutive equal values."""
-    return run_length_encode(a)[0]
+    with _record("unique", int(getattr(a, "size", 0))):
+        return run_length_encode(a)[0]
 
 
 # ----------------------------------------------------------------------
@@ -781,8 +804,9 @@ def segmented_reduce(values, offsets, op: str = "sum") -> ndarray:
         return out
     lanes = _pick_lanes(v.size / max(nseg, 1))
     per_wg = 256 // lanes
-    _launch(f"segred_{op}_{lanes}", _seg_reduce_src(op, lanes), [o, v, out],
-            struct.pack("<I", nseg), (nseg + per_wg - 1) // per_wg)
+    with _record("segmented_reduce", int(v.size)):
+        _launch(f"segred_{op}_{lanes}", _seg_reduce_src(op, lanes), [o, v, out],
+                struct.pack("<I", nseg), (nseg + per_wg - 1) // per_wg)
     return out
 
 
@@ -800,14 +824,15 @@ def reduce_by_key(keys, values, op: str = "sum") -> Tuple[ndarray, ndarray]:
         raise ValueError("keys and values must have the same length")
     if k.size == 0:
         return k.copy(), ndarray._empty_uninit((0,), _np.float32 if op != "count" else _np.int32)
-    offs = _segment_offsets(k)
-    ukeys = _gather_starts(k, offs)
-    g = offs.size - 1
-    if op == "count":
-        cnt = ndarray._empty_uninit((g,), _np.int32)
-        _launch("diff_i32", _GLSL_DIFF_I32, [offs, cnt], struct.pack("<I", g), (g + _WG - 1) // _WG)
-        return ukeys, cnt
-    return ukeys, segmented_reduce(v, offs, op=op)
+    with _record("reduce_by_key", int(k.size)):
+        offs = _segment_offsets(k)
+        ukeys = _gather_starts(k, offs)
+        g = offs.size - 1
+        if op == "count":
+            cnt = ndarray._empty_uninit((g,), _np.int32)
+            _launch("diff_i32", _GLSL_DIFF_I32, [offs, cnt], struct.pack("<I", g), (g + _WG - 1) // _WG)
+            return ukeys, cnt
+        return ukeys, segmented_reduce(v, offs, op=op)
 
 
 # ----------------------------------------------------------------------
@@ -865,10 +890,11 @@ def histogram_even(a, bins: int, lower: float, upper: float) -> ndarray:
     if not 1 <= bins <= 256:
         raise ValueError("histogram_even supports 1..256 bins")
     x = _prep(a, dtype=_np.float32)
-    out = _fill_i32(bins, 0)
-    if x.size:
-        _launch("hist_even", _GLSL_HIST_EVEN, [x, out],
-                struct.pack("<IIff", x.size, bins, float(lower), float(upper)), (x.size + _WG - 1) // _WG)
+    with _record("histogram", int(x.size)):
+        out = _fill_i32(bins, 0)
+        if x.size:
+            _launch("hist_even", _GLSL_HIST_EVEN, [x, out],
+                    struct.pack("<IIff", x.size, bins, float(lower), float(upper)), (x.size + _WG - 1) // _WG)
     return out
 
 
@@ -971,11 +997,12 @@ def sort_rows(a, descending: bool = False) -> ndarray:
     while n < cols:
         n <<= 1
     out = ndarray._empty_uninit((rows, cols), _np.float32)
-    _launch(
-        f"sort_rows_{cap}",
-        _seg_sort_src(cap),
-        [x, out],
-        struct.pack("<III", cols, n, 1 if descending else 0),
-        rows,
-    )
+    with _record("sort_rows", int(x.size)):
+        _launch(
+            f"sort_rows_{cap}",
+            _seg_sort_src(cap),
+            [x, out],
+            struct.pack("<III", cols, n, 1 if descending else 0),
+            rows,
+        )
     return out

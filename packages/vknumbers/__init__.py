@@ -213,7 +213,6 @@ from .ops import (
     vstack,
     where,
 )
-from .advisor import advise, advise_call, advise_history, advised
 from .backend import (
     Constants,
     CostModelPolicy,
@@ -404,4 +403,19 @@ from vkops import __version__  # noqa: F401  (the distribution owns the version)
 # Public surface, mirroring NumPy's ``__all__`` (which includes submodules such
 # as ``linalg`` and ``random``). Computed rather than spelled out so that a new
 # export cannot silently go missing from ``from vknumbers import *``.
-__all__ = sorted(_name for _name in globals() if not _name.startswith("_"))
+__all__ = sorted(
+    set(_name for _name in globals() if not _name.startswith("_"))
+    | {"advise", "advise_call", "advise_history", "advised"}
+)
+
+_ADVISOR_EXPORTS = frozenset({"advise", "advise_call", "advise_history", "advised"})
+
+
+def __getattr__(name):
+    # Imported on first use so that ``python -m vknumbers.advisor`` does not
+    # find the submodule already imported and warn about it.
+    if name in _ADVISOR_EXPORTS:
+        from . import advisor
+
+        return getattr(advisor, name)
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")

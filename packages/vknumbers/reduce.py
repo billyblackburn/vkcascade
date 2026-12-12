@@ -109,12 +109,11 @@ def _finish(buf: ndarray) -> ndarray:
 
 def sum_all(a: ndarray) -> ndarray:
     """Whole-array sum of a contiguous float32 array, two passes (or more)."""
-    from .advisor import note_op
+    from .advisor import record_op
 
-    t0 = time.perf_counter()
-    buf = a if a._offset == 0 else a.contiguous()
-    while int(buf.size) > _THREADS:
-        buf = _partials(buf, _ITEMS)
-    out = _finish(buf)
-    note_op("sum", int(a.size), time.perf_counter() - t0)
+    with record_op("sum", int(a.size)):
+        buf = a if a._offset == 0 else a.contiguous()
+        while int(buf.size) > _THREADS:
+            buf = _partials(buf, _ITEMS)
+        out = _finish(buf)
     return out

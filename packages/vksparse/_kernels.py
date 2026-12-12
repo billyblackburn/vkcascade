@@ -57,14 +57,20 @@ def _subgroup_groups(num_rows: int, wg_size: int = 64) -> int:
 
 
 def _dispatch_shader(filename: str, arrays, pc: bytes, groups: int) -> None:
+    import os
+
+    from vknumbers.advisor import record_op
+
     arrs = list(arrays)
-    dispatch_spv_gpu(
-        _load_shader(filename),
-        arrs,
-        pc,
-        _grid(groups),
-        offsets=[a._offset for a in arrs],
-    )
+    name = os.path.splitext(os.path.basename(filename))[0]
+    with record_op(name, int(arrs[0].size) if arrs else 0):
+        dispatch_spv_gpu(
+            _load_shader(filename),
+            arrs,
+            pc,
+            _grid(groups),
+            offsets=[a._offset for a in arrs],
+        )
 
 
 def _as_index_vec(a: Any) -> ndarray:
