@@ -40,7 +40,7 @@ sources = ["examples/00_systems/finding_a_40x.ipynb"]
 
 [[part.experiment]]
 out = "00_portable_in_install.html"
-title = "Portable to install, not yet portable in performance"
+title = "The T4 was not slow. It was cold."
 sources = ["examples/00_systems/portable_in_install.ipynb"]
 
 [[part.experiment]]

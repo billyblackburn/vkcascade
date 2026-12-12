@@ -1,4 +1,4 @@
-"""Generate and execute the cross-machine portability finding."""
+"""Generate and execute the T4 correction experiment."""
 import os
 import pathlib
 
@@ -21,40 +21,42 @@ def code(text):
 
 
 md("""
-# Portable to install, not yet portable in performance
+# The T4 was not slow. It was cold.
 
 ## Question
 
-The toolkit's claim is that it runs anywhere a conformant Vulkan driver exists.
-That is a statement about *installation*. This experiment asks the harder
-question: if it installs on a GPU it was not developed against, is it **fast**
-there?
+The first cross-machine run said vkops managed **10.8 GB/s** on a Tesla T4
+while torch did 66.8, and this page called it a 6.2x portability gap. Was that
+the card, the kernel, or the measurement?
 
-The test machine is a Colab instance with an NVIDIA T4 — discrete, with its own
-memory and a PCIe link, the opposite of the Steam Deck's unified memory. The
-reference is `torch` on the same instance, doing the same operation on the same
-card.
+A second run, with the GPU warm, measured **129.6 GB/s**. This page is the
+correction: what changed, why the first number was wrong, and what is still
+unknown.
 """)
 
 md("""
 ## Setup
 
-One operation, `out = a + b` in float32, at sizes from 4M to 64M elements. The
-same measurement runs in three places:
+One operation, `out = a + b` in float32.
 
-1. **This machine** (the Deck, RADV, unified) — measured live below.
-2. **The T4 via vkops** — quoted from a Colab run, same API.
-3. **The T4 via torch** — the reference for what that card can do in that VM.
+- **This machine** (the Deck, RADV, unified) is measured live below, with a
+  warm-up pass first.
+- **The T4** is quoted from a Colab run on 2026-12-12, first cold and then warm,
+  same wheel and same API.
+- **Torch** on the same T4 is the reference for what the card can do in that
+  VM; a **pure copy** separates memory bandwidth from the add.
+- **`vnp.buffer_info()`** says where the allocation lives.
 
-Quoted numbers are marked as such; only the first is reproducible from this page.
+Quoted numbers are marked; only the Deck cell is reproducible from this page.
 """)
 
 md("""
 ## Result
 
-### The Deck, live
+### The Deck, live (warm)
 
-Bandwidth here, where the library was developed:
+The same two-pass rule the advisor now uses: one pass to settle the clocks and
+the allocator, then measure.
 """)
 
 code("""
@@ -63,98 +65,131 @@ import vknumbers as vnp
 
 print(vnp.device_name(), "|", "unified" if vnp.device_info()["uma"] else "discrete")
 
-def bandwidth(n, reps=5):
+def bandwidth(n, reps=3):
     a = vnp.array(np.random.rand(n).astype(np.float32))
     b = vnp.array(np.random.rand(n).astype(np.float32))
     vnp.set_async(True)
-    vnp.add(a, b); vnp.flush()
+    for _ in range(5):
+        vnp.add(a, b)
+    vnp.flush()
     t0 = time.perf_counter()
     for _ in range(reps):
         vnp.add(a, b)
     vnp.flush()
-    ms = (time.perf_counter() - t0) / reps * 1e3
     vnp.set_async(False)
+    ms = (time.perf_counter() - t0) / reps * 1e3
     print(f"{n:>12,}: {ms:8.2f} ms  {n * 12 / ms / 1e6:6.1f} GB/s")
 
 for n in (4_194_304, 16_777_216, 67_108_864):
-    bandwidth(n, 3)
+    bandwidth(n)
 """)
 
 md("""
-### The T4, quoted
+### The T4, first run (cold)
 
-Same operation, same library, same API, on an NVIDIA T4 in Colab
-(2026-12-12):
+The same add, measured before the card had boosted:
 
 | n | vkops | GB/s |
 |---|---|---|
-| 4,194,304 | 4.74 ms | 10.6 |
-| 16,777,216 | 17.74 ms | 11.3 |
-| 67,108,864 | 74.43 ms | 10.8 |
+| 262,144 | 159.6 µs | 19.7 |
+| 1,048,576 | 1,228.8 µs | 10.2 |
+| 4,194,304 | 4,655.4 µs | **10.8** |
 
-Flat at ~11 GB/s. Flat is the diagnosis: a fixed cost would vanish at these
-sizes, and bandwidth would vary with them. A flat ceiling means every byte is
-being paid for at the same rate, and that rate is **PCIe-shaped**.
+Flat from 1M up. The first version of this page read that as a PCIe-shaped
+ceiling and published a 6.2x gap to torch. That reference was 66.8 GB/s at
+64M; the current torch run is 236.8, so the VM's own state moved too. Part of
+the original gap was vkops cold, and part was the reference being cold.
 
-### The reference on the same card
+### The T4, second run (warm)
 
-`torch` on the same Colab instance, same 64M-element add:
+The same wheel, same API, same sizes, after the GPU had been under sustained
+load:
 
-| | ms | GB/s |
+| n | vkops | GB/s |
 |---|---|---|
-| torch | 12.05 | **66.8** |
-| vkops | 74.43 | 10.8 |
+| 4,096 | 55.8 µs | 0.9 |
+| 65,536 | 58.9 µs | 13.4 |
+| 262,144 | 74.7 µs | 42.1 |
+| 1,048,576 | 154.5 µs | **81.4** |
+| 4,194,304 | 388.3 µs | **129.6** |
 
-Both numbers are well under a T4's paper bandwidth, which tells you the Colab
-VM's card is time-sliced or capped — so this is **not** a review of a T4. It is a
-ratio on identical work: **vkops is 6.2x slower than a straightforward CUDA add
-on the machine it is running on.**
+The 4M number is **12x faster** than the cold run. The 1M number is 8x faster.
+The effect is not small.
 
-### The obvious explanation, tested
+### Where the memory actually was
 
-If the buffers were allocated in host-visible VRAM, every access would cross the
-bus, and ~11 GB/s is exactly what that costs. ggml has a switch for it:
+If the buffers were host-visible, every access would cross PCIe and the cold
+number would be the real one. The probe says otherwise:
 
-```
-GGML_VK_DISABLE_HOST_VISIBLE_VIDMEM=1
-```
+| field | value |
+|---|---|
+| placement | `device-local` |
+| heap | 0 (16,106,127,360 bytes; 14.4 GB budget) |
+| memory type | 1 |
+| `host_visible` | `False` |
+| `mapped` | `False` |
 
-Same run, fresh process, variable set: **10.6 / 11.3 / 10.8 GB/s** — unchanged.
-The hypothesis was wrong, or the flag does not reach the allocator vkops uses.
-Either way, the explanation is still unknown.
+So the 10.8 GB/s was **not** a bus crossing. It was the card before it warmed
+up.
+
+### The same card from other directions
+
+| measurement | size | result |
+|---|---|---|
+| torch add | 67,108,864 | 3.40 ms, **236.8 GB/s** |
+| pure copy | 4,194,304 | 0.28 ms, **120.0 GB/s** |
+| pure copy | 16,777,216 | 0.97 ms, **139.1 GB/s** |
+
+Torch is measured at 64M, the warm vkops number at 4M. Those are **not the
+same size**, so this page does not publish a final vkops/torch ratio. The cold
+6.2x is retracted; it is not replaced by a new ratio yet.
+
+### The rep sweep
+
+At 4M, the same loop with different queue depths:
+
+| reps | µs/op |
+|---|---|
+| 5 | 730.5 |
+| 10 | 459.8 |
+| 20 | 547.0 |
+| 50 | 482.2 |
+| 100 | 479.4 |
+| 20, outputs kept | 617.8 |
+
+The warm state is stable around 0.5 ms; keeping the outputs does not change
+the answer (617.8 vs 547.0 at 20 reps), so this is not buffer recycling hiding
+work. It is the card settling.
 """)
 
 md("""
 ## What it means
 
-Three things, in order of confidence:
+1. **The first conclusion was wrong.** The 10.8 GB/s was a cold-clock and
+   allocator artifact, not a property of the Vulkan path. The sentence "the
+   Deck's integrated GPU beats the discrete T4" is retracted; it was comparing
+   a warm Deck against a cold T4.
+2. **The tool caused it, and the tool now records the correction.** `advise()`
+   used a short warm-up that was not enough on this card. It now discards a
+   full pass and reports the second (`3780c54`). The report says so.
+3. **Placement and vector width were not the problem.** The buffers were
+   `device-local` all along, and a float4 kernel measured 6-10% *slower* on the
+   Deck, so it was never the T4's explanation either. The T4's scalar path is
+   fine once the card is awake.
+4. **One measurement is still missing.** A warm vkops run at 64M, matching
+   torch's size, is the next number. Until it exists, the honest statement is:
+   the warm T4 is in the same order as torch, not 6x behind, and the remaining
+   gap is a tuning question rather than a portability failure.
 
-1. **Install portability is real.** The published wheel installed on a machine
-   that is not the Deck, found the GPU, and ran every experiment's API. That
-   claim survives contact.
-2. **Performance portability is not.** A 6x gap on identical work says the code
-   path is tuned for one driver and one memory model — RADV on unified memory.
-   Vulkan gives you a driver, not a tuned kernel; this page is what that sentence
-   costs.
-3. **The method is what travelled.** Same `advise_call`, same tables, same
-   conclusions about fixed cost and transfers; only the constants changed,
-   exactly as the advisor is designed to assume. That is the part worth keeping.
+### What this page does not say
 
-### What would fix it
+- It is not a review of a T4: the Colab VM may be time-sliced or capped.
+- It is not a final vkops/torch ratio: the sizes differ.
+- It does not claim the Deck beats the T4. The earlier version did; that was an
+  artifact.
 
-Not a mystery, just work. A float4 elementwise kernel was built and measured on
-the Deck: it was 6-10% slower from 1M to 16M elements, because the scalar path
-already reaches 66-70 GB/s there. Vector width is not the Deck's limit, so the
-first explanation failed.
-
-The next question is placement: which memory heap does a buffer land in on a
-discrete card? `vnp.buffer_info()` now answers that from Python -- memory type,
-heap, and the device-local / host-visible flags. The T4 run will say whether
-this was ever a shader problem.
-
-Both the failed fix and the open question are parked deliberately. A book that
-publishes the loss, and the fix that did not work, is more useful than one that
-quietly omits the machine it could not make fast.
+A book that publishes the loss is more useful than one that hides it. A book
+that publishes the **correction** is more useful still.
 """)
 
 nb = nbf.v4.new_notebook(cells=cells)
