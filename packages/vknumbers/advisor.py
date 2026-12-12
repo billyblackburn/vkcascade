@@ -422,13 +422,16 @@ def advise_history(limit: int = 10, label: Optional[str] = None) -> str:
         records = [r for r in records if r.get("label") == label]
     records = records[-limit:]
 
-    lines = [f"{'when':<20} {'label':<18} {'ms':>10} {'submits':>8} {'vs prev':>9}"]
+    lines = [f"{'when':<20} {'label':<18} {'ms':>10} {'wait':>8} {'submits':>8} {'vs prev':>9}"]
     previous = {}
     for r in records:
         prev = previous.get(r["label"])
         delta = "" if prev is None else f"{(r['ms'] - prev) / prev * 100:+.1f}%"
         previous[r["label"]] = r["ms"]
-        lines.append(f"{r['t']:<20} {r['label']:<18} {r['ms']:>10.3f} {r.get('submits', 0):>8} {delta:>9}")
+        lines.append(
+            f"{r['t']:<20} {r['label']:<18} {r['ms']:>10.3f}"
+            f" {r.get('wait_ms', 0.0):>8.3f} {r.get('submits', 0):>8} {delta:>9}"
+        )
     text = "\n".join(lines)
     print(text)
     return text
