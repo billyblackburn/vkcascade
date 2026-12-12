@@ -752,10 +752,13 @@
           <p class="hero-badge">A lab notebook &middot; 15 experiments</p>
           <h1>vkops</h1>
           <p class="hero-sub">
-            Fifteen experiments on where computation belongs &mdash; measured on the machine in front of you, not assumed from a vendor's slides.
+            Fifteen experiments on where computation belongs. They found a 40&times; sum, a six-millisecond
+            groupby that needs rebuilding rather than tuning, and a discrete T4 that lost to a Steam Deck
+            through the same code path. Every number was measured &mdash; including the ones that did not go our way.
           </p>
           <p class="hero-vendor">
-            <strong>Start with E1:</strong> where does my work belong? Then E2 on what a dispatch really costs, E3 on when the GPU wins, and E7 proving that one buffer stays one buffer.
+            <strong>Start with E1</strong> for the method. Then E3 for the crossover, E5 for the 40&times; win,
+            and E6 for the machine where it did not travel.
           </p>
 
           <div class="hero-install">
@@ -776,7 +779,7 @@
         </div>
 
         <div class="hero-visual" aria-hidden="true">
-          <svg viewBox="0 0 340 250" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Ratio of queued device time to host time as array size grows: the device wins above roughly 500,000 elements">
+          <svg viewBox="0 0 340 250" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Ratio of queued device time to host time as array size grows: the device wins above roughly 300,000 elements">
             <defs>
               <linearGradient id="ratioLine" x1="40" y1="0" x2="320" y2="0" gradientUnits="userSpaceOnUse">
                 <stop offset="0%" stop-color="#fb7185"/>
@@ -811,7 +814,7 @@
 
             <text x="46" y="40" fill="#fb7185" fill-opacity="0.9" font-size="11" font-family="ui-monospace, monospace">host wins</text>
             <text x="240" y="205" fill="#38bdf8" fill-opacity="0.9" font-size="11" font-family="ui-monospace, monospace">device wins</text>
-            <text x="118" y="168" fill="currentColor" fill-opacity="0.5" font-size="10.5" font-family="ui-monospace, monospace">crossover ~500k</text>
+            <text x="118" y="168" fill="currentColor" fill-opacity="0.5" font-size="10.5" font-family="ui-monospace, monospace">crossover ~300k</text>
           </svg>
         </div>
       </div>
@@ -830,8 +833,8 @@
           <tr><td>4,096</td><td>149.4 &micro;s</td><td>73.7 &micro;s</td><td class="win">2.1 &micro;s</td></tr>
           <tr><td>65,536</td><td>150.4 &micro;s</td><td>58.1 &micro;s</td><td class="win">22.5 &micro;s</td></tr>
           <tr><td>262,144</td><td>264.7 &micro;s</td><td>92.3 &micro;s</td><td class="win">79.0 &micro;s</td></tr>
-          <tr><td>1,048,576</td><td>233.4 &micro;s</td><td class="win">240.8 &micro;s</td><td>805.1 &micro;s</td></tr>
-          <tr><td>4,194,304</td><td>758.4 &micro;s</td><td class="win">779.4 &micro;s</td><td>3,233.4 &micro;s</td></tr>
+          <tr><td>1,048,576</td><td class="win">233.4 &micro;s</td><td>240.8 &micro;s</td><td>805.1 &micro;s</td></tr>
+          <tr><td>4,194,304</td><td class="win">758.4 &micro;s</td><td>779.4 &micro;s</td><td>3,233.4 &micro;s</td></tr>
         </tbody>
       </table>
       <p class="sec-sub">And the tool that produced it runs on your loop, not ours:</p>
@@ -842,7 +845,8 @@
         <a href="chapters/00_kernel_lifecycle.html">E2 &middot; what a dispatch costs</a> &middot;
         <a href="chapters/00_gpu_crossover.html">E3 &middot; when the GPU wins</a> &middot;
         <a href="chapters/00_transfer_cost.html">E4 &middot; what moving data costs</a> &middot;
-        <a href="chapters/00_zero_copy_pipeline.html">E7 &middot; one buffer stays one buffer</a>
+        <a href="chapters/00_finding_a_40x.html">E5 &middot; a 40&times; win</a> &middot;
+        <a href="chapters/00_portable_in_install.html">E6 &middot; when it does not travel</a>
       </p>
     </section>
 
@@ -862,14 +866,15 @@
         <strong>67 &micro;s of waiting</strong> regardless of size; the kernel is long finished when the CPU
         is told. The second was that moving an array costs more than the work it enables, and that the
         obvious fix &mdash; reading through the memory mapping &mdash; is 70x slower, because that mapping
-        is write-combined. The third was per-row dispatch: 256 launches cost 487&nbsp;ms where one launch
-        costs 0.4&nbsp;ms.
+        is write-combined. The third came later: the published wheel installed on a discrete T4 and ran,
+        but the same add was 6.2&times; slower there than a torch add on the same card &mdash; portable to
+        install, not yet portable in performance.
       </p>
       <p class="sec-sub" style="max-width: 78ch; line-height: 1.7;">
         None of that is visible from a tutorial, because tutorials show working code. So the notebooks
         became experiments: a question, a setup, a result, and what it means &mdash; including the cases
-        where the GPU loses. The applied notebooks are still here as examples and the internals as
-        reference, but they are no longer the argument.
+        where the GPU loses. The applied notebooks still live in the repository as examples, and the
+        internals as reference, but they are no longer the argument.
       </p>
       <p class="sec-sub" style="max-width: 78ch; line-height: 1.7;">
         The numbers come from one Steam Deck running RADV. Yours will differ. The method does not:
@@ -902,7 +907,7 @@
         <a class="doc-card" href="chapters/00_backend_advisor.html" style="--accent:var(--dom-geo);">
           <div class="doc-top"><span class="meta-line">Measured &middot; Reproducible &middot; 15 experiments</span></div>
           <h3>The book</h3>
-          <p>Six parts: the question, what one call costs, worked examples, edge cases, internals, exercises.</p>
+          <p>Five parts: the question, what one call costs, edge cases, under the hood, exercises.</p>
           <span class="card-link-cue">Open E1 &rarr;</span>
         </a>
 
@@ -917,7 +922,7 @@
 
     <section class="brief" aria-label="What vkops is">
       <h2>What it is</h2>
-      <p>vkops is a small Vulkan compute core with twenty reference implementations in Python &mdash; arrays, dataframes, sparse matrices, graphs, tensors and scientific tools &mdash; all sharing one GPU buffer. It is built to be read: a kernel can be followed from Python to GLSL or Slang to SPIR-V, on any conformant driver.</p>
+      <p>vkops is a small Vulkan compute core with Python packages for arrays, dataframes, sparse matrices, charts, graphs and tensors &mdash; all built on the same zero-copy buffer layer. It is built to be read: a kernel can be followed from Python to GLSL or Slang to SPIR-V, on any conformant driver.</p>
       <p>The property that makes it portable is the one that makes it legible. Memory heaps, queues, barriers, descriptors and SPIR-V stay visible instead of hiding behind a library call &mdash; which is why the same code runs on a handheld and still shows you why a kernel is slow.</p>
       <p class="brief-link"><a href="about.html">Design philosophy, the core claims, and where this fits &rarr;</a></p>
     </section>

@@ -27,7 +27,7 @@
         <a href="https://github.com/billyblackburn/vkops">GitHub</a>
       </nav>
 
-      <a class="header-cta" href="../../chapters/00_backend_advisor.html">Start Foundations &rarr;</a>
+      <a class="header-cta" href="../../chapters/00_backend_advisor.html">Start the book &rarr;</a>
     </div>
   </header>
 
@@ -60,16 +60,15 @@ pixi run setup &amp;&amp; pixi run build &amp;&amp; pixi run test</code></pre>
 
     <section id="book">
       <h2>2. How the book is organised</h2>
-      <p>Fifteen entries in six parts:</p>
+      <p>Fifteen entries in five parts:</p>
       <ul>
         <li><strong>The question</strong> &mdash; E1, the first thing to measure.</li>
-        <li><strong>What one call costs</strong> &mdash; dispatch, the crossover, the cost of moving data.</li>
-        <li><strong>Example usage</strong> &mdash; worked pipelines, labelled as examples rather than claims.</li>
+        <li><strong>What one call costs</strong> &mdash; dispatch, the crossover, transfers, a 40&times; win, portability, and a real library call.</li>
         <li><strong>Edge cases</strong> &mdash; small arrays, flat geometry, running out of VRAM.</li>
         <li><strong>Under the hood</strong> &mdash; zero-copy, SPIR-V, charts, autodiff.</li>
         <li><strong>Exercises</strong> &mdash; the Vulkan GPU puzzles.</li>
       </ul>
-      <p>Experiments share four headings: <strong>Question</strong>, <strong>Setup</strong>, <strong>Result</strong>, <strong>What it means</strong>. If a page does not have them, it is an example or a reference page, not a claim.</p>
+      <p>Experiments share four headings: <strong>Question</strong>, <strong>Setup</strong>, <strong>Result</strong>, <strong>What it means</strong>. Reference pages are not claims.</p>
       <p><a href="../../chapters/00_backend_advisor.html">Open E1 &middot; Where does my work belong? &rarr;</a></p>
     </section>
 
@@ -86,8 +85,12 @@ pixi run setup &amp;&amp; pixi run build &amp;&amp; pixi run test</code></pre>
       <pre style="background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.1);border-radius:10px;padding:14px 16px;overflow-x:auto;"><code>import vknumbers as vnp
 vnp.advise_call(lambda: [vnp.add(x, y) for _ in range(100)], label="add x100")</code></pre>
       <p>It runs your callable twice &mdash; once waiting after each operation and once queued &mdash; and prints both times. Pass <code>cpu=</code> a host equivalent to get a third column and a verdict.</p>
-      <p>For a profile of the machine itself:</p>
-      <pre style="background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.1);border-radius:10px;padding:14px 16px;overflow-x:auto;"><code>python -m vknumbers.advisor</code></pre>
+      <p>To see where a block spends its time, wrap it:</p>
+      <pre style="background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.1);border-radius:10px;padding:14px 16px;overflow-x:auto;"><code>with vnp.advised("groupby"):
+    df.groupby("g").sum()</code></pre>
+      <p>It reports each operation, the wait after the block, and anything it could not see. The next run of the same label prints its delta against this one. For a profile of the machine itself, as text or JSON:</p>
+      <pre style="background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.1);border-radius:10px;padding:14px 16px;overflow-x:auto;"><code>python -m vknumbers.advisor
+python -m vknumbers.advisor --op sum --json</code></pre>
       <p>The automatic backend switch (<code>vnp.set_backend</code>) is early alpha and warns once: its constants move whenever a dispatch path improves. Prefer <code>set_async</code> and the measurements for now.</p>
     </section>
 
