@@ -11,6 +11,7 @@
   "vkdataframes.groupby_sum": 2.724,
   "vkdataframes.sort_values": 2.557,
   "vksparse.spmv": 0.58,
-  "vkgfx.fill_256": 0.135
+  "vkgfx.fill_256": 0.135,
+  "vkdataframes.groupby_std": 3.621
  }
 }

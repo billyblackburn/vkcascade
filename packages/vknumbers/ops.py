@@ -1977,14 +1977,23 @@ def groupby_agg(keys: Any, values: Any, op: str = "sum") -> Tuple[ndarray, ndarr
         return ndarray._empty_uninit((0,), xk.dtype), ndarray._empty_uninit((0,), _np.float32)
 
     if (_GROUPBY_FAST and xk.dtype in (_np.dtype(_np.int32), _np.dtype(_np.float32))
-            and op in ("sum", "mean", "count")):
+            and op in ("sum", "mean", "count", "var", "std")):
         from . import cub
         if op == "count":
             sk = cub.radix_sort(xk)
             return cub.run_length_encode(sk)
         sv = xv if xv.dtype == _np.dtype(_np.float32) else xv.astype(_np.float32)
         sk, sv = cub.sort_by_key(xk, sv)
-        return cub.reduce_by_key(sk, sv, op=op)
+        if op in ("sum", "mean"):
+            return cub.reduce_by_key(sk, sv, op=op)
+        offsets = cub.segment_offsets(sk)
+        ukeys = take(sk, offsets[:-1])
+        counts = cub.segment_counts(offsets).astype(_np.float32)
+        g_sums = cub.segmented_reduce(sv, offsets, op="sum")
+        g_sq_sums = cub.segmented_reduce(sv, offsets, op="sumsq")
+        g_means = divide(g_sums, counts)
+        g_var = maximum(subtract(divide(g_sq_sums, counts), square(g_means)), 0.0)
+        return ukeys, (sqrt(g_var) if op == "std" else g_var)
 
     order = argsort(xk, axis=0)
     sorted_k = take(xk, order)

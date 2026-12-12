@@ -79,6 +79,7 @@ BENCHMARKS = {
     "vknumbers.sort": (lambda: vnp.sort(sort_gpu), 3),
     "vknumbers.median": (lambda: vnp.median(sort_gpu), 3),
     "vkdataframes.groupby_sum": (lambda: df.groupby("g").sum(), 10),
+    "vkdataframes.groupby_std": (lambda: df.groupby("g").std(), 10),
     "vkdataframes.sort_values": (lambda: df.sort_values("v"), 5),
     "vksparse.spmv": (lambda: vksparse.spmv(csr, x_sp), 20),
     "vkgfx.fill_256": (lambda: canvas.rect(0, 0, 256, 256, 0x3366FF), 20),

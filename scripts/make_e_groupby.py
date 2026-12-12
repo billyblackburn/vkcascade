@@ -150,6 +150,23 @@ for rows, groups in ((10_000, 100), (1_048_576, 10_000), (4_194_304, 100_000)):
 """)
 
 md("""
+The same decomposition applies to the other aggregations. `std` reuses the
+sort and offsets and adds a squared reduction:
+""")
+
+code("""
+print(f"{'rows':>10}  {'groups':>8}  {'six-step std':>13}  {'fused std':>10}   gain")
+for rows, groups in ((10_000, 100), (1_048_576, 10_000)):
+    f = frame(rows, groups)
+    f.groupby("g").std(); vnp.flush()
+    ops._GROUPBY_FAST = False
+    slow = median_ms(lambda: f.groupby("g").std(), reps=5)
+    ops._GROUPBY_FAST = True
+    fast = median_ms(lambda: f.groupby("g").std(), reps=5)
+    print(f"{rows:>10,}  {groups:>8,}  {slow:>12.3f}  {fast:>9.3f}   {slow / fast:>5.2f}x")
+""")
+
+md("""
 ### Is it still the same answer?
 
 Fusing changes the reduction order, so check it against float64 rather than
@@ -181,16 +198,18 @@ md("""
 1. **The profile's shape was the change.** Six named steps, none dominant, is
    not a list of kernels to tune — it is a decomposition to remove. The tool
    made the decomposition visible, and the fix follows from it.
-2. **The win is structural, and it scales.** About 2.4x at 10k rows, 4x at
-   1M, and 4.7x at 4M: the larger the call, the more fixed costs the fusion
-   removes.
+2. **The win is structural, and it scales.** About 2x at 10k rows, 4x at
+   1M, and 4.8x at 4M for sum; `std` gains about 1.9x and 3.8x at the first
+   two sizes. The larger the call, the more fixed costs the fusion removes.
 3. **The tool can show its own before and after.** Two blocks with the same
    label produce the same table shape and an automatic delta, so the
    improvement is measured by the instrument that found it, not by a separate
    benchmark.
 4. **Fusing improved accuracy.** The tree reduction's worst error is about
    100x smaller than the cumsum path's. The faster decomposition was also the
-   better one numerically.
+   better one numerically. `var`/`std` still use the one-pass
+   `E[x^2] - E[x]^2` formula, so a huge mean with a tiny variance remains hard
+   for both paths; that is a separate numerical fix.
 
 The earlier version of this page said there was no cheap win, and that was
 right: there was no win inside the six-step decomposition. Finding the win
