@@ -714,17 +714,33 @@ def _gather_starts(keys: ndarray, offs: ndarray) -> ndarray:
     return take(keys, offs[:-1].contiguous())
 
 
+def segment_offsets(keys) -> ndarray:
+    """CSR-style run offsets (length G+1) of consecutive equal 32-bit keys."""
+    k = _prep(keys)
+    with _record("boundaries", int(k.size)):
+        return _segment_offsets(k)
+
+
+def segment_counts(offsets) -> ndarray:
+    """Run lengths from CSR-style offsets (length G+1)."""
+    o = _prep(offsets, dtype=_np.int32)
+    g = int(o.size) - 1
+    out = ndarray._empty_uninit((max(g, 0),), _np.int32)
+    if g > 0:
+        with _record("counts", g):
+            _launch("diff_i32", _GLSL_DIFF_I32, [o, out],
+                    struct.pack("<I", g), (g + _WG - 1) // _WG)
+    return out
+
+
 def run_length_encode(a) -> Tuple[ndarray, ndarray]:
     """``cub::DeviceRunLengthEncode::Encode`` — (unique_run_values, run_lengths int32)."""
     x = _prep(a)
     if x.size == 0:
         return x.copy(), ndarray._empty_uninit((0,), _np.int32)
     with _record("rle", int(x.size)):
-        offs = _segment_offsets(x)
-        g = offs.size - 1
-        lengths = ndarray._empty_uninit((g,), _np.int32)
-        _launch("diff_i32", _GLSL_DIFF_I32, [offs, lengths], struct.pack("<I", g), (g + _WG - 1) // _WG)
-        return _gather_starts(x, offs), lengths
+        offs = segment_offsets(x)
+        return _gather_starts(x, offs), segment_counts(offs)
 
 
 def unique_consecutive(a) -> ndarray:
@@ -738,8 +754,11 @@ def unique_consecutive(a) -> ndarray:
 # ----------------------------------------------------------------------
 
 def _seg_reduce_src(op: str, lanes: int) -> str:
-    if op == "sum" or op == "mean":
+    value = "vals[j]"
+    if op in ("sum", "mean", "sumsq"):
         ident, comb = "0.0", "a + b"
+        if op == "sumsq":
+            value = "vals[j] * vals[j]"
     elif op == "max":
         ident, comb = "uintBitsToFloat(0xff800000u)", "max(a, b)"
     elif op == "min":
@@ -765,7 +784,7 @@ void main() {{
     int beg = 0; int end = 0;
     if (seg < pc.nseg) {{
         beg = offs[seg]; end = offs[seg + 1u];
-        for (int j = beg + int(lane); j < end; j += int(LANES)) acc = COMB(acc, vals[j]);
+        for (int j = beg + int(lane); j < end; j += int(LANES)) acc = COMB(acc, {value});
     }}
     red[lid] = acc;
     barrier();
@@ -825,13 +844,10 @@ def reduce_by_key(keys, values, op: str = "sum") -> Tuple[ndarray, ndarray]:
     if k.size == 0:
         return k.copy(), ndarray._empty_uninit((0,), _np.float32 if op != "count" else _np.int32)
     with _record("reduce_by_key", int(k.size)):
-        offs = _segment_offsets(k)
+        offs = segment_offsets(k)
         ukeys = _gather_starts(k, offs)
-        g = offs.size - 1
         if op == "count":
-            cnt = ndarray._empty_uninit((g,), _np.int32)
-            _launch("diff_i32", _GLSL_DIFF_I32, [offs, cnt], struct.pack("<I", g), (g + _WG - 1) // _WG)
-            return ukeys, cnt
+            return ukeys, segment_counts(offs)
         return ukeys, segmented_reduce(v, offs, op=op)
 
 
