@@ -49,27 +49,7 @@ title = "Vulkan 1.4 vs NVIDIA at 15 W (FP32)"
 sources = ["examples/bonus_labs/gpu_benchmarks_vs_nvidia.ipynb"]
 
 [[part]]
-name = "Case studies"
-
-[[part.experiment]]
-out = "01_housing_classical_ml.html"
-title = "Tabular &middot; Classical ML &amp; Deep Learning"
-sources = ["examples/01_tabular/01_housing_classical_ml.ipynb", "examples/01_tabular/02_housing_neural_network.ipynb"]
-
-[[part.experiment]]
-out = "03_fashion_classical_ml.html"
-title = "Images &middot; Classical CV &amp; 2D CNN"
-sources = ["examples/02_images/03_fashion_classical_ml.ipynb", "examples/02_images/04_fashion_cnn_deep_learning.ipynb"]
-
-[[part.experiment]]
-out = "05_vector_search_classical_ml.html"
-title = "Vectors &amp; Text &middot; Classical NLP &amp; Neural Embeddings"
-sources = ["examples/03_vectors_and_text/05_vector_search_classical_ml.ipynb", "examples/03_vectors_and_text/06_vector_embeddings_neural_net.ipynb"]
-
-[[part.experiment]]
-out = "07_solar_timeseries_classical_ml.html"
-title = "Time-Series &middot; Classical &amp; Deep Forecasting"
-sources = ["examples/04_time_series/07_solar_timeseries_classical_ml.ipynb", "examples/04_time_series/08_solar_timeseries_neural_net.ipynb"]
+name = "Example usage"
 
 [[part.experiment]]
 out = "09_graph_classical_ml.html"
@@ -77,29 +57,14 @@ title = "Graphs &middot; Classical Graph ML &amp; GCN"
 sources = ["examples/05_graphs/09_graph_classical_ml.ipynb", "examples/05_graphs/10_graph_neural_network_gcn.ipynb"]
 
 [[part.experiment]]
-out = "11_geospatial_classical_ml.html"
-title = "Geospatial &middot; Classical &amp; Deep Geo-ML"
-sources = ["examples/06_geospatial/01_earthquakes_classical_ml.ipynb", "examples/06_geospatial/02_earthquakes_geo_neural_net.ipynb"]
-
-[[part.experiment]]
-out = "13_sequence_ngrams_classical_ml.html"
-title = "Sequence &amp; Language &middot; N-Grams &amp; Mini-Llama"
-sources = ["examples/07_sequences_and_language/01_bbc_ngrams_classical_ml.ipynb", "examples/07_sequences_and_language/02_bbc_transformer_deep_learning.ipynb"]
-
-[[part.experiment]]
 out = "15_genomics_kmer_alignment_classical_ml.html"
 title = "Genomics &amp; Bioinformatics &middot; k-mers &amp; DeepBind CNN"
 sources = ["examples/08_genomics_and_bioinformatics/01_dna_kmer_alignment_classical_ml.ipynb", "examples/08_genomics_and_bioinformatics/02_dna_motif_cnn_deep_learning.ipynb"]
 
 [[part.experiment]]
-out = "17_quantum_circuits_and_grover.html"
-title = "Quantum Computing &middot; Statevectors, Grover &amp; VQE"
-sources = ["examples/09_quantum_computing/01_quantum_circuits_and_grover.ipynb", "examples/09_quantum_computing/02_vqe_quantum_chemistry.ipynb"]
-
-[[part.experiment]]
-out = "19_pointclouds_classical_ml.html"
-title = "3D Point Clouds &middot; Classical 3D ML &amp; PointNet"
-sources = ["examples/10_point_clouds/01_pointclouds_classical_ml.ipynb", "examples/10_point_clouds/02_pointclouds_pointnet_deep_learning.ipynb"]
+out = "13_sequence_ngrams_classical_ml.html"
+title = "Sequence &amp; Language &middot; N-Grams &amp; Mini-Llama"
+sources = ["examples/07_sequences_and_language/01_bbc_ngrams_classical_ml.ipynb", "examples/07_sequences_and_language/02_bbc_transformer_deep_learning.ipynb"]
 
 [[part]]
 name = "Edge cases"
