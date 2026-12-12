@@ -33,21 +33,6 @@ out = "00_transfer_cost.html"
 title = "What does moving data cost?"
 sources = ["examples/00_systems/transfer_cost.ipynb"]
 
-[[part.experiment]]
-out = "00_pipeline_stats.html"
-title = "Reading a kernel&#39;s pipeline"
-sources = ["examples/00_systems/pipeline_stats.ipynb"]
-
-[[part.experiment]]
-out = "00_autotuning.html"
-title = "Autotuning a kernel"
-sources = ["examples/00_systems/autotuning.ipynb"]
-
-[[part.experiment]]
-out = "bonus_gpu_benchmarks.html"
-title = "Vulkan 1.4 vs NVIDIA at 15 W (FP32)"
-sources = ["examples/bonus_labs/gpu_benchmarks_vs_nvidia.ipynb"]
-
 [[part]]
 name = "Example usage"
 
@@ -88,24 +73,14 @@ sources = ["examples/bonus_labs/vram_profiling_and_oom.ipynb"]
 name = "Under the hood"
 
 [[part.experiment]]
-out = "00_gpu_fit.html"
-title = "The 2024 crossover, measured differently"
-sources = ["examples/00_systems/gpu_fit.ipynb"]
-
-[[part.experiment]]
-out = "00_vulkan_gpu_puzzles.html"
-title = "Vulkan GPU puzzles (@vnp.kernel)"
-sources = ["examples/00_vulkan_gpu_puzzles/vulkan_gpu_puzzles.ipynb"]
+out = "00_zero_copy_pipeline.html"
+title = "Does one buffer really stay one buffer?"
+sources = ["examples/00_systems/zero_copy_pipeline.ipynb"]
 
 [[part.experiment]]
 out = "00_spirv_toolchain.html"
 title = "SPIR-V anatomy and the Khronos toolchain"
 sources = ["examples/00_systems/spirv_anatomy_and_toolchain.ipynb"]
-
-[[part.experiment]]
-out = "00_zero_copy_pipeline.html"
-title = "One buffer, four libraries"
-sources = ["examples/00_systems/zero_copy_pipeline.ipynb"]
 
 [[part.experiment]]
 out = "00_vkgfx.html"
@@ -117,17 +92,10 @@ out = "00_differentiable_kernels.html"
 title = "Differentiable kernels on Vulkan"
 sources = ["examples/00_systems/differentiable_kernels.ipynb"]
 
-[[part.experiment]]
-out = "00_the_perceptron.html"
-title = "Foundations &middot; The Perceptron"
-sources = ["examples/00_foundations/00a_the_perceptron.ipynb"]
+[[part]]
+name = "Exercises"
 
 [[part.experiment]]
-out = "00b_multi_layer_perceptron.html"
-title = "Foundations &middot; Multi-Layer Perceptrons"
-sources = ["examples/00_foundations/00b_multi_layer_perceptron.ipynb"]
-
-[[part.experiment]]
-out = "00c_qubits_and_quantum_gates.html"
-title = "Foundations &middot; Qubits &amp; Quantum Gates"
-sources = ["examples/00_foundations/00c_qubits_and_quantum_gates.ipynb"]
+out = "00_vulkan_gpu_puzzles.html"
+title = "Vulkan GPU puzzles"
+sources = ["examples/00_vulkan_gpu_puzzles/vulkan_gpu_puzzles.ipynb"]
