@@ -845,6 +845,37 @@
       </p>
     </section>
 
+
+    <section class="proof" aria-label="How this book happened">
+      <div class="sec-head">
+        <div>
+          <h2>How this book happened</h2>
+        </div>
+      </div>
+      <p class="sec-sub" style="max-width: 78ch; line-height: 1.7;">
+        I built vkops to learn Vulkan. The plan was another GPU toolkit &mdash; arrays,
+        dataframes, charts &mdash; and a set of machine-learning notebooks to show that it worked.
+      </p>
+      <p class="sec-sub" style="max-width: 78ch; line-height: 1.7;">
+        Measuring it changed the book. The first surprise was that a dispatch costs about
+        <strong>67 &micro;s of waiting</strong> regardless of size; the kernel is long finished when the CPU
+        is told. The second was that moving an array costs more than the work it enables, and that the
+        obvious fix &mdash; reading through the memory mapping &mdash; is 70x slower, because that mapping
+        is write-combined. The third was per-row dispatch: 256 launches cost 487&nbsp;ms where one launch
+        costs 0.4&nbsp;ms.
+      </p>
+      <p class="sec-sub" style="max-width: 78ch; line-height: 1.7;">
+        None of that is visible from a tutorial, because tutorials show working code. So the notebooks
+        became experiments: a question, a setup, a result, and what it means &mdash; including the cases
+        where the GPU loses. The applied notebooks are still here as examples and the internals as
+        reference, but they are no longer the argument.
+      </p>
+      <p class="sec-sub" style="max-width: 78ch; line-height: 1.7;">
+        The numbers come from one Steam Deck running RADV. Yours will differ. The method does not:
+        measure the machine, write down what it says, and let the book follow.
+      </p>
+    </section>
+
     <section class="start" aria-label="Start here">
       <div class="sec-head">
         <div>
