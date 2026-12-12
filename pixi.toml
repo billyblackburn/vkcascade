@@ -44,6 +44,7 @@ test-lavapipe = "bash -c 'LVP_ICD=$(ls \"$CONDA_PREFIX/share/vulkan/icd.d\"/lvp_
 test-notebooks = "PYTHONPATH=packages python scripts/test_notebooks.py"
 wheel = "bash -c 'rm -rf dist wheelhouse && python -m build --wheel --no-isolation -C build-dir=build && LD_LIBRARY_PATH=\"$PWD/.pixi/envs/default/lib:${LD_LIBRARY_PATH:-}\" auditwheel repair --exclude libvulkan.so.1 -w wheelhouse dist/*.whl'"
 bench = "PYTHONPATH=packages python benchmarks/bench_gemm.py"
+bench-suite = "PYTHONPATH=packages python benchmarks/suite.py"
 gpu-specs = "PYTHONPATH=packages python scripts/gpu_specs.py"
 lab = "PYTHONPATH=packages jupyter lab examples"
 advise = "PYTHONPATH=packages python -m vknumbers.advisor"

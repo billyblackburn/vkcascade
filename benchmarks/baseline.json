@@ -1,0 +1,15 @@
+{
+ "device": "AMD Custom GPU 0405 (RADV VANGOGH)",
+ "written": "2026-12-11T20:30:38",
+ "results": {
+  "vknumbers.add": 0.364,
+  "vknumbers.matmul": 0.772,
+  "vknumbers.sum": 30.738,
+  "vknumbers.sort": 10.182,
+  "vknumbers.median": 11.458,
+  "vkdataframes.groupby_sum": 7.195,
+  "vkdataframes.sort_values": 2.503,
+  "vksparse.spmv": 0.572,
+  "vkgfx.fill_256": 0.151
+ }
+}
