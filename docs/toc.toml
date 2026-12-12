@@ -29,6 +29,11 @@ title = "When does the GPU actually win?"
 sources = ["examples/00_systems/gpu_crossover.ipynb"]
 
 [[part.experiment]]
+out = "00_transfer_cost.html"
+title = "What does moving data cost?"
+sources = ["examples/00_systems/transfer_cost.ipynb"]
+
+[[part.experiment]]
 out = "00_pipeline_stats.html"
 title = "Reading a kernel&#39;s pipeline"
 sources = ["examples/00_systems/pipeline_stats.ipynb"]
