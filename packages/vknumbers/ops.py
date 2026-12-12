@@ -436,7 +436,9 @@ def _is_fusing_fast() -> bool:
     return is_fusing()
 
 
-_EW_OPCODE = {VKN_BIN_ADD: 0, VKN_BIN_SUB: 1, VKN_BIN_MUL: 2, VKN_BIN_DIV: 3}
+_EW_OPCODE = {VKN_BIN_ADD: 0, VKN_BIN_SUB: 1, VKN_BIN_MUL: 2, VKN_BIN_DIV: 3,
+              VKN_BIN_EQ: 4, VKN_BIN_NE: 5, VKN_BIN_LT: 6, VKN_BIN_GT: 7,
+              VKN_BIN_LE: 8, VKN_BIN_GE: 9}
 _EW_MIN_ELEMENTS = 1 << 19  # 524,288
 _SUM_DIRECT_MIN = 1 << 16  # 65,536
 

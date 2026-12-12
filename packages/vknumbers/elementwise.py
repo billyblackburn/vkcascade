@@ -18,6 +18,7 @@ import numpy as _np
 from .ndarray import ndarray
 
 ADD, SUB, MUL, DIV = 0, 1, 2, 3
+EQ, NE, LT, GT, LE, GE = 4, 5, 6, 7, 8, 9
 
 _SRC = r"""
 #version 450
@@ -34,7 +35,13 @@ void main() {
         if (pc.op == 0u) o[i] = x + y;
         else if (pc.op == 1u) o[i] = x - y;
         else if (pc.op == 2u) o[i] = x * y;
-        else o[i] = x / y;
+        else if (pc.op == 3u) o[i] = x / y;
+        else if (pc.op == 4u) o[i] = (x == y) ? 1.0 : 0.0;
+        else if (pc.op == 5u) o[i] = (x != y) ? 1.0 : 0.0;
+        else if (pc.op == 6u) o[i] = (x <  y) ? 1.0 : 0.0;
+        else if (pc.op == 7u) o[i] = (x >  y) ? 1.0 : 0.0;
+        else if (pc.op == 8u) o[i] = (x <= y) ? 1.0 : 0.0;
+        else o[i] = (x >= y) ? 1.0 : 0.0;
     }
 }
 """
@@ -58,8 +65,6 @@ def capable(a, b) -> bool:
         return False
     if a.shape != b.shape:
         return False
-    if a._offset or b._offset:
-        return False
     if getattr(a, "_transposed_last2", False) or getattr(b, "_transposed_last2", False):
         return False
     return a.size > 0
@@ -81,5 +86,6 @@ def binary(op: int, a: ndarray, b: ndarray) -> ndarray:
         ((n + 255) // 256, 1, 1),
         offsets=[a._offset, b._offset, out._offset],
     )
-    note_op(("add", "sub", "mul", "div")[int(op)], n, time.perf_counter() - t0)
+    names = ("add", "sub", "mul", "div", "eq", "ne", "lt", "gt", "le", "ge")
+    note_op(names[int(op)], n, time.perf_counter() - t0)
     return out

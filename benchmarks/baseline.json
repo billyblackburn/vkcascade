@@ -1,16 +1,16 @@
 {
  "device": "AMD Custom GPU 0405 (RADV VANGOGH)",
- "written": "2026-12-11T20:41:12",
+ "written": "2026-12-12T08:44:58",
  "runs": 3,
  "results": {
-  "vknumbers.add": 0.337,
-  "vknumbers.matmul": 0.69,
-  "vknumbers.sum": 0.82,
-  "vknumbers.sort": 10.975,
-  "vknumbers.median": 11.081,
-  "vkdataframes.groupby_sum": 5.91,
-  "vkdataframes.sort_values": 2.355,
-  "vksparse.spmv": 0.279,
-  "vkgfx.fill_256": 0.132
+  "vknumbers.add": 0.298,
+  "vknumbers.matmul": 0.673,
+  "vknumbers.sum": 0.825,
+  "vknumbers.sort": 10.97,
+  "vknumbers.median": 10.99,
+  "vkdataframes.groupby_sum": 6.121,
+  "vkdataframes.sort_values": 2.557,
+  "vksparse.spmv": 0.58,
+  "vkgfx.fill_256": 0.135
  }
 }
