@@ -29,11 +29,12 @@ from .device import device_info, device_name
 __all__ = ["advise", "advise_call", "advised", "advise_history"]
 
 DEFAULT_SIZES = (4_096, 65_536, 262_144, 1_048_576, 4_194_304)
-# name: (device op, host op, bytes moved per element). Two reads and one write
-# for an elementwise op; change this when adding a reduction.
+# name: (device op, host op, bytes moved per element, takes one array).
+# An elementwise op reads two arrays and writes one; a reduction reads one.
 OPS = {
-    "add": (ops.add, np.add, 12),
-    "mul": (ops.multiply, np.multiply, 12),
+    "add": (ops.add, np.add, 12, False),
+    "mul": (ops.multiply, np.multiply, 12, False),
+    "sum": (ops.sum, np.sum, 4, True),
 }
 
 
@@ -48,30 +49,38 @@ def _median_us(fn: Callable[[], object], repeats: int, flush: bool = True) -> fl
     return float(np.median(samples)) * 1e6
 
 
-def _bench_add(gpu_op, cpu_op, n: int) -> Tuple[float, float, float, float]:
+def _bench_op(gpu_op, cpu_op, n: int, unary: bool = False) -> Tuple[float, float, float, float]:
     """(sync gpu, async gpu, cpu, round trip) in microseconds."""
     a = np.random.default_rng(0).random(n).astype(np.float32)
-    b = np.random.default_rng(1).random(n).astype(np.float32)
-    x, y = creation.array(a), creation.array(b)
+    x = creation.array(a)
+    if unary:
+        call_gpu = lambda: gpu_op(x)
+        call_cpu = lambda: cpu_op(a)
+        y = None
+    else:
+        b = np.random.default_rng(1).random(n).astype(np.float32)
+        y = creation.array(b)
+        call_gpu = lambda: gpu_op(x, y)
+        call_cpu = lambda: cpu_op(a, b)
 
     set_async(False)
-    gpu_op(x, y)
+    call_gpu()
     _flush()
-    sync = _median_us(lambda: gpu_op(x, y), repeats=20)
+    sync = _median_us(call_gpu, repeats=20)
 
     set_async(True)
     for _ in range(20):
-        gpu_op(x, y)
+        call_gpu()
     _flush()
     count = 200 if n <= 262_144 else (40 if n <= 1_048_576 else 15)
     t0 = time.perf_counter()
     for _ in range(count):
-        gpu_op(x, y)
+        call_gpu()
     _flush()
     asy = (time.perf_counter() - t0) / count * 1e6
     set_async(False)
 
-    cpu = _median_us(lambda: cpu_op(a, b), repeats=max(5, count // 4), flush=False)
+    cpu = _median_us(call_cpu, repeats=max(5, count // 4), flush=False)
 
     x.to_numpy()  # warm
     back = _median_us(lambda: creation.array(x.to_numpy()), repeats=5)
@@ -100,14 +109,14 @@ def _verdict(queued_us: float, cpu_us: float, back_us: float) -> str:
 def advise(sizes: Optional[List[int]] = None, op: str = "add") -> str:
     """Return the advisor report as text. Pure measurement; changes nothing."""
     sizes = list(sizes or DEFAULT_SIZES)
-    gpu_op, cpu_op, bytes_per = OPS.get(op, (None, None, 12))
+    gpu_op, cpu_op, bytes_per, unary = OPS.get(op, (None, None, 12, False))
     if gpu_op is None:
         raise ValueError(f"unknown op {op!r}; choose from {', '.join(OPS)}")
 
     info = device_info()
     lines = [
         f"vkops backend advisor - {device_name()}",
-        f"memory: {'unified' if info.get('uma') else 'discrete'}"
+        f"op: {op}   memory: {'unified' if info.get('uma') else 'discrete'}"
         f"   api: {info.get('api_version')}   driver: {info.get('driver_name')}",
         "",
         f"  {'n':>10}  {'gpu sync':>9}  {'gpu queued':>11}  {'cpu':>8}"
@@ -116,7 +125,7 @@ def advise(sizes: Optional[List[int]] = None, op: str = "add") -> str:
 
     rows = []
     for n in sizes:
-        sync, asy, cpu, back = _bench_add(gpu_op, cpu_op, n)
+        sync, asy, cpu, back = _bench_op(gpu_op, cpu_op, n, unary=unary)
         gbs = n * bytes_per / max(asy, 1e-9) / 1e3
         rows.append((n, sync, asy, cpu, back, gbs))
         verdict = _verdict(asy, cpu, back)
@@ -126,14 +135,21 @@ def advise(sizes: Optional[List[int]] = None, op: str = "add") -> str:
         )
 
     smallest = rows[0]
+    gains = [(n, sync / max(asy, 1e-9)) for n, sync, asy, _, _, _ in rows]
+    best_n, best_gain = max(gains, key=lambda item: item[1])
+    if best_gain >= 1.05:
+        queue_line = (f"  - queuing is up to {best_gain:.1f}x cheaper than waiting (at"
+                      f" {best_n:,}); it is not a constant, so read the column at your size")
+    else:
+        queue_line = ("  - queuing does not help this op here; each call is already"
+                      " waiting for the device")
     lines += [
         "",
         "what this means",
         f"  - moving one array costs about {smallest[4]:.0f} us at {smallest[0]:,} elements,"
         " and it grows from there",
         "  - so never switch host/device per call; keep the array where it is",
-        f"  - queued device work is {smallest[1] / max(smallest[2], 1e-9):.1f}x cheaper"
-        " than waiting after each op at the smallest size measured",
+        queue_line,
         "  - 'if resident' means the faster processor is only faster if the data"
         " is already there; the round trip would cost more than the difference",
         "  - the GB/s column is queued device work divided by bytes moved; a flat"
@@ -363,6 +379,13 @@ def advised(label: str = "block", *, history: bool = True):
             for name, (count, seconds) in ranked[:8]:
                 op_share = seconds / elapsed if elapsed else 0.0
                 print(f"  {name:<14} {count:>6} {seconds * 1e3:>8.3f}ms {op_share * 100:>6.1f}%")
+            rest = ranked[8:]
+            if rest:
+                rest_calls = sum(count for _, (count, _) in rest)
+                rest_time = sum(seconds for _, (_, seconds) in rest)
+                rest_share = rest_time / elapsed if elapsed else 0.0
+                print(f"  {'other':<14} {rest_calls:>6} {rest_time * 1e3:>8.3f}ms"
+                      f" {rest_share * 100:>6.1f}%")
             if wait > 1e-4:
                 wait_share = wait / elapsed if elapsed else 0.0
                 print(f"  {'wait':<14} {'':>6} {wait * 1e3:>8.3f}ms {wait_share * 100:>6.1f}%")

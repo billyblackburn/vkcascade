@@ -104,3 +104,10 @@ def test_advised_reports_coverage_and_collapses_nested_ops(tmp_path, monkeypatch
     assert "sort" in out
     assert "argsort" not in out
     assert "take" not in out
+
+
+def test_advise_measures_reductions_as_well_as_elementwise():
+    text = advise(sizes=[65_536], op="sum")
+    assert "65,536" in text
+    assert "gpu GB/s" in text
+    assert "verdict" in text
