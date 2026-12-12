@@ -91,7 +91,7 @@ def advise(sizes: Optional[List[int]] = None, op: str = "add") -> str:
         f"memory: {'unified' if info.get('uma') else 'discrete'}"
         f"   api: {info.get('api_version')}   driver: {info.get('driver_name')}",
         "",
-        f"  {'n':>10}  {'sync gpu':>9}  {'async gpu':>10}  {'cpu':>8}  {'round trip':>11}   verdict",
+        f"  {'n':>10}  {'gpu sync':>9}  {'gpu queued':>11}  {'cpu':>8}  {'round trip':>11}   verdict",
     ]
 
     rows = []
@@ -162,8 +162,8 @@ def advise_call(
     sync_ms = float(np.median(sync_times)) * 1e3
     async_ms = async_per_run * 1e3
     lines = [f"{label}: {len(sync_times)} runs"]
-    lines.append(f"  wait after each op : {sync_ms:9.3f} ms")
-    lines.append(f"  queued (set_async) : {async_ms:9.3f} ms"
+    lines.append(f"  gpu, waiting       : {sync_ms:9.3f} ms")
+    lines.append(f"  gpu, queued        : {async_ms:9.3f} ms"
                  f"   {sync_ms / max(async_ms, 1e-9):4.1f}x faster")
 
     if cpu is not None:
@@ -174,7 +174,7 @@ def advise_call(
             cpu()
             cpu_times.append(time.perf_counter() - t0)
         cpu_ms = float(np.median(cpu_times)) * 1e3
-        lines.append(f"  host (same work)   : {cpu_ms:9.3f} ms"
+        lines.append(f"  cpu (numpy)        : {cpu_ms:9.3f} ms"
                      + ("   cheaper: keep it on the host"
                         if cpu_ms < async_ms else "   device is ahead"))
 

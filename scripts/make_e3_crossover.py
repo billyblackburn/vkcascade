@@ -69,8 +69,9 @@ md("""
 
 ### Three measurements per size
 
-`sync` is the default: every op waits. `async` queues with `set_async(True)`.
-`host` is numpy on arrays that were never on the device.
+`gpu sync` is the default: every op waits. `gpu queued` is the same device work
+with `set_async(True)`, so it is submitted in batches. `cpu` is numpy on arrays
+that were never on the device.
 """)
 
 code("""
@@ -91,9 +92,9 @@ for n in SIZES:
     rows.append((n, sync, queued, host))
     del x, y
 
-print(f"{'n':>10}  {'sync':>9}  {'queued':>9}  {'host':>9}   winner")
+print(f"{'n':>10}  {'gpu sync':>9}  {'gpu queued':>11}  {'cpu':>9}   winner")
 for n, sync, queued, host in rows:
-    winner = "host" if host < queued else "device"
+    winner = "cpu" if host < queued else "gpu"
     print(f"{n:>10,}  {sync:>8.1f}u  {queued:>8.1f}u  {host:>8.1f}u   {winner}")
 """)
 
@@ -105,7 +106,7 @@ what changes with size.
 """)
 
 code("""
-print(f"{'n':>10}  {'sync/host':>10}  {'queued/host':>12}")
+print(f"{'n':>10}  {'gpu sync/cpu':>13}  {'gpu queued/cpu':>16}")
 for n, sync, queued, host in rows:
     print(f"{n:>10,}  {sync / host:>10.2f}x  {queued / host:>11.2f}x")
 """)
@@ -115,16 +116,16 @@ md("""
 
 The first table flatters the device; the ratios do not.
 
-1. **Below roughly half a million elements the host wins, and wins big** — 35x
-   at 4 KB, 2.6x at 64 KB, 1.2x at 256 KB. The device is not slow there; its
-   fixed cost is simply larger than the arithmetic.
+1. **Below a few hundred thousand elements the CPU wins, and wins big** — on
+   the order of 30x at 4 KB and 3x at 64 KB. The device is not slow there; its
+   fixed cost is simply larger than the arithmetic. Around 256k the two are
+   within noise of each other, which is where the crossover sits.
 2. **Above a million elements the device wins even while waiting for every
    op** — 3.4x at 1M, 4.3x at 4M. At that size the arithmetic dominates and the
    wait is amortised.
-3. **Queuing does not move the winner, it halves the fixed cost.** At 4 KB it
-   takes 149 us down to 74 us (2x) and at 256 KB from 265 to 92 (2.9x), but the
-   host is still ahead. The crossover moves from ~500k to ~300k elements — real,
-   but not a different story.
+3. **Queuing does not move the winner, it halves the fixed cost.** It takes the
+   smallest size from roughly 130 us to 65 us (2x) and 256k from 236 to 96
+   (2.5x). The crossover shifts down, but the shape of the answer does not.
 
 So the honest form of "the GPU is faster" is a **threshold plus a condition**:
 above a few hundred thousand elements, on data that is already resident, with
