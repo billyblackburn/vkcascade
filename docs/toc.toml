@@ -43,6 +43,11 @@ out = "00_portable_in_install.html"
 title = "Portable to install, not yet portable in performance"
 sources = ["examples/00_systems/portable_in_install.ipynb"]
 
+[[part.experiment]]
+out = "00_groupby_attribution.html"
+title = "Where does a real library call spend its time?"
+sources = ["examples/00_systems/groupby_attribution.ipynb"]
+
 [[part]]
 name = "Edge cases"
 
