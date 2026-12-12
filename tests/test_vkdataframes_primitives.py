@@ -354,3 +354,33 @@ def test_histogram2d_degenerate_range_does_not_fail():
         bins=(4, 4), range=((2.0, 2.0), (3.0, 3.0)),
     )
     assert int(np.asarray(h_vk.to_numpy()).sum()) == 1
+
+
+def test_groupby_fast_path_matches_legacy_and_numpy():
+    from vknumbers import ops
+
+    rng = np.random.default_rng(11)
+    n, groups = 10_000, 100
+    keys_np = rng.integers(0, groups, size=n, dtype=np.int32)
+    vals_np = rng.random(n, dtype=np.float32)
+
+    order = np.argsort(keys_np, kind="stable")
+    sk = keys_np[order]
+    starts = np.r_[0, np.flatnonzero(np.diff(sk)) + 1]
+    truth = np.add.reduceat(vals_np[order].astype(np.float64), starts).astype(np.float32)
+
+    keys, vals = vnp.array(keys_np), vnp.array(vals_np)
+    old = ops._GROUPBY_FAST
+    try:
+        ops._GROUPBY_FAST = False
+        uk0, res0 = vnp.groupby_agg(keys, vals, op="sum")
+        ops._GROUPBY_FAST = True
+        uk1, res1 = vnp.groupby_agg(keys, vals, op="sum")
+    finally:
+        ops._GROUPBY_FAST = old
+
+    np.testing.assert_array_equal(uk0.to_numpy(), uk1.to_numpy())
+    err0 = np.abs(res0.to_numpy() - truth).max()
+    err1 = np.abs(res1.to_numpy() - truth).max()
+    assert err1 <= err0
+    assert err1 < 1e-4
