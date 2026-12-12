@@ -405,10 +405,12 @@ from vkops import __version__  # noqa: F401  (the distribution owns the version)
 # export cannot silently go missing from ``from vknumbers import *``.
 __all__ = sorted(
     set(_name for _name in globals() if not _name.startswith("_"))
-    | {"advise", "advise_call", "advise_history", "advised"}
+    | {"advise", "advise_data", "advise_call", "advise_history", "advised"}
 )
 
-_ADVISOR_EXPORTS = frozenset({"advise", "advise_call", "advise_history", "advised"})
+_ADVISOR_EXPORTS = frozenset(
+    {"advise", "advise_data", "advise_call", "advise_history", "advised"}
+)
 
 
 def __getattr__(name):

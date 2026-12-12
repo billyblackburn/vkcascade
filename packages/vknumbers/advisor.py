@@ -26,7 +26,7 @@ from . import creation, ops
 from ._backend import async_enabled, flush as _flush, set_async
 from .device import device_info, device_name
 
-__all__ = ["advise", "advise_call", "advised", "advise_history"]
+__all__ = ["advise", "advise_data", "advise_call", "advised", "advise_history"]
 
 DEFAULT_SIZES = (4_096, 65_536, 262_144, 1_048_576, 4_194_304)
 # name: (device op, host op, bytes moved per element, takes one array).
@@ -106,56 +106,96 @@ def _verdict(queued_us: float, cpu_us: float, back_us: float) -> str:
     return "host if resident"
 
 
-def advise(sizes: Optional[List[int]] = None, op: str = "add") -> str:
-    """Return the advisor report as text. Pure measurement; changes nothing."""
+def _measure(sizes: Optional[List[int]], op: str) -> dict:
+    """Measure one operation and return the data both renderers consume."""
     sizes = list(sizes or DEFAULT_SIZES)
     gpu_op, cpu_op, bytes_per, unary = OPS.get(op, (None, None, 12, False))
     if gpu_op is None:
         raise ValueError(f"unknown op {op!r}; choose from {', '.join(OPS)}")
 
     info = device_info()
+    measurements = []
+    for n in sizes:
+        sync, asy, cpu, back = _bench_op(gpu_op, cpu_op, n, unary=unary)
+        gbs = n * bytes_per / max(asy, 1e-9) / 1e3
+        measurements.append({
+            "n": n,
+            "gpu_sync_us": round(sync, 1),
+            "gpu_queued_us": round(asy, 1),
+            "cpu_us": round(cpu, 1),
+            "round_trip_us": round(back, 1),
+            "gpu_gbs": round(gbs, 1),
+            "verdict": _verdict(asy, cpu, back),
+        })
+
+    gains = [(m["n"], m["gpu_sync_us"] / max(m["gpu_queued_us"], 1e-9))
+             for m in measurements]
+    best_n, best_gain = max(gains, key=lambda item: item[1])
+
+    large = [m["gpu_gbs"] for m in measurements if m["n"] >= 1_048_576]
+    flat = None
+    if len(large) >= 2 and min(large) > 0 and max(large) / min(large) <= 1.25:
+        flat = round(float(np.median(large)), 1)
+
+    return {
+        "device": device_name(),
+        "driver": info.get("driver_name"),
+        "api_version": info.get("api_version"),
+        "memory": "unified" if info.get("uma") else "discrete",
+        "op": op,
+        "bytes_per_element": bytes_per,
+        "measurements": measurements,
+        "queue_gain": {"best_n": best_n, "best_ratio": round(best_gain, 1)},
+        "flat_bandwidth_gbs": flat,
+    }
+
+
+def advise_data(sizes: Optional[List[int]] = None, op: str = "add") -> dict:
+    """Return the advisor measurements as a dictionary -- the ``--json`` shape."""
+    return _measure(sizes, op)
+
+
+def advise(sizes: Optional[List[int]] = None, op: str = "add") -> str:
+    """Return the advisor report as text. Pure measurement; changes nothing."""
+    data = _measure(sizes, op)
+    rows = data["measurements"]
     lines = [
-        f"vkops backend advisor - {device_name()}",
-        f"op: {op}   memory: {'unified' if info.get('uma') else 'discrete'}"
-        f"   api: {info.get('api_version')}   driver: {info.get('driver_name')}",
+        f"vkops backend advisor - {data['device']}",
+        f"op: {data['op']}   memory: {data['memory']}"
+        f"   api: {data['api_version']}   driver: {data['driver']}",
         "",
         f"  {'n':>10}  {'gpu sync':>9}  {'gpu queued':>11}  {'cpu':>8}"
         f"  {'round trip':>11}  {'gpu GB/s':>9}   verdict",
     ]
-
-    rows = []
-    for n in sizes:
-        sync, asy, cpu, back = _bench_op(gpu_op, cpu_op, n, unary=unary)
-        gbs = n * bytes_per / max(asy, 1e-9) / 1e3
-        rows.append((n, sync, asy, cpu, back, gbs))
-        verdict = _verdict(asy, cpu, back)
+    for row in rows:
         lines.append(
-            f"  {n:>10,}  {sync:>8.1f}u  {asy:>9.1f}u  {cpu:>7.1f}u  {back:>10.1f}u"
-            f"  {gbs:>9.1f}   {verdict}"
+            f"  {row['n']:>10,}  {row['gpu_sync_us']:>8.1f}u"
+            f"  {row['gpu_queued_us']:>9.1f}u  {row['cpu_us']:>7.1f}u"
+            f"  {row['round_trip_us']:>10.1f}u  {row['gpu_gbs']:>9.1f}"
+            f"   {row['verdict']}"
         )
 
     smallest = rows[0]
-    gains = [(n, sync / max(asy, 1e-9)) for n, sync, asy, _, _, _ in rows]
-    best_n, best_gain = max(gains, key=lambda item: item[1])
-    if best_gain >= 1.05:
-        queue_line = (f"  - queuing is up to {best_gain:.1f}x cheaper than waiting (at"
-                      f" {best_n:,}); it is not a constant, so read the column at your size")
+    gain = data["queue_gain"]
+    if gain["best_ratio"] >= 1.05:
+        queue_line = (f"  - queuing is up to {gain['best_ratio']:.1f}x cheaper than waiting"
+                      f" (at {gain['best_n']:,}); it is not a constant, so read the"
+                      " column at your size")
     else:
         queue_line = ("  - queuing does not help this op here; each call is already"
                       " waiting for the device")
-    large = [(n, g) for n, _, _, _, _, g in rows if n >= 1_048_576]
+
     plateau_line = None
-    if len(large) >= 2:
-        values = [g for _, g in large]
-        if min(values) > 0 and max(values) / min(values) <= 1.25:
-            plateau = float(np.median(values))
-            plateau_line = (f"  - from 1M up the device is flat at {plateau:.1f} GB/s:"
-                            " bandwidth-bound rather than dispatch-bound")
+    if data["flat_bandwidth_gbs"] is not None:
+        plateau_line = (f"  - from 1M up the device is flat at"
+                        f" {data['flat_bandwidth_gbs']:.1f} GB/s:"
+                        " bandwidth-bound rather than dispatch-bound")
+
     lines += [
         "",
         "what this means",
-        f"  - moving one array costs about {smallest[4]:.0f} us at {smallest[0]:,} elements,"
-        " and it grows from there",
+        f"  - moving one array costs about {smallest['round_trip_us']:.0f} us at"
+        f" {smallest['n']:,} elements, and it grows from there",
         "  - so never switch host/device per call; keep the array where it is",
         queue_line,
         "  - 'if resident' means the faster processor is only faster if the data"
@@ -240,9 +280,14 @@ def main(argv: Optional[List[str]] = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--op", default="add", choices=sorted(OPS))
     parser.add_argument("--sizes", type=int, nargs="*", default=None)
+    parser.add_argument("--json", action="store_true",
+                        help="print the measurements as JSON for scripts")
     args = parser.parse_args(argv)
 
-    print(advise(sizes=args.sizes, op=args.op))
+    if args.json:
+        print(json.dumps(advise_data(sizes=args.sizes, op=args.op), indent=1))
+    else:
+        print(advise(sizes=args.sizes, op=args.op))
     return 0
 
 
@@ -324,15 +369,23 @@ def _history_path() -> pathlib.Path:
     return base / "vknumbers" / "advise_history.json"
 
 
+def _read_history() -> list:
+    path = _history_path()
+    if not path.exists():
+        return []
+    try:
+        records = json.loads(path.read_text())
+    except Exception:
+        return []
+    return records if isinstance(records, list) else []
+
+
 def _append_history(entry: dict) -> None:
     path = _history_path()
-    try:
-        path.parent.mkdir(parents=True, exist_ok=True)
-        records = json.loads(path.read_text()) if path.exists() else []
-    except Exception:
-        records = []
+    records = _read_history()
     records.append(entry)
     try:
+        path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(json.dumps(records[-500:], indent=1))
     except Exception:
         pass
@@ -406,7 +459,21 @@ def advised(label: str = "block", *, history: bool = True):
             print(f"  {unaccounted * 1e3:.3f} ms unaccounted:"
                   " cpu-side work or an uninstrumented path")
 
+        device = device_name()
+        previous_run = None
         if history:
+            for record in reversed(_read_history()):
+                if (record.get("label") == label
+                        and record.get("device") == device
+                        and record.get("ms")):
+                    previous_run = record
+                    break
+            if previous_run is not None:
+                old_ms = float(previous_run["ms"])
+                delta = (elapsed * 1e3 - old_ms) / old_ms * 100
+                print(f"  vs previous run: {delta:+.1f}%"
+                      f"  ({old_ms:.3f} -> {elapsed * 1e3:.3f} ms)")
+
             _append_history({
                 "t": time.strftime("%Y-%m-%dT%H:%M:%S"),
                 "label": label,
@@ -414,7 +481,7 @@ def advised(label: str = "block", *, history: bool = True):
                 "submits": int(submits),
                 "ops": len(ops),
                 "wait_ms": round(wait * 1e3, 3),
-                "device": device_name(),
+                "device": device,
             })
 
 
@@ -423,10 +490,9 @@ def advise_history(limit: int = 10, label: Optional[str] = None) -> str:
     path = _history_path()
     if not path.exists():
         return "no history yet: wrap a block in vnp.advised(\"name\")"
-    try:
-        records = json.loads(path.read_text())
-    except Exception as exc:
-        return f"could not read {path}: {exc}"
+    records = _read_history()
+    if not records:
+        return f"no readable history at {path}"
     if label:
         records = [r for r in records if r.get("label") == label]
     records = records[-limit:]

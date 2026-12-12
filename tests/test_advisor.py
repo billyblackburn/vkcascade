@@ -124,3 +124,37 @@ def test_advise_names_a_flat_bandwidth_plateau(monkeypatch):
     text = advisor.advise(sizes=[1_048_576, 4_194_304], op="add")
     assert "flat at" in text
     assert "bandwidth-bound rather than dispatch-bound" in text
+
+
+def test_advise_data_is_the_json_cli(monkeypatch, capfd):
+    import json
+    from vknumbers import advisor
+
+    def fake_bench(gpu_op, cpu_op, n, unary=False):
+        return 100.0, 50.0, 10.0, 200.0
+
+    monkeypatch.setattr(advisor, "_bench_op", fake_bench)
+    data = advisor.advise_data(sizes=[4096], op="add")
+    assert data["op"] == "add"
+    assert data["measurements"][0]["n"] == 4096
+    assert data["measurements"][0]["gpu_queued_us"] == 50.0
+    assert data["measurements"][0]["verdict"] == "host if resident"
+    json.dumps(data)  # must be serialisable
+
+    assert advisor.main(["--json", "--sizes", "4096"]) == 0
+    out = json.loads(capfd.readouterr().out)
+    assert out["measurements"][0]["gpu_sync_us"] == 100.0
+
+
+def test_advised_compares_against_the_previous_run(tmp_path, monkeypatch, capfd):
+    import vknumbers as vnp
+
+    monkeypatch.setenv("VKOPS_ADVISE_HISTORY", str(tmp_path / "history.json"))
+    x = vnp.ones((4096,), dtype="float32")
+    with vnp.advised("repeat"):
+        vnp.sum(x)
+    with vnp.advised("repeat"):
+        vnp.sum(x)
+
+    out = capfd.readouterr().out
+    assert out.count("vs previous run:") == 1
