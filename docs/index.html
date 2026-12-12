@@ -752,9 +752,7 @@
           <p class="hero-badge">A lab notebook &middot; 15 experiments</p>
           <h1>vkops</h1>
           <p class="hero-sub">
-            Fifteen experiments on where computation belongs. A 40&times; sum. A six-millisecond groupby
-            that needs rebuilding, not tuning. A discrete T4 that lost to a Steam Deck through this code.
-            Every result is printed with the code that produced it &mdash; losses included.
+            Measure where your computation belongs &mdash; on your machine, not a vendor's slide.
           </p>
           <p class="hero-vendor">
             <strong>Start with E1.</strong> Then follow the numbers.
@@ -823,7 +821,11 @@
       <div class="sec-head">
         <div>
           <h2>Measured, not asserted</h2>
-          <p class="sec-sub">One add, three ways, on a Steam Deck (December 2026). Current numbers in E3.</p>
+          <p class="sec-sub">
+            One add, three ways, on a Steam Deck (December 2026). <strong>Waiting</strong>: each GPU op waits
+            for the device. <strong>Queued</strong>: the same work submitted in batches, so one wait covers many
+            ops. <strong>CPU</strong>: NumPy. Fastest per row in bold; current numbers in E3.
+          </p>
         </div>
       </div>
       <table class="proof-table">

@@ -35,7 +35,7 @@
     <nav class="gd-nav" aria-label="Guide navigation">
       <a href="../../index.html">&larr; Toolkit Home</a>
       <a href="../getting-started/">Getting Started</a>
-      <a href="../getting-started/#architecture">Architecture</a>
+      <a href="../../about.html#core">Architecture</a>
       <a href="../ml/">ML &amp; DL</a>
       <a href="../science/">Science</a>
       <a href="../../glossary.html">Glossary</a>
@@ -44,7 +44,7 @@
 
     <p class="gd-kicker">Systems &amp; Kernels</p>
     <h1>GPU Systems &amp; Custom Kernels</h1>
-    <p class="gd-lead">The Vulkan layer the rest of the toolkit stands on. Write kernels in Python (<code>@vnp.kernel</code>), inspect the SPIR-V they become, manage VRAM, and measure performance against the hardware you already own. See <a href="../getting-started/#architecture" style="color:var(--vk-accent);">Zero-Template Architecture</a> for how the plain-C core shares <code>VkBuffer</code> handles across layers.</p>
+    <p class="gd-lead">The Vulkan layer the rest of the toolkit stands on. Write kernels in Python (<code>@vnp.kernel</code>), inspect the SPIR-V they become, manage VRAM, and measure against the hardware you own. See <a href="../../about.html#core" style="color:var(--vk-accent);">the core design</a> for how the C++ core shares <code>VkBuffer</code> handles across every layer.</p>
 
     <ul class="gd-list">
       <li class="gd-item"><a href="../../chapters/00_vulkan_gpu_puzzles.html">

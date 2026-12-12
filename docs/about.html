@@ -724,7 +724,7 @@
         <article class="core-card">
           <p class="core-eyebrow">Readable</p>
           <h3>Every stage, from Python to SPIR-V</h3>
-          <p>A kernel you write in Python becomes GLSL or Slang, then a SPIR-V module you can print, validate and export. The C core is about 6,300 lines; nothing important hides behind a proprietary runtime.</p>
+          <p>A kernel you write in Python becomes GLSL or Slang, then a SPIR-V module you can print, validate and export. The C++ core is about 13,000 lines; nothing important hides behind a proprietary runtime.</p>
           <a class="core-link" href="chapters/00_kernel_lifecycle.html">Follow one dispatch &rarr;</a>
         </article>
 
@@ -737,7 +737,7 @@
 
         <article class="core-card">
           <p class="core-eyebrow">Composable</p>
-          <h3>One buffer, twenty libraries</h3>
+          <h3>One buffer, every package</h3>
           <p>DataFrames, sparse matrices, graphs and tensors share the same <code>VkBuffer</code>. Conversions move zero bytes, and the notebook proves it with the engine's own counters and raw pointer identities.</p>
           <a class="core-link" href="chapters/00_zero_copy_pipeline.html">Run the pipeline &rarr;</a>
         </article>
@@ -762,13 +762,13 @@
           GPU computing in Python usually pushes you to one of two extremes. On one side are production ecosystems like PyTorch and NVIDIA RAPIDS: fast and battle-tested, but tied to vendor toolchains and hidden behind millions of lines of C++ templates. On the other side are low-level shader wrappers and small teaching repos: great for writing an isolated kernel, but missing the arrays, DataFrames, graphs, and scientific tools you need to build real workflows.
         </p>
         <p>
-          <code>vkops</code> sits in the middle. It pairs a small, plain-C Vulkan runtime with twenty reference implementations in Python and GLSL/Slang shaders that all share the same zero-copy GPU buffers. Every layer is meant to be readable&mdash;you can use the high-level APIs directly, or open the code and follow a computation all the way down to the compiled SPIR-V.
+          <code>vkops</code> sits in the middle. It pairs a small C++ Vulkan runtime with reference implementations in Python and GLSL/Slang shaders that all share the same zero-copy GPU buffers. Every layer is meant to be readable&mdash;you can use the high-level APIs directly, or open the code and follow a computation all the way down to the compiled SPIR-V.
         </p>
         <p>
           Vulkan is what makes that possible. CUDA, ROCm and oneAPI each assume a vendor; Vulkan assumes only a conformant driver &mdash; AMD, Intel, NVIDIA, MoltenVK on Apple, even a software rasterizer. The property that makes it portable is the one that makes it legible: it hands you memory heaps and types, queues, barriers, descriptors and SPIR-V instead of hiding them behind a library call. What you learn is the GPU itself, not one vendor's toolkit.
         </p>
         <div class="prose-links">
-          <a class="prose-link" href="guides/getting-started/#architecture">Inspect the Zero-Template Architecture &rarr;</a>
+          <a class="prose-link" href="guides/kernels/">Read the systems guide &rarr;</a>
           <a class="prose-link" href="#landscape">Where this fits among GPU tools &rarr;</a>
         </div>
       </article>
@@ -777,10 +777,9 @@
         <p class="prose-eyebrow">Project Status</p>
         <h2>An Honest Note: Work in Progress &amp; Learning in Public</h2>
         <p>
-          <code>vkops</code> is actively under construction&mdash;APIs are still shifting, packages are still being added and refined, and we are nowhere near finished.
-        </p>
-        <p>
-          Just as importantly: I am not an expert in every algorithm, architecture, or scientific field covered in these docs. Nobody is a master of Vulkan internals, deep learning, astrophysics, genomics, and quantum simulation all at once. I'm building <code>vkops</code> to teach myself how these systems actually work from the ground up, writing the code and the documentation as I learn. If you spot a mistake, a naive implementation, or a better way to explain a domain you know well, issues and pull requests are genuinely welcome.
+          <code>vkops</code> is under construction: APIs are shifting, packages are still arriving, and none of this is finished.
+          I am not an expert in every field these docs touch; I am building this to learn how these systems work, writing the code and the docs as I go.
+          If you know a domain better, corrections and pull requests are welcome.
         </p>
         <a class="prose-link" href="https://github.com/billyblackburn/vkops/issues">Open an issue or PR on GitHub &rarr;</a>
       </article>
@@ -826,8 +825,8 @@
 
         <article class="land-card land-self" style="--accent:var(--vk-accent);">
           <p class="land-eyebrow">This project</p>
-          <h3>One array layer, twenty packages, docs that show the work</h3>
-          <p><code>vknumbers</code> is a NumPy-shaped array over Vulkan, with nineteen sibling packages sharing the same <code>VkBuffer</code>: pandas, sparse, graph, autograd, bio, quantum. The notebooks measure each of them against a classical baseline. Kernels are GLSL or Slang compiled to cached SPIR-V; the C core is about 6,300 lines of <code>extern "C"</code>, with no templates and no vendor SDK.</p>
+          <h3>One array layer, twenty-one packages, docs that show the work</h3>
+          <p><code>vknumbers</code> is a NumPy-shaped array over Vulkan, with twenty sibling packages sharing the same <code>VkBuffer</code>: pandas, sparse, graph, autograd, bio, quantum. The notebooks measure each of them against a classical baseline. Kernels are GLSL or Slang compiled to cached SPIR-V; the C++ core is about 13,000 lines, with no templates and no vendor SDK.</p>
           <p class="land-fit"><strong>We win on</strong> reading the whole stack end to end, honest comparisons, and running wherever Vulkan runs. <strong>We lose on</strong> raw speed, operator count, multi-GPU and ecosystem maturity.</p>
         </article>
       </div>
@@ -835,7 +834,7 @@
       <div class="land-diff">
         <div>
           <h3>Built to be read</h3>
-          <p>The chapters start at one neuron and end with SPIR-V you can export. Nothing important hides behind a proprietary runtime.</p>
+          <p>The book starts with a dispatch and ends with SPIR-V you can export. Nothing important hides behind a proprietary runtime.</p>
         </div>
         <div>
           <h3>Comparisons, not demos</h3>
